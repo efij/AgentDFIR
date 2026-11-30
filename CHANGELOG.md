@@ -7,6 +7,22 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [5.1.0] — 2026-11-30
+
+### Fixed
+- **Codex: a turn that ended on an error no longer looks like a clean
+  finish** ([#71](https://github.com/efij/AgentDFIR/issues/71)). An
+  `event_msg` of type `task_complete` with a non-null `error` (for example
+  `unexpected status 402 Payment Required` from the model gateway) now
+  normalizes with `result_status: "error"` and the summary
+  `task failed: <message>`, so `timeline` and the explorer show why the
+  turn stopped. The message comes from `error.message`, a string error is
+  kept as is, and any other shape is kept as raw JSON (trimmed to 200
+  characters). A null or absent error leaves the event unchanged; its
+  absence does not mean the task succeeded. The source line reference is
+  unchanged. The parse fingerprint changes, so cached normalized overlays
+  are rebuilt once.
+
 ## [5.0.0] — 2026-10-26
 
 MITRE coverage you can check, detections that read what a tool call
