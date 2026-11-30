@@ -197,3 +197,196 @@ func TestCodexManifestCollectsTheSQLiteStoresWithTheirWAL(t *testing.T) {
 		}
 	}
 }
+
+// Antigravity is three surfaces under one product: the agy CLI, the desktop
+// app and the IDE. Their conversation stores are SQLite files
+// holding protobuf, so the manifest only routes them to agent_session and
+// seals them; the ids name the surface so an investigator can tell which
+// one wrote a file.
+func TestAntigravityIsAKnownProductWithACollector(t *testing.T) {
+	p, err := ByID("antigravity")
+	if err != nil {
+		t.Fatalf("ByID(antigravity): %v", err)
+	}
+	if p.Name != "Antigravity" || !contains(p.Binaries, "agy") || !contains(p.Binaries, "antigravity") {
+		t.Fatalf("unexpected product definition: %+v", *p)
+	}
+	// ${CONFIG_ROOT} is the desktop app's data directory; ~/.gemini itself
+	// belongs to Gemini CLI and must never detect Antigravity.
+	if p.ConfigDirs[0] != ".gemini/antigravity" {
+		t.Errorf("config_dirs[0] = %q; want the desktop app's data directory", p.ConfigDirs[0])
+	}
+	for _, dir := range []string{".gemini/antigravity-cli", ".gemini/antigravity-ide", "Library/Application Support/Antigravity IDE", ".config/Antigravity IDE", "AppData/Roaming/Antigravity IDE"} {
+		if !contains(p.ConfigDirs, dir) {
+			t.Errorf("config_dirs lacks %q: %v", dir, p.ConfigDirs)
+		}
+	}
+	if contains(p.ConfigDirs, ".gemini") {
+		t.Error("config_dirs lists .gemini, which is Gemini CLI's directory")
+	}
+	m, err := ManifestAllPlatforms("antigravity")
+	if err != nil || m == nil {
+		t.Fatalf("ManifestAllPlatforms(antigravity) = %v, %v; want a manifest", m, err)
+	}
+	want := map[string]string{
+		"antigravity.app_conversations":        "agent_session",
+		"antigravity.app_summaries":            "agent_session",
+		"antigravity.app_brain":                "agent_session",
+		"antigravity.app_plugin_credentials":   "credentials",
+		"antigravity.app_cookies_macos":        "credentials",
+		"antigravity.app_cookies_windows":      "credentials",
+		"antigravity.app_state_linux":          "product_state",
+		"antigravity.app_logs_macos":           "debug_logs",
+		"antigravity.cli_conversations":        "agent_session",
+		"antigravity.cli_history":              "prompt_history",
+		"antigravity.cli_settings":             "product_config",
+		"antigravity.cli_oauth_token":          "credentials",
+		"antigravity.cli_logs":                 "debug_logs",
+		"antigravity.cli_plugin_secrets_linux": "credentials",
+		"antigravity.config_mcp":               "product_config",
+		"antigravity.config_projects":          "product_config",
+		"antigravity.ide_conversations":        "agent_session",
+		"antigravity.ide_brain":                "agent_session",
+		"antigravity.ide_backup":               "agent_session",
+		"antigravity.ide_history_macos":        "file_checkpoints",
+		"antigravity.ide_state_windows":        "product_state",
+		"antigravity.ide_logs_linux":           "debug_logs",
+	}
+	got := map[string]ManifestEntry{}
+	for _, e := range m.Entries {
+		got[e.ID] = e
+		if !strings.HasPrefix(e.ID, "antigravity.app_") && !strings.HasPrefix(e.ID, "antigravity.cli_") &&
+			!strings.HasPrefix(e.ID, "antigravity.ide_") && !strings.HasPrefix(e.ID, "antigravity.config_") {
+			t.Errorf("entry id %q does not name a surface (app_, cli_, ide_, config_)", e.ID)
+		}
+		for _, pth := range e.Paths {
+			if !strings.HasPrefix(pth, "${PROFILE_ROOT}/") && !strings.HasPrefix(pth, "${CONFIG_ROOT}/") {
+				t.Errorf("%s: path %q has no root token", e.ID, pth)
+			}
+			// Shipped binaries, libraries and caches are not evidence.
+			for _, shipped := range []string{"/bin/", "/lib/", "node_modules", "Cache", "/cache/marketplaces"} {
+				if strings.Contains(pth, shipped) {
+					t.Errorf("%s: path %q reaches shipped or cache content (%s)", e.ID, pth, shipped)
+				}
+			}
+		}
+		for suffix, goos := range map[string]string{"_macos": "darwin", "_linux": "linux", "_windows": "windows"} {
+			if strings.HasSuffix(e.ID, suffix) && (len(e.Platforms) != 1 || e.Platforms[0] != goos) {
+				t.Errorf("%s: platforms = %v, want [%s]", e.ID, e.Platforms, goos)
+			}
+		}
+	}
+	for id, cat := range want {
+		if got[id].Category != cat {
+			t.Errorf("entry %s category = %q, want %q", id, got[id].Category, cat)
+		}
+	}
+	// Every file the research documents as holding a token or key is in the
+	// credentials category at critical sensitivity, and nothing else is: the
+	// exact set is pinned so that moving one rule out is a test failure.
+	wantCredentials := []string{
+		"antigravity.app_plugin_credentials",
+		"antigravity.app_cookies_macos", "antigravity.app_cookies_linux", "antigravity.app_cookies_windows",
+		"antigravity.cli_oauth_token", "antigravity.cli_plugin_credentials",
+		"antigravity.cli_plugin_secrets_macos", "antigravity.cli_plugin_secrets_linux", "antigravity.cli_plugin_secrets_windows",
+	}
+	for _, id := range wantCredentials {
+		if e, ok := got[id]; !ok || e.Category != "credentials" || e.Sensitivity != "critical" {
+			t.Errorf("%s = %+v; want credentials / critical", id, e)
+		}
+	}
+	for id, e := range got {
+		if e.Category == "credentials" && !contains(wantCredentials, id) {
+			t.Errorf("entry %s is credentials but not in the pinned set", id)
+		}
+	}
+	// The shared MCP file can embed server environment variables and headers.
+	if e := got["antigravity.config_mcp"]; e.Sensitivity != "high" {
+		t.Errorf("antigravity.config_mcp sensitivity = %q, want high", e.Sensitivity)
+	}
+}
+
+func TestAntigravityManifestIsFilteredToTheRunningOS(t *testing.T) {
+	all, err := ManifestAllPlatforms("antigravity")
+	if err != nil || all == nil {
+		t.Fatalf("ManifestAllPlatforms(antigravity) = %v, %v", all, err)
+	}
+	perOS := map[string]int{}
+	for _, e := range all.Entries {
+		for _, goos := range e.Platforms {
+			perOS[goos]++
+		}
+	}
+	for _, goos := range []string{"darwin", "linux", "windows"} {
+		if perOS[goos] == 0 {
+			t.Errorf("no antigravity entry for %s", goos)
+		}
+	}
+	m, err := Manifest("antigravity")
+	if err != nil || m == nil {
+		t.Fatalf("Manifest(antigravity) = %v, %v", m, err)
+	}
+	if len(m.Entries) >= len(all.Entries) {
+		t.Errorf("filtered manifest has %d entries, unfiltered %d: nothing was dropped", len(m.Entries), len(all.Entries))
+	}
+	for _, e := range m.Entries {
+		if len(e.Platforms) > 0 && !contains(e.Platforms, runtime.GOOS) {
+			t.Errorf("entry %s for %v survived the %s filter", e.ID, e.Platforms, runtime.GOOS)
+		}
+	}
+}
+
+// Any one surface alone is an Antigravity install, with no binary on PATH.
+func TestAntigravityDetectedFromEachSurfaceAlone(t *testing.T) {
+	for _, dir := range []string{
+		".gemini/antigravity",
+		".gemini/antigravity-cli",
+		".gemini/antigravity-ide",
+		"Library/Application Support/Antigravity IDE",
+		".config/Antigravity IDE",
+		"AppData/Roaming/Antigravity IDE",
+	} {
+		t.Run(dir, func(t *testing.T) {
+			home := t.TempDir()
+			if err := os.MkdirAll(filepath.Join(home, filepath.FromSlash(dir)), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			t.Setenv("PATH", home) // nothing executable here
+			d := detectionFor(t, home, "antigravity")
+			if !d.Detected || len(d.ConfigPaths) != 1 || d.BinaryPath != "" {
+				t.Fatalf("antigravity detection = %+v; want Detected via %s only", d, dir)
+			}
+		})
+	}
+}
+
+// ~/.gemini holds Gemini CLI's own state; a host with only that is not an
+// Antigravity host.
+func TestGeminiCLIAloneDoesNotDetectAntigravity(t *testing.T) {
+	home := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(home, ".gemini", "tmp", "abc"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", home)
+	if d := detectionFor(t, home, "antigravity"); d.Detected {
+		t.Fatalf("antigravity detected from Gemini CLI's ~/.gemini/tmp alone: %+v", d)
+	}
+	if d := detectionFor(t, home, "gemini-cli"); !d.Detected {
+		t.Fatalf("gemini-cli not detected from ~/.gemini/tmp: %+v", d)
+	}
+}
+
+func detectionFor(t *testing.T, home, id string) Detection {
+	t.Helper()
+	dets, err := DetectAll(home)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, d := range dets {
+		if d.Product.ID == id {
+			return d
+		}
+	}
+	t.Fatalf("%s missing from DetectAll", id)
+	return Detection{}
+}
