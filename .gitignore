@@ -38,3 +38,6 @@ PLAN-*.md
 
 # Private marketing kit (never published)
 /marketing/
+
+# graphify knowledge graph output (local tooling)
+graphify-out/
