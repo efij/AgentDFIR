@@ -58,7 +58,8 @@ type payload struct {
 	Output    json.RawMessage `json:"output"`
 	Action    json.RawMessage `json:"action"`
 	// event_msg
-	Message string `json:"message"`
+	Message string          `json:"message"`
+	Error   json.RawMessage `json:"error"` // task_complete: non-null when the turn ended on an error
 	// turn_context: the policy the agent ran under for this turn. The
 	// desktop app writes one per turn; it is the only place in the rollout
 	// that says whether the sandbox was on and what approvals were required.
@@ -393,6 +394,10 @@ func (p *parser) handleLine(rl rolloutLine, art casepkg.ArtifactRecord, off int6
 			ev.Corroboration = schema.StateObserved
 		}
 		ev.Summary = trim(pl.Message, 200)
+		if msg, failed := terminalError(pl.Error); failed && ev.EventType == schema.EventSessionMeta {
+			ev.ResultStatus = "error"
+			ev.Summary = trim("task failed: "+msg, 200)
+		}
 		p.emit(ev, art, off, line)
 	default:
 		ev := base
@@ -601,6 +606,26 @@ func flatOutput(raw json.RawMessage) string {
 	}
 	// custom_tool_call_output: [{"type":"input_text","text":"…"}, …]
 	return contentText(raw)
+}
+
+// terminalError reads an event_msg error field: an object's message, a
+// string, or the raw JSON for any other shape. Absent or null is no error.
+func terminalError(raw json.RawMessage) (string, bool) {
+	t := strings.TrimSpace(string(raw))
+	if t == "" || t == "null" {
+		return "", false
+	}
+	var o struct {
+		Message string `json:"message"`
+	}
+	if json.Unmarshal(raw, &o) == nil && o.Message != "" {
+		return o.Message, true
+	}
+	var s string
+	if json.Unmarshal(raw, &s) == nil {
+		return s, true
+	}
+	return t, true
 }
 
 func trim(s string, n int) string {

@@ -171,3 +171,32 @@ func TestCodexEvidenceHostile(t *testing.T) {
 		t.Errorf("overlong path kept: %d bytes", len(h2.SafeArgs["path"]))
 	}
 }
+
+// TestCodexTaskCompleteError: a task_complete whose error is set must not
+// read like a clean finish (issue #71); a null error stays unmarked.
+func TestCodexTaskCompleteError(t *testing.T) {
+	pkg := sealRollout(t, []string{
+		`{"timestamp":"2026-10-13T00:00:00.000Z","type":"session_meta","payload":{"id":"synthetic-terminal-error","cwd":"/tmp/synthetic-workspace","cli_version":"0.162.1"}}`,
+		`{"timestamp":"2026-10-13T00:00:01.000Z","type":"event_msg","payload":{"type":"task_complete","root_turn_id":"synthetic-turn","turn_id":"synthetic-turn","last_agent_message":null,"error":{"message":"unexpected status 402 Payment Required: synthetic gateway budget exhausted","codex_error_info":{"http_connection_failed":{"http_status_code":402}}}}}`,
+		`{"timestamp":"2026-10-13T00:00:02.000Z","type":"event_msg","payload":{"type":"task_complete","turn_id":"t2","last_agent_message":"done","error":null}}`,
+	})
+	res, err := ParsePackage(pkg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var done []schema.Event
+	for _, e := range res.Events {
+		if e.Result == "event_msg:task_complete" {
+			done = append(done, e)
+		}
+	}
+	if len(done) != 2 {
+		t.Fatalf("want 2 task_complete events, got %d", len(done))
+	}
+	if done[0].ResultStatus != "error" || !strings.Contains(done[0].Summary, "task failed: unexpected status 402") || done[0].SourceLine != 2 {
+		t.Fatalf("terminal error lost: %+v", done[0])
+	}
+	if done[1].ResultStatus != "" || strings.Contains(done[1].Summary, "failed") {
+		t.Fatalf("null error marked as failure: %+v", done[1])
+	}
+}
