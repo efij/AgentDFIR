@@ -26,6 +26,11 @@ One PR should contain:
 
 No changes to the acquisition core should be required — if they are, open an issue first.
 
+### Collection-only PRs and evidence level
+
+- **Collection-only is fine** when parsing needs something the repo does not have yet (for example a protobuf decoder). The docs page and the product's row in the README roadmap must say plainly which content is collected and sealed but not parsed, as Windsurf does for its Cascade stores ("content UNSUPPORTED" in [docs/ai-ide-products.md](docs/ai-ide-products.md) and the README). If the transcript format fits `genericchat`, send collection and parsing in one PR.
+- **Built-in products need real-install evidence**: say in the PR what you ran on a real host and what it showed, as #39 (Kiro) did with `detect`, `collect`, `verify` and `analyze`. An agent documented only from source starts as a product pack in agentdfir-rules ([docs/product-packs.md](docs/product-packs.md)), with the source commit cited in the pack PR, and moves to built-in once someone verifies it on a real install.
+
 ## Branching & releases
 
 - `main` is always releasable and protected; all work lands via pull request.
