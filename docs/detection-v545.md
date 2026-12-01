@@ -235,6 +235,20 @@ Agent stores (P0.7 "Agent stores", `monitor --detect`, `internal/realtime/stores
 | Gap | Upstream | Prerequisites | Existing path | Class | Semantic difference | Owner | Tests | Status | Docs |
 |---|---|---|---|---|---|---|---|---|---|
 
+### P0.12 Portable Proof Capsule (KF02)
+
+| Gap | Upstream | Prerequisites | Existing path | Class | Semantic difference | Owner | Tests | Status | Docs |
+|---|---|---|---|---|---|---|---|---|---|
+| Claim-scoped signed export | spec P0.12 | verified case (casepkg.Verify), analysis findings | export --production signs a whole-case derivative set (internal/export/production_sign.go:24 SignProduction, :56 VerifyProduction); export --support is whole-package (internal/supportpkg) | extended | `export --proof-capsule --finding`: selected findings plus the sealed line each reference resolves to (refs parsed by production.go parseRef, artifacts by artByPrefix); signed with seal.SignFile, no new crypto; raw bytes only with `--preview` digest and `--approve` | WP3 | TestProofCapsule, TestProofCapsuleRefusesUnverifiedCase | DONE | [proof-capsule.md](proof-capsule.md) |
+| Original-byte binding | spec P0.12 original-bound disclosure | case SEAL.sig | seal.Verify (internal/seal/seal.go:72) over SHA256SUMS | extended | `--include-artifact` discloses whole artifacts plus SHA256SUMS, SEAL.sig, manifest.jsonl; bound only with a pinned `--seal-pubkey`; excerpts alone stay DERIVATIVE_AUTHENTIC; no fragment inclusion proof | WP3 | TestProofCapsule (exact-source, without seal key) | DONE | [proof-capsule.md](proof-capsule.md#what-a-capsule-proves-and-what-it-does-not) |
+| Distinct verification outcomes | spec P0.12 (c) | none | VerifyProduction reports problems as free text | new | 12 failure codes plus ORIGINAL_BOUND_VERIFIED / DERIVATIVE_AUTHENTIC and axes integrity, issuer, binding, reproducibility; receipt status names reused | WP3 | TestProofCapsule mutation table | DONE | [proof-capsule.md](proof-capsule.md#statuses) |
+| Independent Python verification | spec P0.12 (g) | none | tools/adfir-verify/adfir_verify.py verify_production | extended | `verify_capsule`: signature, members, seal binding, receipts (via signed_payload), claim support; no detectors, no `--case` | WP3 | TestProofCapsule (every mutation through both verifiers) | DONE | [proof-capsule.md](proof-capsule.md#verify) |
+| Case agreement (scoped reproducibility) | spec P0.12 (d) | the original case | analysis.LoadFindings | extended | `verify <capsule> --case`: excerpts, redaction and claims compared with the case's recorded analysis (AGREES_WITH_CASE_ANALYSIS); without the case REPRODUCTION_NOT_POSSIBLE; detectors are not re-run, `verify --reproduce` does that on the case | WP3 | TestProofCapsule (with --case, alone) | DONE | [proof-capsule.md](proof-capsule.md#verify) |
+| Redaction and planted secrets | spec P0.12 (e) | internal/redact | redact.Parse/String/Walk (internal/redact/redact.go:99,234,370) | reused | default `all`; refs, claim ids and findings redacted with the same policy; control characters replaced | WP3 | TestProofCapsule planted-secret check | DONE | [proof-capsule.md](proof-capsule.md#privacy) |
+| Open schema | spec P0.12 (g) | none | none | new | JSON Schema 2020-12 for capsule.json | WP3 | not machine-validated (no validator in the stdlib) | DONE | [schemas/proof-capsule-v1.json](schemas/proof-capsule-v1.json) |
+| Real clean machine, three OSs | spec §8 V3 | other machines | none | none | offline check run on this host only (clean temp HOME, network denied by sandbox-exec) | WP3 | P012-OFFLINE | BLOCKED | release-evidence.json |
+| Explorer "Export proof" | spec P0.12 UX | WP5 explorer | internal/serve | none | not in this package | WP5 | none | NOT STARTED | none |
+
 ## Reconciliation notes
 
 ### Issue #79: agent directories moved by an environment variable

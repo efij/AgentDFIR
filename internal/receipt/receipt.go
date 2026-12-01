@@ -264,5 +264,10 @@ func (r Receipt) signatureValid() bool {
 	return err == nil && seal.VerifyDigest(pub, msg, sig)
 }
 
+// SignedPayload is the canonical action-record bytes the signature covers
+// (sha256 of them is what was signed), for verifiers that cannot rebuild
+// Go's canonical form.
+func (r Receipt) SignedPayload() ([]byte, error) { return canonical(r.env.ActionRecord) }
+
 // SignerKey is the hex public key the receipt names.
 func (r Receipt) SignerKey() string { return r.env.SignerKey }
