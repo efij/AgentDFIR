@@ -24,6 +24,14 @@ who collected it, when, and on whose authority.
 A single changed byte anywhere in the sealed zone breaks `verify` and
 `sha256sum -c`.
 
+Integrity is not truth. From 5.45 each finding can carry a `proof_grade`
+that keeps the two apart: `verified` and `corroborated` require the cited
+records to be sealed in the case, and a conclusion drawn from absence is
+`unverified_negative` unless the telemetry's completeness, including its
+filter configuration, is established. A sealed package proves the bytes are
+the ones collected; the grade says what those bytes establish. See
+[action-proof.md](action-proof.md#proof-grades).
+
 ## US context — FRE 902(13) and 902(14)
 
 US Federal Rules of Evidence **902(13)** and **902(14)** (both effective
