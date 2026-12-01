@@ -227,7 +227,9 @@ func Load(path string, f Format) (*LoadResult, error) {
 		var ok bool
 		if res, ok, err = loadTelemetry(path, f); !ok {
 			if res, ok, err = loadMacOS(path, f); !ok {
-				return nil, fmt.Errorf("unknown endpoint format %q", f)
+				if res, ok, err = loadExternal(path, f); !ok {
+					return nil, fmt.Errorf("unknown endpoint format %q", f)
+				}
 			}
 		}
 	}
@@ -259,6 +261,9 @@ func Sniff(path string) (Format, error) {
 		return FormatEVTX, nil
 	}
 	head = bytes.TrimLeft(head[:n], "\xef\xbb\xbf \t\r\n")
+	if xf := sniffExternal(head); xf != "" {
+		return xf, nil
+	}
 	if tf := sniffTelemetry(head); tf != "" {
 		return tf, nil
 	}
@@ -279,10 +284,13 @@ func Sniff(path string) (Format, error) {
 	if i := bytes.IndexByte(head, '\n'); i >= 0 {
 		first = head[:i]
 	}
+	if sniffYARAText(head) {
+		return FormatYARA, nil
+	}
 	if bytes.Count(first, []byte(",")) >= 2 {
 		return FormatCSV, nil
 	}
-	return "", errors.New("cannot determine endpoint log format; pass --format auditd|sysmon-xml|evtx|jsonl|csv|cloud-audit|" + telemetryFormatList + "|" + macOSFormatList)
+	return "", errors.New("cannot determine endpoint log format; pass --format auditd|sysmon-xml|evtx|jsonl|csv|cloud-audit|" + telemetryFormatList + "|" + macOSFormatList + "|" + externalFormatList)
 }
 
 func min(a, b int) int {

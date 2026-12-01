@@ -1,0 +1,7 @@
+{
+  "version": "1.0.0",
+  "matches": [
+    {"rule": "artex_payload", "file": "/srv/payloads/stage2.bin", "meta": {"author": "ThreatDefence", "score": 80}, "tags": ["agentic"], "strings": [{"identifier": "$mz", "offset": 0, "match": "MZ"}]},
+    {"rule": "", "file": "/srv/empty"}
+  ]
+}

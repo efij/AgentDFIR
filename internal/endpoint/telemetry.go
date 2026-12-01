@@ -139,22 +139,28 @@ func sniffTelemetry(head []byte) Format {
 	case isGitHubCSVHeader(first):
 		return FormatGitAud
 	}
-	dns, squid, auth := 0, 0, 0
+	dns, squid, web, auth := 0, 0, 0, 0
 	for _, l := range lines {
 		switch {
 		case dnsLineKind(l) != "":
 			dns++
 		case squidNativeRe.MatchString(l) || isSquidCommon(l):
 			squid++
+		case webAccessRe.MatchString(l):
+			web++
 		case isAuthLine(l):
 			auth++
 		}
 	}
+	// A web server also logs the odd absolute-URL or CONNECT probe, so a
+	// proxy log needs the majority of the access-log lines.
 	switch {
 	case dns > 0 && dns >= squid:
 		return FormatDNSLog
-	case squid > 0:
+	case squid > 0 && squid >= web:
 		return FormatSquid
+	case web > 0:
+		return FormatWebAccess
 	case auth > 0:
 		return FormatAuthLog
 	}

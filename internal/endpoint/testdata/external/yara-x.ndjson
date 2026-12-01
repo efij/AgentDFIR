@@ -1,0 +1,2 @@
+{"path":"/srv/agents/tools/server.py","rules":[{"identifier":"mcp_tool_poisoning","namespace":"default","tags":["mcp"]}]}
+{"count":3,"path":"/srv/x"}
