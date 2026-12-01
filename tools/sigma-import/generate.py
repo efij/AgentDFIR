@@ -1,0 +1,445 @@
+#!/usr/bin/env python3
+"""Convert a pinned ThreatDefence agentic-attack-detections checkout into
+AgentDFIR content.
+
+    python3 tools/sigma-import/generate.py --upstream <td checkout> [--repo .]
+
+Writes, deterministically (same inputs, same bytes):
+  rules/threatdefence-sigma.json            fields rule pack (Sigma subset)
+  rules/upstream/threatdefence-iocs.json    hunt --iocs incident pack
+  rules/upstream/inventory.json             every upstream file with a disposition
+  rules/upstream/threatdefence.lock.json    commit, blob SHAs, output SHA-256s
+
+Build-time only. It reads upstream files as data and never runs upstream
+code. pySigma (pinned in requirements.lock) parses each rule as a check
+that the YAML is Sigma; the JSON is built from the YAML itself.
+"""
+import argparse
+import csv
+import hashlib
+import io
+import json
+import re
+import subprocess
+import sys
+from importlib import metadata
+from pathlib import Path
+
+import yaml
+from sigma.rule import SigmaRule
+
+GENERATOR_VERSION = "1"
+REPO_URL = "https://github.com/ThreatDefence/agentic-attack-detections"
+PACK = "threatdefence-sigma"
+SUPPORTED_MODS = {"contains", "startswith", "endswith", "all", "re", "windash"}
+# Logsources with an AgentDFIR adapter. Mirrors LogsourceMatches in
+# internal/rulepack/fields.go; TestThreatDefencePackLogsources checks that
+# every emitted rule routes to at least one adapter.
+SUPPORTED_LOGSOURCES = {
+    (None, "process_creation", None), ("windows", "process_creation", None), ("linux", "process_creation", None),
+    ("macos", "process_creation", None), (None, "file_event", None), ("windows", "file_event", None),
+    ("linux", "file_event", None), ("macos", "file_event", None), (None, "dns_query", None),
+    ("windows", "registry_set", None), (None, "webserver", None), (None, "proxy", None),
+    ("aws", None, "cloudtrail"), ("azure", None, "signinlogs"), ("azure", None, "auditlogs"),
+    ("azure", None, "activitylogs"), ("okta", None, "okta"),
+}
+LEVELS = {"informational": "INFO", "low": "LOW", "medium": "MEDIUM", "high": "HIGH", "critical": "CRITICAL"}
+# Sigma status -> rule confidence. Every upstream rule is experimental today.
+CONFIDENCE = {"stable": "high", "test": "medium", "experimental": "low"}
+
+
+def git(td, *args):
+    return subprocess.run(["git", "-C", str(td), *args], check=True, capture_output=True, text=True).stdout.strip()
+
+
+def blob_sha(data):
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def snake(stem):
+    return re.sub(r"[^A-Z0-9]+", "_", stem.upper()).strip("_")
+
+
+def dump(obj):
+    return (json.dumps(obj, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
+
+
+def existing_ids(repo):
+    ids = set()
+    for p in sorted((repo / "rules").glob("*.json")):
+        if p.name == PACK + ".json":
+            continue
+        ids |= {r["id"] for r in json.loads(p.read_text(encoding="utf-8"))["rules"]}
+    ids |= set(re.findall(r'\bID:\s*"([A-Z0-9_]+)"', (repo / "internal/catalog/catalog.go").read_text(encoding="utf-8")))
+    return ids
+
+
+def attack_ids(repo):
+    d = json.loads((repo / "internal/mitre/data/attack-enterprise.json").read_text(encoding="utf-8"))
+    return {t["id"] for t in d["techniques"]}
+
+
+class Unsupported(Exception):
+    pass
+
+
+def convert_detection(det):
+    """Sigma detection -> (selections, condition). Raises Unsupported."""
+    if "timeframe" in det:
+        raise Unsupported("detection timeframe (legacy aggregation)")
+    cond = det.get("condition")
+    if not isinstance(cond, str):
+        raise Unsupported("condition is not a single expression")
+    if "|" in cond:
+        raise Unsupported("aggregation in condition")
+    sels = {}
+    for name, body in det.items():
+        if name == "condition":
+            continue
+        maps = body if isinstance(body, list) else [body]
+        out = []
+        for m in maps:
+            if not isinstance(m, dict):
+                raise Unsupported(f"keyword search in selection {name}")
+            conds = []
+            for key, val in m.items():
+                field, *mods = key.split("|")
+                bad = [x for x in mods if x not in SUPPORTED_MODS]
+                if bad:
+                    raise Unsupported(f"modifier {'|'.join(bad)}")
+                if not field:
+                    raise Unsupported("field-less value")
+                vals = val if isinstance(val, list) else [val]
+                if vals == [None]:
+                    if mods:
+                        raise Unsupported("null with modifiers")
+                    conds.append({"field": field, "null": True})
+                    continue
+                kinds = {type(v) for v in vals}
+                if kinds == {str}:
+                    conds.append({"field": field, "mods": mods, "values": vals})
+                elif kinds <= {int, float} and not mods:
+                    conds.append({"field": field, "mods": ["num"], "values": [str(v) for v in vals]})
+                else:
+                    raise Unsupported(f"value types {sorted(k.__name__ for k in kinds)} with modifiers {mods}")
+            for c in conds:
+                if not c.get("mods"):
+                    c.pop("mods", None)
+            out.append(conds)
+        sels[name] = out
+    return sels, cond
+
+
+def sigma_files(td):
+    folders = list(td.glob("frameworks/*/sigma")) + list(td.glob("retired/*/sigma")) + [td / "behaviors/sigma", td / "general/sigma"]
+    return sorted(p for d in folders for p in d.rglob("*.yml"))
+
+
+def first_attack(tags, valid):
+    for t in tags or []:
+        m = re.fullmatch(r"attack\.(t\d{4}(?:\.\d{3})?)", t)
+        if m and m.group(1).upper() in valid:
+            return m.group(1).upper()
+    return ""
+
+
+def rule_json(doc, rid, relpaths, td_commit, blobs, valid_attack):
+    refs = []
+    for rp in relpaths:
+        refs += [f"{REPO_URL}/blob/{td_commit}/{rp}", f"git-blob:{blobs[rp]}"]
+    refs.append(f"sigma-id:{doc['id']}")
+    refs += [r for r in doc.get("references") or [] if isinstance(r, str)]
+    fps = [str(x) for x in doc.get("falsepositives") or []]
+    return {
+        "id": rid,
+        "title": doc["title"].strip(),
+        "description": " ".join(str(doc.get("description", "")).split()),
+        "severity": LEVELS[doc["level"]],
+        "confidence": CONFIDENCE.get(doc.get("status"), "low"),
+        "false_positive_notes": "; ".join(fps) or "Upstream lists no false positives; treat as unreviewed.",
+        "references": refs,
+        "mitre_attack": first_attack(doc.get("tags"), valid_attack),
+    }
+
+
+def classify(path):
+    """(class, kind, disposition, reason) for a non-Sigma upstream file."""
+    top = path.split("/")[0]
+    cls = {"frameworks": "framework", "retired": "framework", "behaviors": "behavior"}.get(top, "general")
+    ext = path.rsplit(".", 1)[-1] if "." in path.split("/")[-1] else ""
+    seg = path.split("/")
+    if top == "retired":
+        return cls, "retired", "excluded", "retired upstream"
+    if path == "iocs/indicators.csv":
+        return cls, "ioc", "supported", "converted to rules/upstream/threatdefence-iocs.json"
+    if top == "exposure":
+        return cls, "exposure", "excluded", "exposed-console inventory; never imported as indicators"
+    if top == "feeds":
+        return cls, "ioc-feed", "excluded", "list derived from iocs/indicators.csv, which is imported instead"
+    if path.startswith("tests/sigma/fixtures/"):
+        return cls, "sigma-fixture", "supported", "vendored to testdata/upstream/threatdefence for the differential test"
+    if path == "tests/sigma/run_tests.py":
+        return cls, "test-runner", "excluded", "reference runner; run only as the differential oracle in a scratch venv, not vendored"
+    if ext == "yar":
+        return cls, "yara", "unsupported", "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+    if ext == "rules" and "suricata" in seg:
+        return cls, "suricata", "unsupported", "Suricata signature needs Suricata; EVE alerts load through the suricata-eve adapter"
+    if ext == "zeek":
+        return cls, "zeek", "unsupported", "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+    if ext in ("intel", "sig"):
+        return cls, "zeek-intel", "excluded", "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+    if "sentinel" in seg or ext == "kql":
+        return cls, "sentinel", "excluded", "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+    if "elastic" in seg:
+        return cls, "elastic", "excluded", "Elastic query for another engine; not evaluated by AgentDFIR"
+    if "splunk" in seg:
+        return cls, "splunk", "excluded", "Splunk content for another engine; not evaluated by AgentDFIR"
+    if "osquery" in seg:
+        return cls, "osquery", "excluded", "osquery pack for another engine; not evaluated by AgentDFIR"
+    if top == "generated":
+        return cls, "generated-query", "excluded", "generated query for another engine; the Sigma source is imported instead"
+    if top == "waf":
+        return cls, "waf", "excluded", "WAF policy for another product"
+    if top == "deploy":
+        return cls, "deployment", "excluded", "deployment asset for another product"
+    if top == "tests":
+        return cls, "test", "excluded", "test for another engine"
+    if ext == "pcap":
+        return cls, "pcap", "excluded", "packet capture; not redistributed"
+    if ext in ("py", "sh", "cs"):
+        return cls, "script", "excluded", "upstream script; never executed"
+    if ext == "md" or top in ("docs", "LICENSE") or path in ("LICENSE",):
+        return cls, "documentation", "excluded", "documentation"
+    return cls, "metadata", "excluded", "repository or tooling metadata"
+
+
+IOC_KINDS = {
+    "string": "string", "user_agent": "string", "http_header": "string", "uri_string": "string",
+    "docker_image": "string", "account_name": "string", "file_path": "path", "file_name": "path",
+    "ipv4": "domain", "ipv6": "domain", "domain": "domain", "url": "url", "sha256": "sha256",
+}
+
+
+def ioc_usable(kind, value):
+    """Mirror of ioc.Indicator.validate's length rules, so counts are honest."""
+    v = value.strip()
+    if kind == "string":
+        return len(v) >= 8
+    if kind == "path":
+        return len(v) >= 6
+    if kind == "url":
+        return len(re.sub(r"^https?://", "", v.lower())) >= 8
+    if kind == "domain":
+        return "." in v or ":" in v
+    if kind == "sha256":
+        return len(v) == 64
+    return False
+
+
+def convert_iocs(td, version, today):
+    rows = list(csv.DictReader(io.StringIO((td / "iocs/indicators.csv").read_text(encoding="utf-8"))))
+    consoles = {r["address"].strip() for r in csv.DictReader(io.StringIO((td / "exposure/consoles.csv").read_text(encoding="utf-8")))}
+    incidents, counts = {}, {"rows": len(rows), "converted": 0, "shared_console_ips": 0, "past_review_by": 0, "not_converted": {}}
+    for r in rows:
+        kind = IOC_KINDS.get(r["type"])
+        if not kind or not ioc_usable(kind, r["value"]):
+            key = r["type"] if not kind else r["type"] + " (too short to match safely)"
+            counts["not_converted"][key] = counts["not_converted"].get(key, 0) + 1
+            continue
+        conf, note = r["confidence"] or "medium", f"[{r['type']}] {r['context']}".strip()
+        if r["type"] in ("ipv4", "ipv6") and r["value"].strip() in consoles:
+            conf, note = "low", "shared/exposed console; context only. " + note
+            counts["shared_console_ips"] += 1
+        if r["review_by"] and r["review_by"] < today:
+            counts["past_review_by"] += 1
+        fw = r["framework"] or "unattributed"
+        inc = incidents.setdefault(fw, {"id": "td-" + fw, "title": f"ThreatDefence indicators: {fw}", "sources": set(), "indicators": []})
+        if r["source_url"]:
+            inc["sources"].add(r["source_url"])
+        ind = {"kind": kind, "value": r["value"].strip(), "confidence": conf, "note": note,
+               "source": f"ThreatDefence ({r['source']})" if r["source"] else "ThreatDefence"}
+        if r["review_by"]:
+            ind["review_by"] = r["review_by"]
+        inc["indicators"].append(ind)
+        counts["converted"] += 1
+    incs = []
+    for fw in sorted(incidents):
+        inc = incidents[fw]
+        inc["sources"] = sorted(inc["sources"])
+        inc["indicators"].sort(key=lambda i: (i["kind"], i["value"], i["note"]))
+        incs.append(inc)
+    feed = {l.strip() for l in (td / "feeds/ipv4.txt").read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")}
+    counts["shared_console_ips_in_feeds_ipv4"] = len(feed & consoles)
+    pack = {"pack": "threatdefence-iocs", "version": version,
+            "note": "ThreatDefence indicators (MIT), converted by tools/sigma-import. An indicator hit is context, not proof of compromise.",
+            "incidents": incs}
+    return pack, counts
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--upstream", required=True, type=Path, help="pinned ThreatDefence checkout")
+    ap.add_argument("--repo", default=Path("."), type=Path, help="AgentDFIR checkout (output root)")
+    ap.add_argument("--today", default=None, help="YYYY-MM-DD used only to count IOCs already past review_by")
+    a = ap.parse_args()
+    td, repo = a.upstream.resolve(), a.repo.resolve()
+    commit = git(td, "rev-parse", "HEAD")
+    commit_date = git(td, "log", "-1", "--format=%cs", "HEAD")
+    if git(td, "status", "--porcelain"):
+        sys.exit("upstream checkout has local changes; pin a clean commit")
+    today = a.today or commit_date
+    tracked = git(td, "ls-files").splitlines()
+    blobs = {p: blob_sha((td / p).read_bytes()) for p in tracked}
+    version = f"{commit_date}-{commit[:7]}"
+    valid_attack, taken = attack_ids(repo), existing_ids(repo)
+    fixtures = {}
+    for p in sorted((td / "tests/sigma/fixtures").glob("*.jsonl")):
+        fixtures[p.stem] = sum(1 for line in p.read_text(encoding="utf-8").splitlines() if line.strip())
+
+    items, rules, by_sigma_id, corr_docs = {}, [], {}, []
+    for p in sigma_files(td):
+        rel = p.relative_to(td).as_posix()
+        docs = [d for d in yaml.safe_load_all(p.read_text(encoding="utf-8")) if d]
+        cls = classify(rel)[0]
+        item = {"path": rel, "blob": blobs[rel], "class": cls, "kind": "sigma"}
+        items[rel] = item
+        if any("correlation" in d for d in docs):
+            item["kind"] = "sigma-correlation"
+            corr_docs.append((rel, p.stem, docs))
+            continue
+        doc = docs[0]
+        item["sigma_id"] = str(doc.get("id", ""))
+        if rel.startswith("retired/"):
+            item.update(disposition="excluded", reason="retired upstream")
+            continue
+        try:
+            SigmaRule.from_dict(doc)
+            ls = doc.get("logsource") or {}
+            key = (ls.get("product"), ls.get("category"), ls.get("service"))
+            if key not in SUPPORTED_LOGSOURCES:
+                raise Unsupported(f"no AgentDFIR adapter carries logsource {key}")
+            sels, cond = convert_detection(doc["detection"])
+        except Unsupported as e:
+            item.update(disposition="unsupported", reason=str(e))
+            continue
+        except Exception as e:  # pySigma rejected it
+            item.update(disposition="unsupported", reason=f"pySigma: {type(e).__name__}: {e}")
+            continue
+        rid = "TD_" + snake(p.stem)
+        r = rule_json(doc, rid, [rel], commit, blobs, valid_attack)
+        r["match"] = {"type": "fields", "logsource": {k: v for k, v in zip(("product", "category", "service"), key) if v},
+                      "selections": sels, "condition": cond}
+        rules.append(r)
+        by_sigma_id[str(doc["id"])] = (rel, doc, r)
+        item["rule_id"] = rid
+        n = fixtures.get(p.stem, 0)
+        item["fixture_events"] = n
+        headers = key[1] == "webserver" and any(c["field"] == "cs-headers" for m in sels.values() for cs in m for c in cs)
+        if headers:
+            item.update(disposition="partial", reason="uses cs-headers, which combined access logs do not record; matches only on sources that log request headers")
+        elif n:
+            item.update(disposition="supported", reason=f"Sigma subset; {n} upstream fixture events checked against the pySigma oracle")
+        else:
+            item.update(disposition="partial:untested", reason="Sigma subset; no upstream fixture")
+
+    for rel, stem, docs in corr_docs:
+        item = items[rel]
+        doc = docs[0]
+        item["sigma_id"] = str(doc.get("id", ""))
+        c = doc["correlation"]
+        base = [by_sigma_id.get(str(x)) for x in c.get("rules", [])]
+        if rel.startswith("retired/"):
+            item.update(disposition="excluded", reason="retired upstream")
+            continue
+        if len(base) != 1 or base[0] is None or c.get("type") not in ("event_count", "value_count") or set(c["condition"]) - {"gte", "field"}:
+            item.update(disposition="unsupported", reason="correlation shape outside event_count/value_count over one converted rule with gte")
+            continue
+        brel, _, bjson = base[0]
+        rid = "TD_" + snake(stem)
+        r = rule_json(doc, rid, [rel, brel], commit, blobs, valid_attack)
+        m = dict(bjson["match"])
+        m["correlation"] = {"type": c["type"], "group_by": c["group-by"], "timespan": c["timespan"], "gte": c["condition"]["gte"]}
+        if "field" in c["condition"]:
+            m["correlation"]["field"] = c["condition"]["field"]
+        r["match"] = m
+        if not r["mitre_attack"]:
+            r["mitre_attack"] = bjson["mitre_attack"]
+        rules.append(r)
+        item.update(rule_id=rid, fixture_events=0, disposition="partial",
+                    reason="per-key sliding window in rulepack.Correlator (P0.7 stateful windows); the upstream runner does not evaluate correlations, so it is tested by AgentDFIR unit tests only")
+
+    ids = [r["id"] for r in rules]
+    dup = sorted({i for i in ids if ids.count(i) > 1} | (set(ids) & taken))
+    if dup:
+        sys.exit(f"rule ID collision: {dup}")
+    rules.sort(key=lambda r: r["id"])
+    lic = (td / "LICENSE").read_text(encoding="utf-8").splitlines()
+    copyright_line = next((l for l in lic if l.startswith("Copyright")), "")
+    pack = {
+        "pack": PACK, "version": version,
+        "attribution": {"name": "ThreatDefence agentic-attack-detections", "repository": REPO_URL, "commit": commit,
+                        "snapshot_date": commit_date, "license": "MIT", "copyright": copyright_line,
+                        "notice": "Rules converted from ThreatDefence Sigma content under the MIT License. See THIRD_PARTY_NOTICES."},
+        "rules": rules,
+    }
+    ioc_pack, ioc_counts = convert_iocs(td, version, today)
+
+    for rel in tracked:
+        if rel in items:
+            continue
+        cls, kind, disp, reason = classify(rel)
+        items[rel] = {"path": rel, "blob": blobs[rel], "class": cls, "kind": kind, "disposition": disp, "reason": reason}
+    inv_items = [items[k] for k in sorted(items)]
+
+    def tally(key, sub=None):
+        out = {}
+        for it in inv_items:
+            if sub and not it["kind"].startswith(sub):
+                continue
+            out[it[key]] = out.get(it[key], 0) + 1
+        return dict(sorted(out.items()))
+
+    sig = [it for it in inv_items if it["kind"].startswith("sigma") and it["kind"] != "sigma-fixture"]
+    counts = {
+        "upstream_files": len(inv_items),
+        "by_disposition": tally("disposition"),
+        "by_kind": tally("kind"),
+        "by_class": tally("class"),
+        "sigma": {
+            "files": len(sig),
+            "correlations": sum(1 for it in sig if it["kind"] == "sigma-correlation"),
+            "retired": sum(1 for it in sig if it["path"].startswith("retired/")),
+            "by_disposition": dict(sorted({d: sum(1 for it in sig if it["disposition"] == d) for d in {it["disposition"] for it in sig}}.items())),
+            "proxy_active": sum(1 for r in rules if r["match"]["logsource"].get("category") == "proxy"),
+            "pack_rules": len(rules),
+        },
+        "iocs": ioc_counts,
+    }
+    inventory = {"upstream": {"repository": REPO_URL, "commit": commit, "commit_date": commit_date},
+                 "dispositions": "supported | partial | partial:untested | unsupported | excluded",
+                 "counts": counts, "items": inv_items}
+
+    outputs = {
+        "rules/threatdefence-sigma.json": dump(pack),
+        "rules/upstream/threatdefence-iocs.json": dump(ioc_pack),
+        "rules/upstream/inventory.json": dump(inventory),
+    }
+    consumed = sorted({it["path"] for it in sig} | {"LICENSE", "iocs/indicators.csv", "exposure/consoles.csv"}
+                      | {f"tests/sigma/fixtures/{s}.jsonl" for s in fixtures})
+    lock = {
+        "repository": REPO_URL, "commit": commit, "commit_date": commit_date, "license": "MIT",
+        "generator": "tools/sigma-import/generate.py", "generator_version": GENERATOR_VERSION,
+        "pysigma_version": metadata.version("pysigma"), "pyyaml_version": metadata.version("pyyaml"),
+        "files": [{"path": p, "blob": blobs[p]} for p in consumed],
+        "outputs": {k: hashlib.sha256(v).hexdigest() for k, v in sorted(outputs.items())},
+    }
+    outputs["rules/upstream/threatdefence.lock.json"] = dump(lock)
+    for rel, data in outputs.items():
+        out = repo / rel
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(data)
+    print(f"{len(rules)} rules, {ioc_counts['converted']} indicators, {len(inv_items)} upstream files inventoried")
+
+
+if __name__ == "__main__":
+    main()

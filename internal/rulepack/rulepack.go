@@ -22,6 +22,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/efij/AgentDFIR/v5/internal/artmemo"
 	"github.com/efij/AgentDFIR/v5/internal/casepkg"
@@ -112,9 +113,40 @@ type Correlation struct {
 
 // Pack is a versioned collection of rules.
 type Pack struct {
-	Pack    string `json:"pack"`
-	Version string `json:"version"`
-	Rules   []Rule `json:"rules"`
+	Pack        string       `json:"pack"`
+	Version     string       `json:"version"`
+	Attribution *Attribution `json:"attribution,omitempty"`
+	Rules       []Rule       `json:"rules"`
+}
+
+// Attribution names the upstream a generated pack was converted from. It
+// travels inside the pack so the notice follows the JSON wherever it is
+// mirrored.
+type Attribution struct {
+	Name         string `json:"name"`
+	Repository   string `json:"repository"`
+	Commit       string `json:"commit"`
+	SnapshotDate string `json:"snapshot_date"` // upstream commit date, YYYY-MM-DD
+	License      string `json:"license"`
+	Copyright    string `json:"copyright,omitempty"`
+	Notice       string `json:"notice,omitempty"`
+}
+
+// StaleAfterDays is how old an upstream snapshot may get before `rules
+// list` marks its pack stale.
+const StaleAfterDays = 30
+
+// SnapshotAge reports the age in whole days of the upstream snapshot a
+// pack was generated from; ok is false for hand-written packs.
+func (p Pack) SnapshotAge(now time.Time) (days int, ok bool) {
+	if p.Attribution == nil {
+		return 0, false
+	}
+	t, err := time.Parse("2006-01-02", p.Attribution.SnapshotDate)
+	if err != nil {
+		return 0, false
+	}
+	return int(now.Sub(t).Hours() / 24), true
 }
 
 const maxRegexLen = 2048 // hostile-pack guard
