@@ -74,6 +74,7 @@ Packs live in `~/.agentdfir/packs/products/` (or `$AGENTDFIR_PACKS_DIR/products/
 
 ### `product`
 Detection only. Paths are relative to the user profile; `detect` never executes a discovered binary (it records path + SHA-256).
+`config_env` names the variable that replaces the config directory, or a list of them in precedence order (`["FOO_HOME", "FOO_CONFIG_DIR"]`). Collection also searches startup and environment files for these names ([relocated directories](dfir-interop.md#agent-directories-moved-by-an-environment-variable)).
 
 ### `manifest`
 Declarative collector rules. Each path must start with `${PROFILE_ROOT}`, `${CONFIG_ROOT}` or `${SYSTEM_ROOT}`; `..` is refused. `**` collects a tree; `*` globs one level. `platforms` filters by OS. Categories: `agent_session`, `prompt_history`, `agent_definitions`, `agent_instructions`, `product_config`, `managed_config`, `product_state`, `task_state`, `credentials`, `debug_logs`, `file_checkpoints`, `shell_state`. Sensitivity: `low|medium|high|critical`.

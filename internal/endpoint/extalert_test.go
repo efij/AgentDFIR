@@ -27,10 +27,10 @@ func TestExternalAlertV1AndOCSF(t *testing.T) {
 	if v1.Ref != "external-alert-v1.jsonl:1" {
 		v1, ocsf = ocsf, v1 // records come back in time order
 	}
-	if got := AlertMeta(v1); got != (Alert{"example-edr", "2.3.1", "EDR-1001", "Agent CLI spawned curl to raw IP", "high"}) {
+	if got := AlertMeta(v1); got != (Alert{"example-edr", "2.3.1", "EDR-1001", "Agent CLI spawned curl to raw IP", "", "high"}) {
 		t.Errorf("v1 meta %+v", got)
 	}
-	if got := AlertMeta(ocsf); got != (Alert{"example-xdr", "9.1", "AN-9", "Download then execute", "medium"}) {
+	if got := AlertMeta(ocsf); got != (Alert{"example-xdr", "9.1", "AN-9", "Download then execute", "", "medium"}) {
 		t.Errorf("ocsf meta %+v", got)
 	}
 	sum := sha256.Sum256([]byte(lines[0]))

@@ -65,12 +65,12 @@ func epochMillis(s string) (time.Time, bool) {
 
 // Alert is what an external alert record says about itself.
 type Alert struct {
-	Engine, EngineVersion, RuleID, RuleName, Severity string
+	Engine, EngineVersion, RuleID, RuleName, RuleRev, Severity string
 }
 
 // AlertMeta reads an external alert record's engine, version, rule and
-// severity from its Raw fields: Wazuh alerts.json, external-alert-v1 or
-// OCSF Detection Finding. Fields the alert does not carry stay empty.
+// severity from its Raw fields: Wazuh alerts.json, Suricata EVE alert,
+// external-alert-v1 or OCSF Detection Finding. Fields the alert does not carry stay empty.
 func AlertMeta(r Record) Alert {
 	get := func(k string) string {
 		if v := r.Raw[k]; len(v) > 0 {
@@ -82,6 +82,9 @@ func AlertMeta(r Record) Alert {
 	case r.Source == "wazuh-alert":
 		// Stock 4.x alerts carry no version; manager.version is read when present.
 		return Alert{Engine: "wazuh", EngineVersion: get("manager.version"), RuleID: get("rule.id"), RuleName: get("rule.description"), Severity: get("rule.level")}
+	case r.Source == "suricata":
+		// alert.severity is the signature priority, 1 the highest.
+		return Alert{Engine: "suricata", RuleID: get("alert.signature_id"), RuleName: get("alert.signature"), RuleRev: get("alert.rev"), Severity: get("alert.severity")}
 	case get("class_uid") != "":
 		return Alert{Engine: get("metadata.product.name"), EngineVersion: get("metadata.product.version"),
 			RuleID:   firstNonEmpty(get("finding_info.analytic.uid"), get("finding_info.uid")),

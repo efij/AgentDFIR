@@ -338,6 +338,24 @@ func cmdRun(args []string) int {
 			fmt.Fprintf(w, "  %-16s %d artifacts · %s\n", pid, st.Acquired, humanBytes(st.TotalBytes))
 		}
 	}
+	// Issue #79: relocation hints for this home and the system files; a
+	// plain /etc/environment path of a collected product is collected too.
+	plans := map[string]*products.CollectorManifest{}
+	done := map[string]bool{}
+	for _, pid := range targets {
+		if man, opts, err := collectPlan(pid, home, host, osUser, tune); err == nil {
+			plans[pid] = man
+			done[opts.ConfigRoot] = true
+		}
+	}
+	rst, relocLines, rErr := findRelocations("/", []string{home}).collect(b, collector.Options{Host: host, MaxFileBytes: tune.MaxFileMB << 20, Jobs: tune.Jobs, Recollect: tune.Recollect, FullContent: tune.FullContent, Pace: tune.Pace}, func(pid string) *products.CollectorManifest { return plans[pid] }, done)
+	addStats(&total, rst)
+	if rErr != nil && collectErr == nil {
+		collectErr = rErr
+	}
+	for _, l := range relocLines {
+		fmt.Fprintf(w, "  %s\n", l)
+	}
 	if hostpersist.Applies("/") {
 		// Linux persistence state, read-only (see internal/hostpersist).
 		if pst, pErr := hostpersist.Collect(b, collector.Options{ProfileRoot: home, SystemRoot: "/", Host: host, User: osUser, Pace: tune.Pace}); pErr != nil {
@@ -511,10 +529,8 @@ func collectPlan(productID, home, host, osUser string, tune collectTuning) (*pro
 		return nil, collector.Options{}, err
 	}
 	configRoot := filepath.Join(home, prodDef.ConfigDirs[0])
-	if prodDef.ConfigEnv != "" {
-		if v := os.Getenv(prodDef.ConfigEnv); v != "" {
-			configRoot = v
-		}
+	if v := prodDef.ConfigEnv.Lookup(); v != "" {
+		configRoot = v
 	}
 	opts := collector.Options{
 		ProfileRoot: home, ConfigRoot: configRoot, SystemRoot: "/", Host: host, User: osUser,

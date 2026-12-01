@@ -13,6 +13,16 @@ import (
 // alertSeverity maps the other engine's severity onto ours, capped at
 // HIGH: an unverified claim never becomes CRITICAL here.
 func alertSeverity(source, s string) string {
+	if source == "suricata" {
+		// EVE alert.severity is the rule priority, 1 (highest) to 255.
+		switch s {
+		case "1":
+			return "HIGH"
+		case "2":
+			return "MEDIUM"
+		}
+		return "LOW"
+	}
 	if source == "wazuh-alert" {
 		lvl, err := strconv.Atoi(s)
 		switch {
