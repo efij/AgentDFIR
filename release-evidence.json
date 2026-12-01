@@ -531,5 +531,44 @@
     "sha256": "",
     "reviewer": "",
     "timestamp": "2026-12-01T22:44:30Z"
+  },
+  {
+    "gate": "P0.8-receipt-repin",
+    "test_id": "PIPELOCK-REPIN-170610F",
+    "status": "PASS",
+    "rationale": "Pipelock remote HEAD 170610f6 (newer than 6cad8771). git diff d14af975..170610f6 changes no file under internal/receipt, sdk/conformance, sdk/verifiers, docs/specs, LICENSE or NOTICE (git diff --quiet exit 0). Frozen v1 vectors extracted with git show at 6cad8771 and 170610f6 are byte-identical to the vendored copies (cmp). Receipt v3 DSSE is still under [Unreleased] in CHANGELOG.md at 170610f6; latest release tag v3.8.0 (2026-11-09). v3 stays unsupported.",
+    "commit": "762d1b8",
+    "command": "git diff --quiet d14af975 170610f6 -- internal/receipt sdk/conformance sdk/verifiers docs/specs LICENSE NOTICE; git show <sha>:sdk/conformance/testdata/frozen/v1/<file> | shasum -a 256",
+    "environment": "darwin/amd64, go1.27.4",
+    "artifact": "internal/receipt/testdata/pipelock-v1/action-receipt-v1-single.json; action-receipt-v1-chain.jsonl",
+    "sha256": "c7475b5cca93c10dc97892335034e8f9a2cb935e473c9c1c84d803b7d8ff5b75; f17357e9e3ed6ce7926ae4579c184404bbe7f92444e89465c1af323730d4b8e2",
+    "reviewer": "",
+    "timestamp": "2026-12-01T22:42:30Z"
+  },
+  {
+    "gate": "P0.8-receipt-repin",
+    "test_id": "RECEIPT-GO-TEST-AT-REPIN",
+    "status": "PASS",
+    "rationale": "go test -count=1 ./internal/receipt/... ok (26.785s) with the vendored vectors, which are byte-identical to Pipelock 170610f6.",
+    "commit": "762d1b8",
+    "command": "go test -count=1 ./internal/receipt/...",
+    "environment": "darwin/amd64, go1.27.4",
+    "artifact": "",
+    "sha256": "",
+    "reviewer": "",
+    "timestamp": "2026-12-01T22:42:30Z"
+  },
+  {
+    "gate": "P0.8-adrian-recheck",
+    "test_id": "ADRIAN-OSS-HEAD-C2037AA",
+    "status": "NOT_APPLICABLE",
+    "rationale": "git fetch: Adrian-OSS remote HEAD still c2037aa1617796d47160f54f12532aa96d5c4827, README blob 8f98dad5 unchanged. git grep -i export over *.md finds no decision or trace export format (only integrations/claude-code/README.md:133 env vars and sdk/typescript/README.md:80 subpath export). Verdicts stay in SQLite behind the dashboard REST API (docs/ARCHITECTURE.md). No adapter built.",
+    "commit": "762d1b8",
+    "command": "git fetch origin; git ls-remote origin HEAD; git grep -n -i export -- '*.md'",
+    "environment": "darwin/amd64, go1.27.4",
+    "artifact": "",
+    "sha256": "",
+    "reviewer": "",
+    "timestamp": "2026-12-01T22:42:30Z"
   }
 ]
