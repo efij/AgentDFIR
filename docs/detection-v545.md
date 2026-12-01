@@ -188,6 +188,13 @@ Per-source capability matrix:
 
 | Gap | Upstream | Prerequisites | Existing path | Class | Semantic difference | Owner | Tests | Status | Docs |
 |---|---|---|---|---|---|---|---|---|---|
+| ActionReceipt v1 verify (single, JSONL, recorder lines) | Pipelock d14af97 internal/receipt/receipt.go:29, action.go:117, chain.go:43 | none | none: internal/seal signs files only (seal.go:194,272) | direct | same canonical bytes and strict parse; rotation endorsements, outer recorder chain, legacy detected_patterns not checked | receipt task | internal/receipt TestFrozenSingle, TestFrozenChain | DONE | docs/receipts.md |
+| Trust policy (pinned keys, issuer, validity, revoked) | none upstream (Pipelock pins keys by flag) | none | none | complementary | statuses trusted, valid_unknown_issuer, key_revoked, key_expired; window checked against the signer-asserted timestamp | receipt task | TestRevokedAndExpired, TestWrongKeyAndTamper, TestTrustFileValidation | DONE | docs/receipts.md |
+| Chain defects and conflicts | Pipelock chain.go verifyChainTrusted | none | none | direct | reports every defect (gap, reorder, duplicate, prev_hash_mismatch, missing_genesis, run_nonce_change, key_change_unmarked) instead of stopping at the first | receipt task | TestChainDefects, TestKeyRotationTwoKeys, TestConflict | DONE | docs/receipts.md |
+| Decision is not outcome | spec P0.8 | none | none | direct | no executed/not-executed field; fixed `proves` string on every result | receipt task | TestBlockedAndPermittedAreDecisionsOnly | DONE | docs/receipts.md |
+| Malformed and oversized input | Pipelock receipt.go Unmarshal (duplicate keys, aliases, unknown fields) | none | none | direct | caps: 64 MiB input, 1 MiB line, depth 64 | receipt task | TestMalformed, TestHugeInput | DONE | docs/receipts.md |
+| Pipelock receipt v3 (DSSE) | Pipelock CHANGELOG [Unreleased], internal/receipt/v3 | upstream release | none | direct | unreleased upstream format | none | none | UNSUPPORTED | docs/receipts.md |
+| CLI `--trust-keys`, sealing raw receipts, repro.Manifest fields, evidence lineage | plan C4, C9 | this package | collect/IngestFile, repro.Manifest | direct | ParserVersion, Algorithm, Trust.SHA256 exported for it | integration task | none yet | NOT_STARTED in this branch | none |
 
 ### P0.9 Freshness and operational adoption
 
