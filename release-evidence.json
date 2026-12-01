@@ -427,5 +427,18 @@
     "sha256": "",
     "reviewer": "efij (self-run by implementer; not an independent review)",
     "timestamp": "2026-12-01T20:33:00Z"
+  },
+  {
+    "gate": "V3-stream-latency",
+    "test_id": "V3-PERFSTREAM-100EPS-15M",
+    "status": "PASS",
+    "rationale": "monitor --record --tail <jsonl> --detect --alert <file>, default 2 s poll, 100 events/s for 15 min (90,000 events; per 100: 1 marker matched by TD_PROC_CREATION_HACKINGBUDDYGPT_TMUX_SHELL_MARKERS, 19 network, 80 benign process records). 900/900 marker alerts, 0 duplicates, 0 missing; monitor status: 90,000 records evaluated, parse_skipped 0, overlong 0, not_evaluated 0, drops 0, loss 'none known'. Alert latency (alert envelope time minus event time) p50 1849 ms, p95 2031 ms, p99 2294 ms, max 2788 ms; latency is dominated by the 2 s poll interval. Monitor CPU 98.03 s over the run (ps cumulative), 8.1% of one core averaged over 181 ps samples; RSS max 58,060 KiB, last 19,712 KiB. Writer max lag 582 ms. Caveat: a few short unit-test runs (under 10 s each) shared the machine during the window. Gate rule: PASS when p95 <= 5 s and no unreported loss.",
+    "commit": "19d65ed",
+    "command": "go build -o adfir-perf ./cmd/agentdfir && go build -tags perf -o perfstream ./scripts/perfstream && TMPDIR=<scratch> ./perfstream -bin adfir-perf -rate 100 -dur 15m -out perf-v3.json",
+    "environment": "MacBookPro16,2, Intel(R) Core(TM) i5-1038NG7 CPU @ 2.00GHz, 8 logical CPUs, 16 GiB (17179869184 bytes), Darwin 25.6.0 amd64, run 2026-12-01T21:26:29Z to 21:42Z",
+    "artifact": "perf-v3.json (session scratchpad, not committed)",
+    "sha256": "ac45b46c0dd24342a92252bbe93863c47f31b7a784aa1fcb430c94c68859b6b6",
+    "reviewer": "efij (self-run by implementer; not an independent review)",
+    "timestamp": "2026-12-01T21:43:00Z"
   }
 ]
