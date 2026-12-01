@@ -3,6 +3,6 @@
 package fingerprint
 
 const (
-	parse    = "725b8695b380e4a8d96812896e2de87ebf98a5e9600177094be4238c109375cc"
-	analysis = "5600f77bb3b66cc12d13941c5d8492b0e933234a3f3b4accc1f83e39ecf61daa"
+	parse    = "09fc2530c4f8ec0600cd826a8824c304676ac32631cdcc5c8baafdeee6b356a0"
+	analysis = "d05895230b7054a250b0d8a33655ee9b9dcfac5f68b1645f9ebfc491e6d81a05"
 )
