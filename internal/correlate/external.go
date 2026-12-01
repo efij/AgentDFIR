@@ -1,0 +1,544 @@
+package correlate
+
+import (
+	"container/list"
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/efij/AgentDFIR/v5/internal/endpoint"
+	"github.com/efij/AgentDFIR/v5/internal/rulepack"
+	"github.com/efij/AgentDFIR/v5/internal/schema"
+)
+
+// Transcript-free evaluation: the "fields" rules of the loaded packs run
+// over endpoint records with no agent transcript involved. The same
+// ExternalEngine serves the offline path (EvaluateExternal: analyze
+// --endpoint, hunt --endpoint) and the live one (monitor --record --tail
+// --detect), so a closed input gives the same findings either way.
+//
+// A record that is another engine's alert (endpoint.IsExternalAlert) is
+// never run through the rules and never counts as a witness: it becomes one
+// EXTERNAL_ALERT finding carrying the engine's claim, linked to a native
+// finding on the same underlying event when there is one.
+
+// ExternalOptions bound the evaluation. Zero values take the defaults.
+type ExternalOptions struct {
+	// DedupWindow: a second match of the same rule on the same event
+	// identity within this much event time is suppressed (default 5m).
+	DedupWindow time.Duration
+	// MaxDedup caps the dedup set (least recently used out, default 100000).
+	MaxDedup int
+	// Reorder is how far behind the newest event time a record may arrive
+	// and still be put back in order for correlation rules (default 1m).
+	Reorder time.Duration
+	// MaxReorder caps the records held for reordering (default 10000).
+	MaxReorder int
+	// MaxCorrelationKeys caps the correlation group keys (default 10000).
+	MaxCorrelationKeys int
+	// MaxSuppressed caps the suppressed matches listed (all are counted).
+	MaxSuppressed int
+	// Sealed reports whether a record reference cites bytes sealed in the
+	// case (<artifact_id>:<line>). Nil means sealing is not known (hunt,
+	// monitor) and alerts carry no sealed/unsealed label.
+	Sealed func(ref string) bool
+	// Sources maps a lineage key (endpoint.LineageOf) to the sealed
+	// reference of the record it is the key of: a log line or a receipt.
+	Sources map[string]string
+}
+
+func (o *ExternalOptions) defaults() {
+	if o.DedupWindow <= 0 {
+		o.DedupWindow = 5 * time.Minute
+	}
+	if o.MaxDedup <= 0 {
+		o.MaxDedup = 100000
+	}
+	if o.Reorder <= 0 {
+		o.Reorder = time.Minute
+	}
+	if o.MaxReorder <= 0 {
+		o.MaxReorder = 10000
+	}
+	if o.MaxCorrelationKeys <= 0 {
+		o.MaxCorrelationKeys = 10000
+	}
+	if o.MaxSuppressed <= 0 {
+		o.MaxSuppressed = 1000
+	}
+}
+
+// SuppressedMatch is a rule match that produced no finding, and why.
+type SuppressedMatch struct {
+	Rule   string `json:"rule"`
+	Ref    string `json:"ref"`
+	Event  string `json:"event"` // event identity
+	Reason string `json:"reason"`
+}
+
+// ExternalResult is what an evaluation produced.
+type ExternalResult struct {
+	Findings        []schema.Finding   `json:"findings"`
+	Suppressed      []SuppressedMatch  `json:"suppressed,omitempty"`
+	SuppressedTotal int                `json:"suppressed_total"`
+	Coverage        []HostRuleCoverage `json:"coverage,omitempty"` // fields rules not evaluated
+	Rules           int                `json:"rules"`              // fields rules loaded
+	Records         int                `json:"records"`
+	ExternalAlerts  int                `json:"external_alerts"`
+	SameEvent       int                `json:"same_event"` // external alerts on an event a native finding already covers
+	NoEventTime     int                `json:"no_event_time"`
+	Late            int                `json:"late"`             // arrived after their reorder window closed
+	ReorderOverflow int                `json:"reorder_overflow"` // released early at MaxReorder
+	CorrelationLate int                `json:"correlation_late"` // older than their group's window
+	CorrelationKeys int                `json:"correlation_evicted"`
+	DedupEvicted    int                `json:"dedup_evicted"`
+}
+
+// ExternalEngine evaluates records one at a time. Not safe for concurrent
+// use; the caller serializes Feed.
+type ExternalEngine struct {
+	opts   ExternalOptions
+	rules  []rulepack.Rule
+	seen   []bool // rule index -> a record carrying its logsource was loaded
+	byCls  map[string][]int
+	corr   *rulepack.Correlator
+	dedup  *lru
+	native map[string]string   // underlying event (or "lin:"+lineage) -> native finding ref
+	leads  map[string][]string // native finding ref -> alerts that are leads for it
+	held   []heldRec
+	mark   time.Time // newest event time released to the correlator
+	maxT   time.Time // newest event time seen
+	res    ExternalResult
+}
+
+type heldRec struct {
+	rec  endpoint.Record
+	recv time.Time
+	cls  []int
+}
+
+const maxClassCache = 1024
+
+// NewExternalEngine prepares the fields rules of packs.
+func NewExternalEngine(packs []rulepack.Pack, opts ExternalOptions) *ExternalEngine {
+	opts.defaults()
+	e := &ExternalEngine{opts: opts, byCls: map[string][]int{}, corr: rulepack.NewCorrelator(opts.MaxCorrelationKeys),
+		dedup: newLRU(opts.MaxDedup), native: map[string]string{}, leads: map[string][]string{}}
+	for _, p := range packs {
+		for _, r := range p.Rules {
+			if r.Match.Type == "fields" {
+				e.rules = append(e.rules, r)
+			}
+		}
+	}
+	e.seen = make([]bool, len(e.rules))
+	e.res.Rules = len(e.rules)
+	return e
+}
+
+// EvaluateExternal runs the fields rules of packs over recs, in event-time
+// order, and returns every finding, the suppressed matches and the rules
+// that could not be evaluated.
+func EvaluateExternal(recs []endpoint.Record, packs []rulepack.Pack, opts ExternalOptions) ExternalResult {
+	sorted := append([]endpoint.Record(nil), recs...)
+	// External alerts go last so each can find the native finding on its
+	// event whichever was logged first; they never feed correlations.
+	sort.SliceStable(sorted, func(i, j int) bool {
+		ai, aj := endpoint.IsExternalAlert(sorted[i]), endpoint.IsExternalAlert(sorted[j])
+		if ai != aj {
+			return aj
+		}
+		return sorted[i].Time.Before(sorted[j].Time)
+	})
+	e := NewExternalEngine(packs, opts)
+	var out []schema.Finding
+	for _, r := range sorted {
+		out = append(out, e.Feed(r, time.Time{})...)
+	}
+	out = append(out, e.Flush()...)
+	// The native finding a sealed alert is a lead for says so: it carries
+	// the proof, the alert adds no second witness.
+	for i := range out {
+		if len(out[i].EvidenceRefs) > 0 && out[i].SourceKind != "external_alert" {
+			for _, l := range e.leads[out[i].RuleID+" "+out[i].EvidenceRefs[0]] {
+				out[i].Related = append(out[i].Related, l)
+			}
+		}
+	}
+	res := e.Result()
+	res.Findings = out
+	return res
+}
+
+// Feed evaluates one record. recv is when it was received (zero offline).
+// Single-event rules answer at once; correlation rules see the record once
+// its reorder window has passed (Tick, Flush, or a newer record).
+func (e *ExternalEngine) Feed(rec endpoint.Record, recv time.Time) []schema.Finding {
+	e.res.Records++
+	if endpoint.IsExternalAlert(rec) {
+		return e.externalAlert(rec)
+	}
+	if rec.Time.IsZero() {
+		e.res.NoEventTime++
+	}
+	cls := e.classRules(rec)
+	var out []schema.Finding
+	id := eventIdentity(rec)
+	hasCorr := false
+	for _, i := range cls {
+		r := e.rules[i]
+		if r.Match.Correlation != nil {
+			hasCorr = true
+			continue
+		}
+		ok, sels := r.MatchRecord(rec)
+		if !ok {
+			continue
+		}
+		f := e.native1(r, rec, recv, "Matched selection(s): "+strings.Join(sels, ", ")+".")
+		if e.keep(r.ID, id, rec) {
+			out = append(out, f)
+		}
+	}
+	if hasCorr && !rec.Time.IsZero() {
+		if !e.mark.IsZero() && rec.Time.Before(e.mark) {
+			e.res.Late++
+		}
+		// Kept sorted by event time: insert after every record not newer.
+		at := sort.Search(len(e.held), func(i int) bool { return e.held[i].rec.Time.After(rec.Time) })
+		e.held = append(e.held, heldRec{})
+		copy(e.held[at+1:], e.held[at:])
+		e.held[at] = heldRec{rec: rec, recv: recv, cls: cls}
+		if rec.Time.After(e.maxT) {
+			e.maxT = rec.Time
+		}
+		out = append(out, e.release(e.maxT.Add(-e.opts.Reorder))...)
+		for len(e.held) > e.opts.MaxReorder {
+			e.res.ReorderOverflow++
+			out = append(out, e.releaseFirst()...)
+		}
+	}
+	return out
+}
+
+// Tick releases held records received more than the reorder window before
+// now (and every record older than them), so a quiet source still gets
+// its correlations evaluated.
+func (e *ExternalEngine) Tick(now time.Time) []schema.Finding {
+	cut := now.Add(-e.opts.Reorder)
+	var wm time.Time
+	for _, h := range e.held {
+		if !h.recv.IsZero() && h.recv.Before(cut) && h.rec.Time.After(wm) {
+			wm = h.rec.Time
+		}
+	}
+	if wm.IsZero() {
+		return nil
+	}
+	return e.release(wm)
+}
+
+// Flush releases every held record (end of input).
+func (e *ExternalEngine) Flush() []schema.Finding {
+	var out []schema.Finding
+	for len(e.held) > 0 {
+		out = append(out, e.releaseFirst()...)
+	}
+	return out
+}
+
+// Result returns the counters and coverage so far (Findings left empty:
+// they were returned by Feed, Tick and Flush).
+func (e *ExternalEngine) Result() ExternalResult {
+	r := e.res
+	r.Suppressed = append([]SuppressedMatch(nil), r.Suppressed...)
+	r.CorrelationLate, r.CorrelationKeys, r.DedupEvicted = e.corr.Late, e.corr.Evicted, e.dedup.evicted
+	for i, rl := range e.rules {
+		if !e.seen[i] {
+			r.Coverage = append(r.Coverage, HostRuleCoverage{Rule: rl.ID, Missing: "no loaded source carries logsource " + logsourceText(rl.Match.Logsource)})
+		}
+	}
+	return r
+}
+
+// release hands held records at or before watermark to the correlator,
+// in event-time order (e.held is kept sorted).
+func (e *ExternalEngine) release(watermark time.Time) []schema.Finding {
+	var out []schema.Finding
+	for len(e.held) > 0 && !e.held[0].rec.Time.After(watermark) {
+		out = append(out, e.releaseFirst()...)
+	}
+	return out
+}
+
+func (e *ExternalEngine) releaseFirst() []schema.Finding {
+	h := e.held[0]
+	e.held = e.held[1:]
+	if h.rec.Time.After(e.mark) {
+		e.mark = h.rec.Time
+	}
+	var out []schema.Finding
+	id := eventIdentity(h.rec)
+	for _, i := range h.cls {
+		r := e.rules[i]
+		if r.Match.Correlation == nil {
+			continue
+		}
+		ok, key := e.corr.Observe(r, h.rec)
+		if !ok {
+			continue
+		}
+		c := r.Match.Correlation
+		f := e.native1(r, h.rec, h.recv, fmt.Sprintf("Correlation %s reached %d within %s for group %s.", c.Type, c.GTE, c.Timespan, trim(key, 200)))
+		if e.keep(r.ID, id, h.rec) {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// classRules returns the rules whose logsource the record's source
+// carries, cached per source class, and marks them as evaluated.
+func (e *ExternalEngine) classRules(rec endpoint.Record) []int {
+	key := rec.Source + "\x00" + rec.Kind + "\x00" + strings.Join(rec.Raw["Channel"], ",") + "\x00" + strings.Join(rec.Raw["Provider_Name"], ",")
+	if cls, ok := e.byCls[key]; ok {
+		return cls
+	}
+	var cls []int
+	for i, r := range e.rules {
+		if rulepack.LogsourceMatches(r.Match.Logsource, rec) {
+			cls = append(cls, i)
+			e.seen[i] = true
+		}
+	}
+	if len(e.byCls) < maxClassCache {
+		e.byCls[key] = cls
+	}
+	return cls
+}
+
+// keep applies the dedup: one finding per (rule, event identity) within the
+// dedup window; the rest are recorded as suppressed.
+func (e *ExternalEngine) keep(rule, id string, rec endpoint.Record) bool {
+	k := rule + "\x00" + id
+	if prev, ok := e.dedup.get(k); ok {
+		d := rec.Time.Sub(prev)
+		if d < 0 {
+			d = -d
+		}
+		if d <= e.opts.DedupWindow {
+			e.suppress(SuppressedMatch{Rule: rule, Ref: rec.Ref, Event: id, Reason: "same rule on the same event identity within " + e.opts.DedupWindow.String() + " (duplicate delivery)"})
+			return false
+		}
+	}
+	e.dedup.put(k, rec.Time)
+	return true
+}
+
+func (e *ExternalEngine) suppress(s SuppressedMatch) {
+	e.res.SuppressedTotal++
+	if len(e.res.Suppressed) < e.opts.MaxSuppressed {
+		e.res.Suppressed = append(e.res.Suppressed, s)
+	}
+}
+
+// native1 builds the finding for a native match and remembers its
+// underlying event so an external alert on the same event links to it.
+func (e *ExternalEngine) native1(r rulepack.Rule, rec endpoint.Record, recv time.Time, detail string) schema.Finding {
+	f := schema.Finding{
+		RuleID: r.ID, Severity: r.Severity, Title: r.Title,
+		Description:  strings.TrimSpace(r.Description + " " + detail + " Evaluated by AgentDFIR on " + rec.Source + " telemetry; no agent transcript was involved."),
+		EvidenceRefs: []string{rec.Ref}, Status: schema.StateObserved, Endpoint: schema.StateObserved,
+		MitreATLAS: r.MitreATLAS, MitreATTACK: r.MitreATTACK, FalsePositive: r.FalsePositive,
+		SourceKind: "native", Attribution: unknownAttribution(),
+	}
+	if !rec.Time.IsZero() {
+		f.Timestamp = rec.Time.UTC().Format(time.RFC3339Nano)
+	}
+	if !recv.IsZero() {
+		f.Related = append(f.Related, "received "+recv.UTC().Format(time.RFC3339Nano))
+	}
+	for _, u := range []string{underlyingEvent(rec), lineageKey(rec)} {
+		if _, ok := e.native[u]; u != "" && !ok && len(e.native) < e.opts.MaxDedup {
+			e.native[u] = r.ID + " " + rec.Ref
+		}
+	}
+	return f
+}
+
+func (e *ExternalEngine) externalAlert(rec endpoint.Record) []schema.Finding {
+	e.res.ExternalAlerts++
+	id := eventIdentity(rec)
+	x := &schema.ExternalAlert{Engine: rec.Source, RuleID: rec.Operation, AlertSHA256: rawDigest(rec)}
+	sev := "LOW"
+	if rec.Source == "wazuh-alert" || rec.Source == string(endpoint.FormatExternalAlertV1) {
+		m := endpoint.AlertMeta(rec)
+		x.Engine, x.EngineVersion, x.RuleID = m.Engine, m.EngineVersion, m.RuleID
+		if m.Severity != "" {
+			sev = alertSeverity(rec.Source, m.Severity)
+		}
+	}
+	if rec.AlertSHA256 != "" {
+		// The digest of the alert's own text: the same alert delivered
+		// twice (two rounds, two files) is one finding.
+		x.AlertSHA256, id = rec.AlertSHA256, "alert:"+rec.AlertSHA256
+	}
+	f := schema.Finding{
+		RuleID: "EXTERNAL_ALERT", Severity: sev,
+		Title:        "External engine alert: " + x.Engine + " " + trim(x.RuleID, 80),
+		Description:  "Another engine's verdict, imported as a lead and not matched by AgentDFIR: " + trim(rec.Detection, 300),
+		EvidenceRefs: []string{rec.Ref}, Status: schema.StateUnknown, Endpoint: schema.StateUnknown,
+		SourceKind: "external_alert", ProofGrade: schema.ProofExternalUnverified, Attribution: unknownAttribution(),
+		External: x,
+	}
+	if !rec.Time.IsZero() {
+		f.Timestamp = rec.Time.UTC().Format(time.RFC3339Nano)
+	}
+	if !e.keep("EXTERNAL_ALERT", id, rec) {
+		return nil
+	}
+	if e.opts.Sealed != nil && !e.opts.Sealed(rec.Ref) {
+		f.Description += " The alert was read from an --endpoint path and is not sealed in the case (external, unsealed)."
+	}
+	if ref, ok := e.native[lineageKey(rec)]; ok && lineageKey(rec) != "" {
+		e.res.SameEvent++
+		f.Related = append(f.Related, "lead for native finding "+ref+" on the same source line; one record, not an independent witness")
+		e.leads[ref] = append(e.leads[ref], "lead: "+x.Engine+" alert "+x.RuleID+" ("+rec.Ref+") fired on the same source line; one record, not a second witness")
+	} else if u := underlyingEvent(rec); u != "" && e.native[u] != "" {
+		e.res.SameEvent++
+		f.Related = append(f.Related, "same underlying event as native finding "+e.native[u]+"; another representation of that event, not an independent witness")
+	} else if src, ok := e.opts.Sources[rec.Lineage]; ok && rec.Lineage != "" {
+		f.Related = append(f.Related, "the line the alert fired on is sealed at "+src+"; no AgentDFIR finding cites it")
+	} else if e.opts.Sealed != nil {
+		f.Description += " The log line it fired on is not sealed in the case."
+	}
+	return []schema.Finding{f}
+}
+
+func lineageKey(rec endpoint.Record) string {
+	if rec.Lineage == "" {
+		return ""
+	}
+	return "lin:" + rec.Lineage
+}
+
+func unknownAttribution() *schema.Attribution {
+	return &schema.Attribution{Level: "unknown",
+		Basis:      []string{"no agent transcript was loaded with this record; nothing ties the activity to an agent session"},
+		Hypotheses: []string{"human", "automation", "malicious"}}
+}
+
+// eventIDKeys are source fields that name one event uniquely within
+// their source, tried in order.
+var eventIDKeys = [][]string{
+	{"Computer", "Channel", "EventRecordID"}, // Windows event logs, any export of them
+	{"eventID"},                              // CloudTrail
+	{"insertId"},                             // GCP audit
+	{"uuid"},                                 // Okta System Log
+}
+
+// eventIdentity names one event: a source event id when the source has
+// one, else the host, event time and a digest of every source field. The
+// same event delivered twice (the file imported twice, a restarted tail)
+// has the same identity.
+func eventIdentity(rec endpoint.Record) string {
+	for _, keys := range eventIDKeys {
+		var parts []string
+		for _, k := range keys {
+			v := rec.Raw[k]
+			if len(v) == 0 {
+				parts = nil
+				break
+			}
+			parts = append(parts, strings.Join(v, ","))
+		}
+		if parts != nil {
+			return "id:" + strings.Join(parts, "/")
+		}
+	}
+	return "sha256:" + rawDigest(rec)
+}
+
+// underlyingEvent is what an alert and the log line it was raised on have
+// in common: the host and the event second. Empty without a host, so two
+// unrelated hosts' events in the same second are never joined.
+func underlyingEvent(rec endpoint.Record) string {
+	if rec.Host == "" || rec.Time.IsZero() {
+		return ""
+	}
+	return strings.ToLower(rec.Host) + "|" + rec.Time.UTC().Truncate(time.Second).Format(time.RFC3339)
+}
+
+// rawDigest hashes the host, event time and every source field in a fixed
+// order. Records without a Raw view fall back to the reference.
+func rawDigest(rec endpoint.Record) string {
+	h := sha256.New()
+	fmt.Fprintf(h, "%s\x00%s\x00", rec.Host, rec.Time.UTC().Format(time.RFC3339Nano))
+	if len(rec.Raw) == 0 {
+		fmt.Fprintf(h, "%s\x00%s\x00%s", rec.Source, rec.Ref, rec.Cmdline)
+	}
+	keys := make([]string, 0, len(rec.Raw))
+	for k := range rec.Raw {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		fmt.Fprintf(h, "%s\x00%q\x00", k, rec.Raw[k])
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+func logsourceText(ls *rulepack.Logsource) string {
+	if ls == nil {
+		return "(none)"
+	}
+	var p []string
+	for _, kv := range [][2]string{{"product", ls.Product}, {"category", ls.Category}, {"service", ls.Service}} {
+		if kv[1] != "" {
+			p = append(p, kv[0]+"="+kv[1])
+		}
+	}
+	return strings.Join(p, " ")
+}
+
+// lru is a bounded map from key to event time, least recently used out.
+type lru struct {
+	max     int
+	ll      *list.List
+	m       map[string]*list.Element
+	evicted int
+}
+
+type lruEnt struct {
+	k string
+	t time.Time
+}
+
+func newLRU(max int) *lru { return &lru{max: max, ll: list.New(), m: map[string]*list.Element{}} }
+
+func (l *lru) get(k string) (time.Time, bool) {
+	el, ok := l.m[k]
+	if !ok {
+		return time.Time{}, false
+	}
+	l.ll.MoveToFront(el)
+	return el.Value.(*lruEnt).t, true
+}
+
+func (l *lru) put(k string, t time.Time) {
+	if el, ok := l.m[k]; ok {
+		el.Value.(*lruEnt).t = t
+		l.ll.MoveToFront(el)
+		return
+	}
+	l.m[k] = l.ll.PushFront(&lruEnt{k: k, t: t})
+	for l.ll.Len() > l.max {
+		old := l.ll.Back()
+		l.ll.Remove(old)
+		delete(l.m, old.Value.(*lruEnt).k)
+		l.evicted++
+	}
+}

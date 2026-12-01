@@ -9,8 +9,11 @@ import (
 	"strings"
 
 	"github.com/efij/AgentDFIR/v5/internal/analysis"
+	"github.com/efij/AgentDFIR/v5/internal/correlate"
+	"github.com/efij/AgentDFIR/v5/internal/endpoint"
 	"github.com/efij/AgentDFIR/v5/internal/extinv"
 	"github.com/efij/AgentDFIR/v5/internal/ioc"
+	"github.com/efij/AgentDFIR/v5/internal/rulepack"
 	"github.com/efij/AgentDFIR/v5/internal/sanitize"
 )
 
@@ -26,6 +29,9 @@ func cmdHunt(args []string) int {
 	list := fs.Bool("list", false, "list the incidents and their sources")
 	asJSON := fs.Bool("json", false, "machine-readable verdicts")
 	noRaw := fs.Bool("no-transcripts", false, "skip the raw transcript byte scan (faster on very large cases)")
+	var endpointLogs multiFlag
+	fs.Var(&endpointLogs, "endpoint", "run the rule packs' field rules over this OS, network or cloud log, or alert export; no case or transcript needed; repeatable")
+	rulesDir := fs.String("rules", "", "with --endpoint: directory of extra JSON rule packs")
 	pkg, rest := splitPositional(args)
 	if err := fs.Parse(rest); err != nil {
 		return 2
@@ -39,6 +45,18 @@ func cmdHunt(args []string) int {
 	}
 	if *list {
 		return huntList(iocs)
+	}
+	var ext *correlate.ExternalResult
+	if len(endpointLogs) > 0 {
+		r, err := huntEndpoint(endpointLogs, *rulesDir)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "error:", err)
+			return 2
+		}
+		ext = r
+		if pkg == "" && *dir == "" { // transcript-free: no case needed
+			return printHuntEndpoint(ext, *asJSON)
+		}
 	}
 	if pkg == "" {
 		pkg = defaultCase()
@@ -79,9 +97,20 @@ func cmdHunt(args []string) int {
 	if *asJSON {
 		enc := json.NewEncoder(os.Stdout)
 		enc.SetIndent("", "  ")
-		_ = enc.Encode(map[string]any{"case": pkg, "path": *dir, "verdicts": verdicts, "notes": notes})
+		out := map[string]any{"case": pkg, "path": *dir, "verdicts": verdicts, "notes": notes}
+		if ext != nil {
+			out["endpoint"] = ext
+		}
+		_ = enc.Encode(out)
 	} else {
 		printHunt(pkg, verdicts, notes)
+		if ext != nil {
+			fmt.Println()
+			printHuntEndpoint(ext, false)
+		}
+	}
+	if ext != nil && len(ext.Findings) > 0 {
+		hit = true
 	}
 	if hit {
 		return 1
@@ -177,4 +206,63 @@ func printHunt(pkg string, vs []ioc.Verdict, notes []string) {
 		fmt.Println("note:", sanitize.Terminal(n))
 	}
 	fmt.Println("\nNO EVIDENCE covers only the surfaces searched. Add --path ~ to check lockfiles and installed files on disk.")
+}
+
+// huntEndpoint evaluates the embedded packs (plus --rules) over endpoint
+// logs with no case: the transcript-free path of hunt.
+func huntEndpoint(files []string, rulesDir string) (*correlate.ExternalResult, error) {
+	files, err := expandEndpointDirs(files)
+	if err != nil {
+		return nil, err
+	}
+	packs, _, err := rulepack.Embedded()
+	if err != nil {
+		return nil, err
+	}
+	if rulesDir != "" {
+		extra, err := rulepack.LoadDir(rulesDir)
+		if err != nil {
+			return nil, fmt.Errorf("rule packs: %w", err)
+		}
+		packs = append(packs, extra...)
+	}
+	packs, _ = rulepack.Dedupe(packs) // the shipped packs repeat one rule id on purpose; analyze notes it
+	var recs []endpoint.Record
+	for _, p := range files {
+		lr, err := endpoint.Load(p, endpoint.FormatAuto)
+		if err != nil {
+			return nil, fmt.Errorf("endpoint log %s: %w", p, err)
+		}
+		fmt.Fprintf(os.Stderr, "endpoint log %s: %s, %d record(s), %d skipped\n", sanitize.Terminal(p), lr.Format, len(lr.Records), lr.Skipped)
+		recs = append(recs, lr.Records...)
+	}
+	res := correlate.EvaluateExternal(recs, packs, correlate.ExternalOptions{})
+	return &res, nil
+}
+
+// printHuntEndpoint prints the transcript-free result; exit 1 on findings.
+func printHuntEndpoint(r *correlate.ExternalResult, asJSON bool) int {
+	rc := 0
+	if len(r.Findings) > 0 {
+		rc = 1
+	}
+	if asJSON {
+		enc := json.NewEncoder(os.Stdout)
+		enc.SetIndent("", "  ")
+		_ = enc.Encode(map[string]any{"endpoint": r})
+		return rc
+	}
+	fmt.Printf("Endpoint rule hunt: %d record(s), %d field rule(s), %d finding(s)\n", r.Records, r.Rules, len(r.Findings))
+	for _, f := range r.Findings {
+		fmt.Printf("  %-8s %-44s %s\n", f.Severity, f.RuleID, sanitize.Terminal(f.Title))
+		fmt.Printf("           %s  evidence: %s  source: %s\n", f.Timestamp, sanitize.Terminal(strings.Join(f.EvidenceRefs, ", ")), f.SourceKind)
+	}
+	if r.SuppressedTotal > 0 {
+		fmt.Printf("note: %d duplicate match(es) suppressed (same rule, same event)\n", r.SuppressedTotal)
+	}
+	if len(r.Coverage) > 0 {
+		fmt.Printf("note: %d rule(s) not evaluated: no loaded source carries their logsource (--json lists them)\n", len(r.Coverage))
+	}
+	fmt.Println("Agent attribution is UNKNOWN: no transcript was loaded. A finding here is a lead about the host, not about an agent.")
+	return rc
 }

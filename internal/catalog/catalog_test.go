@@ -85,7 +85,8 @@ func TestCatalogMitreDiscipline(t *testing.T) {
 	// Rules about evidence integrity or agent topology, not adversary
 	// technique; they legitimately have no ATT&CK/ATLAS technique.
 	exempt := map[string]bool{"ORPHAN_AGENT": true, "CROSS_SESSION_MESSAGE": true, "TRACE_GAP": true,
-		"UNEXPECTED_TASK": true, "UNEXPECTED_AGENT_RESUME": true}
+		"UNEXPECTED_TASK": true, "UNEXPECTED_AGENT_RESUME": true,
+		"EXTERNAL_ALERT": true} // another engine's claim: its technique is that engine's mapping, not ours
 	valid := map[string]bool{"INFO": true, "LOW": true, "MEDIUM": true, "HIGH": true, "CRITICAL": true}
 	for _, r := range Builtin {
 		if !valid[r.MaxSeverity] {

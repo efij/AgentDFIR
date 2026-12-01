@@ -50,7 +50,10 @@ type EndpointResult struct {
 	CloudCommands     int `json:"cloud_commands_checked,omitempty"`
 	CloudCorroborated int `json:"cloud_corroborated,omitempty"`
 	CloudRefused      int `json:"cloud_refused,omitempty"` // matched, and the cloud denied it
-	CloudBursts       int `json:"cloud_destructive_bursts,omitempty"`
+	// DuplicateRecords counts records dropped as copies of a record
+	// already present (same lineage key): one observation, one witness.
+	DuplicateRecords int `json:"duplicate_records,omitempty"`
+	CloudBursts      int `json:"cloud_destructive_bursts,omitempty"`
 
 	CloudPartial int `json:"cloud_partial,omitempty"` // k8s/git/storage: operation matched, no resource to compare
 
@@ -92,6 +95,7 @@ func Endpoint(events []schema.Event, records []endpoint.Record, opts EndpointOpt
 		opts.Window = 3 * time.Second
 	}
 	res := &EndpointResult{Records: len(records), WindowMS: opts.Window.Milliseconds()}
+	records, res.DuplicateRecords = dedupeLineage(records)
 	// Cloud audit records are a different witness with its own window and
 	// its own rules: they never contradict a command (the export may cover
 	// another account), and they must not widen the host telemetry's
@@ -576,4 +580,28 @@ func shortID(id string) string {
 		return id[:12]
 	}
 	return id
+}
+
+// dedupeLineage drops a record whose source line (endpoint.Record.Lineage)
+// a record from another file already carries: the same event sealed twice, or
+// exported by two tools, is one observation and may corroborate one tool
+// call, not two. External alerts are kept; they never corroborate
+// (sightingPass matches only process and network records) and are
+// imported as leads by ExternalAlerts.
+func dedupeLineage(records []endpoint.Record) ([]endpoint.Record, int) {
+	first := map[string]string{} // lineage → origin that holds it
+	out := records[:0:0]
+	for _, r := range records {
+		if r.Lineage != "" && !endpoint.IsExternalAlert(r) {
+			// Several records parsed from one line (sudo: auth + process)
+			// share its key; only another file's copy is dropped.
+			if o, ok := first[r.Lineage]; ok && o != r.Origin {
+				continue
+			} else if !ok {
+				first[r.Lineage] = r.Origin
+			}
+		}
+		out = append(out, r)
+	}
+	return out, len(records) - len(out)
 }

@@ -106,18 +106,30 @@ func (e *Engine) newParser(product string) lineParser {
 func (e *Engine) onEvent(ev schema.Event) {
 	e.stats.Events++
 	for _, f := range e.live.Eval(ev) {
-		if sevRank(f.Severity) < sevRank(e.minSev()) {
-			continue
-		}
-		e.stats.Findings++
-		e.render(f)
-		for _, s := range e.Sinks {
-			if err := s.Send(f); err != nil {
-				e.stats.Dropped++
-				fmt.Fprintf(e.Out, "%s ALERT-ERROR %s: %v\n", time.Now().UTC().Format(time.RFC3339), s.Name(), err)
-			} else {
-				e.stats.Alerts++
-			}
+		e.deliver(f)
+	}
+}
+
+// Deliver sends a finding raised outside the transcript path (field rules
+// on a tailed endpoint log) through the same severity filter and sinks.
+func (e *Engine) Deliver(f schema.Finding) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.deliver(f)
+}
+
+func (e *Engine) deliver(f schema.Finding) {
+	if sevRank(f.Severity) < sevRank(e.minSev()) {
+		return
+	}
+	e.stats.Findings++
+	e.render(f)
+	for _, s := range e.Sinks {
+		if err := s.Send(f); err != nil {
+			e.stats.Dropped++
+			fmt.Fprintf(e.Out, "%s ALERT-ERROR %s: %v\n", time.Now().UTC().Format(time.RFC3339), s.Name(), err)
+		} else {
+			e.stats.Alerts++
 		}
 	}
 }

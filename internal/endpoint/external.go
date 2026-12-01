@@ -22,7 +22,7 @@ const (
 	FormatYARA     Format = "yara-match"
 	FormatOTLP     Format = "otlp-json"
 
-	externalFormatList = "webaccess|proxy-json|suricata-eve|okta|wazuh-alert|yara-match|otlp-json"
+	externalFormatList = "webaccess|proxy-json|suricata-eve|okta|wazuh-alert|yara-match|otlp-json|external-alert-v1"
 
 	// KindIdentity is an identity-provider event (Okta System Log).
 	KindIdentity = "identity"
@@ -31,7 +31,7 @@ const (
 )
 
 func init() {
-	for _, s := range []string{"suricata", "okta", "wazuh-alert", "yara", "otlp"} {
+	for _, s := range []string{"suricata", "okta", "wazuh-alert", "yara", "otlp", string(FormatExternalAlertV1)} {
 		sightingSources[s] = true
 	}
 }
@@ -54,6 +54,8 @@ func loadExternal(path string, f Format) (*LoadResult, bool, error) {
 		res, err = loadYARA(path)
 	case FormatOTLP:
 		res, err = loadOTLP(path)
+	case FormatExternalAlertV1:
+		res, err = loadExternalAlertV1(path)
 	default:
 		return nil, false, nil
 	}
@@ -81,6 +83,8 @@ func sniffExternal(head []byte) Format {
 		return FormatOTLP
 	case has("rule") && has("decoder") && has("agent") && has("manager"):
 		return FormatWazuh
+	case has("engine") && has("rule_id") && has("time"), has("class_uid") && has("finding_info"):
+		return FormatExternalAlertV1
 	case has("eventType") && has("actor") && has("outcome") && (has("published") || has("uuid")):
 		return FormatOkta
 	case has("event_type") && has("timestamp") && (has("src_ip") || has("stats")): // a stats event has no addresses
@@ -137,7 +141,7 @@ func loadOkta(path string) (*LoadResult, error) {
 // agent.*, manager.*, data.*, full_log, id and timestamp stay in Raw
 // under their own names for later rules and for sealing.
 func loadWazuh(path string) (*LoadResult, error) {
-	res := &LoadResult{}
+	res := &LoadResult{hashDocs: true}
 	err := forEachJSONDoc(path, res, nil, func(doc map[string]any, ref string) {
 		id := leaf(doc, "rule.id")
 		if id == "" {
@@ -150,8 +154,9 @@ func loadWazuh(path string) (*LoadResult, error) {
 			return
 		}
 		r := Record{Time: t, Kind: KindExternalAlert, Source: "wazuh-alert", Ref: ref, Operation: id,
-			Host:      firstNonEmpty(leaf(doc, "agent.name"), leaf(doc, "manager.name")),
-			Detection: fmt.Sprintf("wazuh rule %s level %s %q (third-party detection)", id, leaf(doc, "rule.level"), trimText(leaf(doc, "rule.description"), 240))}
+			Host:        firstNonEmpty(leaf(doc, "agent.name"), leaf(doc, "manager.name")),
+			Detection:   fmt.Sprintf("wazuh rule %s level %s %q (third-party detection)", id, leaf(doc, "rule.level"), trimText(leaf(doc, "rule.description"), 240)),
+			AlertSHA256: res.docSHA, Lineage: LineageOf(leaf(doc, "full_log"))}
 		rawJSON(&r, "", doc)
 		res.Records = append(res.Records, r)
 	})

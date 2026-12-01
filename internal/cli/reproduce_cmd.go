@@ -122,7 +122,7 @@ func reproduceOptions(m *repro.Manifest, honeyFile string) (analysis.Options, []
 		EndpointLogs: needAll(ro.EndpointLogs), EndpointFormat: endpoint.Format(ro.EndpointFormat), Window: time.Duration(ro.WindowMS) * time.Millisecond,
 		ShellHistory: need(ro.ShellHistory), GatewayLog: need(ro.GatewayLog), GatewayMap: need(ro.GatewayMap), GatewayServers: ro.GatewayServers,
 		RulesDir: m.RuleSet.RulesDir, NoBuiltinPacks: ro.NoBuiltinPacks, SpawnThreshold: ro.SpawnThreshold, KnownDests: ro.KnownDests,
-		IOCFiles: needAll(ro.IOCFiles), RetireExcluded: ro.RetireExcluded,
+		IOCFiles: needAll(ro.IOCFiles), RetireExcluded: ro.RetireExcluded, TrustKeys: need(ro.TrustKeys),
 	}
 	if ro.Honeytokens > 0 {
 		if honeyFile == "" {

@@ -427,5 +427,83 @@
     "sha256": "",
     "reviewer": "efij (self-run by implementer; not an independent review)",
     "timestamp": "2026-12-01T20:33:00Z"
+  },
+  {
+    "gate": "V3-stream-latency",
+    "test_id": "V3-PERFSTREAM-100EPS-15M",
+    "status": "PASS",
+    "rationale": "monitor --record --tail <jsonl> --detect --alert <file>, default 2 s poll, 100 events/s for 15 min (90,000 events; per 100: 1 marker matched by TD_PROC_CREATION_HACKINGBUDDYGPT_TMUX_SHELL_MARKERS, 19 network, 80 benign process records). 900/900 marker alerts, 0 duplicates, 0 missing; monitor status: 90,000 records evaluated, parse_skipped 0, overlong 0, not_evaluated 0, drops 0, loss 'none known'. Alert latency (alert envelope time minus event time) p50 1849 ms, p95 2031 ms, p99 2294 ms, max 2788 ms; latency is dominated by the 2 s poll interval. Monitor CPU 98.03 s over the run (ps cumulative), 8.1% of one core averaged over 181 ps samples; RSS max 58,060 KiB, last 19,712 KiB. Writer max lag 582 ms. Caveat: a few short unit-test runs (under 10 s each) shared the machine during the window. Gate rule: PASS when p95 <= 5 s and no unreported loss.",
+    "commit": "19d65ed",
+    "command": "go build -o adfir-perf ./cmd/agentdfir && go build -tags perf -o perfstream ./scripts/perfstream && TMPDIR=<scratch> ./perfstream -bin adfir-perf -rate 100 -dur 15m -out perf-v3.json",
+    "environment": "MacBookPro16,2, Intel(R) Core(TM) i5-1038NG7 CPU @ 2.00GHz, 8 logical CPUs, 16 GiB (17179869184 bytes), Darwin 25.6.0 amd64, run 2026-12-01T21:26:29Z to 21:42Z",
+    "artifact": "perf-v3.json (session scratchpad, not committed)",
+    "sha256": "ac45b46c0dd24342a92252bbe93863c47f31b7a784aa1fcb430c94c68859b6b6",
+    "reviewer": "efij (self-run by implementer; not an independent review)",
+    "timestamp": "2026-12-01T21:43:00Z"
+  },
+  {
+    "gate": "V2-wazuh-logtest-agentdfir",
+    "test_id": "WAZUH-LOGTEST-AGENTDFIR-SYSLOG",
+    "status": "PASS",
+    "rationale": "deploy/wazuh decoder+rules installed in wazuh/wazuh-manager:4.14.7, manager restarted, wazuh-analysisd -t exit 0. Input: one RFC 5424 line produced by `agentdfir monitor --alert syslog://127.0.0.1:5514` on a synthetic session (sending host name replaced by host-01). wazuh-logtest: decoder agentdfir, rule 100503 level 7 'AgentDFIR MEDIUM PROMPT_INJECTION_INDICATOR: Prompt Injection Indicator', groups [agentdfir], alert generated. sha256 = input line; output digest in artifact note.",
+    "commit": "f4d77e2",
+    "command": "tr -d '\\n' < syslog-line.txt | docker exec -i adfir-v545-wazuh-logtest /var/ossec/bin/wazuh-logtest",
+    "environment": "darwin/amd64, go1.27.4, Docker wazuh/wazuh-manager:4.14.7@sha256:e32fe983f83b9ee1f14d8e4f061848244a21c4f678d278d13f91ff6079961d6f",
+    "artifact": "scratch syslog-line.txt (not committed); logtest output sha256 68c49b78de8ee7433299b8be410b795190617df44f87f261b3620def55c715f5",
+    "sha256": "637d5bb0ba1b619addb3aee675cedd6b2068e1d892fb169b2b9680ba17c92c90",
+    "reviewer": "",
+    "timestamp": "2026-12-01T22:14:38Z"
+  },
+  {
+    "gate": "V2-wazuh-logtest-agentdfir",
+    "test_id": "WAZUH-LOGTEST-AGENTDFIR-FILE",
+    "status": "PASS",
+    "rationale": "Same container. Input: one JSON line from `agentdfir monitor --alert alerts.jsonl` (host name replaced by host-01). wazuh-logtest: decoder json, rule 100504 level 10 'AgentDFIR HIGH AGENT_SELF_MODIFICATION: Agent Modified Its Own Configuration', alert generated. Rules 100502 (INFO/LOW) and 100505 (CRITICAL) not exercised. Dashboard NDJSON checked as JSON only; import into a Wazuh dashboard BLOCKED (no indexer/dashboard stack run). Container removed after the run.",
+    "commit": "f4d77e2",
+    "command": "tr -d '\\n' < file-line.txt | docker exec -i adfir-v545-wazuh-logtest /var/ossec/bin/wazuh-logtest",
+    "environment": "darwin/amd64, go1.27.4, Docker wazuh/wazuh-manager:4.14.7@sha256:e32fe983f83b9ee1f14d8e4f061848244a21c4f678d278d13f91ff6079961d6f",
+    "artifact": "scratch file-line.txt (not committed); logtest output sha256 c84078a94c0a6d1f0f3e400367a4c1aaf627cde7e56b8da5de504844bee3ee43",
+    "sha256": "d9453f5f1c7bce9c1dffc817e76282e72c09b3d3e7facf483905cf116a6c9f30",
+    "reviewer": "",
+    "timestamp": "2026-12-01T22:14:38Z"
+  },
+  {
+    "gate": "P0.9-time-to-first-verified-case",
+    "test_id": "SOC-WALKTHROUGH-FRESH-HOME",
+    "status": "PASS",
+    "rationale": "Fresh temporary HOME (no key, no case): `collect --external-log alerts.json --external-log auth.log` (includes first-run key creation, signing, anchoring) + `verify` VERIFIED in 6.274 s wall clock, one run on the dev laptop. A clean real host was not measured: BLOCKED.",
+    "commit": "f4d77e2",
+    "command": "see docs/walkthroughs/soc-alert-to-sealed-case.md",
+    "environment": "darwin/amd64 laptop, go1.27.4",
+    "artifact": "docs/walkthroughs/soc-alert-to-sealed-case.md",
+    "sha256": "",
+    "reviewer": "",
+    "timestamp": "2026-12-01T22:14:38Z"
+  },
+  {
+    "gate": "P0.4-fingerprint-compat",
+    "test_id": "HISTORICAL-PACKAGES-FINGERPRINT-BASE-VS-BRANCH",
+    "status": "PASS",
+    "rationale": "Findings fingerprints of the 5 historical packages (internal/compat/testdata v1.0.0, v2.0.0, v2.7.0, v3.0.0, v3.2.0) analyzed by the base binary (204855d) and the Task 5 branch binary (pre-merge f98aab8) are identical: v1.0.0 sha256:0e13ef96...46eb, others sha256:5673f80d...5cce. In-tree test TestReceiptFieldsLeaveOldCasesAlone checks a trust policy leaves them unchanged and an old manifest compares without differences.",
+    "commit": "f98aab8",
+    "command": "agentdfir analyze <pkg> --json (base and branch), compare findings_fingerprint",
+    "environment": "darwin/amd64, go1.27.4",
+    "artifact": "",
+    "sha256": "",
+    "reviewer": "",
+    "timestamp": "2026-12-01T22:14:38Z"
+  },
+  {
+    "gate": "V1-go-test",
+    "test_id": "TASK5-GO-TEST-ALL",
+    "status": "PASS",
+    "rationale": "gofmt clean, go vet ./... exit 0, go test ./... exit 0: 92 packages ok on v545/soc after merging v545/live and regenerating the fingerprint. Includes TestSOCAlertToSealedCase (collect, analyze, Go verify, Python verifier, support export, flipped byte fails verify).",
+    "commit": "f4d77e2",
+    "command": "go vet ./... && go test ./...",
+    "environment": "darwin/amd64, go1.27.4",
+    "artifact": "",
+    "sha256": "",
+    "reviewer": "",
+    "timestamp": "2026-12-01T22:14:38Z"
   }
 ]
