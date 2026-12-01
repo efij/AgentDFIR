@@ -420,9 +420,9 @@ func (e *ExternalEngine) externalAlert(rec endpoint.Record) []schema.Finding {
 	id := eventIdentity(rec)
 	x := &schema.ExternalAlert{Engine: rec.Source, RuleID: rec.Operation, AlertSHA256: rawDigest(rec)}
 	sev := "LOW"
-	if rec.Source == "wazuh-alert" || rec.Source == string(endpoint.FormatExternalAlertV1) {
+	if rec.Source == "wazuh-alert" || rec.Source == "suricata" || rec.Source == string(endpoint.FormatExternalAlertV1) {
 		m := endpoint.AlertMeta(rec)
-		x.Engine, x.EngineVersion, x.RuleID = m.Engine, m.EngineVersion, m.RuleID
+		x.Engine, x.EngineVersion, x.RuleID, x.RuleName, x.RuleRev = m.Engine, m.EngineVersion, m.RuleID, m.RuleName, m.RuleRev
 		if m.Severity != "" {
 			sev = alertSeverity(rec.Source, m.Severity)
 		}

@@ -262,6 +262,8 @@ type ExternalAlert struct {
 	Engine        string `json:"engine,omitempty"`
 	EngineVersion string `json:"engine_version,omitempty"`
 	RuleID        string `json:"rule_id,omitempty"`
+	RuleName      string `json:"rule_name,omitempty"`
+	RuleRev       string `json:"rule_rev,omitempty"`
 	AlertSHA256   string `json:"alert_sha256,omitempty"`
 }
 

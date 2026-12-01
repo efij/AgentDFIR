@@ -123,3 +123,33 @@ func TestReceiptFindings(t *testing.T) {
 		t.Fatalf("gap: %+v", out)
 	}
 }
+
+// V2-SURICATA-SEVERITY: EVE alert.severity is the signature priority
+// (Suricata output-json-alert.c AlertJsonHeader writes pa->s->prio; 1 is
+// highest), so 1 is HIGH, 2 MEDIUM, 3 and lower priorities LOW. The
+// signature's own id, message and revision stay in External.
+func TestSuricataAlertSeverityAndRule(t *testing.T) {
+	var lines []string
+	for i, sev := range []string{"1", "2", "3", "4"} {
+		lines = append(lines, `{"timestamp":"2026-11-21T10:00:0`+sev+`.000000+0000","event_type":"alert","src_ip":"198.51.100.20","dest_ip":"192.0.2.10","dest_port":443,"proto":"TCP","alert":{"action":"allowed","gid":1,"signature_id":380101`+string(rune('0'+i))+`,"rev":2,"signature":"TD test `+sev+`","category":"Misc activity","severity":`+sev+`}}`)
+	}
+	p := t.TempDir() + "/eve.json"
+	if err := os.WriteFile(p, []byte(strings.Join(lines, "\n")+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	res, err := endpoint.Load(p, endpoint.FormatSuricata)
+	if err != nil || len(res.Records) != 4 {
+		t.Fatalf("load: %v %+v", err, res)
+	}
+	out := EvaluateExternal(res.Records, nil, ExternalOptions{})
+	want := map[string]string{"3801010": "HIGH", "3801011": "MEDIUM", "3801012": "LOW", "3801013": "LOW"}
+	if len(out.Findings) != 4 {
+		t.Fatalf("findings: %+v", out.Findings)
+	}
+	for _, f := range out.Findings {
+		x := f.External
+		if x == nil || f.Severity != want[x.RuleID] || x.Engine != "suricata" || x.RuleRev != "2" || !strings.HasPrefix(x.RuleName, "TD test ") {
+			t.Errorf("finding %s %+v", f.Severity, x)
+		}
+	}
+}
