@@ -341,6 +341,7 @@ func Run(pkg string, o Options) (*Result, error) {
 
 	o.stage(2, "second witness")
 	var findings []schema.Finding
+	var extRecords []endpoint.Record // for the transcript-free fields rules (stage 4)
 	// The events are decoded once and shared by every stage below. Each
 	// stage used to read the whole overlay again — seven decodes of every
 	// event per analysis, 323 MB each on a real machine. The stages that
@@ -403,6 +404,7 @@ func Run(pkg string, o Options) (*Result, error) {
 			}
 			records, health = append(records, sealedExt.records...), append(health, sealedExt.health...)
 			endpoint.AssignLineage(records)
+			extRecords = records
 			cres, cf := correlate.Endpoint(events, records, correlate.EndpointOptions{Window: o.Window, KnownDests: o.KnownDests, Health: health})
 			hf, hcov := correlate.HostRules(events, records, correlate.EndpointOptions{Window: o.Window, KnownDests: o.KnownDests})
 			cf = append(cf, hf...)
@@ -411,7 +413,8 @@ func Run(pkg string, o Options) (*Result, error) {
 					o.logf("  host rule %s not evaluated: %s", c.Rule, c.Missing)
 				}
 			}
-			cf = append(append(cf, sealedExt.findings...), sealedExt.alertFindings(records, cf)...)
+			sealedExt.labelUnsealed(cf)
+			cf = append(cf, sealedExt.findings...)
 			res.Correlation = cres
 			findings = append(findings, cf...)
 			_ = overlay.WriteJSON(filepath.Join(detDir, "corroboration.json"), struct {
@@ -546,6 +549,7 @@ func Run(pkg string, o Options) (*Result, error) {
 		}
 		o.logf("Rule packs: %d pack(s), %d rule(s), %d finding(s)", len(packs), n, len(extra))
 	}
+	findings = append(findings, externalStage(pkg, extRecords, packs, res.Renormalized, &o, sealedExt.alertOptions(extRecords))...)
 	res.Packs = packSrcs
 
 	o.stage(5, "MCP audit")

@@ -5,103 +5,10 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"time"
 
-	"github.com/efij/AgentDFIR/v5/internal/endpoint"
 	"github.com/efij/AgentDFIR/v5/internal/receipt"
 	"github.com/efij/AgentDFIR/v5/internal/schema"
 )
-
-// AlertContext is what alert import needs to know about the case.
-type AlertContext struct {
-	// Sealed reports whether a record reference points at bytes sealed in
-	// the case (artifact_id:line) rather than an unsealed --endpoint path.
-	Sealed func(ref string) bool
-	// Sources maps a lineage key to the sealed reference of an underlying
-	// record that is not an alert (a receipt line). Sealed non-alert
-	// records in the record list are added automatically.
-	Sources map[string]string
-}
-
-// ExternalAlerts turns Wazuh and external-alert-v1 alerts into findings
-// that carry the other engine's claim, labelled as such: source_kind
-// external_alert, the engine, rule and the alert's own digest, and
-// proof_grade external_unverified. The same alert (same digest) yields one
-// finding however often it was delivered. When the line the alert fired
-// on is sealed in the case and an AgentDFIR finding (native) cites that
-// line, the alert is recorded as a lead for that finding: it adds no
-// second witness, because both come from the same record.
-func ExternalAlerts(records []endpoint.Record, native []schema.Finding, ctx AlertContext) []schema.Finding {
-	sealed := ctx.Sealed
-	if sealed == nil {
-		sealed = func(string) bool { return false }
-	}
-	sources := map[string]string{}
-	for k, v := range ctx.Sources {
-		sources[k] = v
-	}
-	for _, r := range records {
-		if !endpoint.IsExternalAlert(r) && r.Lineage != "" && sealed(r.Ref) {
-			if _, ok := sources[r.Lineage]; !ok {
-				sources[r.Lineage] = r.Ref
-			}
-		}
-	}
-	citedBy := map[string]string{} // evidence ref → native rule id
-	for _, f := range native {
-		if f.SourceKind == sourceExternalAlert {
-			continue
-		}
-		for _, ref := range f.EvidenceRefs {
-			if _, ok := citedBy[ref]; !ok {
-				citedBy[ref] = f.RuleID
-			}
-		}
-	}
-	seen := map[string]bool{}
-	var out []schema.Finding
-	for _, r := range records {
-		if !endpoint.IsExternalAlert(r) || (r.Source != "wazuh-alert" && r.Source != string(endpoint.FormatExternalAlertV1)) {
-			continue
-		}
-		key := r.AlertSHA256
-		if key == "" {
-			key = r.Source + "\x00" + r.Ref
-		}
-		if seen[key] {
-			continue
-		}
-		seen[key] = true
-		m := endpoint.AlertMeta(r)
-		f := schema.Finding{
-			RuleID: "EXTERNAL_ALERT", Severity: alertSeverity(r.Source, m.Severity),
-			Title:        trim(fmt.Sprintf("%s alert %s: %s", m.Engine, m.RuleID, m.RuleName), 200),
-			EvidenceRefs: []string{r.Ref},
-			Status:       schema.StateReported, Endpoint: schema.StateReported,
-			Timestamp:  r.Time.UTC().Format(time.RFC3339Nano),
-			SourceKind: sourceExternalAlert, ProofGrade: schema.ProofExternalUnverified,
-			External:      &schema.ExternalAlert{Engine: m.Engine, EngineVersion: m.EngineVersion, RuleID: m.RuleID, AlertSHA256: r.AlertSHA256},
-			FalsePositive: "This is the other engine's verdict, not an AgentDFIR detection; judge it by that engine's rule.",
-		}
-		desc := fmt.Sprintf("%s rule %s (severity %s) fired at %s on host %q. AgentDFIR did not raise this alert and does not vouch for it.",
-			m.Engine, m.RuleID, m.Severity, f.Timestamp, r.Host)
-		if !sealed(r.Ref) {
-			desc += " The alert was read from an --endpoint path and is not sealed in the case (external, unsealed)."
-		}
-		if src, ok := sources[r.Lineage]; ok && r.Lineage != "" {
-			if rule, ok := citedBy[src]; ok {
-				f.Related = append(f.Related, fmt.Sprintf("lead for AgentDFIR finding %s on the same sealed line %s (one record, not a second witness)", rule, src))
-			} else {
-				f.Related = append(f.Related, "the line the alert fired on is sealed at "+src+"; no AgentDFIR finding cites it")
-			}
-		} else {
-			desc += " The log line it fired on is not sealed in the case."
-		}
-		f.Description = desc
-		out = append(out, f)
-	}
-	return out
-}
 
 // alertSeverity maps the other engine's severity onto ours, capped at
 // HIGH: an unverified claim never becomes CRITICAL here.
@@ -205,7 +112,4 @@ func dedupeRefs(rs []string) []string {
 }
 
 // Finding.SourceKind values set here.
-const (
-	sourceExternalAlert = "external_alert"
-	sourceReceipt       = "receipt"
-)
+const sourceReceipt = "receipt"

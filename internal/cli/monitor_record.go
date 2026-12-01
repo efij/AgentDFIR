@@ -10,14 +10,19 @@ import (
 	"runtime"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
+	"github.com/efij/AgentDFIR/v5/internal/correlate"
 	"github.com/efij/AgentDFIR/v5/internal/endpoint"
 	"github.com/efij/AgentDFIR/v5/internal/hashchain"
 	"github.com/efij/AgentDFIR/v5/internal/journal"
 	"github.com/efij/AgentDFIR/v5/internal/mcpaudit"
+	"github.com/efij/AgentDFIR/v5/internal/realtime"
 	"github.com/efij/AgentDFIR/v5/internal/recorder"
+	"github.com/efij/AgentDFIR/v5/internal/rulepack"
 	"github.com/efij/AgentDFIR/v5/internal/sanitize"
+	"github.com/efij/AgentDFIR/v5/internal/schema"
 	"github.com/efij/AgentDFIR/v5/internal/watch"
 )
 
@@ -93,6 +98,69 @@ func (f *recordFlags) start(jn *journal.Journal, home, anchorFile string, interv
 		fmt.Printf("monitor --retain: %s (oldest captures pruned first; each prune is journaled; journal records are never pruned)\n", ret.Spec)
 	}
 	return r, nil
+}
+
+// liveEndpoint runs the packs' field rules on every record the recorder's
+// tailed sources produce (monitor --record --tail f --detect) and sends
+// the findings through the --detect engine's sinks.
+type liveEndpoint struct {
+	mu   sync.Mutex
+	ext  *correlate.ExternalEngine
+	eng  *realtime.Engine
+	done bool
+}
+
+func startLiveEndpoint(r *recorder.Recorder, eng *realtime.Engine) (*liveEndpoint, error) {
+	packs, _, err := rulepack.Embedded()
+	if err != nil {
+		return nil, fmt.Errorf("embedded rule packs: %w", err)
+	}
+	packs, _ = rulepack.Dedupe(packs)
+	le := &liveEndpoint{ext: correlate.NewExternalEngine(packs, correlate.ExternalOptions{}), eng: eng}
+	r.DetectTails(le.feed)
+	r.OnTick = func(now time.Time) {
+		le.mu.Lock()
+		defer le.mu.Unlock()
+		le.send(le.ext.Tick(now))
+	}
+	fmt.Printf("live detection on tailed logs: %d field rule(s); agent attribution of these findings is UNKNOWN (no transcript)\n", le.ext.Result().Rules)
+	return le, nil
+}
+
+func (le *liveEndpoint) feed(recs []endpoint.Record, recv time.Time) int {
+	le.mu.Lock()
+	defer le.mu.Unlock()
+	n := 0
+	for _, rec := range recs {
+		fs := le.ext.Feed(rec, recv)
+		n += len(fs)
+		le.send(fs)
+	}
+	return n
+}
+
+func (le *liveEndpoint) send(fs []schema.Finding) {
+	for _, f := range fs {
+		le.eng.Deliver(f)
+	}
+}
+
+// flush evaluates what the reorder window still holds and prints the
+// totals. Safe on nil and more than once.
+func (le *liveEndpoint) flush() {
+	if le == nil {
+		return
+	}
+	le.mu.Lock()
+	defer le.mu.Unlock()
+	if le.done {
+		return
+	}
+	le.done = true
+	le.send(le.ext.Flush())
+	r := le.ext.Result()
+	fmt.Printf("live endpoint detection: %d record(s), %d external alert(s), %d duplicate match(es) suppressed, %d late, %d without an event time, %d field rule(s) never evaluated (no tailed source carries their logsource)\n",
+		r.Records, r.ExternalAlerts, r.SuppressedTotal, r.Late, r.NoEventTime, len(r.Coverage))
 }
 
 // monitorHome is where the monitor keeps its state: the effective user's
@@ -316,6 +384,13 @@ func printMonitorStatus(o monitorStatusOut) {
 			}
 			if len(detail) > 0 {
 				fmt.Println("    " + sanitize.Terminal(strings.Join(detail, "; ")))
+			}
+			if d := s.Detect; d != nil {
+				fmt.Printf("    live detection: %d record(s) evaluated, %d finding(s); %d unreadable, %d over-long, %d in an unsupported format; loss: %s\n",
+					d.Records, d.Findings, d.ParseSkipped, d.Overlong, d.NotEvaluated, sanitize.Terminal(d.Loss))
+				if d.Resume != "" {
+					fmt.Println("    restart: " + sanitize.Terminal(d.Resume))
+				}
 			}
 			for _, g := range s.GapSamples {
 				fmt.Println("    gap: " + sanitize.Terminal(g))

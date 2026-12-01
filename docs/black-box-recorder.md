@@ -123,6 +123,34 @@ finding.
 
 Journal entries are never pruned. Without a journal nothing is deleted.
 
+## Live detection on tailed logs
+
+`monitor --record --tail <file> --detect` (or `--alert`) also evaluates
+what it records: each poll's new lines go through the endpoint importer
+and the shipped field rules, and findings go to the `--alert` sinks. The
+details are in [realtime-detection.md](realtime-detection.md#live-detection-on-endpoint-logs-monitor---record---tail-file---detect).
+What it adds to the recorder:
+
+- `checkpoint-<source>.json` in the state dir: offset of the first line not
+  yet evaluated, device:inode, size and the SHA-256 of the line before the
+  offset, rewritten atomically after every poll. A restart resumes there;
+  a replaced, truncated or rewritten input is read from its start and its
+  loss reported `UNKNOWN`. Without `--detect` nothing changes: a restarted
+  recorder starts at the end of the file, as before. The checkpoint is not
+  journaled: whoever can write the state dir can make a restart skip lines
+  (as they could stop the monitor). Lines skipped that way are neither
+  captured nor evaluated; the input file itself still holds them, and
+  `--endpoint <input>` evaluates it whole.
+- A `detect` block per tailed source in `status.json` and `monitor status`:
+  records evaluated, findings, unreadable, over-long and unsupported lines,
+  the loss state (`none known` or `UNKNOWN` with the reason) and how the
+  last start resumed.
+- The capture is still the raw bytes, journaled as before; live detection
+  reads its copy of each poll's lines from a scratch file in the state dir
+  that is removed after the poll.
+
+Native EVTX is never tailed; on Windows, tail a JSON lines export.
+
 ## `monitor status`
 
 Reads `~/.agentdfir/monitor/status.json` (rewritten every 10 s while the

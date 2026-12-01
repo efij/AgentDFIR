@@ -335,14 +335,14 @@ var Builtin = []Rule{
 		MitreATTACK: "T1685"},
 
 	// ------------------------------------------------------------- correlate
+	{ID: "EXTERNAL_ALERT", Package: "correlate", Surface: "endpoint", MaxSeverity: "HIGH",
+		Title: "External Engine Alert", Summary: "Another engine's alert (Wazuh, external-alert-v1/OCSF, Suricata, YARA) imported as a lead: external_unverified, never counted as a witness; severity follows the engine's, capped at HIGH; linked to a native finding on the same sealed line."},
 	{ID: "ENDPOINT_CONTRADICTED_COMMAND", Package: "correlate", Surface: "endpoint", MaxSeverity: "HIGH",
 		Title: "Transcript Command Not Seen by the Operating System", Summary: "OS telemetry covered the window but shows no matching process (CONTRADICTED).",
 		MitreATTACK: "T1070"},
 	{ID: "UNLOGGED_AGENT_ACTIVITY", Package: "correlate", Surface: "endpoint", MaxSeverity: "MEDIUM",
 		Title: "Process Spawned by the Agent Has No Transcript Entry", Summary: "Endpoint shows agent-lineage processes with no transcript counterpart.",
 		MitreATTACK: "T1070"},
-	{ID: "EXTERNAL_ALERT", Package: "correlate", Surface: "endpoint", MaxSeverity: "HIGH",
-		Title: "Alert Imported from Another Engine", Summary: "A Wazuh or external-alert-v1/OCSF alert, kept as that engine's claim (source_kind external_alert, proof_grade external_unverified); linked as a lead when AgentDFIR matched the sealed source line itself."},
 	{ID: "RECEIPT_REPORT", Package: "correlate", Surface: "endpoint", MaxSeverity: "INFO",
 		Title: "Signed decision receipts verified", Summary: "Per-file verification summary of sealed Pipelock ActionReceipt v1 receipts; a receipt shows the mediator's decision, not the action's outcome.", Class: ClassBuildingBlock},
 	{ID: "RECEIPT_VERIFICATION_FAILED", Package: "correlate", Surface: "endpoint", MaxSeverity: "HIGH",

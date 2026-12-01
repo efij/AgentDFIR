@@ -57,11 +57,11 @@ func (s *sealedExternal) sealed(ref string) bool {
 	return false
 }
 
-// alertFindings imports external alerts from records and labels endpoint
-// findings that cite only unsealed --endpoint records.
-func (s *sealedExternal) alertFindings(records []endpoint.Record, native []schema.Finding) []schema.Finding {
-	for i := range native {
-		f := &native[i]
+// labelUnsealed marks endpoint findings that claim corroboration while
+// citing only unsealed --endpoint records: proof_grade external_unverified.
+func (s *sealedExternal) labelUnsealed(fs []schema.Finding) {
+	for i := range fs {
+		f := &fs[i]
 		if f.ProofGrade != "" || (f.Status != schema.StateCorroborated && f.Endpoint != schema.StateCorroborated) || len(f.EvidenceRefs) == 0 {
 			continue
 		}
@@ -73,7 +73,21 @@ func (s *sealedExternal) alertFindings(records []endpoint.Record, native []schem
 			f.ProofGrade = schema.ProofExternalUnverified
 		}
 	}
-	return correlate.ExternalAlerts(records, native, correlate.AlertContext{Sealed: s.sealed, Sources: s.lineage})
+}
+
+// alertOptions tells the external-alert import what is sealed: which refs,
+// and which sealed record (log line, receipt) each lineage key comes from.
+func (s *sealedExternal) alertOptions(records []endpoint.Record) correlate.ExternalOptions {
+	src := map[string]string{}
+	for k, v := range s.lineage {
+		src[k] = v
+	}
+	for _, r := range records {
+		if !endpoint.IsExternalAlert(r) && r.Lineage != "" && s.sealed(r.Ref) && src[r.Lineage] == "" {
+			src[r.Lineage] = r.Ref
+		}
+	}
+	return correlate.ExternalOptions{Sealed: s.sealed, Sources: src}
 }
 
 // loadSealedExternal reads every current external_log artifact of the
