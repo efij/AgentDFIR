@@ -34,6 +34,12 @@ type Match struct {
 	// SourceFile is the telemetry file the record came from (its base
 	// name; collection_health lists it with its SHA-256).
 	SourceFile string `json:"source_file,omitempty"`
+	// ProofGrade says whether the witness record is sealed in the case
+	// (corroborated) or was read from outside it (external_unverified);
+	// empty when sealing is not known. Attribution rates the tie between
+	// the tool call and the record, apart from Confidence.
+	ProofGrade  string              `json:"proof_grade,omitempty"`
+	Attribution *schema.Attribution `json:"attribution,omitempty"`
 }
 
 // RelatedRecord is one record tied to a matched process by pid or ppid.

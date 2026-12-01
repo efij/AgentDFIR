@@ -57,20 +57,21 @@ func (s *sealedExternal) sealed(ref string) bool {
 	return false
 }
 
-// labelUnsealed marks endpoint findings that claim corroboration while
-// citing only unsealed --endpoint records: proof_grade external_unverified.
+// labelUnsealed grades endpoint findings that claim corroboration: one
+// citing a record sealed in the case is corroborated; one citing only
+// unsealed --endpoint records is external_unverified.
 func (s *sealedExternal) labelUnsealed(fs []schema.Finding) {
 	for i := range fs {
 		f := &fs[i]
 		if f.ProofGrade != "" || (f.Status != schema.StateCorroborated && f.Endpoint != schema.StateCorroborated) || len(f.EvidenceRefs) == 0 {
 			continue
 		}
-		unsealed := true
+		f.ProofGrade = schema.ProofExternalUnverified
 		for _, r := range f.EvidenceRefs {
-			unsealed = unsealed && !s.sealed(r)
-		}
-		if unsealed {
-			f.ProofGrade = schema.ProofExternalUnverified
+			if s.sealed(r) {
+				f.ProofGrade = schema.ProofCorroborated
+				break
+			}
 		}
 	}
 }

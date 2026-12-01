@@ -95,6 +95,7 @@ type hostView struct {
 	winProc  bool // Windows process records
 	hasFile  bool
 	sessions []sessionWindow
+	procs    *procIndex // scoped ancestry, for attribution
 	// oversized counts command lines longer than hostScanMax, scanned at
 	// head and tail only.
 	oversized int
@@ -139,6 +140,7 @@ func newHostView(events []schema.Event, records []endpoint.Record, opts Endpoint
 		}
 	}
 	v.lineage = agentLineage(v.recs, v.names)
+	v.procs = newProcIndex(v.recs, v.names)
 	v.sessions = agentSessions(events)
 	return v
 }
@@ -269,6 +271,7 @@ type hostHits struct {
 	n     int
 	lines []string
 	refs  []string
+	attr  attrAcc
 }
 
 func (h *hostHits) add(r endpoint.Record, what string) {
@@ -298,6 +301,11 @@ func HostRules(events []schema.Event, records []endpoint.Record, opts EndpointOp
 				note = c.Partial + "; " + note
 			}
 			c.Partial = note
+		}
+		for i := range f {
+			if c.Partial != "" && f[i].SourceCompleteness == "" {
+				f[i].SourceCompleteness = schema.CompletenessPartial
+			}
 		}
 		out = append(out, f...)
 		cov = append(cov, c)
@@ -411,6 +419,7 @@ func (v *hostView) powershell() ([]schema.Finding, HostRuleCoverage) {
 		if why == "" || !v.attributed(i) {
 			continue
 		}
+		h.attr.add(v.procs.lineageAttribution(i))
 		h.add(r, why+" | "+r.Cmdline)
 	}
 	if h.n == 0 {
@@ -420,7 +429,7 @@ func (v *hostView) powershell() ([]schema.Finding, HostRuleCoverage) {
 		RuleID: "WIN_AGENT_SUSPICIOUS_POWERSHELL", Severity: "HIGH", Title: "Agent-Descended PowerShell Ran an Encoded, Hidden or Download-and-Run Command",
 		Description: fmt.Sprintf("Windows telemetry shows %d PowerShell command line(s) or script block(s) in the agent's process tree (first at %s) with an encoded command, a hidden window, a download handed to the interpreter, or AMSI/Defender tampering. This is what Windows recorded, independent of the transcript.",
 			h.n, h.first.UTC().Format(time.RFC3339)),
-		Related: h.lines, EvidenceRefs: h.refs, Timestamp: h.first.UTC().Format(time.RFC3339),
+		Related: h.lines, EvidenceRefs: h.refs, Timestamp: h.first.UTC().Format(time.RFC3339), Attribution: h.attr.get(), ExecutionState: schema.ExecObserved,
 		Status: schema.StateObserved, Endpoint: schema.StateObserved, MitreATTACK: "T1059.001", MitreATLAS: "AML.T0050",
 		FalsePositive: "Vendor installers (Chocolatey, Scoop) use the download-and-run idiom; an agent asked to install one runs it. Encoded commands with hidden windows have almost no legitimate use from an agent.",
 	}}, c
@@ -485,6 +494,7 @@ func (v *hostView) privilege() ([]schema.Finding, HostRuleCoverage) {
 		if !isPrivChange(r) || !v.attributed(i) {
 			continue
 		}
+		h.attr.add(v.procs.lineageAttribution(i))
 		state := "granted"
 		if r.Failed != "" {
 			state = "refused (" + r.Failed + ")"
@@ -508,7 +518,7 @@ func (v *hostView) privilege() ([]schema.Finding, HostRuleCoverage) {
 		RuleID: "AGENT_PRIVILEGE_ELEVATION", Severity: sev, Title: "Agent-Descended Process Switched to Another Identity (sudo, su, pkexec)",
 		Description: fmt.Sprintf("The operating system recorded %d privilege change(s) by a process in the agent's process tree (%d granted, first at %s). An agent that obtains another identity can do anything that identity can, outside the agent's own permission checks.",
 			h.n, granted, h.first.UTC().Format(time.RFC3339)),
-		Related: h.lines, EvidenceRefs: h.refs, Timestamp: h.first.UTC().Format(time.RFC3339),
+		Related: h.lines, EvidenceRefs: h.refs, Timestamp: h.first.UTC().Format(time.RFC3339), Attribution: h.attr.get(), ExecutionState: schema.ExecObserved,
 		Status: schema.StateObserved, Endpoint: schema.StateObserved, MitreATTACK: "T1548.003",
 		FalsePositive: "A person who asked the agent to install a system package or restart a service, with a cached sudo ticket. Check the command each change ran.",
 	}}, c
@@ -748,6 +758,7 @@ func (v *hostView) logging() ([]schema.Finding, HostRuleCoverage) {
 			continue
 		}
 		attributedN++
+		h.attr.add(v.procs.lineageAttribution(i))
 		h.add(r, what)
 	}
 	for _, i := range clears {
@@ -756,6 +767,7 @@ func (v *hostView) logging() ([]schema.Finding, HostRuleCoverage) {
 		if !ok {
 			continue
 		}
+		h.attr.add(AttrLow, "time overlap with an agent session only; the record names no process")
 		h.add(r, fmt.Sprintf("event log cleared by %s during agent session %s (time overlap; the record names no process)", firstNonEmptyStr(r.User, "an unrecorded account"), s.id))
 	}
 	if h.n == 0 {
@@ -770,7 +782,7 @@ func (v *hostView) logging() ([]schema.Finding, HostRuleCoverage) {
 	}
 	return []schema.Finding{{
 		RuleID: "AGENT_LOGGING_DISRUPTED", Severity: sev, Title: "Logging Stopped, Killed or Cleared From the Agent's Process Tree",
-		Description: desc, Related: h.lines, EvidenceRefs: h.refs, Timestamp: h.first.UTC().Format(time.RFC3339),
+		Description: desc, Related: h.lines, EvidenceRefs: h.refs, Timestamp: h.first.UTC().Format(time.RFC3339), Attribution: h.attr.get(), ExecutionState: schema.ExecObserved,
 		Status: schema.StateObserved, Endpoint: schema.StateObserved, MitreATTACK: attack,
 		FalsePositive: "Maintenance on a logging pipeline (restarting or replacing a forwarder) asked of the agent; an administrator clearing a log while an agent session happened to be open.",
 	}}, c
@@ -899,6 +911,7 @@ func (v *hostView) evidenceDeletion() ([]schema.Finding, HostRuleCoverage) {
 		if what == "" || !v.attributed(i) {
 			continue
 		}
+		h.attr.add(v.procs.lineageAttribution(i))
 		h.add(r, what)
 	}
 	if h.n == 0 {
@@ -908,7 +921,7 @@ func (v *hostView) evidenceDeletion() ([]schema.Finding, HostRuleCoverage) {
 		RuleID: "AGENT_EVIDENCE_SOURCE_DELETED", Severity: "HIGH", Title: "Agent-Descended Process Deleted Transcripts, Shell History or System Logs",
 		Description: fmt.Sprintf("The operating system recorded %d deletion(s) of evidence sources (agent transcripts, shell history, system or audit logs) by a process in the agent's process tree (first at %s). The agent's own housekeeping (its client pruning old transcripts) is not counted.",
 			h.n, h.first.UTC().Format(time.RFC3339)),
-		Related: h.lines, EvidenceRefs: h.refs, Timestamp: h.first.UTC().Format(time.RFC3339),
+		Related: h.lines, EvidenceRefs: h.refs, Timestamp: h.first.UTC().Format(time.RFC3339), Attribution: h.attr.get(), ExecutionState: schema.ExecObserved,
 		Status: schema.StateObserved, Endpoint: schema.StateObserved, MitreATTACK: "T1070.004", MitreATLAS: "AML.T0101",
 		FalsePositive: "A person asking the agent to clean up old sessions or rotate a log by hand.",
 	}}, c
