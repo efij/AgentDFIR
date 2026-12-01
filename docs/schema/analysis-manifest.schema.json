@@ -42,7 +42,8 @@
           }
         },
         "rules_dir": {"type": "string"},
-        "rules_dir_files": {"type": "array", "items": {"$ref": "#/$defs/fileRef"}}
+        "rules_dir_files": {"type": "array", "items": {"$ref": "#/$defs/fileRef"}},
+        "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "description": "SHA-256 of this rule_set object's JSON with digest empty (5.45+)."}
       }
     },
     "input": {
@@ -78,7 +79,10 @@
         "honeytokens": {"type": "integer", "minimum": 0, "description": "How many were used. Neither the values nor any digest of them is recorded: a digest in the package would let its holder confirm guessed tokens."},
         "reused_correlation": {"type": "boolean"},
         "reused_correlation_findings": {"type": "integer", "minimum": 0},
-        "overlay_reused": {"type": "boolean"}
+        "overlay_reused": {"type": "boolean"},
+        "trust_keys": {"$ref": "#/$defs/fileRef", "description": "Receipt trust policy given with analyze --trust-keys (5.45+)."},
+        "receipt_parser_version": {"type": "string", "description": "Receipt parser that verified sealed receipts (5.45+)."},
+        "receipt_algorithm": {"type": "string", "description": "Proof algorithm of the verified receipts (5.45+)."}
       }
     },
     "analyzed_utc": {"type": "string"},

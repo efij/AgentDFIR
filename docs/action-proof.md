@@ -83,6 +83,24 @@ Not covered: Sysmon XML and evtx_dump JSON exports do not fill sequence numbers 
 
 `internal/proof/proof_test.go` does exactly this on a collected package: it re-hashes every cited artifact through the store, the telemetry file and the derived files, and ties every telemetry reference to its source.
 
+## External sources: alerts, sealed logs and receipts
+
+From 5.45 a finding can name where its evidence came from and how far it is proven. These fields are set only on findings that carry them; older findings leave them empty.
+
+| `source_kind` | `proof_grade` | When |
+|---|---|---|
+| `external_alert` | `external_unverified` | `EXTERNAL_ALERT`: a Wazuh or `external-alert-v1`/OCSF alert. It is the other engine's verdict. `external` names the engine, its version when the alert carries one, the engine's rule ID and the SHA-256 of the alert's own JSON text. |
+| `receipt` | `none` | `RECEIPT_REPORT`, `RECEIPT_VERIFICATION_FAILED`: what sealed Pipelock receipts say about a mediator's decision. A receipt is never proof of what the action did. |
+| (empty) | `external_unverified` | An endpoint finding that claims corroboration while every reference it cites comes from an `--endpoint` file that is not sealed in the case. |
+
+Rules that keep one record from counting twice:
+
+- **Sealed versus unsealed.** A file sealed with `collect --external-log` is read from the sealed zone, so its references are `<artifact_id>:<line>` and resolve to bytes `verify` covers. A file passed with `analyze --endpoint` is not sealed; its references stay `<file>:<line>` and an alert from it says "external, unsealed".
+- **Lineage.** Every line-referenced record gets a lineage key: the SHA-256 of its source line (`endpoint.LineageOf`). An alert gets the key of the line it fired on (`full_log`, `raw.message`, `raw.event.original`, OCSF `raw_data`), a receipt the key of its own JSON. Before correlation, a record whose key another file already supplied is dropped (`correlate.dedupeLineage`, counted in `duplicate_records`), so one event delivered twice corroborates one tool call. Alerts never corroborate a tool call (the sighting pass compares only process and network records).
+- **Alert as a lead.** Alerts are imported by the transcript-free evaluation (`correlate.EvaluateExternal`), after every native record. When an AgentDFIR fields rule matched the line the alert fired on (same lineage key), the alert names that finding in `related` as the one it is a lead for, and the native finding names the alert back ("one record, not a second witness"). The native finding carries the proof. Without a lineage key the evaluation falls back to the same host and event second. When the line is sealed but no rule matched it, the alert says so and stays `external_unverified`.
+- **One finding per alert.** The same alert (same SHA-256 of its text) delivered in two rounds or two files yields one `EXTERNAL_ALERT`; the repeat is listed as suppressed in `detections/external.json`.
+- **Severity.** Wazuh `rule.level` 12 and up is HIGH, 8 to 11 MEDIUM, 4 to 7 LOW, below 4 INFO; `external-alert-v1`/OCSF critical and high are HIGH. An alert with no severity is LOW. Never above HIGH.
+
 ## Bounds
 
 At most 5,000 actions (`--max`); the rest are counted in `actions_omitted`. Chains have at most 64 steps and go three hops below the tool call. Coverage keeps at most 256 hosts, 256 windows per (host, kind) and 100 partial intervals per entry. Coverage decisions are bounded like correlation matches (20,000). Sources keep at most 200 drop signals and 50 gap ranges per domain; the rest are counted.
