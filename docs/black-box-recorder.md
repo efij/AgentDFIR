@@ -136,7 +136,11 @@ What it adds to the recorder:
   offset, rewritten atomically after every poll. A restart resumes there;
   a replaced, truncated or rewritten input is read from its start and its
   loss reported `UNKNOWN`. Without `--detect` nothing changes: a restarted
-  recorder starts at the end of the file, as before.
+  recorder starts at the end of the file, as before. The checkpoint is not
+  journaled: whoever can write the state dir can make a restart skip lines
+  (as they could stop the monitor). Lines skipped that way are neither
+  captured nor evaluated; the input file itself still holds them, and
+  `--endpoint <input>` evaluates it whole.
 - A `detect` block per tailed source in `status.json` and `monitor status`:
   records evaluated, findings, unreadable, over-long and unsupported lines,
   the loss state (`none known` or `UNKNOWN` with the reason) and how the
