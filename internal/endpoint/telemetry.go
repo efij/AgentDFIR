@@ -274,6 +274,9 @@ func forEachJSONDoc(path string, res *LoadResult, wrapKeys []string, fn func(doc
 				res.problem(fmt.Sprintf("line %d: %v", n, err))
 				return
 			}
+			if res.hashDocs {
+				res.docSHA = sha256Hex([]byte(line))
+			}
 			fn(doc, fmt.Sprintf("%s:%d", base, n))
 		})
 	}
@@ -316,6 +319,9 @@ func forEachJSONDoc(path string, res *LoadResult, wrapKeys []string, fn func(doc
 		if err := json.Unmarshal(raw, &doc); err != nil {
 			res.problem(fmt.Sprintf("record %d: %v", n, err))
 			return
+		}
+		if res.hashDocs {
+			res.docSHA = sha256Hex(raw)
 		}
 		fn(doc, fmt.Sprintf("%s record %d", base, n))
 	}

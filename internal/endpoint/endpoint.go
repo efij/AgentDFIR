@@ -121,7 +121,16 @@ type Record struct {
 	Raw map[string][]string `json:"-"`
 	// RawTruncated counts values SetRaw dropped at the caps.
 	RawTruncated int `json:"-"`
-	rawBytes     int
+	// Lineage identifies the underlying source line a record derives from
+	// (LineageOf): an alert's full_log, the log line itself, a receipt.
+	// Records with equal Lineage are one observation, never two witnesses.
+	// In memory only (a hash of a short line can be guessed).
+	Lineage string `json:"-"`
+	// AlertSHA256 is the SHA-256 of an external alert's own JSON text (the
+	// line without its terminator and surrounding whitespace, or the array
+	// element), set by the alert adapters. In memory only.
+	AlertSHA256 string `json:"-"`
+	rawBytes    int
 }
 
 // Caps on Record.Raw per record.
@@ -192,6 +201,10 @@ type LoadResult struct {
 	seqs         *seqTracker
 	drops        []DropSignal
 	dropsOmitted int
+	// hashDocs makes forEachJSONDoc set docSHA (the alert adapters need
+	// the digest of each alert's exact text).
+	hashDocs bool
+	docSHA   string
 }
 
 // Load reads one endpoint log with the given (or sniffed) format.
