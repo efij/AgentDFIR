@@ -1,0 +1,4 @@
+{"timestamp":"2026-10-25T10:00:00Z","c-ip":"10.0.0.5","cs-method":"GET","c-uri":"https://api.pwnedpasswords.test/range/ABCDE","cs-host":"api.pwnedpasswords.test","c-useragent":"agentic-bug-hunter/breach_checker","sc-status":200}
+{"@timestamp":"2026-10-25T10:00:01Z","source":{"ip":"10.0.0.6"},"http":{"request":{"method":"POST"},"response":{"status_code":403}},"url":{"full":"https://login.example.test/oauth/token"},"user_agent":{"original":"Mozilla/5.0 Bug-Bounty-Research"},"action":"block","rule_id":"942100"}
+{"timestamp":"2026-10-25T10:00:02Z","c-ip":"10.0.0.7","cs-method":"GET"}
+{"timestamp":

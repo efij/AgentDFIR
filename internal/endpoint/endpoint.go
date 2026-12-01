@@ -227,7 +227,9 @@ func Load(path string, f Format) (*LoadResult, error) {
 		var ok bool
 		if res, ok, err = loadTelemetry(path, f); !ok {
 			if res, ok, err = loadMacOS(path, f); !ok {
-				return nil, fmt.Errorf("unknown endpoint format %q", f)
+				if res, ok, err = loadExternal(path, f); !ok {
+					return nil, fmt.Errorf("unknown endpoint format %q", f)
+				}
 			}
 		}
 	}
@@ -259,6 +261,9 @@ func Sniff(path string) (Format, error) {
 		return FormatEVTX, nil
 	}
 	head = bytes.TrimLeft(head[:n], "\xef\xbb\xbf \t\r\n")
+	if xf := sniffExternal(head); xf != "" {
+		return xf, nil
+	}
 	if tf := sniffTelemetry(head); tf != "" {
 		return tf, nil
 	}
@@ -279,10 +284,13 @@ func Sniff(path string) (Format, error) {
 	if i := bytes.IndexByte(head, '\n'); i >= 0 {
 		first = head[:i]
 	}
+	if sniffYARAText(head) {
+		return FormatYARA, nil
+	}
 	if bytes.Count(first, []byte(",")) >= 2 {
 		return FormatCSV, nil
 	}
-	return "", errors.New("cannot determine endpoint log format; pass --format auditd|sysmon-xml|evtx|jsonl|csv|cloud-audit|" + telemetryFormatList + "|" + macOSFormatList)
+	return "", errors.New("cannot determine endpoint log format; pass --format auditd|sysmon-xml|evtx|jsonl|csv|cloud-audit|" + telemetryFormatList + "|" + macOSFormatList + "|" + externalFormatList)
 }
 
 func min(a, b int) int {
@@ -292,21 +300,69 @@ func min(a, b int) int {
 	return b
 }
 
-// scanLines is a bounded line iterator shared by the text adapters.
-func scanLines(path string, fn func(line string, n int)) error {
+// scanLines is a bounded line iterator shared by the text adapters. A
+// line longer than maxLineBytes is skipped and counted in res, never
+// held in memory whole and never fatal to the rest of the file.
+func scanLines(path string, res *LoadResult, fn func(line string, n int)) error {
 	f, err := os.Open(path)
 	if err != nil {
 		return err
 	}
 	defer f.Close()
-	sc := bufio.NewScanner(f)
-	sc.Buffer(make([]byte, 0, 64<<10), maxLineBytes)
+	br := bufio.NewReaderSize(f, 64<<10)
 	n := 0
-	for sc.Scan() {
+	for {
+		line, over, err := readLine(br, maxLineBytes)
+		if err != nil && len(line) == 0 && !over {
+			if errors.Is(err, io.EOF) {
+				return nil
+			}
+			return err
+		}
 		n++
-		fn(sc.Text(), n)
+		if over {
+			res.problem(fmt.Sprintf("%s:%d: line exceeds %d bytes, not read", baseName(path), n, maxLineBytes))
+		} else {
+			fn(strings.TrimSuffix(string(line), "\r"), n)
+		}
+		if err != nil {
+			if errors.Is(err, io.EOF) {
+				return nil
+			}
+			return err
+		}
 	}
-	return sc.Err()
+}
+
+// readLine returns the next line without its newline. A line longer than
+// limit is consumed and discarded: over is true and line is nil. Pieces
+// are copied once and joined once, so a line costs about its own size.
+func readLine(br *bufio.Reader, limit int) (line []byte, over bool, err error) {
+	var parts [][]byte
+	total := 0
+	for {
+		chunk, e := br.ReadSlice('\n')
+		if !over {
+			if total+len(chunk) > limit+1 {
+				over, parts = true, nil
+			} else {
+				parts = append(parts, append([]byte(nil), chunk...))
+				total += len(chunk)
+			}
+		}
+		if e == bufio.ErrBufferFull {
+			continue
+		}
+		if len(parts) == 1 {
+			line = parts[0]
+		} else {
+			line = bytes.Join(parts, nil)
+		}
+		if e != nil {
+			return line, over, e
+		}
+		return bytes.TrimSuffix(line, []byte("\n")), over, nil
+	}
 }
 
 func (r *LoadResult) problem(msg string) {
@@ -376,7 +432,8 @@ func parseTime(s string) (time.Time, bool) {
 		time.RFC3339Nano, time.RFC3339,
 		"2006-01-02 15:04:05.000", "2006-01-02 15:04:05.000000", "2006-01-02 15:04:05",
 		"2006-01-02T15:04:05.000000Z07:00", "2006-01-02T15:04:05",
-		"2006-01-02 15:04:05.000000-0700", // macOS log show
+		"2006-01-02 15:04:05.000000-0700",    // macOS log show
+		"2006-01-02T15:04:05.999999999-0700", // Wazuh alerts.json (offset without a colon)
 		"01/02/2006 15:04:05", "2006/01/02 15:04:05",
 	} {
 		if t, err := time.Parse(layout, s); err == nil {

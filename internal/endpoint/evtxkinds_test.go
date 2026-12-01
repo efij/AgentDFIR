@@ -154,7 +154,9 @@ func stripProvenance(rs []Record) []Record {
 		// Collection provenance only the native reader has (record id
 		// domain, computer name) and the file the record came from.
 		r.Seq, r.SeqDomain, r.Host, r.Origin = 0, "", "", ""
-		out[i] = r
+		// Raw is each input's own field set (an XML export may lack
+		// Computer); raw_fields_test.go checks the shared names.
+		out[i] = r.WithoutRaw()
 	}
 	return out
 }

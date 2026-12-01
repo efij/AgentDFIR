@@ -47,7 +47,7 @@ func loadEVTX(path string) (*LoadResult, error) {
 	base := baseName(path)
 	st, err := evtx.Parse(f, fi.Size(), func(ev *evtx.Event) {
 		n := len(res.Records)
-		defer func() { res.evtxSeq(ev, base, n) }()
+		defer func() { res.evtxSeq(ev, base, n); res.winRaw(n, ev.System, ev.Data) }()
 		if res.addWinContext(ev, fmt.Sprintf("file %s, offset %d", base, ev.Offset)) {
 			return
 		}

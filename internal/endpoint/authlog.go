@@ -51,7 +51,7 @@ func loadAuthLog(path string) (*LoadResult, error) {
 	res := &LoadResult{}
 	ref := modTime(path)
 	base := baseName(path)
-	err := scanLines(path, func(line string, n int) {
+	err := scanLines(path, res, func(line string, n int) {
 		if strings.TrimSpace(line) == "" {
 			return
 		}

@@ -101,7 +101,10 @@ func TestScriptBlocksCorroborateOnly(t *testing.T) {
 func stripProvenance(r *EndpointResult) *EndpointResult {
 	cp := *r
 	cp.KindCoverage, cp.Health, cp.Decisions = nil, nil, nil
-	strip := func(rec *endpoint.Record) { rec.Seq, rec.SeqDomain, rec.Host, rec.Origin = 0, "", "", "" }
+	strip := func(rec *endpoint.Record) {
+		rec.Seq, rec.SeqDomain, rec.Host, rec.Origin = 0, "", "", ""
+		*rec = rec.WithoutRaw() // Raw is each input's own field set
+	}
 	cp.Matches = append([]Match(nil), r.Matches...)
 	for i := range cp.Matches {
 		strip(&cp.Matches[i].Record)
@@ -119,6 +122,7 @@ func stripRecords(rs []endpoint.Record) []endpoint.Record {
 	out := append([]endpoint.Record(nil), rs...)
 	for i := range out {
 		out[i].Seq, out[i].SeqDomain, out[i].Host, out[i].Origin = 0, "", "", ""
+		out[i] = out[i].WithoutRaw() // Raw is each input's own field set
 	}
 	return out
 }

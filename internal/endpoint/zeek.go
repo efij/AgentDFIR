@@ -17,10 +17,11 @@ func loadZeek(path string) (*LoadResult, error) {
 	base := baseName(path)
 	sep := "\t"
 	unset, empty := "-", "(empty)"
-	var fields []string
+	var fields, types []string
+	setSep := ","
 	logPath := ""
 	unsupported := false
-	err := scanLines(path, func(line string, n int) {
+	err := scanLines(path, res, func(line string, n int) {
 		line = strings.TrimRight(line, "\r")
 		if strings.TrimSpace(line) == "" {
 			return
@@ -48,7 +49,13 @@ func loadZeek(path string) (*LoadResult, error) {
 			if p == "" {
 				p = zeekPathOf(flat)
 			}
+			n0 := len(res.Records)
 			zeekRecord(res, p, flat, at)
+			if len(res.Records) > n0 {
+				r := &res.Records[n0]
+				zeekAlias(r)
+				rawJSON(r, "", doc)
+			}
 			return
 		}
 		if strings.HasPrefix(line, "#") {
@@ -69,6 +76,10 @@ func loadZeek(path string) (*LoadResult, error) {
 				}
 			case "fields":
 				fields = strings.Split(val, sep)
+			case "types":
+				types = strings.Split(val, sep)
+			case "set_separator":
+				setSep = val
 			case "unset_field":
 				unset = val
 			case "empty_field":
@@ -99,9 +110,32 @@ func loadZeek(path string) (*LoadResult, error) {
 		if p == "" {
 			p = zeekPathOf(flat)
 		}
+		n0 := len(res.Records)
 		zeekRecord(res, p, flat, at)
+		if len(res.Records) > n0 {
+			r := &res.Records[n0]
+			zeekAlias(r)
+			for i, f := range fields { // set[...] / vector[...] columns hold several values
+				if v, ok := flat[f]; ok {
+					if i < len(types) && (strings.HasPrefix(types[i], "set[") || strings.HasPrefix(types[i], "vector[")) {
+						r.SetRaw(f, strings.Split(v, setSep)...)
+					} else {
+						r.SetRaw(f, v)
+					}
+				}
+			}
+		}
 	})
 	return res, err
+}
+
+// zeekAlias sets QueryName for a dns.log record: the query as DestHost
+// holds it (lower case, no trailing dot), like the other DNS sources.
+// http.log and ssl.log fields keep their Zeek names only.
+func zeekAlias(r *Record) {
+	if r.Kind == "dns" {
+		alias(r, "QueryName", r.DestHost)
+	}
 }
 
 // zeekPathOf infers which log a JSON line came from.

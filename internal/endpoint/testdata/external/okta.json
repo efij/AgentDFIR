@@ -1,0 +1,24 @@
+[
+  {
+    "uuid": "5f6e1c2a-0000-4000-8000-000000000001",
+    "published": "2026-10-25T10:00:00.000Z",
+    "eventType": "user.session.start",
+    "version": "0",
+    "severity": "INFO",
+    "displayMessage": "User login to Okta",
+    "actor": {"id": "00u1", "type": "User", "alternateId": "dev@example.test", "displayName": "Dev"},
+    "client": {"userAgent": {"rawUserAgent": "python-requests/2.32 artex", "os": "Unknown", "browser": "UNKNOWN"}, "ipAddress": "198.51.100.20", "zone": "null"},
+    "outcome": {"result": "SUCCESS"},
+    "target": []
+  },
+  {
+    "uuid": "5f6e1c2a-0000-4000-8000-000000000002",
+    "published": "2026-10-25T10:00:05.000Z",
+    "eventType": "application.user_membership.add",
+    "actor": {"id": "00u1", "type": "User", "alternateId": "dev@example.test"},
+    "client": {"userAgent": {"rawUserAgent": "curl/8.7.1"}, "ipAddress": "198.51.100.20"},
+    "outcome": {"result": "FAILURE", "reason": "INSUFFICIENT_PERMISSIONS"},
+    "target": [{"id": "0oa1", "type": "AppInstance", "alternateId": "Admin Console"}, {"id": "00u2", "type": "User", "alternateId": "ops@example.test"}]
+  },
+  {"uuid": "5f6e1c2a-0000-4000-8000-000000000003", "eventType": "user.session.end", "actor": {}, "outcome": {}}
+]
