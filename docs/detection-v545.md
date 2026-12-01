@@ -99,6 +99,11 @@ Per-source capability matrix:
 
 | Gap | Upstream | Prerequisites | Existing path | Class | Semantic difference | Owner | Tests | Status | Docs |
 |---|---|---|---|---|---|---|---|---|---|
+| P0.9-DRIFT daily upstream drift | T `4fe185e` | `rules/upstream/threatdefence.lock.json` (`.repo`, `.commit`) from the Sigma import task | pattern of `.github/workflows/release-drift.yml` | new | Report only: fails when upstream HEAD differs from the lock; opens nothing, writes nothing | Task 8 | P09-WF-YAML, P09-WF-DRIFT-LOCAL | Done locally; not run on Actions (P09-WF-GHA BLOCKED); fails with a clear message until the lockfile lands | `.github/workflows/upstream-drift.yml` |
+| P0.9-WEEKLY changed-file review | T `4fe185e` | same lockfile | none | new | Same check plus the upstream files changed since the lock; upstream fetched as git objects only, never checked out or run | Task 8 | P09-WF-DRIFT-LOCAL | Done locally; not run on Actions | `.github/workflows/upstream-weekly.yml` |
+| P0.9-MONTHLY conformance rerun | T `4fe185e` | upstream benchmark suite from the conformance task | `internal/cli/benchmark_cmd.go` (`--quick --no-perf --json`) | new | Rebuild, `go test ./internal/rulepack/...`, quick benchmark JSON kept as a run artifact | Task 8 | P09-WF-MONTHLY-LOCAL | Done locally; upstream suite not yet on this branch | `.github/workflows/upstream-monthly.yml` |
+| P0.9-LEDGER comparison ledger | T, S, P, AO | upstream clones at the pinned commits | none | new | Machine-readable: license with evidence, category, capability boundaries, what AgentDFIR consumes, integration status, measured test counts. No ranking | Task 8 | P09-LEDGER | Done | [`comparison-ledger.json`](comparison-ledger.json) |
+| P0.9-SIEM Sentinel, Splunk, Elastic examples | none | none | `internal/export/ocsf.go`, `internal/export/sarif.go`, `internal/export/sigma.go`, `internal/realtime/alert.go` (file, syslog, webhook sinks) | covered | No new code. Webhook sends no auth header, so direct posting to HEC, Logs Ingestion API or Elasticsearch needs a relay | Task 8 | P09-SIEM-SAMPLES, P09-SIEM-LIVE | Output format validated locally; live SIEM BLOCKED | [`integrations/`](integrations/sentinel.md) |
 
 ### P0.10 Differential defensibility
 

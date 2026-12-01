@@ -1,0 +1,63 @@
+name: Upstream drift
+
+# The ThreatDefence Sigma subset in rules/ is generated from one pinned upstream
+# commit, recorded in rules/upstream/threatdefence.lock.json. This job asks the
+# upstream repository for its current HEAD and fails when it no longer matches
+# the lock, so new upstream detections do not sit unnoticed.
+#
+# A red run means "review needed". Nothing is updated automatically: no pull
+# request, no issue, no commit. A maintainer reads the upstream diff (the
+# weekly job lists the changed files), regenerates the pack and moves the lock.
+
+on:
+  schedule:
+    - cron: "41 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Compare upstream HEAD with the lockfile
+        run: |
+          set -euo pipefail
+          LOCK=rules/upstream/threatdefence.lock.json
+          if [ ! -f "$LOCK" ]; then
+            echo "::error::$LOCK is missing; there is no pinned upstream commit to compare against"
+            exit 1
+          fi
+          repo=$(jq -r '.repo // empty' "$LOCK")
+          pinned=$(jq -r '.commit // empty' "$LOCK")
+          if [ -z "$repo" ] || [ -z "$pinned" ]; then
+            echo "::error::$LOCK has no .repo or .commit"
+            exit 1
+          fi
+          case "$repo" in https://*) url=$repo ;; *) url="https://github.com/$repo" ;; esac
+          head=$(git ls-remote "$url" HEAD | cut -f1)
+          if [ -z "$head" ]; then
+            echo "::error::git ls-remote $url returned no HEAD"
+            exit 1
+          fi
+          {
+            echo "## Upstream drift"
+            echo
+            echo "| | Commit |"
+            echo "|---|---|"
+            echo "| Upstream | \`$url\` |"
+            echo "| Locked | \`$pinned\` |"
+            echo "| Upstream HEAD | \`$head\` |"
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$head" = "$pinned" ]; then
+            echo "No drift: upstream HEAD is the locked commit." >> "$GITHUB_STEP_SUMMARY"
+            echo "ok   upstream HEAD $head matches the lock"
+            exit 0
+          fi
+          echo "Drift: upstream moved past the locked commit. Review needed; nothing was updated automatically." >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::upstream HEAD $head differs from locked commit $pinned; review needed, nothing was updated"
+          exit 1

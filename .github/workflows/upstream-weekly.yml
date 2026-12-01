@@ -1,0 +1,75 @@
+name: Upstream weekly review
+
+# Same check as upstream-drift.yml, plus the list of upstream files that changed
+# since the locked commit, so the reviewer knows what to read.
+#
+# The upstream repository is fetched as git objects into the runner's temp
+# directory. Nothing is checked out and nothing from it is executed: the only
+# commands run are git fetch and git diff. Report only: no pull request, no
+# issue, no commit. A red run means "review needed".
+
+on:
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Compare upstream HEAD with the lockfile and list changed files
+        run: |
+          set -euo pipefail
+          LOCK=rules/upstream/threatdefence.lock.json
+          if [ ! -f "$LOCK" ]; then
+            echo "::error::$LOCK is missing; there is no pinned upstream commit to compare against"
+            exit 1
+          fi
+          repo=$(jq -r '.repo // empty' "$LOCK")
+          pinned=$(jq -r '.commit // empty' "$LOCK")
+          if [ -z "$repo" ] || [ -z "$pinned" ]; then
+            echo "::error::$LOCK has no .repo or .commit"
+            exit 1
+          fi
+          case "$repo" in https://*) url=$repo ;; *) url="https://github.com/$repo" ;; esac
+          head=$(git ls-remote "$url" HEAD | cut -f1)
+          if [ -z "$head" ]; then
+            echo "::error::git ls-remote $url returned no HEAD"
+            exit 1
+          fi
+          {
+            echo "## Upstream weekly review"
+            echo
+            echo "| | Commit |"
+            echo "|---|---|"
+            echo "| Upstream | \`$url\` |"
+            echo "| Locked | \`$pinned\` |"
+            echo "| Upstream HEAD | \`$head\` |"
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$head" = "$pinned" ]; then
+            echo "No drift: upstream HEAD is the locked commit." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          # Objects only, no working tree: upstream content is data here.
+          up="$RUNNER_TEMP/upstream"
+          git init -q --bare "$up"
+          git -C "$up" fetch -q --depth=1 --no-tags "$url" "$pinned" "$head"
+          changes=$(git -C "$up" diff --name-status --no-renames "$pinned" "$head")
+          {
+            echo "Drift: upstream moved past the locked commit. Review needed; nothing was updated automatically."
+            echo
+            echo "$(grep -c . <<<"$changes" || true) file(s) changed between the locked commit and HEAD (A added, M modified, D deleted):"
+            echo
+            echo '```'
+            sed -n '1,500p' <<<"$changes"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::upstream HEAD $head differs from locked commit $pinned; review needed, nothing was updated"
+          exit 1
