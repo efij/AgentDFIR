@@ -21,6 +21,9 @@ type relocation struct {
 	root     string // OS path the hints' fs paths are relative to
 	hints    []envhint.Hint
 	problems []string
+	// env reads the collector's own environment; set only for a live
+	// root, where a hint's variable may already be in effect.
+	env func(string) string
 }
 
 // findRelocations searches root ("/" live, or an offline tree) for the
@@ -44,7 +47,11 @@ func findRelocations(root string, homes []string, systems ...string) relocation 
 		}
 	}
 	h, p := envhint.Scan(os.DirFS(root), scopes, prods)
-	return relocation{root: root, hints: h, problems: p}
+	r := relocation{root: root, hints: h, problems: p}
+	if root == "/" {
+		r.env = os.Getenv
+	}
+	return r
 }
 
 // nestedSystemRoots lists root's direct subdirectories holding an etc
@@ -94,6 +101,14 @@ func (r relocation) collect(b *casepkg.Builder, base collector.Options, manifest
 				reason = "not a product collected in this run"
 			}
 		}
+		if dir == "" && r.env != nil {
+			// The variable is set for this collector too and its value was
+			// collected as the config root (the shell file may agree or not).
+			if v := r.env(h.Variable); v != "" && done[v] && (h.Path == "" || h.Path == v) {
+				status, reason = "collected_via_environment", ""
+				fields["config_root"] = v
+			}
+		}
 		if dir != "" {
 			if done[dir] {
 				status, reason = "collected", "already collected as a config root"
@@ -120,7 +135,7 @@ func (r relocation) collect(b *casepkg.Builder, base collector.Options, manifest
 			fields["config_root"] = dir
 		}
 		_ = b.Log("relocation_hint", fields)
-		if status != "collected" {
+		if status == "not_collected" {
 			lines = append(lines, "Warning:   "+hintWarning(h, reason))
 		}
 	}

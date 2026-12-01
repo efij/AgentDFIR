@@ -8,6 +8,8 @@ import (
 	"testing"
 
 	"github.com/efij/AgentDFIR/v5/internal/casepkg"
+	"github.com/efij/AgentDFIR/v5/internal/collector"
+	"github.com/efij/AgentDFIR/v5/internal/products"
 )
 
 func plant(t *testing.T, root, rel, body string) {
@@ -153,5 +155,53 @@ func TestImportSearchesNestedSystemRoots(t *testing.T) {
 	}
 	if got := sourcesUnder(t, pkg, "vol0/srv/claude-alice/projects/p/s1.jsonl"); len(got) != 1 {
 		t.Fatalf("relocated session in vol0 not collected:\n%s", out)
+	}
+}
+
+// Live run: the variable a shell file sets is also in the collector's own
+// environment and that directory was collected, so the hint says so
+// instead of warning "not collected".
+func TestRelocationHintCollectedViaEnvironment(t *testing.T) {
+	tree := t.TempDir()
+	plant(t, tree, "home/alice/.bashrc", "export CLAUDE_CONFIG_DIR=$HOME/moved\n")
+	moved := filepath.Join(tree, "home/alice/moved")
+	r := findRelocations(tree, []string{filepath.Join(tree, "home/alice")})
+	if len(r.hints) != 1 {
+		t.Fatalf("hints: %v", r.hints)
+	}
+	r.env = func(name string) string {
+		if name == "CLAUDE_CONFIG_DIR" {
+			return moved
+		}
+		return ""
+	}
+	pkg := filepath.Join(t.TempDir(), "case.adfir")
+	b, err := casepkg.New(pkg, "RELOC-ENV", casepkg.CaseInfo{OperatorOSUser: "tester"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, lines, err := r.collect(b, collector.Options{}, func(string) *products.CollectorManifest { return nil }, map[string]bool{moved: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := b.Seal(); err != nil {
+		t.Fatal(err)
+	}
+	b.Close()
+	for _, l := range lines {
+		if strings.Contains(l, "not collected") {
+			t.Errorf("warning for a collected directory: %s", l)
+		}
+	}
+	ev := relocationEvents(t, pkg)
+	if len(ev) != 1 || ev[0]["status"] != "collected_via_environment" || ev[0]["config_root"] != moved {
+		t.Fatalf("relocation_hint: %v", ev)
+	}
+	// Not set in the collector's environment: the warning stays.
+	r.env = func(string) string { return "" }
+	b2, _ := casepkg.New(filepath.Join(t.TempDir(), "c2.adfir"), "RELOC-ENV2", casepkg.CaseInfo{OperatorOSUser: "tester"})
+	defer b2.Close()
+	if _, lines, _ := r.collect(b2, collector.Options{}, func(string) *products.CollectorManifest { return nil }, map[string]bool{moved: true}); len(lines) != 1 || !strings.Contains(lines[0], "not collected: shell value not evaluated") {
+		t.Errorf("lines without env: %v", lines)
 	}
 }
