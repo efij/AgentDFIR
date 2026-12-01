@@ -400,8 +400,8 @@ func cmdCollect(args []string) int {
 	}
 	configRoot := filepath.Join(profileRoot, prodDef.ConfigDirs[0])
 	var envOverride string
-	if *offlineRoot == "" && prodDef.ConfigEnv != "" {
-		if v := os.Getenv(prodDef.ConfigEnv); v != "" {
+	if *offlineRoot == "" {
+		if v := prodDef.ConfigEnv.Lookup(); v != "" {
 			configRoot = v
 			envOverride = v
 		}
@@ -480,6 +480,7 @@ func cmdCollect(args []string) int {
 		"product": productID, "profile_root": profileRoot, "config_root": configRoot,
 	})
 	var liveStats *live.Stats
+	var relocLines []string
 	if *liveMode {
 		// Volatile evidence first (RFC 3227): clock, users, processes,
 		// network — before slower filesystem acquisition.
@@ -508,6 +509,22 @@ func cmdCollect(args []string) int {
 		if pErr != nil {
 			fmt.Fprintln(os.Stderr, "linux persistence collection (continuing):", pErr)
 		}
+	}
+	if runErr == nil {
+		// Issue #79: the hint search of this home and its system files;
+		// a plain /etc/environment path for this product is collected.
+		relocRoot := systemRoot
+		if *offlineRoot != "" {
+			relocRoot = profileRoot
+		}
+		rst, lines, rErr := findRelocations(relocRoot, []string{profileRoot}).collect(b, opts, func(pid string) *products.CollectorManifest {
+			if pid != productID {
+				return nil
+			}
+			return man
+		}, map[string]bool{configRoot: true})
+		addStats(st, rst)
+		relocLines, runErr = lines, rErr
 	}
 	if (*includeMacHost || productID == macoshost.Product) && runErr == nil {
 		// Opt-in pass: macOS host state (or, for --product macos-host, the
@@ -541,6 +558,9 @@ func cmdCollect(args []string) int {
 	fmt.Printf("Stored:    %s added to disk this round\n", humanBytes(roundStats.StoredBytes))
 	fmt.Printf("Symlinks:  %d recorded (never followed)\n", st.Symlinks)
 	fmt.Printf("Skipped:   %d   Failed: %d\n", st.Skipped, st.Failed)
+	for _, l := range relocLines {
+		fmt.Println(l)
+	}
 	if liveStats != nil {
 		fmt.Printf("Volatile:  %d collected, %d failed (live mode)\n", liveStats.Collected, liveStats.Failed)
 	}

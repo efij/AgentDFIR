@@ -223,9 +223,17 @@ Per-source capability matrix:
 
 ### Issue #79: agent directories moved by an environment variable
 
-Open proposal with three questions still waiting on the owner. This release
-does not implement it and adds nothing that overlaps it. Status:
-NOT_APPLICABLE to v5.45.0, tracked on the issue.
+Implemented in core (owner answers: yes, in core; hints in `collection.jsonl`
+plus a summary warning, not a finding; `config_env` accepts a string or a
+list). `internal/envhint` text-searches home and system startup and
+environment files for every `config_env` variable during `collect` (live,
+`--path`), `run`, `--import` and `--image`. Shell matches are reported only.
+Plain `NAME=/abs/path` lines in `/etc/environment` and `environment.d/*.conf`
+are collected as an extra config root of the product, resolved inside the
+tree offline. launchd and registry values are not read. Tests:
+`internal/envhint/envhint_test.go`, `internal/cli/relocate_test.go`,
+`internal/diskimage/relocate_test.go`, `internal/products/configenv_test.go`.
+Status: implemented, see [DFIR interop](dfir-interop.md#agent-directories-moved-by-an-environment-variable).
 
 ### PR #80: Antigravity detection and collection
 

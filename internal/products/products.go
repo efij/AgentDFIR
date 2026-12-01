@@ -46,10 +46,43 @@ var ideExtensionsManifestJSON []byte
 type Product struct {
 	ID          string   `json:"id"`
 	Name        string   `json:"name"`
-	ConfigDirs  []string `json:"config_dirs"`  // relative to profile root
-	ConfigFiles []string `json:"config_files"` // relative to profile root
-	ConfigEnv   string   `json:"config_env,omitempty"`
+	ConfigDirs  []string `json:"config_dirs"`          // relative to profile root
+	ConfigFiles []string `json:"config_files"`         // relative to profile root
+	ConfigEnv   EnvVars  `json:"config_env,omitempty"` // variables that replace the config dir
 	Binaries    []string `json:"binaries"`
+}
+
+// EnvVars is config_env: the environment variables that replace a
+// product's config directory, in precedence order. JSON accepts one name
+// (the original form) or a list.
+type EnvVars []string
+
+func (e *EnvVars) UnmarshalJSON(b []byte) error {
+	var one string
+	if err := json.Unmarshal(b, &one); err == nil {
+		*e = nil
+		if one != "" {
+			*e = EnvVars{one}
+		}
+		return nil
+	}
+	var many []string
+	if err := json.Unmarshal(b, &many); err != nil {
+		return fmt.Errorf("config_env: want a variable name or a list of names")
+	}
+	*e = many
+	return nil
+}
+
+// Lookup returns the value of the first variable that is set in this
+// process's environment, or "".
+func (e EnvVars) Lookup() string {
+	for _, name := range e {
+		if v := os.Getenv(name); v != "" {
+			return v
+		}
+	}
+	return ""
 }
 
 // ManifestEntry is one declarative collector rule.
@@ -277,8 +310,8 @@ func DetectAll(profileRoot string) ([]Detection, error) {
 	for _, p := range prods {
 		d := Detection{Product: p}
 		roots := []string{profileRoot}
-		if p.ConfigEnv != "" {
-			if v := os.Getenv(p.ConfigEnv); v != "" {
+		for _, name := range p.ConfigEnv {
+			if v := os.Getenv(name); v != "" {
 				d.ConfigPaths = appendIfExists(d.ConfigPaths, v)
 			}
 		}
