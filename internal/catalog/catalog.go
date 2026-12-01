@@ -335,6 +335,8 @@ var Builtin = []Rule{
 		MitreATTACK: "T1685"},
 
 	// ------------------------------------------------------------- correlate
+	{ID: "EXTERNAL_ALERT", Package: "correlate", Surface: "endpoint", MaxSeverity: "LOW",
+		Title: "External Engine Alert", Summary: "Another engine's alert (Wazuh, Suricata, YARA) imported as a lead: external_unverified, never counted as a witness."},
 	{ID: "ENDPOINT_CONTRADICTED_COMMAND", Package: "correlate", Surface: "endpoint", MaxSeverity: "HIGH",
 		Title: "Transcript Command Not Seen by the Operating System", Summary: "OS telemetry covered the window but shows no matching process (CONTRADICTED).",
 		MitreATTACK: "T1070"},

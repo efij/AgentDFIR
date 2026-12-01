@@ -337,6 +337,7 @@ func Run(pkg string, o Options) (*Result, error) {
 
 	o.stage(2, "second witness")
 	var findings []schema.Finding
+	var extRecords []endpoint.Record // for the transcript-free fields rules (stage 4)
 	// The events are decoded once and shared by every stage below. Each
 	// stage used to read the whole overlay again — seven decodes of every
 	// event per analysis, 323 MB each on a real machine. The stages that
@@ -391,6 +392,7 @@ func Run(pkg string, o Options) (*Result, error) {
 				records = append(records, lr.Records...)
 				health = append(health, lr.Health)
 			}
+			extRecords = records
 			cres, cf := correlate.Endpoint(events, records, correlate.EndpointOptions{Window: o.Window, KnownDests: o.KnownDests, Health: health})
 			hf, hcov := correlate.HostRules(events, records, correlate.EndpointOptions{Window: o.Window, KnownDests: o.KnownDests})
 			cf = append(cf, hf...)
@@ -533,6 +535,7 @@ func Run(pkg string, o Options) (*Result, error) {
 		}
 		o.logf("Rule packs: %d pack(s), %d rule(s), %d finding(s)", len(packs), n, len(extra))
 	}
+	findings = append(findings, externalStage(pkg, extRecords, packs, res.Renormalized, &o)...)
 	res.Packs = packSrcs
 
 	o.stage(5, "MCP audit")
