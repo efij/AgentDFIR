@@ -97,6 +97,7 @@ var productTable = []productCfg{
 	{rulePrefix: "warp.", product: "warp", vendor: "warp"},
 	{rulePrefix: "continue.", product: "continue", vendor: "continue"},
 	{rulePrefix: "windsurf.", product: "windsurf", vendor: "codeium"},
+	{rulePrefix: ruleAntigravity, product: "antigravity", vendor: "google"},
 	{rulePrefix: "archive.", product: "ci-archive", vendor: "unknown"},
 }
 
@@ -205,6 +206,13 @@ func (p *parser) parseArtifact(store *casepkg.Store, art casepkg.ArtifactRecord,
 		// Opaque (encrypted / schema-less protobuf) stores: metadata only,
 		// whatever their size.
 		return p.parseOpaqueStore(store, art, cfg)
+	}
+	if strings.HasPrefix(art.CollectorRule, ruleAntigravity) {
+		if isSQLiteStore(art.LogicalPath) {
+			return p.parseOpaqueStore(store, art, cfg)
+		}
+		// shortcut: brain, annotations and history.jsonl stay sealed and unparsed, as before; parse them once their shapes are confirmed on real installs.
+		return nil
 	}
 	if art.Size > MaxFileBytes {
 		p.gap(art, cfg, 0, 1, fmt.Sprintf("session file exceeds %d-byte bound; preserved unparsed", MaxFileBytes))

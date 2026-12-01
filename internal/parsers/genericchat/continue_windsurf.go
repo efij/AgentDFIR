@@ -47,6 +47,7 @@ const (
 	ruleContinueSessions = "continue.sessions"
 	ruleWindsurfCascade  = "windsurf.cascade"
 	ruleWindsurfMemories = "windsurf.memories"
+	ruleAntigravity      = "antigravity."
 )
 
 // opaqueHeadBytes is how much of an opaque store is read to characterize
@@ -493,14 +494,21 @@ func fileURIPath(s string) string {
 	return s
 }
 
-// parseOpaqueStore reports a Windsurf Cascade or memory store: name, size,
-// modification time and why its content is not decoded. It reads at most
-// opaqueHeadBytes to measure entropy.
+// parseOpaqueStore reports a Windsurf Cascade or memory store, or an
+// Antigravity conversation database: name, size, modification time and why
+// its content is not decoded. It reads at most opaqueHeadBytes to measure
+// entropy.
 func (p *parser) parseOpaqueStore(store *casepkg.Store, art casepkg.ArtifactRecord, cfg *productCfg) error {
-	id := strings.TrimSuffix(filepath.Base(art.LogicalPath), filepath.Ext(art.LogicalPath))
-	kind := "Cascade conversation store"
-	if art.CollectorRule == ruleWindsurfMemories {
-		kind = "Cascade memory store"
+	base := filepath.Base(art.LogicalPath)
+	id := strings.TrimSuffix(base, filepath.Ext(base))
+	kind, sessionPrefix := "Windsurf Cascade conversation store", "cascade:"
+	switch {
+	case art.CollectorRule == ruleWindsurfMemories:
+		kind = "Windsurf Cascade memory store"
+	case strings.HasPrefix(art.CollectorRule, ruleAntigravity):
+		// x.db, x.db-wal and x.db-shm are one conversation.
+		id, _, _ = strings.Cut(base, ".db")
+		kind, sessionPrefix = "Antigravity SQLite conversation store", "antigravity:"
 	}
 	var head []byte
 	if rc, err := store.Open(art.ArtifactID); err == nil {
@@ -508,17 +516,30 @@ func (p *parser) parseOpaqueStore(store *casepkg.Store, art casepkg.ArtifactReco
 		rc.Close()
 	}
 	reason, result := opaqueReason(head)
-	ev := p.base(art, cfg, "cascade:"+id)
+	if len(head) > 0 && sessionPrefix == "antigravity:" {
+		reason, result = "rows hold protobuf with no published schema and AgentDFIR has no decoder", "unsupported:undocumented_format"
+	}
+	ev := p.base(art, cfg, sessionPrefix+id)
 	ev.EventType, ev.ActorType = schema.EventSessionMeta, schema.ActorSystem
 	ev.Corroboration = schema.StateObserved
 	ev.Result = result
 	if art.ModTimeUTC != "" {
 		ev.Timestamp, ev.TimestampSrc = art.ModTimeUTC, "file_mtime"
 	}
-	ev.Summary = trim(fmt.Sprintf("Windsurf %s %s (%d bytes, modified %s): content UNSUPPORTED — %s; preserved sealed",
-		kind, filepath.Base(art.LogicalPath), art.Size, orUnknown(art.ModTimeUTC), reason), 400)
+	ev.Summary = trim(fmt.Sprintf("%s %s (%d bytes, modified %s): content UNSUPPORTED (%s); preserved sealed",
+		kind, base, art.Size, orUnknown(art.ModTimeUTC), reason), 400)
 	p.emit(ev, art, 0, 0)
 	return nil
+}
+
+// isSQLiteStore reports a SQLite database or one of its -wal/-shm files.
+func isSQLiteStore(path string) bool {
+	for _, suf := range []string{".db", ".db-wal", ".db-shm"} {
+		if strings.HasSuffix(path, suf) {
+			return true
+		}
+	}
+	return false
 }
 
 func orUnknown(s string) string {

@@ -285,11 +285,15 @@ its contents are not interpreted, as for Windsurf.
 ## Conversation stores: collected and sealed, not decoded
 
 The conversation stores are collected and sealed, and AgentDFIR has no decoder
-for them. Unlike Windsurf's Cascade stores, which `analyze` reports as an
-UNSUPPORTED-content event with a reason (see
-[Continue and Windsurf](ai-ide-products.md)), `analyze` emits no event for
-these stores: the package holds them, and nothing in the analysis output says
-they were not read.
+for them. As with Windsurf's Cascade stores (see
+[Continue and Windsurf](ai-ide-products.md)), `analyze` reports each store
+file (`conversations/<id>.db`, `conversation_summaries.db` and their `-wal`
+and `-shm` files, for every surface) as one `session_meta` event with its
+name, size and modification time, the session id `antigravity:<id>`, result
+`unsupported:undocumented_format` (`unsupported:empty` for an empty file) and
+a summary that says the content is UNSUPPORTED and preserved sealed. Nothing
+is carved out of them. The `brain`, `annotations` and `history.jsonl` files
+are sealed and not parsed, and `analyze` emits nothing for them.
 
 Each conversation is a SQLite database, `conversations/<id>.db`, whose rows
 hold protobuf messages. `conversation_summaries.db` is a second SQLite
@@ -353,7 +357,7 @@ persistence rules.
 | `detect` | `Antigravity      detected`, with `~/.gemini/antigravity` and `~/.gemini/antigravity-cli` as its config directories | the same | the same |
 | `collect --product antigravity` | exit 0; 181 files acquired, all under Antigravity rules; 0 failed | exit 0; 238 files acquired, 182 under Antigravity rules and 56 under the Linux host persistence rules; 1 failed, `/var/spool/cron/crontabs` (`ACCESS_DENIED`, a persistence rule, run without root) | exit 0; 179 files acquired, all under Antigravity rules; 2 failed, `Network\Cookies` and `Network\Cookies-journal` (`ERROR`: "The process cannot access the file because it is being used by another process", the running app holding them open) |
 | `verify` | exit 0; `VERIFIED — no modifications detected` | the same | the same |
-| `analyze` | exit 0; `Normalized: 0 events` | the same | the same |
+| `analyze` | exit 0; `Normalized: 0 events` (run before `analyze` reported the conversation stores; see [Conversation stores](#conversation-stores-collected-and-sealed-not-decoded)) | the same | the same |
 
 So on Windows the cookie database is not collected while the app runs; the
 failure is recorded in the package, and a collection made with the app closed
@@ -421,10 +425,11 @@ also `GrShaderCache` and `ShaderCache`), `Shared Dictionary`,
 `declarative_performance_observer.db`, on Ubuntu `Dictionaries` and
 `Crashpad`, and on Windows `lockfile` and `NetworkDataMigrated`.
 
-`analyze` reads none of the collected files into events: with no decoder for
-the conversation databases it reports `0 events`, so nothing in its output
-says that conversations were collected and left unread. The conversations
-are in the sealed package, not in the analysis.
+`analyze` decodes none of the collected files. Since the
+conversation stores are reported as UNSUPPORTED content (see
+[Conversation stores](#conversation-stores-collected-and-sealed-not-decoded)),
+its output says that conversations were collected and left unread; the
+conversations themselves are in the sealed package, not in the analysis.
 
 ## What is deliberately not collected
 
