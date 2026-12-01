@@ -405,7 +405,7 @@ func Run(pkg string, o Options) (*Result, error) {
 			records, health = append(records, sealedExt.records...), append(health, sealedExt.health...)
 			endpoint.AssignLineage(records)
 			extRecords = records
-			cres, cf := correlate.Endpoint(events, records, correlate.EndpointOptions{Window: o.Window, KnownDests: o.KnownDests, Health: health})
+			cres, cf := correlate.Endpoint(events, records, correlate.EndpointOptions{Window: o.Window, KnownDests: o.KnownDests, Health: health, Sealed: sealedExt.sealed})
 			hf, hcov := correlate.HostRules(events, records, correlate.EndpointOptions{Window: o.Window, KnownDests: o.KnownDests})
 			cf = append(cf, hf...)
 			for _, c := range hcov {
@@ -549,7 +549,11 @@ func Run(pkg string, o Options) (*Result, error) {
 		}
 		o.logf("Rule packs: %d pack(s), %d rule(s), %d finding(s)", len(packs), n, len(extra))
 	}
-	findings = append(findings, externalStage(pkg, extRecords, packs, res.Renormalized, &o, sealedExt.alertOptions(extRecords))...)
+	xo := sealedExt.alertOptions(extRecords)
+	if res.Correlation != nil && len(extRecords) > 0 {
+		xo.Corroborated = correlate.CorroborationIndex(res.Correlation.Matches, allEvents())
+	}
+	findings = append(findings, externalStage(pkg, extRecords, packs, res.Renormalized, &o, xo)...)
 	res.Packs = packSrcs
 
 	o.stage(5, "MCP audit")

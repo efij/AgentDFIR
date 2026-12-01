@@ -494,6 +494,15 @@ covered.
 REPORTED > REQUESTED > UNKNOWN`. Model narrative alone is never higher
 than `REPORTED`.
 
+Findings (v5.5, additive, all optional): `proof_grade` (`verified`,
+`corroborated`, `unverified_negative`, `external_unverified`, `none`),
+`attribution` (`level` `unknown|low|medium|high`, `basis`, `hypotheses`),
+`source_kind`, `external`, `execution_state`, `impact_state` and
+`source_completeness`. Correlation matches in `detections/corroboration.json`
+gain `proof_grade` and `attribution`. None of them is part of the findings
+fingerprint, and a reader that ignores them reads the legacy states as
+before. Definitions: [action-proof.md](action-proof.md#proof-grades).
+
 ## Conformance
 
 `testdata/conformance/` holds one valid package and one invalid package

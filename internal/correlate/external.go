@@ -48,6 +48,34 @@ type ExternalOptions struct {
 	// Sources maps a lineage key (endpoint.LineageOf) to the sealed
 	// reference of the record it is the key of: a log line or a receipt.
 	Sources map[string]string
+	// Corroborated maps an endpoint record reference to the transcript
+	// tool call that record corroborated (CorroborationIndex). A native
+	// finding on such a record also cites the tool call, so chains can use
+	// it as a step, and takes the match's attribution.
+	Corroborated map[string]Corroboration
+}
+
+// Corroboration is the transcript tool call one endpoint record matched.
+type Corroboration struct {
+	EventRef    string
+	Attribution *schema.Attribution
+}
+
+// CorroborationIndex indexes the endpoint matches by record reference.
+func CorroborationIndex(matches []Match, events []schema.Event) map[string]Corroboration {
+	byID := make(map[string]*schema.Event, len(events))
+	for i := range events {
+		byID[events[i].EventID] = &events[i]
+	}
+	out := map[string]Corroboration{}
+	for _, m := range matches {
+		ev := byID[m.EventID]
+		if ev == nil || m.Record.Ref == "" {
+			continue
+		}
+		out[m.Record.Ref] = Corroboration{EventRef: fmt.Sprintf("%s:%d (artifact %s, offset %d)", ev.SourcePath, ev.SourceLine, shortID(ev.SourceArtifact), ev.SourceOffset), Attribution: m.Attribution}
+	}
+	return out
 }
 
 func (o *ExternalOptions) defaults() {
@@ -160,11 +188,21 @@ func EvaluateExternal(recs []endpoint.Record, packs []rulepack.Pack, opts Extern
 	}
 	out = append(out, e.Flush()...)
 	// The native finding a sealed alert is a lead for says so: it carries
-	// the proof, the alert adds no second witness.
+	// the proof, the alert adds no second witness (the grade native1 gave
+	// it stands either way).
 	for i := range out {
 		if len(out[i].EvidenceRefs) > 0 && out[i].SourceKind != "external_alert" {
 			for _, l := range e.leads[out[i].RuleID+" "+out[i].EvidenceRefs[0]] {
 				out[i].Related = append(out[i].Related, l)
+			}
+			if c, ok := opts.Corroborated[out[i].EvidenceRefs[0]]; ok {
+				// Behavior and attribution stay separate: the rule matched
+				// the record; the match ties the record to a tool call.
+				out[i].EvidenceRefs = append(out[i].EvidenceRefs, c.EventRef)
+				out[i].Related = append(out[i].Related, "the record corroborated the transcript tool call at "+c.EventRef)
+				if c.Attribution != nil {
+					out[i].Attribution = c.Attribution
+				}
 			}
 		}
 	}
@@ -355,6 +393,14 @@ func (e *ExternalEngine) native1(r rulepack.Rule, rec endpoint.Record, recv time
 		MitreATLAS: r.MitreATLAS, MitreATTACK: r.MitreATTACK, FalsePositive: r.FalsePositive,
 		SourceKind: "native", Attribution: unknownAttribution(),
 	}
+	// verified is scoped: the sealed line matches the rule, reproducibly
+	// from the case. A line read from outside the case is not sealed.
+	if e.opts.Sealed != nil {
+		f.ProofGrade = schema.ProofExternalUnverified
+		if e.opts.Sealed(rec.Ref) {
+			f.ProofGrade = schema.ProofVerified
+		}
+	}
 	if !rec.Time.IsZero() {
 		f.Timestamp = rec.Time.UTC().Format(time.RFC3339Nano)
 	}
@@ -426,9 +472,7 @@ func lineageKey(rec endpoint.Record) string {
 }
 
 func unknownAttribution() *schema.Attribution {
-	return &schema.Attribution{Level: "unknown",
-		Basis:      []string{"no agent transcript was loaded with this record; nothing ties the activity to an agent session"},
-		Hypotheses: []string{"human", "automation", "malicious"}}
+	return newAttribution(AttrUnknown, "no transcript tool call matched this record; nothing ties the activity to an agent session")
 }
 
 // eventIDKeys are source fields that name one event uniquely within

@@ -29,6 +29,9 @@ type EndpointOptions struct {
 	// source file (LoadResult.Health). Sources without one get a report
 	// derived from their records' own sequence fields.
 	Health []*endpoint.SourceHealth
+	// Sealed reports whether a record reference cites bytes sealed in the
+	// case. Nil (sealing unknown) leaves matches without a proof grade.
+	Sealed func(ref string) bool
 }
 
 // EndpointResult summarizes the pass.
@@ -152,7 +155,28 @@ func Endpoint(events []schema.Event, records []endpoint.Record, opts EndpointOpt
 	scriptPass(events, script, opts, res)
 	imagePass(events, image, opts, res)
 	findings = append(findings, HostState(events, hostState)...)
+	gradeMatches(res, opts.Sealed)
 	return res, findings
+}
+
+// gradeMatches gives every match an attribution (the endpoint pass sets
+// its own, from process ancestry) and, when sealing is known, a proof
+// grade: a sealed independent record corroborates; a record read from an
+// --endpoint path outside the case is external_unverified.
+func gradeMatches(res *EndpointResult, sealed func(string) bool) {
+	for i := range res.Matches {
+		m := &res.Matches[i]
+		if m.Attribution == nil {
+			m.Attribution = matchAttribution(*m, "")
+		}
+		if sealed == nil {
+			continue
+		}
+		m.ProofGrade = schema.ProofExternalUnverified
+		if sealed(m.Record.Ref) {
+			m.ProofGrade = schema.ProofCorroborated
+		}
+	}
 }
 
 // endpointHost correlates process, file and network telemetry.
@@ -167,6 +191,7 @@ func endpointHost(events []schema.Event, records []endpoint.Record, opts Endpoin
 	lineage := buildLineage(records, agentNames)
 	matchedRec := make([]bool, len(records))
 	pids := newPIDIndex(records)
+	procs := newProcIndex(records, agentNames)
 
 	// Pass 1: tool calls → endpoint records.
 	var findings []schema.Finding
@@ -213,7 +238,11 @@ func endpointHost(events []schema.Event, records []endpoint.Record, opts Endpoin
 			}
 			ev.Summary = appendNote(ev.Summary, fmt.Sprintf("corroborated by %s %s (%s)", r.Source, r.Kind, r.Ref))
 			setExecEnv(ev, r)
+			n := len(res.Matches)
 			addMatch(res, "endpoint", ev, r, bestScore, opts.Window, pids.relatedOf(records, best))
+			if len(res.Matches) > n {
+				res.Matches[n].Attribution = matchAttribution(res.Matches[n], procs.agentAncestry(best))
+			}
 			res.Corroborated++
 			res.decide(ev, needs, assess)
 			continue
@@ -239,9 +268,18 @@ func endpointHost(events []schema.Event, records []endpoint.Record, opts Endpoin
 		ev.Corroboration = schema.StateContradicted
 		ev.Summary = appendNote(ev.Summary, "no matching process in endpoint telemetry within ±"+opts.Window.String())
 		res.Contradicted++
+		// The legacy state stays CONTRADICTED; the proof grade says what the
+		// absence is worth. Sequence numbers establish the capture interval,
+		// but no supported source records its filter configuration (which
+		// users, paths or programs it audits), so no absence is verified.
+		completeness := schema.CompletenessUnverified
+		if assess.Coverage == CoverHealthy {
+			completeness = schema.CompletenessSequenced
+		}
 		findings = append(findings, schema.Finding{
+			ProofGrade: schema.ProofUnverifiedNegative, SourceCompleteness: completeness, ExecutionState: schema.ExecNotObserved,
 			RuleID: "ENDPOINT_CONTRADICTED_COMMAND", Severity: "HIGH", Title: "Transcript Command Not Seen by the Operating System",
-			Description: fmt.Sprintf("Transcript records tool %s running %q at %s, but endpoint telemetry covering that time shows no matching process. Either the command never executed (model narrative recorded as a tool call, or a sandbox/dry-run), the telemetry missed it, or the transcript was altered.", ev.Tool, trim(ev.Command, 160), ev.Timestamp),
+			Description: fmt.Sprintf("Transcript records tool %s running %q at %s, but endpoint telemetry covering that time shows no matching process. Either the command never executed (model narrative recorded as a tool call, or a sandbox/dry-run), the telemetry missed it, or the transcript was altered. Limitation: %s; the telemetry's filter configuration is not established, so this absence is graded unverified_negative, not a verified negative.", ev.Tool, trim(ev.Command, 160), ev.Timestamp, assess.Reason),
 			SessionID:   ev.SessionID, AgentID: ev.AgentID,
 			EvidenceRefs: []string{fmt.Sprintf("%s:%d (artifact %s, offset %d)", ev.SourcePath, ev.SourceLine, shortID(ev.SourceArtifact), ev.SourceOffset)},
 			Status:       schema.StateContradicted, Endpoint: schema.StateContradicted, MitreATTACK: "T1070",
@@ -255,9 +293,11 @@ func endpointHost(events []schema.Event, records []endpoint.Record, opts Endpoin
 		first endpoint.Record
 		refs  []string
 		lines []string
+		attr  attrAcc
 	}
 	unloggedProc := map[string]*group{}
 	var unloggedNet []endpoint.Record
+	var netAttr []*schema.Attribution
 	for j, r := range records {
 		if !lineage[j] {
 			continue
@@ -282,6 +322,7 @@ func endpointHost(events []schema.Event, records []endpoint.Record, opts Endpoin
 				unloggedProc[key] = g
 			}
 			g.count++
+			g.attr.add(procs.lineageAttribution(j))
 			if len(g.lines) < 3 {
 				g.lines = append(g.lines, trim(r.Cmdline, 120))
 				g.refs = append(g.refs, r.Ref)
@@ -296,6 +337,7 @@ func endpointHost(events []schema.Event, records []endpoint.Record, opts Endpoin
 			}
 			res.Unlogged++
 			unloggedNet = append(unloggedNet, r)
+			netAttr = append(netAttr, newAttribution(procs.lineageAttribution(j)))
 		}
 	}
 	keys := make([]string, 0, len(unloggedProc))
@@ -310,11 +352,12 @@ func endpointHost(events []schema.Event, records []endpoint.Record, opts Endpoin
 			Description:  fmt.Sprintf("Endpoint telemetry shows %d execution(s) of %q under the agent's process tree with no matching tool call in the transcripts (first at %s). Either the transcript is incomplete/edited, a tool ran a subprocess without logging it, or the session was not collected.", g.count, k, g.first.Time.Format(time.RFC3339)),
 			Related:      g.lines,
 			EvidenceRefs: g.refs,
-			Status:       schema.StateObserved, Endpoint: schema.StateObserved, MitreATTACK: "T1070",
+			Attribution:  g.attr.get(), ExecutionState: schema.ExecObserved,
+			Status: schema.StateObserved, Endpoint: schema.StateObserved, MitreATTACK: "T1070",
 			FalsePositive: "Agents spawn helper processes (linters, git, language servers) that are not individual tool calls; judge by the program and its arguments.",
 		})
 	}
-	for _, r := range unloggedNet {
+	for k, r := range unloggedNet {
 		dest := r.DestHost
 		if dest == "" {
 			dest = r.DestIP
@@ -322,8 +365,8 @@ func endpointHost(events []schema.Event, records []endpoint.Record, opts Endpoin
 		findings = append(findings, schema.Finding{
 			RuleID: "UNLOGGED_AGENT_NETWORK", Severity: "HIGH", Title: "Agent Process Connected to a Destination Not in the Transcript",
 			Description:  fmt.Sprintf("Endpoint telemetry shows %s (pid %d, under the agent's process tree) connecting to %s:%d at %s; no tool call in the transcripts references that destination. Model-provider and package-registry endpoints are allowlisted, so this is an unexplained outbound connection.", baseName(r.Exe), r.PID, dest, r.DestPort, r.Time.Format(time.RFC3339)),
-			EvidenceRefs: []string{r.Ref},
-			Status:       schema.StateObserved, Endpoint: schema.StateObserved, MitreATTACK: "T1071",
+			EvidenceRefs: []string{r.Ref}, Attribution: netAttr[k], ExecutionState: schema.ExecObserved,
+			Status: schema.StateObserved, Endpoint: schema.StateObserved, MitreATTACK: "T1071",
 			FalsePositive: "Telemetry/update checks by the agent runtime, or MCP servers reaching their own APIs; add known hosts with --known-destinations.",
 		})
 	}

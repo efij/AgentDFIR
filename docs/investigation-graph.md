@@ -133,6 +133,8 @@ Two things that merely happened close together are never joined. The bases:
 | tool call → mcp_server `called` | MCP server named in the recorded tool name | the call's |
 | tool call → process `executed_as`, → file `touched`, → network `connected_to`, → cloud_resource `acted_on` | `correlated within ±<window>: <basis> (<witness>, score N)` — the pairing the correlate package made, with its **confidence** | the call's (CORROBORATED) |
 | process → network `connected_to`, → file `touched` | `endpoint pid` (same pid, from the process's start to 10 min later) | OBSERVED |
+
+From v5.5 each pairing in `detections/corroboration.json` also carries `proof_grade` (`corroborated` when the record is sealed in the case, `external_unverified` when it came from an `--endpoint` file) and `attribution` (how strongly the record ties to the agent, scoped by host and process start time; see [action-proof.md](action-proof.md#attribution)). The lineage edges keep their existing basis and confidence and do not show these fields yet.
 | process → process `child_process` | `endpoint ppid` | OBSERVED |
 
 Correlation confidence is defined once, in `correlate.MatchBasis`:

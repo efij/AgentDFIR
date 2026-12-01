@@ -224,8 +224,30 @@ const (
 	ProofVerified           = "verified"
 	ProofCorroborated       = "corroborated"
 	ProofUnverifiedNegative = "unverified_negative" // a negative result under unverified coverage
-	ProofExternalUnverified = "external_unverified" // another engine's alert AgentDFIR has not matched itself
+	ProofExternalUnverified = "external_unverified" // another engine's alert, or a result resting on bytes not sealed in the case
 	ProofNone               = "none"
+)
+
+// Finding.ExecutionState, ImpactState and SourceCompleteness values. Each
+// is set only when the evidence states it; absent means not established.
+const (
+	ExecObserved    = "observed"     // an independent record shows the action ran
+	ExecNotObserved = "not_observed" // covering telemetry holds no record of it
+
+	// ImpactState: the KF03 effect classes, in the spec's casing.
+	// ImpactNoEffectSupported needs affirmative refusal or negative-effect
+	// evidence with a known boundary, or demonstrated complete coverage
+	// (capture interval and filter configuration). Absence, ExecNotObserved
+	// and CompletenessSequenced never yield it.
+	ImpactObservedEffect    = "OBSERVED_EFFECT"     // scoped independent evidence of the resulting state
+	ImpactAttemptRecorded   = "ATTEMPT_RECORDED"    // a request or call, denied or accepted, with no outcome evidence
+	ImpactPossibleExposure  = "POSSIBLE_EXPOSURE"   // inferred from authorized scope or a dependency
+	ImpactNoEffectSupported = "NO_EFFECT_SUPPORTED" // see above
+	ImpactUnknown           = "UNKNOWN"
+
+	CompletenessPartial    = "partial"             // a gap, drop or missing sub-source touches the evidence
+	CompletenessUnverified = "unverified"          // the source carries no sequence numbers
+	CompletenessSequenced  = "sequence_contiguous" // capture interval established; filter configuration not
 )
 
 // Attribution says how strongly a finding ties activity to an actor.

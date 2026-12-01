@@ -66,6 +66,17 @@ func TestEVTXCorroboratesLikeSysmonXML(t *testing.T) {
 	if !strings.Contains(ee[0].Summary, "corroborated by sysmon process (sysmon:1 (record 77))") {
 		t.Fatalf("evidence note: %q", ee[0].Summary)
 	}
+	// Completeness is where the two inputs differ: EVTX carries record ids
+	// (contiguous: sequence_contiguous), the XML export does not.
+	if xf[0].SourceCompleteness != schema.CompletenessUnverified || ef[0].SourceCompleteness != schema.CompletenessSequenced {
+		t.Fatalf("completeness: xml %q evtx %q", xf[0].SourceCompleteness, ef[0].SourceCompleteness)
+	}
+	for _, fs := range [][]schema.Finding{xf, ef} {
+		for i := range fs {
+			fs[i].SourceCompleteness = ""
+			fs[i].Description, _, _ = strings.Cut(fs[i].Description, " Limitation:")
+		}
+	}
 	if !reflect.DeepEqual(xe, ee) || !reflect.DeepEqual(stripProvenance(xr), stripProvenance(er)) || !reflect.DeepEqual(xf, ef) {
 		t.Fatalf("xml and evtx disagree:\nxml  %+v\n%+v\n%+v\nevtx %+v\n%+v\n%+v", xe, xr, xf, ee, er, ef)
 	}
