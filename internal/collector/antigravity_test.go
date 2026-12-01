@@ -2,6 +2,7 @@ package collector
 
 import (
 	"os"
+	"path"
 	"path/filepath"
 	"runtime"
 	"sort"
@@ -151,7 +152,8 @@ func antigravityProfile(t *testing.T) (root string, taken map[string]string, lef
 		write(rel, "")
 		delete(taken, rel)
 		left = left[:len(left)-1]
-		parent, base := filepath.Dir(filepath.Dir(rel)), filepath.Base(rel)
+		// rel is slash-separated, like the logical paths it is compared with.
+		parent, base := path.Dir(path.Dir(rel)), path.Base(rel)
 		entries, err := os.ReadDir(filepath.Join(root, filepath.FromSlash(parent)))
 		if err != nil {
 			t.Fatal(err)
