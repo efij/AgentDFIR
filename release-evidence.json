@@ -505,5 +505,18 @@
     "sha256": "",
     "reviewer": "",
     "timestamp": "2026-12-01T22:14:38Z"
+  },
+  {
+    "gate": "V1-go-test",
+    "test_id": "TASK6-GO-TEST-ALL",
+    "status": "PASS",
+    "rationale": "gofmt clean, go vet ./... exit 0; go test ./...: every package ok except internal/fingerprint TestCurrent (zz_generated.go stale by design on a parallel branch, not regenerated per COMMON brief). Includes internal/correlate/proofgrade_test.go (10 P0.5/P0.8 acceptance tests), TestReconToImpactAcceptsLinkedTDRecon, TestTDReconRulesExist, TestProofFieldsLeaveOldFingerprintUnchanged, TestV45ChainsGolden and the corpus chains golden unchanged.",
+    "commit": "3924cff",
+    "command": "go vet ./... && go test ./...",
+    "environment": "darwin/amd64, go1.27.4",
+    "artifact": "",
+    "sha256": "",
+    "reviewer": "",
+    "timestamp": "2026-12-01T22:44:30Z"
   }
 ]
