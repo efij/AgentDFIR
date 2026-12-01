@@ -160,6 +160,7 @@ func TestOktaFieldTable(t *testing.T) {
 		"actor.id": {"00u1"}, "actor.type": {"User"}, "actor.alternateId": {"dev@example.test"},
 		"client.userAgent.rawUserAgent": {"curl/8.7.1"}, "client.ipAddress": {"198.51.100.20"},
 		"outcome.result": {"FAILURE"}, "outcome.reason": {"INSUFFICIENT_PERMISSIONS"},
+		"target":    {"{'alternateId': 'Admin Console', 'id': '0oa1', 'type': 'AppInstance'}", "{'alternateId': 'ops@example.test', 'id': '00u2', 'type': 'User'}"},
 		"target.id": {"0oa1", "00u2"}, "target.type": {"AppInstance", "User"}, "target.alternateId": {"Admin Console", "ops@example.test"},
 	})
 	if r.Kind != KindIdentity || r.Provider != "okta" || r.User != "dev@example.test" || r.SourceIP != "198.51.100.20" ||
@@ -201,7 +202,7 @@ func TestYARAFieldTable(t *testing.T) {
 	})
 	exactRaw(t, recordAt(t, extDir+"yara-x.json", FormatYARA, "yara-x.json record 1 match 1"), rawWant{
 		"rule": {"artex_payload"}, "file": {"/srv/payloads/stage2.bin"}, "version": {"1.0.0"}, "meta.author": {"ThreatDefence"}, "meta.score": {"80"},
-		"tags": {"agentic"}, "strings.identifier": {"$mz"}, "strings.offset": {"0"}, "strings.match": {"MZ"},
+		"tags": {"agentic"}, "strings": {"{'identifier': '$mz', 'match': 'MZ', 'offset': 0}"}, "strings.identifier": {"$mz"}, "strings.offset": {"0"}, "strings.match": {"MZ"},
 	})
 	exactRaw(t, recordAt(t, extDir+"yara-x.ndjson", FormatYARA, "yara-x.ndjson:1 rule 1"), rawWant{
 		"rule": {"mcp_tool_poisoning"}, "namespace": {"default"}, "file": {"/srv/agents/tools/server.py"}, "tags": {"mcp"},

@@ -1,0 +1,4 @@
+{"Records":[
+{"eventVersion":"1.08","eventTime":"2026-11-20T10:00:00Z","eventSource":"cognito-idp.amazonaws.com","eventName":"SignUp","awsRegion":"us-east-1","sourceIPAddress":"198.51.100.20","userAgent":"python-requests/2.32","requestParameters":{"clientId":"example-client","username":"probe1","userAttributes":[{"name":"custom:isAdmin","value":"true"},{"name":"email","value":"probe1@example.test"}]},"userIdentity":{"type":"Unknown"}},
+{"eventVersion":"1.08","eventTime":"2026-11-20T10:00:05Z","eventSource":"cognito-idp.amazonaws.com","eventName":"SignUp","awsRegion":"us-east-1","sourceIPAddress":"198.51.100.21","userAgent":"Mozilla/5.0","requestParameters":{"clientId":"example-client","username":"user2","userAttributes":[{"name":"custom:role","value":"admin"},{"name":"email","value":"user2@example.test"}]},"userIdentity":{"type":"Unknown"}}
+]}
