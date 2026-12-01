@@ -99,6 +99,13 @@ func loadIncidents(files []string, ids []string) ([]ioc.Incident, error) {
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", f, err)
 		}
+		stale := 0
+		for _, i := range extra {
+			stale += i.Stale
+		}
+		if stale > 0 {
+			fmt.Fprintf(os.Stderr, "%s: %d indicator(s) past review_by skipped as stale\n", f, stale)
+		}
 		incs = append(incs, extra...)
 	}
 	return ioc.Select(incs, ids)
