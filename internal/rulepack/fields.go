@@ -539,7 +539,7 @@ var (
 	}
 	productSources = map[string][]string{
 		"windows": {"sysmon", "security", "eventlog", "export"},
-		"linux":   {"auditd", "sysmon", "tetragon", "falco", "bpftrace", "export"},
+		"linux":   {"auditd", "linux-sysmon", "tetragon", "falco", "bpftrace", "export"},
 		"macos":   {"eslogger", "export"},
 	}
 	// Cloud and identity products are matched by service; an empty service
@@ -584,7 +584,22 @@ func LogsourceMatches(ls *Logsource, rec endpoint.Record) bool {
 	if ls.Product == "" {
 		return true
 	}
-	return contains(productSources[ls.Product], rec.Source)
+	return contains(productSources[ls.Product], osSource(rec))
+}
+
+// osSource tells Sysmon for Linux apart from Windows Sysmon: both adapters
+// say "sysmon", but Linux Sysmon names itself in Channel and Provider.
+func osSource(rec endpoint.Record) string {
+	if rec.Source == "sysmon" {
+		for _, k := range []string{"Channel", "Provider_Name"} {
+			for _, v := range rec.Raw[k] {
+				if strings.HasPrefix(strings.ToLower(v), "linux-sysmon") {
+					return "linux-sysmon"
+				}
+			}
+		}
+	}
+	return rec.Source
 }
 
 func contains(l []string, s string) bool {

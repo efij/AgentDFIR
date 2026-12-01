@@ -187,6 +187,13 @@ func TestFieldsLogsourceGating(t *testing.T) {
 		{Logsource{Product: "okta", Service: "okta"}, endpoint.Record{Source: "okta"}, true},
 		{Logsource{Product: "windows", Category: "registry_set"}, endpoint.Record{Kind: "registry", Source: "sysmon"}, true},
 		{Logsource{Category: "unknown_thing"}, endpoint.Record{Kind: "process", Source: "sysmon"}, false},
+		// Sysmon routes by OS: Linux Sysmon names itself in Channel and Provider.
+		{Logsource{Product: "windows", Category: "process_creation"}, endpoint.Record{Kind: "process", Source: "sysmon"}, true},
+		{Logsource{Product: "linux", Category: "process_creation"}, endpoint.Record{Kind: "process", Source: "sysmon"}, false},
+		{Logsource{Product: "linux", Category: "process_creation"}, endpoint.Record{Kind: "process", Source: "sysmon", Raw: map[string][]string{"Channel": {"Linux-Sysmon/Operational"}}}, true},
+		{Logsource{Product: "linux", Category: "process_creation"}, endpoint.Record{Kind: "process", Source: "sysmon", Raw: map[string][]string{"Provider_Name": {"Linux-Sysmon"}}}, true},
+		{Logsource{Product: "windows", Category: "process_creation"}, endpoint.Record{Kind: "process", Source: "sysmon", Raw: map[string][]string{"Channel": {"Linux-Sysmon/Operational"}}}, false},
+		{Logsource{Category: "process_creation"}, endpoint.Record{Kind: "process", Source: "sysmon", Raw: map[string][]string{"Channel": {"Linux-Sysmon/Operational"}}}, true},
 	}
 	for _, c := range cases {
 		ls := c.ls
