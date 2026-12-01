@@ -32,6 +32,8 @@ Every per-event and sequence rule from `triage`, as lines arrive:
 | agent messaging another session's agent | `CROSS_SESSION_MESSAGE` |
 | malformed transcript line | `TRACE_GAP` |
 
+The live transcript engine runs the Go streaming rules only. The declarative rule packs shipped in the binary (for example `CURL_PIPE_SHELL` in the starter and community packs) run in `analyze`/`triage`, not on the transcript tail, and whole-case counts such as `SHELL_EXECUTION` (INFO, one per case) are never raised per line. So `curl … | sh` in a live session raises `UNEXPECTED_NETWORK_DESTINATION`, and the offline analysis of the same transcript adds `CURL_PIPE_SHELL` and `SHELL_EXECUTION`. `TestLiveTranscriptRuleSetIsPinned` keeps this as it is.
+
 Rules that need the whole transcript or the raw artifacts — orphan agents, session tampering, timestomping, secret scans of full files — stay in `triage`. Run `collect` + `triage` after an alert; the live finding's evidence reference (`path:line`) points at the exact transcript line.
 
 ## Alert envelope
@@ -51,6 +53,34 @@ Webhook: `POST`, `Content-Type: application/json`, 5 s timeout, one retry, bound
 ## Coverage
 
 Live parsing works on JSONL transcripts: Claude Code, Codex CLI, OpenClaw, Gemini/Cursor JSONL exports and any product pack whose sessions are JSONL. Products that persist whole JSON documents or SQLite stores (Cursor `store.db`, Cline `ui_messages.json`) are covered by `collect` + `triage`, not by the tail. Existing content at startup is history and never alerts; only new lines do.
+
+## Live detection on endpoint logs: `monitor --record --tail <file> --detect`
+
+With `--detect`, every log the recorder tails (`--tail`, repeatable, and `--auditd`) is also evaluated: each poll's new lines are parsed by the same importer `--endpoint` uses, and the field rules of the packs shipped in the binary (the ThreatDefence Sigma subset) run on the records. Findings go to the same `--alert` sinks, through the same `--min-severity` floor. No transcript directory is needed: when none is given and no AI tooling is detected, the monitor tails the logs alone.
+
+```sh
+agentdfir monitor --record --tail /var/log/nginx/access.log --tail /var/log/tetragon/tetragon.log \
+     --detect --alert syslog://siem.local:514
+```
+
+- Findings carry `source_kind: native`, the rule's metadata, the event time as `timestamp`, the receive time in `related` (`received <time>`) and `input@<byte offset>` as the evidence reference. Agent attribution is `unknown`: nothing ties a log line to an agent session.
+- Records that are another engine's alert (Wazuh `alerts.json`, Suricata `alert` events, YARA matches) are not run through the rules. Each becomes one `EXTERNAL_ALERT` finding (`source_kind: external_alert`, `proof_grade: external_unverified`, the engine and its rule id under `external`). When AgentDFIR raised a native finding on the same host in the same second, the alert names it as another representation of that event; it is never counted as a second witness.
+- Every rule that matches survives. The same rule on the same event (same source event id, or same host, time and fields) within 5 minutes is suppressed and counted: a log imported twice or re-read raises one finding. The dedup set holds at most 100,000 entries, least recently used out.
+- Correlation rules (`event_count`, `value_count` over a timespan) see records in event-time order. Records are held for up to 1 minute of event time (or 1 minute after they were received, for a quiet source) and sorted; a record older than that is counted late and still evaluated. At most 10,000 records are held and 10,000 group keys kept.
+- The same engine runs offline (`analyze --endpoint`, `hunt --endpoint`), so a closed input gives the same findings in both (`TestMonitorTailDetectAgreesWithBatch`).
+
+Restart, rotation and loss accounting:
+
+- After every poll a checkpoint (`checkpoint-<source>.json` in the state dir) records the offset of the first line not yet evaluated, the file's device:inode and size, and the SHA-256 of the line before the offset. A restarted monitor resumes there: nothing is skipped, nothing alerts twice. If the file was replaced, truncated or rewritten while the monitor was stopped, it is read from its start and the source's loss is reported `UNKNOWN`. On Windows there is no device:inode; the size and line hash decide.
+- Rotation (rename and recreate) reads the old file to its end, then the new one. `copytruncate` restarts at 0 and the loss is `UNKNOWN` (lines written between the last poll and the truncation were not read).
+- `monitor status` shows per source: records evaluated, findings, lines the importer could not read, lines over 4 MiB (not evaluated), lines in a format live detection cannot read, the loss state and how the last start resumed. Alert sink failures are counted in the monitor's exit summary as before.
+
+Not supported live, and what to do instead:
+
+- Native EVTX: a growing binary `.evtx` is never tailed. The Windows path is a JSON lines export (a Windows event forwarder or a Sysmon export writing one event per line) tailed with `--tail`.
+- Formats whose events span lines or need the start of the file: Sysmon XML with one event over several lines, CSV and Zeek TSV (the header is not repeated), CloudTrail files with a `Records` array, Okta or OTLP whole-document JSON, YARA text with `-s` string lines (the string lines are dropped; use YARA-X `--output-format ndjson`). Record them with `--tail` and evaluate the captures with `--endpoint`.
+- An auditd event whose records arrive in two polls is held one poll so it is evaluated whole; a record that arrives later still is evaluated on its own.
+- `--es` captures (eslogger) are recorded, not evaluated live; tail an eslogger JSON file with `--tail` to evaluate it.
 
 ## Tamper-evident transcripts: `monitor --journal` (v3.0)
 
