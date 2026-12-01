@@ -8,7 +8,7 @@ import (
 	"github.com/efij/AgentDFIR/v5/internal/schema"
 )
 
-// v5.45 proof and attribution fields are additive: an old case's findings
+// v5.5 proof and attribution fields are additive: an old case's findings
 // keep their fingerprint, and setting the new fields does not change it.
 func TestProofFieldsLeaveOldFingerprintUnchanged(t *testing.T) {
 	const dir = "../../testdata/conformance/analysis-valid/package/detections/"
@@ -34,7 +34,7 @@ func TestProofFieldsLeaveOldFingerprintUnchanged(t *testing.T) {
 	for i := range fs {
 		fs[i].ProofGrade, fs[i].SourceKind = schema.ProofUnverifiedNegative, "native"
 		fs[i].Attribution = &schema.Attribution{Level: "medium", Basis: []string{"b"}, Hypotheses: []string{"human"}}
-		fs[i].ExecutionState, fs[i].ImpactState, fs[i].SourceCompleteness = schema.ExecObserved, schema.ImpactObserved, schema.CompletenessSequenced
+		fs[i].ExecutionState, fs[i].ImpactState, fs[i].SourceCompleteness = schema.ExecObserved, schema.ImpactAttemptRecorded, schema.CompletenessSequenced
 	}
 	if got := Fingerprint(RoundTrip(fs)); got != man.FP {
 		t.Fatalf("new fields changed the fingerprint: %s", got)

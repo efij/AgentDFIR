@@ -35,7 +35,7 @@ v4 computed one coverage window across every record kind. Network or file record
 
 A command is **DISPROVED** (CONTRADICTED) only when its coverage is `healthy` or `unverified`. `partial` never yields a contradiction: the call keeps its state, is counted under `outside_coverage_reasons.partial`, and its summary says why it was not checked for absence. File-only and network-only claims are still never disproved by absence, as in v4: telemetry may not record every file access or connection.
 
-From 5.45 the `ENDPOINT_CONTRADICTED_COMMAND` finding also carries `proof_grade: unverified_negative`, whichever of `healthy` or `unverified` the coverage was. The legacy state stays CONTRADICTED (shown as DISPROVED). See [Proof grades](#proof-grades) for why no absence is graded `verified`.
+From v5.5 the `ENDPOINT_CONTRADICTED_COMMAND` finding also carries `proof_grade: unverified_negative`, whichever of `healthy` or `unverified` the coverage was. The legacy state stays CONTRADICTED (shown as DISPROVED). See [Proof grades](#proof-grades) for why no absence is graded `verified`.
 
 Decision on sources without sequence numbers: they keep the v4 time-window behaviour, so they can still disprove a command, but every report labels them "completeness unverified". No v4 test expectation changed, except tests that compared records or results across input formats; those now strip the new provenance fields.
 
@@ -136,7 +136,19 @@ The machine is the host the record names, or else the telemetry file it came fro
 
 Where it is set: correlation matches (`matches[].attribution`), `UNLOGGED_AGENT_ACTIVITY`, `UNLOGGED_AGENT_NETWORK`, the host-lineage rules (`WIN_AGENT_SUSPICIOUS_POWERSHELL`, `AGENT_PRIVILEGE_ELEVATION`, `AGENT_LOGGING_DISRUPTED`, `AGENT_EVIDENCE_SOURCE_DELETED`; the weakest level among the records behind the finding), `CLOUD_DESTRUCTIVE_BURST`, and native fields-rule findings. A native finding whose record corroborated a transcript tool call also cites that call in `evidence_refs` and takes the match's attribution: the rule describes the behavior, the match ties it to the agent.
 
-`execution_state` (`observed`, `not_observed`), `impact_state` (`observed`) and `source_completeness` (`partial`, `unverified`, `sequence_contiguous`) are set only where the evidence states them, and absent otherwise. `CLOUD_DESTRUCTIVE_BURST` counts only deletions the provider's audit log records as successful, so it carries `impact_state: observed`.
+`execution_state` (`observed`, `not_observed`) and `source_completeness` (`partial`, `unverified`, `sequence_contiguous`) are set only where the evidence states them, and absent otherwise.
+
+`impact_state` uses the Blast Radius (KF03) effect classes, in upper case like the legacy states:
+
+| Value | Meaning |
+|---|---|
+| `OBSERVED_EFFECT` | Scoped independent evidence of the resulting state or effect. |
+| `ATTEMPT_RECORDED` | A request or tool call, denied or accepted, with no evidence of the outcome. |
+| `POSSIBLE_EXPOSURE` | Inferred from an authorized scope or a dependency, and labelled as inferred. |
+| `NO_EFFECT_SUPPORTED` | Only affirmative refusal or negative-effect evidence with a known boundary, or demonstrated complete coverage (capture interval and filter configuration). Absence, `execution_state: not_observed` and `source_completeness: sequence_contiguous` never produce it. |
+| `UNKNOWN` | Missing, contradictory, weak or insufficient evidence. |
+
+In this release only `CLOUD_DESTRUCTIVE_BURST` sets it: the provider's audit log records the delete calls as accepted (failed calls are not counted), which is `ATTEMPT_RECORDED`. An accepted API call is not proof that the resource is gone.
 
 ## Bounds
 

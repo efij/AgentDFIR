@@ -80,6 +80,11 @@ func TestContradictionIsUnverifiedNegative(t *testing.T) {
 			t.Errorf("%s: %+v", tc0.name, f)
 		}
 		noVerified(t, res, fs)
+		for _, g := range fs {
+			if g.ImpactState == schema.ImpactNoEffectSupported || g.ProofGrade == schema.ProofVerified {
+				t.Errorf("%s: absence promoted to %q/%q", tc0.name, g.ImpactState, g.ProofGrade)
+			}
+		}
 	}
 }
 
@@ -241,10 +246,11 @@ func TestRawArgumentsStayOutOfFindings(t *testing.T) {
 	}
 }
 
-// Measurable impact: deletions the cloud's own audit log records as
-// successful are observed impact; the attribution says how they tie to
-// the agent.
-func TestCloudBurstImpactObserved(t *testing.T) {
+// Measurable impact: delete calls the cloud's audit log records as
+// accepted are ATTEMPT_RECORDED (an accepted call is not the resource
+// state), never OBSERVED_EFFECT or NO_EFFECT_SUPPORTED; the attribution
+// says how they tie to the agent.
+func TestCloudBurstImpactAttemptRecorded(t *testing.T) {
 	var recs []endpoint.Record
 	for i := 0; i < 12; i++ {
 		recs = append(recs, endpoint.Record{Time: ts("2026-08-30T10:00:00Z").Add(time.Duration(i) * 10 * time.Second), Kind: "cloud", Provider: "aws",
@@ -252,7 +258,7 @@ func TestCloudBurstImpactObserved(t *testing.T) {
 	}
 	res, fs := Endpoint(nil, recs, EndpointOptions{})
 	f := findRule(fs, "CLOUD_DESTRUCTIVE_BURST")
-	if f == nil || f.ImpactState != schema.ImpactObserved || f.ExecutionState != schema.ExecObserved || f.Attribution == nil || f.Attribution.Level != AttrLow {
+	if f == nil || f.ImpactState != schema.ImpactAttemptRecorded || f.ExecutionState != schema.ExecObserved || f.Attribution == nil || f.Attribution.Level != AttrLow {
 		t.Fatalf("%+v %+v", f, res)
 	}
 }

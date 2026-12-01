@@ -173,9 +173,10 @@ func burstFinding(records []endpoint.Record, win []int, u string, matchedBy map[
 		SessionID: sessionID, AgentID: agentID,
 		Related: lines, EvidenceRefs: refs,
 		Status: schema.StateObserved, Endpoint: schema.StateObserved,
-		// The provider's own audit log records the deletions as successful
-		// (failed calls are not counted): execution and impact are observed.
-		ExecutionState: schema.ExecObserved, ImpactState: schema.ImpactObserved, Attribution: attr,
+		// The audit log records the delete calls as accepted (failed calls
+		// are not counted). An accepted API call is not the resource state,
+		// so the effect is an attempt recorded, not an observed effect.
+		ExecutionState: schema.ExecObserved, ImpactState: schema.ImpactAttemptRecorded, Attribution: attr,
 		MitreATTACK: "T1485", MitreATLAS: "AML.T0101",
 		FalsePositive: "Planned teardown of a test environment, or infrastructure-as-code destroying a stack. Check the identity and whether the teardown was scheduled.",
 	}

@@ -494,7 +494,7 @@ covered.
 REPORTED > REQUESTED > UNKNOWN`. Model narrative alone is never higher
 than `REPORTED`.
 
-Findings (5.45, additive, all optional): `proof_grade` (`verified`,
+Findings (v5.5, additive, all optional): `proof_grade` (`verified`,
 `corroborated`, `unverified_negative`, `external_unverified`, `none`),
 `attribution` (`level` `unknown|low|medium|high`, `basis`, `hypotheses`),
 `source_kind`, `external`, `execution_state`, `impact_state` and
