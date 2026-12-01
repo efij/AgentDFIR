@@ -114,6 +114,37 @@ type Record struct {
 	// Origin is the file the record was loaded from. In memory only:
 	// coverage and collection health are computed per source file.
 	Origin string `json:"-"`
+	// Raw holds the original source field names and their values, nested
+	// names joined with "." and arrays as multiple values. In memory only:
+	// it can carry raw arguments that must stay in the sealed zone, so it
+	// is never serialized. Fill it through SetRaw, which enforces the caps.
+	Raw map[string][]string `json:"-"`
+	// RawTruncated counts values SetRaw dropped at the caps.
+	RawTruncated int `json:"-"`
+	rawBytes     int
+}
+
+// Caps on Record.Raw per record.
+const (
+	MaxRawKeys  = 256
+	MaxRawBytes = 64 << 10 // key plus value bytes, summed over every value
+)
+
+// SetRaw appends vals under key. A value that would pass MaxRawKeys or
+// MaxRawBytes is dropped and counted in RawTruncated instead.
+func (r *Record) SetRaw(key string, vals ...string) {
+	for _, v := range vals {
+		_, known := r.Raw[key]
+		if (!known && len(r.Raw) >= MaxRawKeys) || r.rawBytes+len(key)+len(v) > MaxRawBytes {
+			r.RawTruncated++
+			continue
+		}
+		if r.Raw == nil {
+			r.Raw = make(map[string][]string)
+		}
+		r.Raw[key] = append(r.Raw[key], v)
+		r.rawBytes += len(key) + len(v)
+	}
 }
 
 // Format names an adapter.

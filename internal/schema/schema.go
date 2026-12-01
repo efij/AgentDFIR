@@ -207,6 +207,40 @@ type Finding struct {
 	// LinkReason is a sentence naming the value the chain's steps share
 	// (shortened and redacted, never a secret). Set only by linked chains.
 	LinkReason string `json:"link_reason,omitempty"`
+
+	// Proof and provenance, set only by findings that carry them (external
+	// telemetry and alert imports); older findings leave them empty.
+	ProofGrade         string         `json:"proof_grade,omitempty"` // one of the Proof* constants
+	Attribution        *Attribution   `json:"attribution,omitempty"`
+	SourceKind         string         `json:"source_kind,omitempty"` // native | external_alert | receipt
+	External           *ExternalAlert `json:"external,omitempty"`
+	ExecutionState     string         `json:"execution_state,omitempty"`
+	ImpactState        string         `json:"impact_state,omitempty"`
+	SourceCompleteness string         `json:"source_completeness,omitempty"`
+}
+
+// Finding.ProofGrade values.
+const (
+	ProofVerified           = "verified"
+	ProofCorroborated       = "corroborated"
+	ProofUnverifiedNegative = "unverified_negative" // a negative result under unverified coverage
+	ProofExternalUnverified = "external_unverified" // another engine's alert AgentDFIR has not matched itself
+	ProofNone               = "none"
+)
+
+// Attribution says how strongly a finding ties activity to an actor.
+type Attribution struct {
+	Level      string   `json:"level,omitempty"` // unknown | low | medium | high
+	Basis      []string `json:"basis,omitempty"`
+	Hypotheses []string `json:"hypotheses,omitempty"` // human | automation | malicious
+}
+
+// ExternalAlert identifies the third-party alert a finding was imported from.
+type ExternalAlert struct {
+	Engine        string `json:"engine,omitempty"`
+	EngineVersion string `json:"engine_version,omitempty"`
+	RuleID        string `json:"rule_id,omitempty"`
+	AlertSHA256   string `json:"alert_sha256,omitempty"`
 }
 
 // ChainStep is one matched step of an attack chain: which named step, which

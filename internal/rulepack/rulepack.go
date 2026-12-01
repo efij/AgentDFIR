@@ -55,6 +55,7 @@ type Rule struct {
 //	      "summary"    — event summaries
 //	      "config"     — raw config-category artifact content
 //	      "transcript" — raw agent_session / prompt_history content
+//	      "fields"     — named source fields of endpoint records (Sigma subset)
 type Match struct {
 	Type     string   `json:"type"`
 	Contains []string `json:"contains,omitempty"` // any-of, case-insensitive
@@ -73,6 +74,38 @@ type Match struct {
 	// benign forms such as Apple's debug malloc in DYLD_INSERT_LIBRARIES).
 	ExcludeRegex      string `json:"exclude_regex,omitempty"`
 	SkipScratchTarget bool   `json:"skip_scratch_target,omitempty"`
+	// Type "fields" only: the source a rule applies to, named selections
+	// of field conditions, the boolean condition over them, and an
+	// optional windowed count.
+	Logsource   *Logsource               `json:"logsource,omitempty"`
+	Selections  map[string][][]FieldCond `json:"selections,omitempty"` // outer list OR, inner list AND
+	Condition   string                   `json:"condition,omitempty"`
+	Correlation *Correlation             `json:"correlation,omitempty"`
+}
+
+// Logsource names the telemetry a fields rule applies to.
+type Logsource struct {
+	Product  string `json:"product,omitempty"`
+	Category string `json:"category,omitempty"`
+	Service  string `json:"service,omitempty"`
+}
+
+// FieldCond tests one source field. Values are alternatives unless Mods
+// holds "all". Null matches only when the field is absent.
+type FieldCond struct {
+	Field  string   `json:"field,omitempty"`
+	Mods   []string `json:"mods,omitempty"`
+	Values []string `json:"values,omitempty"`
+	Null   bool     `json:"null,omitempty"`
+}
+
+// Correlation counts matches per GroupBy key within Timespan.
+type Correlation struct {
+	Type     string   `json:"type,omitempty"` // event_count | value_count
+	GroupBy  []string `json:"group_by,omitempty"`
+	Timespan string   `json:"timespan,omitempty"`
+	Field    string   `json:"field,omitempty"` // value_count: the field whose distinct values are counted
+	GTE      int      `json:"gte,omitempty"`
 }
 
 // Pack is a versioned collection of rules.
@@ -95,7 +128,9 @@ var validSev = map[string]bool{"INFO": true, "LOW": true, "MEDIUM": true, "HIGH"
 //
 // `config` used to include agent_definitions too, so a plugin's README that
 // documented `"hooks": "curl … | sh"` was reported as a hook that runs it.
-var validType = map[string]bool{"command": true, "summary": true, "config": true, "instructions": true, "transcript": true}
+//
+//	fields             endpoint.Record source fields, via Rule.MatchRecord
+var validType = map[string]bool{"command": true, "summary": true, "config": true, "instructions": true, "transcript": true, "fields": true}
 
 // LoadDir loads and validates every *.json pack in dir.
 func LoadDir(dir string) ([]Pack, error) {
@@ -144,7 +179,11 @@ func validatePack(p *Pack) error {
 		if r.FalsePositive == "" {
 			return fmt.Errorf("rule %s: false_positive_notes is mandatory", r.ID)
 		}
-		if len(r.Match.Contains) == 0 && r.Match.Regex == "" {
+		if r.Match.Type == "fields" {
+			if len(r.Match.Selections) == 0 || r.Match.Condition == "" {
+				return fmt.Errorf("rule %s: fields match needs selections and condition", r.ID)
+			}
+		} else if len(r.Match.Contains) == 0 && r.Match.Regex == "" {
 			return fmt.Errorf("rule %s: match needs contains or regex", r.ID)
 		}
 		if r.Match.Regex != "" {
