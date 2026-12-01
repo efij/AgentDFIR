@@ -1,6 +1,7 @@
 package watch
 
 import (
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -51,5 +52,16 @@ func TestWatcherReportsOnlyNewActivity(t *testing.T) {
 	}
 	if !strings.Contains(out.String(), "TRUNCATED") {
 		t.Fatal("file truncation not reported")
+	}
+}
+
+func TestOnCycleRunsAfterBaselineAndEveryPoll(t *testing.T) {
+	n := 0
+	w := &Watcher{Paths: []string{t.TempDir()}, Interval: time.Millisecond, Out: io.Discard, OnCycle: func() { n++ }}
+	if err := w.Run(2); err != nil {
+		t.Fatal(err)
+	}
+	if n != 3 {
+		t.Fatalf("OnCycle ran %d times, want baseline + 2 polls", n)
 	}
 }

@@ -250,6 +250,7 @@ func cmdMonitor(args []string) int {
 		}
 		defer eng.Close()
 		w.OnLine = eng.OnLine
+		w.OnCycle = eng.PollStores // whole-file JSON and SQLite stores
 	}
 	es := &esHandle{}
 	var jnl *journal.Journal
@@ -292,6 +293,9 @@ func cmdMonitor(args []string) int {
 		}()
 		jnl = jn
 		w.OnBaseline, w.OnGrow, w.OnShrink, w.OnGone = jn.Baseline, jn.Grow, jn.Shrink, jn.Gone
+		if eng != nil {
+			eng.OnStore = jn.Store
+		}
 		fmt.Printf("journal: %s (verify later: agentdfir journal verify --anchor <head>)\n", jp)
 	}
 	if rec.enabled() {
@@ -350,6 +354,9 @@ func cmdMonitor(args []string) int {
 	if eng != nil {
 		st := eng.Snapshot()
 		fmt.Printf("live detection: %d lines, %d events, %d findings, %d alerts delivered, %d dropped\n", st.Lines, st.Events, st.Findings, st.Alerts, st.Dropped)
+		if st.StoreSnapshots > 0 {
+			fmt.Printf("agent stores: %d snapshots, %d partial, %d unparsed (counted loss), %d events no longer in the store\n", st.StoreSnapshots, st.StorePartial, st.StoreGaps, st.StoreRemoved)
+		}
 	}
 	return 0
 }

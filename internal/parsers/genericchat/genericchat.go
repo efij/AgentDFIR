@@ -214,6 +214,33 @@ func (p *parser) parseArtifact(store *casepkg.Store, art casepkg.ArtifactRecord,
 	if err != nil {
 		return err
 	}
+	return p.parseData(data, art, cfg)
+}
+
+// ParseData parses one session file already in memory, with the same code
+// ParsePackage runs on a collected artifact of that collector rule. monitor
+// feeds it read-only live snapshots of whole-file JSON stores. ok is false
+// when no product is bound to the rule.
+func ParseData(rule, logicalPath, host string, data []byte, sink func(schema.Event)) (res *schema.Normalized, ok bool, err error) {
+	cfg := productFor(rule)
+	if cfg == nil {
+		return nil, false, nil
+	}
+	p := &parser{res: &schema.Normalized{}, sink: sink, caseID: "live", host: host, entities: map[string]schema.Entity{}}
+	p.pair = toolargs.NewPairer(p.deliver)
+	art := casepkg.ArtifactRecord{ArtifactID: "live", LogicalPath: logicalPath, CollectorRule: rule,
+		ArtifactType: "agent_session", Size: int64(len(data))}
+	if art.Size > MaxFileBytes {
+		p.gap(art, cfg, 0, 1, fmt.Sprintf("session file exceeds %d-byte bound; preserved unparsed", MaxFileBytes))
+	} else {
+		err = p.parseData(data, art, cfg)
+	}
+	p.pair.End()
+	p.finishEntities()
+	return p.res, true, err
+}
+
+func (p *parser) parseData(data []byte, art casepkg.ArtifactRecord, cfg *productCfg) error {
 	base := filepath.Base(art.LogicalPath)
 	sessionID := sessionIDFor(art.LogicalPath)
 

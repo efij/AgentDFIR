@@ -505,5 +505,18 @@
     "sha256": "",
     "reviewer": "",
     "timestamp": "2026-12-01T22:14:38Z"
+  },
+  {
+    "gate": "P0.7-agent-stores",
+    "test_id": "P07-AGENT-STORES-LIVE",
+    "status": "PASS",
+    "rationale": "monitor --detect snapshots whole-file JSON and Codex SQLite stores read-only and feeds new events to the live engine. TestCodexStoreWALRowsAreLiveAndMatchOfflineParser (WAL-only rows fed before checkpoint; live events equal codexdb.ParsePackage over the final store; source dir hashes and file set unchanged), TestJSONStoreRewriteTruncationAndOfflineParity (truncated JSON counted as loss, no re-send, live equals genericchat.ParsePackage), TestStoreReplacedDuringCopyIsRetriedThenMarkedPartial, TestLockedDatabaseIsStillSnapshotReadOnly, TestSnapshotRefusesOverBoundAndVanishedStores, TestOnCycleRunsAfterBaselineAndEveryPoll. go vet ./... exit 0; go test ./... all packages ok except internal/fingerprint TestCurrent (stale fingerprint, expected on a feature branch, not regenerated per brief). Cursor store.db, state.vscdb and warp.sqlite are not live (offline path carves bytes, no row identity): PARTIAL.",
+    "commit": "",
+    "command": "go vet ./... && go test ./... && go test -race ./internal/realtime/ ./internal/watch/",
+    "environment": "darwin/amd64, go1.27.4",
+    "artifact": "",
+    "sha256": "",
+    "reviewer": "",
+    "timestamp": "2026-12-01T22:31:57Z"
   }
 ]
