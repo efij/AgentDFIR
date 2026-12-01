@@ -58,6 +58,7 @@ type Options struct {
 	SpawnThreshold int
 	KnownDests     []string
 	IOCFiles       []string  // extra incident IOC feeds (agentdfir pack, STIX 2.1, MISP)
+	TrustKeys      string    // receipt trust policy for sealed receipts (receipt.LoadTrust)
 	Renormalize    bool      // force re-parse even if the overlay is current
 	RetireExcluded bool      // drop records the current collection policy would not have collected (node_modules, .git objects) from the scan set
 	Log            io.Writer // progress lines; nil = silent
@@ -199,6 +200,9 @@ func (o Options) optionsDigest() string {
 		fmt.Fprintf(h, "%q\x00", l)
 	}
 	fmt.Fprintf(h, "%s\x00%s\x00%s\x00%s\x00%s", o.ShellHistory, o.GatewayLog, o.GatewayMap, o.EndpointFormat, o.Window)
+	if o.TrustKeys != "" {
+		fmt.Fprintf(h, "\x00trust=%s", o.TrustKeys)
+	}
 	return hex.EncodeToString(h.Sum(nil))
 }
 
@@ -364,8 +368,14 @@ func Run(pkg string, o Options) (*Result, error) {
 				wres.Checked, wres.Confirmed, wres.Disproved, wres.Absent)
 		}
 	}
+	// Sealed external logs (collect --external-log) join the --endpoint logs.
+	sealedExt, err := loadSealedExternal(pkg, o.TrustKeys, o.logf)
+	if err != nil {
+		return nil, err
+	}
+	defer sealedExt.cleanup()
 	// ---- 2. second witness (runs BEFORE detection so findings carry the states).
-	if len(o.EndpointLogs) > 0 || o.ShellHistory != "" {
+	if len(o.EndpointLogs) > 0 || o.ShellHistory != "" || sealedExt.any() {
 		events := allEvents()
 		dirty = true
 		if o.ShellHistory != "" {
@@ -373,7 +383,7 @@ func Run(pkg string, o Options) (*Result, error) {
 				o.logf("Shell history: %d tool call(s) corroborated", cres.Corroborated)
 			}
 		}
-		if len(o.EndpointLogs) > 0 {
+		if len(o.EndpointLogs) > 0 || sealedExt.any() {
 			var records []endpoint.Record
 			var health []*endpoint.SourceHealth
 			for _, p := range o.EndpointLogs {
@@ -391,6 +401,8 @@ func Run(pkg string, o Options) (*Result, error) {
 				records = append(records, lr.Records...)
 				health = append(health, lr.Health)
 			}
+			records, health = append(records, sealedExt.records...), append(health, sealedExt.health...)
+			endpoint.AssignLineage(records)
 			cres, cf := correlate.Endpoint(events, records, correlate.EndpointOptions{Window: o.Window, KnownDests: o.KnownDests, Health: health})
 			hf, hcov := correlate.HostRules(events, records, correlate.EndpointOptions{Window: o.Window, KnownDests: o.KnownDests})
 			cf = append(cf, hf...)
@@ -399,6 +411,7 @@ func Run(pkg string, o Options) (*Result, error) {
 					o.logf("  host rule %s not evaluated: %s", c.Rule, c.Missing)
 				}
 			}
+			cf = append(append(cf, sealedExt.findings...), sealedExt.alertFindings(records, cf)...)
 			res.Correlation = cres
 			findings = append(findings, cf...)
 			_ = overlay.WriteJSON(filepath.Join(detDir, "corroboration.json"), struct {
@@ -439,7 +452,7 @@ func Run(pkg string, o Options) (*Result, error) {
 	// overlay they were computed on is still in use; a re-parse invalidates them.
 	corrPath := filepath.Join(detDir, "corroboration.json")
 	reusedCorr := -1 // findings carried forward with earlier correlation results; -1 = none reused
-	if len(o.EndpointLogs) == 0 {
+	if len(o.EndpointLogs) == 0 && !sealedExt.any() {
 		if res.Renormalized {
 			_ = overlay.Remove(corrPath)
 		} else if data, err := overlay.ReadFile(corrPath); err == nil {

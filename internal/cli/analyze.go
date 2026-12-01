@@ -113,6 +113,7 @@ func cmdAnalyze(args []string) int {
 	honeyFile := fs.String("honeytokens", "", "file of planted canary markers (one per line)")
 	spawnTh := fs.Int("spawn-threshold", 10, "AGENT_SPAWN_EXPLOSION per-session threshold")
 	knownDest := fs.String("known-destinations", "", "comma-separated extra allowlisted network destinations")
+	trustKeys := fs.String("trust-keys", "", "receipt trust policy (JSON) for receipts sealed with collect --external-log")
 	renorm := fs.Bool("renormalize", false, "re-parse the evidence even if the overlay is current (discards earlier enrichment results)")
 	asJSON := fs.Bool("json", false, "print findings as JSON")
 	pkg, rest := splitPositional(args)
@@ -131,7 +132,7 @@ func cmdAnalyze(args []string) int {
 	endpointLogs = expanded
 	opts := analysis.Options{EndpointLogs: endpointLogs, ShellHistory: *shellHistory, GatewayLog: *gwLog, GatewayMap: *gwMap,
 		GatewayServers: gwServers, RulesDir: *rulesDir, NoBuiltinPacks: *noPacks,
-		SpawnThreshold: *spawnTh, Renormalize: *renorm, RetireExcluded: *renorm, Log: os.Stdout, IOCFiles: iocFeeds}
+		SpawnThreshold: *spawnTh, Renormalize: *renorm, RetireExcluded: *renorm, Log: os.Stdout, IOCFiles: iocFeeds, TrustKeys: *trustKeys}
 	if *honeyFile != "" {
 		data, err := os.ReadFile(*honeyFile)
 		if err != nil {

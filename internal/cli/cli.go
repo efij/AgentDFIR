@@ -314,11 +314,16 @@ func cmdCollect(args []string) int {
 	skipImageVerify := fs.Bool("skip-image-verify", false, "with --image: do not re-read an E01 to check its stored MD5/SHA-1")
 	recoverDeleted := fs.Bool("recover-deleted", false, "with --image: also seal recoverable deleted NTFS file content (RECOVERED_UNVERIFIED); metadata is always listed")
 	includeVSS := fs.Bool("include-vss", false, "with --image: also extract agent evidence from each NTFS Volume Shadow Copy (read-only)")
+	var externalLogs, sourceNames multiFlag
+	fs.Var(&externalLogs, "external-log", "log or alert file exported by another system (Wazuh alerts.json, SIEM/EDR export, receipts): sealed as received into a new round of --out; repeatable")
+	fs.Var(&sourceNames, "source-name", "with --external-log: name of the system the file came from (once for all files, or once per file)")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
 	base := importOpts{out: *out, caseID: *caseID, operator: *operator, authz: *authz, signKey: *signKey, noSign: *noSign, maxFileMB: *maxFileMB, args: args, includeBrowser: *includeBrowser}
 	switch {
+	case len(externalLogs) > 0:
+		return collectExternalLogs(externalLogs, sourceNames, base, *verifyPrior, !*noShare)
 	case *importTree != "":
 		base.tree = *importTree
 		return collectImport(base)

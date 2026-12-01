@@ -78,6 +78,9 @@ func Compare(rec, now *Manifest, recordedFindings, nowFindings []schema.Finding)
 	add("rule_set.packs", packList(rec.RuleSet.Packs), packList(now.RuleSet.Packs), true, "a different set of rule packs, or packs with different content")
 	add("rule_set.rules_dir_files", fileList(rec.RuleSet.RulesDirFiles), fileList(now.RuleSet.RulesDirFiles), true,
 		"the files in the --rules directory are not the ones the analysis read")
+	if rec.RuleSet.Digest != "" && now.RuleSet.Digest != "" {
+		add("rule_set.digest", rec.RuleSet.Digest, now.RuleSet.Digest, true, "the rule set as a whole differs (built-in code, packs or --rules files)")
+	}
 	add("input.seal_sha256", rec.Input.SealSHA256, now.Input.SealSHA256, true,
 		"the sealed evidence differs (a later collection round, or a different package)")
 	add("input.inputs_digest", rec.Input.InputsDigest, now.Input.InputsDigest, true, "the records analysis reads differ")
@@ -95,6 +98,9 @@ func Compare(rec, now *Manifest, recordedFindings, nowFindings []schema.Finding)
 	add("options.spawn_threshold", fmt.Sprint(ro.SpawnThreshold), fmt.Sprint(no.SpawnThreshold), true, "a different AGENT_SPAWN_EXPLOSION threshold")
 	add("options.known_destinations", strings.Join(ro.KnownDests, ","), strings.Join(no.KnownDests, ","), true, "a different destination allowlist")
 	add("options.ioc_files", fileList(ro.IOCFiles), fileList(no.IOCFiles), true, "different IOC feeds")
+	add("options.trust_keys", optFile(ro.TrustKeys), optFile(no.TrustKeys), true, "a different receipt trust policy (--trust-keys)")
+	add("options.receipt_parser_version", ro.ReceiptParser, no.ReceiptParser, true, "a different receipt parser")
+	add("options.receipt_algorithm", ro.ReceiptAlgorithm, no.ReceiptAlgorithm, true, "a different receipt proof algorithm")
 	add("options.honeytokens", fmt.Sprint(ro.Honeytokens), fmt.Sprint(no.Honeytokens), true,
 		"a different number of honeytokens (pass the original list with --honeytokens)")
 	if ro.Honeytokens > 0 {
