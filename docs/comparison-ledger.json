@@ -85,8 +85,9 @@
     {
       "name": "Pipelock",
       "url": "https://github.com/pipelab-org/pipelock",
-      "commit": "d14af975f34f83f00b27d4bf7f21ed39c5f3debd",
+      "commit": "170610f6f1f40b68a4cbb0985c740a748ed0fc33",
       "tag": null,
+      "repin_note": "Re-pinned 2026-12-02 from d14af975 through 6cad8771 to remote HEAD 170610f6. git diff d14af975..170610f6 touches no file under internal/receipt, sdk/conformance, sdk/verifiers, docs/specs, LICENSE or NOTICE. The frozen ActionReceipt v1 vectors are byte-identical (sha256 c7475b5c...5b75 single, f17357e9...b8e2 chain). Receipt v3 (DSSE) is still under [Unreleased] in CHANGELOG.md; the latest release tag is v3.8.0 (2026-11-09). The vendored layout keeps d14af975 as its source commit.",
       "license": "Apache-2.0 (core); Elastic-2.0 (enterprise/)",
       "license_evidence": "LICENSE is the Apache License 2.0. enterprise/LICENSE is the Elastic License 2.0. NOTICE states that enterprise/ is not covered by the Apache License.",
       "category": "complementary",
@@ -99,16 +100,16 @@
         "ActionReceipt v1 records and chains, verified offline against frozen test vectors (vendored with the Apache-2.0 notice). A receipt's allow or deny is never treated as proof of outcome."
       ],
       "integration_status": "native",
-      "integration_status_note": "Target for v5.45.0. Receipt verification is built on a parallel branch and was not merged into this branch when this entry was written.",
+      "integration_status_note": "ActionReceipt v1 verification is in internal/receipt (docs/receipts.md). Receipt v3 (DSSE) is not verified because it has no release.",
       "test_maturity_observed": {
-        "go_test_files": 3602,
+        "go_test_files": 3603,
         "go_test_files_in_enterprise": 209,
-        "top_level_test_and_fuzz_funcs": 30952,
+        "top_level_test_and_fuzz_funcs": 30960,
         "receipt_testdata_paths": 540,
         "ci_workflows": 19,
-        "measured_with": "git ls-files | grep -c '_test\\.go$'; same under enterprise/; grep -h -E '^func (Test|Fuzz)' over the test files | wc -l; git ls-files | grep -i testdata | grep -ic receipt; git ls-files .github/workflows | wc -l."
+        "measured_with": "git ls-files | grep -c '_test\\.go$'; same under enterprise/; grep -h -E '^func (Test|Fuzz)' over the test files | wc -l; git ls-files | grep -i testdata | grep -ic receipt; git ls-files .github/workflows | wc -l. Recounted at 170610f6 with git ls-tree and git grep; the same commands at d14af975 still give 3602 and 30952."
       },
-      "reviewed": "2026-12-01"
+      "reviewed": "2026-12-02"
     },
     {
       "name": "Adrian-OSS",
@@ -125,7 +126,7 @@
       ],
       "agentdfir_consumes": [],
       "integration_status": "not_supported",
-      "integration_status_note": "No adapter, mitigation hand-off or SOAR hand-off is built: NOT_APPLICABLE until a documented decision export exists.",
+      "integration_status_note": "No adapter, mitigation hand-off or SOAR hand-off is built: NOT_APPLICABLE until a documented decision export exists. Rechecked 2026-12-02: git fetch shows remote HEAD still c2037aa1 (README blob 8f98dad5 unchanged). git grep -i export over *.md finds only an environment-variable line (integrations/claude-code/README.md:133) and a TypeScript subpath export (sdk/typescript/README.md:80), no decision or trace export format.",
       "test_maturity_observed": {
         "test_files": 45,
         "test_files_by_top_dir": {"backend": 12, "integrations": 6, "sdk": 27},
@@ -133,7 +134,7 @@
         "ci_scope": "The four workflows cover SDK lint, the TypeScript SDK CI and SDK releases; none is named for the backend.",
         "measured_with": "git ls-files | grep -cE '(_test\\.go|test_.*\\.py|_test\\.py|\\.test\\.(ts|tsx|js)|\\.spec\\.(ts|tsx|js))$'; git ls-files .github/workflows."
       },
-      "reviewed": "2026-12-01"
+      "reviewed": "2026-12-02"
     }
   ]
 }

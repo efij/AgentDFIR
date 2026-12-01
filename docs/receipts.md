@@ -118,8 +118,9 @@ different verdicts.
 
 ## Not supported
 
-- **Pipelock receipt v3 (DSSE).** At the pinned upstream commit `d14af97`, v3 is
-  opt-in and listed only under `[Unreleased]` in Pipelock's CHANGELOG. AgentDFIR
+- **Pipelock receipt v3 (DSSE).** At the pinned upstream commit `170610f`, v3 is
+  still opt-in and listed only under `[Unreleased]` in Pipelock's CHANGELOG; the
+  latest release is `v3.8.0` (2026-11-09), which does not include it. AgentDFIR
   will not verify a format with no release. v3 input is reported `malformed`.
 - **EvidenceReceipt v2** (contract lifecycle, JCS canonicalization) and AARP
   envelopes are not verified.
@@ -137,3 +138,8 @@ The record layout and signing projection follow Pipelock
 Waldrep) at commit `d14af975f34f83f00b27d4bf7f21ed39c5f3debd`. The frozen v1
 fixtures in `internal/receipt/testdata/pipelock-v1/` are unmodified copies. See
 `THIRD_PARTY_NOTICES`.
+
+Re-checked on 2026-12-02 against `170610f6f1f40b68a4cbb0985c740a748ed0fc33`
+(Pipelock main): no change under `internal/receipt`, `sdk/conformance`,
+`sdk/verifiers`, `docs/specs`, `LICENSE` or `NOTICE` since `d14af97`, and the
+frozen v1 fixtures there have the same SHA-256 as the vendored copies.
