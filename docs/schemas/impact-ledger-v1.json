@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://efij.github.io/AgentDFIR/schemas/impact-ledger-v1.json",
+  "title": "AgentDFIR impact ledger, version 1",
+  "description": "The output of `agentdfir report <pkg> --format impact --json` (schema agentdfir.impact-ledger/1). One row per (resource id, effect, tool call), with the effect class, the evidence behind it and how each reference resolves. With --case the document is agentdfir.impact-set/1: {schema, cases: [ledger...], cross_case_links, joins_not_used, notes}. Normative description: docs/impact-ledger.md.",
+  "type": "object",
+  "required": ["schema", "case_id", "bounds", "truncated", "rows_omitted", "summary", "rows", "finding_impacts", "derived_from", "notes", "verification"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "agentdfir.impact-ledger/1"},
+    "tool_version": {"type": "string"},
+    "case_id": {"type": "string"},
+    "bounds": {
+      "type": "object",
+      "required": ["max_rows", "max_actions", "max_chain_steps", "chain_hops_below_tool_call"],
+      "additionalProperties": false,
+      "properties": {
+        "max_rows": {"type": "integer", "minimum": 1},
+        "max_actions": {"type": "integer", "minimum": 1},
+        "max_chain_steps": {"type": "integer", "minimum": 1},
+        "chain_hops_below_tool_call": {"type": "integer", "minimum": 1}
+      }
+    },
+    "truncated": {"type": "boolean", "description": "True when any bound was reached: rows, tool calls, chain steps, or the action graph itself. The notes say which."},
+    "rows_omitted": {"type": "integer", "minimum": 0},
+    "summary": {"$ref": "#/$defs/summary"},
+    "rows": {"type": "array", "items": {"$ref": "#/$defs/row"}},
+    "finding_impacts": {
+      "type": "array",
+      "description": "Findings that set impact_state themselves, carried as they set it.",
+      "items": {
+        "type": "object",
+        "required": ["rule_id", "title", "impact_state", "evidence_refs"],
+        "additionalProperties": false,
+        "properties": {
+          "rule_id": {"type": "string"},
+          "title": {"type": "string"},
+          "impact_state": {"$ref": "#/$defs/class"},
+          "proof_grade": {"type": "string"},
+          "evidence_refs": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "derived_from": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "sha256", "note"],
+        "additionalProperties": false,
+        "properties": {"path": {"type": "string"}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "note": {"type": "string"}}
+      }
+    },
+    "notes": {"type": "array", "items": {"type": "string"}},
+    "verification": {
+      "type": "object",
+      "required": ["evidence", "impact_states", "rows"],
+      "additionalProperties": false,
+      "properties": {"evidence": {"type": "string"}, "impact_states": {"type": "string"}, "rows": {"type": "string"}}
+    }
+  },
+  "$defs": {
+    "class": {"enum": ["OBSERVED_EFFECT", "ATTEMPT_RECORDED", "POSSIBLE_EXPOSURE", "NO_EFFECT_SUPPORTED", "UNKNOWN"]},
+    "count": {
+      "type": "object",
+      "required": ["rows", "resources"],
+      "additionalProperties": false,
+      "properties": {"rows": {"type": "integer", "minimum": 0}, "resources": {"type": "integer", "minimum": 0}}
+    },
+    "summary": {
+      "type": "object",
+      "required": ["resources", "unknown_resources", "rows", "evidence_records", "classes", "tool_calls", "tool_calls_without_chain"],
+      "additionalProperties": false,
+      "properties": {
+        "resources": {"type": "integer", "minimum": 0},
+        "unknown_resources": {"type": "integer", "minimum": 0, "description": "Resources whose every row is UNKNOWN."},
+        "rows": {"type": "integer", "minimum": 0},
+        "evidence_records": {"type": "integer", "minimum": 0, "description": "Distinct references cited by all rows, listed or not."},
+        "classes": {
+          "type": "object",
+          "required": ["OBSERVED_EFFECT", "ATTEMPT_RECORDED", "POSSIBLE_EXPOSURE", "NO_EFFECT_SUPPORTED", "UNKNOWN"],
+          "additionalProperties": false,
+          "properties": {
+            "OBSERVED_EFFECT": {"$ref": "#/$defs/count"},
+            "ATTEMPT_RECORDED": {"$ref": "#/$defs/count"},
+            "POSSIBLE_EXPOSURE": {"$ref": "#/$defs/count"},
+            "NO_EFFECT_SUPPORTED": {"$ref": "#/$defs/count"},
+            "UNKNOWN": {"$ref": "#/$defs/count"}
+          }
+        },
+        "tool_calls": {"type": "integer", "minimum": 0},
+        "tool_calls_without_chain": {"type": "integer", "minimum": 0}
+      }
+    },
+    "source_ref": {
+      "type": "object",
+      "properties": {
+        "artifact_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "logical_path": {"type": "string"},
+        "line": {"type": "integer", "minimum": 0},
+        "offset": {"type": "integer", "minimum": 0},
+        "event_id": {"type": "string"},
+        "telemetry_ref": {"type": "string"},
+        "telemetry_file": {"type": "string"},
+        "telemetry_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["role", "resolution"],
+      "additionalProperties": false,
+      "properties": {
+        "role": {"enum": ["request", "effect"]},
+        "resolution": {"enum": ["sealed", "external_unsealed", "unresolved"]},
+        "artifact_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "logical_path": {"type": "string"},
+        "line": {"type": "integer", "minimum": 0},
+        "offset": {"type": "integer", "minimum": 0},
+        "event_id": {"type": "string"},
+        "telemetry_ref": {"type": "string"},
+        "telemetry_file": {"type": "string"},
+        "telemetry_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "row": {
+      "type": "object",
+      "required": ["resource", "effect", "impact_state", "cause", "attribution", "evidence", "rationale", "limitations"],
+      "additionalProperties": false,
+      "properties": {
+        "resource": {
+          "type": "object",
+          "required": ["id", "kind", "label"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {"type": "string", "minLength": 1, "description": "Typed and exact: file:<host>:<path>, network:<host or address>, cloud:<provider>:<resource>, process:<host>:<pid>@<start time>, mcp:<server>, repo:<host>:<remote>:<branch>, credential_scope:<host>:<path>. Secrets in ids are masked."},
+            "kind": {"enum": ["file", "network_destination", "cloud_resource", "process", "mcp_server", "repository", "credential_scope"]},
+            "label": {"type": "string"},
+            "host": {"type": "string"},
+            "alias_candidates": {"type": "array", "items": {"type": "string"}, "description": "Other ids that may name the same object by path form; never merged."}
+          }
+        },
+        "effect": {"enum": ["write", "delete", "rename", "read", "access", "connect", "transfer", "api_call", "execute", "call", "push", "credential_reach"]},
+        "impact_state": {"$ref": "#/$defs/class"},
+        "cause": {
+          "type": "object",
+          "required": ["event_id", "tool", "claim", "evidence_state", "source_ref"],
+          "additionalProperties": false,
+          "properties": {
+            "event_id": {"type": "string"},
+            "timestamp": {"type": "string"},
+            "tool": {"type": "string"},
+            "session_id": {"type": "string"},
+            "agent_id": {"type": "string"},
+            "claim": {"type": "string"},
+            "evidence_state": {"type": "string"},
+            "findings": {"type": "array", "items": {"type": "string"}},
+            "source_ref": {"$ref": "#/$defs/source_ref"}
+          }
+        },
+        "time": {"type": "string"},
+        "attribution": {
+          "type": "object",
+          "required": ["level"],
+          "additionalProperties": false,
+          "properties": {
+            "level": {"enum": ["unknown", "low", "medium", "high"]},
+            "basis": {"type": "array", "items": {"type": "string"}},
+            "hypotheses": {"type": "array", "items": {"type": "string"}}
+          }
+        },
+        "proof_grade": {"enum": ["corroborated", "external_unverified", "none"]},
+        "source_completeness": {"type": "string", "description": "Coverage of the telemetry kind the call needs: healthy, unverified, partial, outside_window or unknown."},
+        "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence"}},
+        "rationale": {"type": "string", "minLength": 1},
+        "limitations": {"type": "array", "items": {"type": "string"}},
+        "next_evidence": {"type": "string"}
+      }
+    }
+  }
+}

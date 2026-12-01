@@ -22,24 +22,41 @@ var derivedFiles = []struct{ path, note string }{
 
 // Load builds the report for an analyzed package.
 func Load(pkg string, o Options) (*Report, error) {
-	man, err := casepkg.ReadManifest(pkg)
+	in, err := loadInput(pkg, o)
 	if err != nil {
 		return nil, err
+	}
+	return Build(in, o), nil
+}
+
+// LoadImpact builds the impact ledger for an analyzed package.
+func LoadImpact(pkg string, o Options, lo ImpactOptions) (*Impact, error) {
+	in, err := loadInput(pkg, o)
+	if err != nil {
+		return nil, err
+	}
+	return BuildImpact(in, Build(in, o), lo), nil
+}
+
+func loadInput(pkg string, o Options) (Input, error) {
+	man, err := casepkg.ReadManifest(pkg)
+	if err != nil {
+		return Input{}, err
 	}
 	events := analysis.LoadEvents(pkg)
 	findings := analysis.LoadFindings(pkg)
 	corr := analysis.LoadCorrelation(pkg)
 	g, err := lineage.Build(analysis.LineageInput(pkg, events, findings, corr), lineage.Options{SessionID: o.SessionID})
 	if err != nil {
-		return nil, err
+		return Input{}, err
 	}
-	in := Input{CaseID: man.CaseID, ToolVersion: version.Version, Events: events, Correlation: corr, Graph: g, Manifest: man}
+	in := Input{CaseID: man.CaseID, ToolVersion: version.Version, Events: events, Correlation: corr, Graph: g, Manifest: man, Findings: findings}
 	for _, d := range derivedFiles {
 		if sum, ok := overlayHash(filepath.Join(pkg, filepath.FromSlash(d.path))); ok {
 			in.Derived = append(in.Derived, DerivedFile{Path: d.path, SHA256: sum, Note: d.note})
 		}
 	}
-	return Build(in, o), nil
+	return in, nil
 }
 
 // overlayHash hashes an overlay file's content, streaming (the events
