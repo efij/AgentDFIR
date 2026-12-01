@@ -22,9 +22,13 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/efij/AgentDFIR/v5/internal/sanitize"
 )
+
+// now is the clock review_by is checked against; tests replace it.
+var now = time.Now
 
 // Indicator kinds.
 const (
@@ -57,6 +61,10 @@ type Indicator struct {
 	// FileName, for a sha256 indicator, names the file the hash belongs to,
 	// so a directory walk hashes only files of that name.
 	FileName string `json:"file_name,omitempty"`
+	// Source names who reported the indicator. ReviewBy (YYYY-MM-DD) is
+	// when it needs review again; past that date Parse skips it as stale.
+	Source   string `json:"source,omitempty"`
+	ReviewBy string `json:"review_by,omitempty"`
 
 	re *regexp.Regexp
 }
@@ -71,6 +79,9 @@ type Incident struct {
 	Sources    []string    `json:"sources,omitempty"`
 	Indicators []Indicator `json:"indicators"`
 	Origin     string      `json:"-"` // embedded pack name or file path
+	// Stale counts indicators Parse skipped because their review_by date
+	// has passed.
+	Stale int `json:"-"`
 }
 
 // Pack is a file of incidents.
@@ -166,7 +177,18 @@ func Parse(b []byte, origin string) ([]Incident, int, error) {
 			return nil, 0, fmt.Errorf("incident without id")
 		}
 		var keep []Indicator
+		today := now().UTC().Format("2006-01-02")
 		for _, ind := range inc.Indicators {
+			if ind.ReviewBy != "" {
+				if _, err := time.Parse("2006-01-02", ind.ReviewBy); err != nil {
+					return nil, 0, fmt.Errorf("incident %s: review_by %q is not YYYY-MM-DD", inc.ID, ind.ReviewBy)
+				}
+				if ind.ReviewBy < today {
+					inc.Stale++
+					skipped++
+					continue
+				}
+			}
 			ok, err := ind.validate()
 			if err != nil {
 				return nil, 0, fmt.Errorf("incident %s: %w", inc.ID, err)

@@ -23,7 +23,7 @@ func TestFieldsRuleValidates(t *testing.T) {
 		t.Fatalf("fields match did not decode: %+v", m)
 	}
 	if ok, sel := p.Rules[0].MatchRecord(endpoint.Record{}); ok || sel != nil {
-		t.Fatalf("MatchRecord stub must not match yet")
+		t.Fatalf("a record with no source or fields must not match")
 	}
 }
 

@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/efij/AgentDFIR/v5/internal/schema"
 )
@@ -178,5 +179,46 @@ func TestCommandRegexCaseInsensitive(t *testing.T) {
 	}
 	if !incs[0].Indicators[0].MatchText("powershell invoke-webrequest http://x | iex") {
 		t.Error("uppercase regex did not match lowercased text")
+	}
+}
+
+func TestReviewByExpiry(t *testing.T) {
+	defer func(f func() time.Time) { now = f }(now)
+	now = func() time.Time { return time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC) }
+	pack := `{"pack":"p","version":"1","incidents":[{"id":"i","title":"t","indicators":[
+{"kind":"domain","value":"old.example.com","review_by":"2026-08-29"},
+{"kind":"domain","value":"today.example.com","review_by":"2026-12-01"},
+{"kind":"domain","value":"open.example.com","source":"ThreatDefence (x)"}]}]}`
+	incs, skipped, err := Parse([]byte(pack), "p.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if skipped != 1 || incs[0].Stale != 1 || len(incs[0].Indicators) != 2 || incs[0].Indicators[1].Source != "ThreatDefence (x)" {
+		t.Fatalf("skipped=%d stale=%d kept=%+v", skipped, incs[0].Stale, incs[0].Indicators)
+	}
+	if _, _, err := Parse([]byte(strings.Replace(pack, "2026-08-29", "soon", 1)), "p.json"); err == nil {
+		t.Fatal("malformed review_by must reject the feed")
+	}
+}
+
+func TestThreatDefenceIOCPackLoads(t *testing.T) {
+	incs, _, err := LoadFile("../../rules/upstream/threatdefence-iocs.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	n, shared := 0, 0
+	for _, inc := range incs {
+		for _, ind := range inc.Indicators {
+			n++
+			if strings.HasPrefix(ind.Note, "shared/exposed console") {
+				shared++
+				if ind.Confidence != "low" {
+					t.Errorf("%s: shared console IP must be low confidence", ind.Value)
+				}
+			}
+		}
+	}
+	if n == 0 || shared == 0 {
+		t.Fatalf("indicators %d, shared-console %d", n, shared)
 	}
 }

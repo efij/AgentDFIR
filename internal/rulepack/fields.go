@@ -1,11 +1,719 @@
 package rulepack
 
-import "github.com/efij/AgentDFIR/v5/internal/endpoint"
+// The "fields" match type: a Sigma subset evaluated over endpoint.Record.Raw.
+//
+// Semantics mirror ThreatDefence's reference runner (tests/sigma/run_tests.py,
+// MIT), which evaluates pySigma's parsed condition tree:
+//   - a plain value matches the whole field, ignoring case; * and ? are
+//     wildcards, \* \? \\ escape them, any other backslash is literal
+//   - contains / startswith / endswith add wildcards; all ANDs the values
+//   - re is an unanchored, case-sensitive RE2 search
+//   - windash lets a dash or slash that starts a word be any of - / – — ―
+//   - num (set by the generator for YAML numbers) compares as numbers
+//   - a missing field never matches; null matches only an absent field
+//   - a multi-valued field matches when any of its values does
+//
+// Anything outside this subset fails validation instead of being evaluated
+// loosely.
+
+import (
+	"fmt"
+	"math"
+	"path"
+	"regexp"
+	"sort"
+	"strconv"
+	"strings"
+	"time"
+	"unicode"
+
+	"github.com/efij/AgentDFIR/v5/internal/endpoint"
+)
+
+const (
+	maxCondDepth  = 32
+	maxCondTokens = 1024
+	maxWindash    = 3 // pySigma's own limit per value
+)
+
+var knownMods = map[string]bool{"contains": true, "startswith": true, "endswith": true, "all": true, "re": true, "windash": true, "num": true}
+
+// fieldsProg is a fields rule compiled once: one matcher per value and the
+// parsed condition.
+type fieldsProg struct {
+	sels  map[string][][]condProg
+	names []string // sorted selection names
+	root  *condNode
+}
+
+type condProg struct {
+	field string
+	null  bool
+	all   bool
+	res   []*regexp.Regexp
+	nums  []float64
+}
+
+type condNode struct {
+	op   byte // 's' selection, '&' and, '|' or, '!' not
+	name string
+	kids []*condNode
+}
 
 // MatchRecord evaluates a "fields" rule against one endpoint record and
 // returns whether it matched and the names of the selections that did.
-// Apply never calls it: callers that hold endpoint records do. Until the
-// evaluator lands in this file it matches nothing.
+// Records whose source does not carry the rule's logsource are not
+// evaluated. A rule with a correlation never matches here: one event is
+// not the windowed count it asks for, so callers route it through a
+// Correlator.
 func (r Rule) MatchRecord(rec endpoint.Record) (bool, []string) {
-	return false, nil
+	if r.Match.Type != "fields" || r.Match.Correlation != nil {
+		return false, nil
+	}
+	return r.matchBase(rec)
+}
+
+func (r Rule) matchBase(rec endpoint.Record) (bool, []string) {
+	if !LogsourceMatches(r.Match.Logsource, rec) {
+		return false, nil
+	}
+	p := r.fprog
+	if p == nil {
+		// Rules built in code skip validatePack; compile per call.
+		var err error
+		if p, err = compileFields(r.Match); err != nil {
+			return false, nil
+		}
+	}
+	hit := make(map[string]bool, len(p.names))
+	var matched []string
+	for _, n := range p.names {
+		if evalSelection(p.sels[n], rec.Raw) {
+			hit[n] = true
+			matched = append(matched, n)
+		}
+	}
+	if !evalNode(p.root, hit) {
+		return false, nil
+	}
+	return true, matched
+}
+
+func evalSelection(maps [][]condProg, raw map[string][]string) bool {
+	for _, m := range maps {
+		ok := true
+		for i := range m {
+			if !m[i].eval(raw) {
+				ok = false
+				break
+			}
+		}
+		if ok {
+			return true
+		}
+	}
+	return false
+}
+
+func (c *condProg) eval(raw map[string][]string) bool {
+	vals, present := raw[c.field]
+	if c.null {
+		return !present
+	}
+	if !present {
+		return false
+	}
+	n := len(c.res) + len(c.nums)
+	for i := 0; i < n; i++ {
+		ok := false
+		for _, v := range vals {
+			if c.one(i, v) {
+				ok = true
+				break
+			}
+		}
+		if ok && !c.all {
+			return true
+		}
+		if !ok && c.all {
+			return false
+		}
+	}
+	return c.all
+}
+
+func (c *condProg) one(i int, v string) bool {
+	if c.nums != nil {
+		f, err := strconv.ParseFloat(strings.TrimSpace(v), 64)
+		return err == nil && f == c.nums[i]
+	}
+	return c.res[i].MatchString(v)
+}
+
+func evalNode(n *condNode, hit map[string]bool) bool {
+	switch n.op {
+	case 's':
+		return hit[n.name]
+	case '!':
+		return !evalNode(n.kids[0], hit)
+	case '&':
+		for _, k := range n.kids {
+			if !evalNode(k, hit) {
+				return false
+			}
+		}
+		return true
+	default:
+		for _, k := range n.kids {
+			if evalNode(k, hit) {
+				return true
+			}
+		}
+		return false
+	}
+}
+
+// compileFields validates and compiles a fields match.
+func compileFields(m Match) (*fieldsProg, error) {
+	if m.Logsource == nil || (m.Logsource.Product == "" && m.Logsource.Category == "" && m.Logsource.Service == "") {
+		return nil, fmt.Errorf("fields match needs a logsource")
+	}
+	if len(m.Selections) == 0 || m.Condition == "" {
+		return nil, fmt.Errorf("fields match needs selections and condition")
+	}
+	p := &fieldsProg{sels: map[string][][]condProg{}}
+	for name, maps := range m.Selections {
+		if name == "" || len(maps) == 0 {
+			return nil, fmt.Errorf("selection %q is empty", name)
+		}
+		var cm [][]condProg
+		for _, conds := range maps {
+			if len(conds) == 0 {
+				return nil, fmt.Errorf("selection %q has an empty map", name)
+			}
+			var cs []condProg
+			for _, fc := range conds {
+				c, err := compileCond(fc)
+				if err != nil {
+					return nil, fmt.Errorf("selection %q: %w", name, err)
+				}
+				cs = append(cs, c)
+			}
+			cm = append(cm, cs)
+		}
+		p.sels[name] = cm
+		p.names = append(p.names, name)
+	}
+	sort.Strings(p.names)
+	root, err := parseCondition(m.Condition, p.names)
+	if err != nil {
+		return nil, fmt.Errorf("condition %q: %w", m.Condition, err)
+	}
+	p.root = root
+	if c := m.Correlation; c != nil {
+		if c.Type != "event_count" && c.Type != "value_count" {
+			return nil, fmt.Errorf("correlation type %q unsupported", c.Type)
+		}
+		if _, err := parseTimespan(c.Timespan); err != nil {
+			return nil, err
+		}
+		if len(c.GroupBy) == 0 || c.GTE < 1 || (c.Type == "value_count" && c.Field == "") {
+			return nil, fmt.Errorf("correlation needs group_by, gte >= 1 and, for value_count, a field")
+		}
+	}
+	return p, nil
+}
+
+func compileCond(fc FieldCond) (condProg, error) {
+	c := condProg{field: fc.Field, null: fc.Null}
+	if fc.Field == "" {
+		return c, fmt.Errorf("keyword (field-less) values are not supported")
+	}
+	var re, num, windash bool
+	wild := ""
+	for _, m := range fc.Mods {
+		if !knownMods[m] {
+			return c, fmt.Errorf("field %s: unsupported modifier %q", fc.Field, m)
+		}
+		switch m {
+		case "all":
+			c.all = true
+		case "re":
+			re = true
+		case "num":
+			num = true
+		case "windash":
+			windash = true
+		default:
+			wild += m[:1] // c, s, e
+		}
+	}
+	if fc.Null {
+		if len(fc.Mods) > 0 || len(fc.Values) > 0 {
+			return c, fmt.Errorf("field %s: null takes no modifiers or values", fc.Field)
+		}
+		return c, nil
+	}
+	if len(fc.Values) == 0 {
+		return c, fmt.Errorf("field %s: no values", fc.Field)
+	}
+	if (re || num) && (wild != "" || windash || (re && num)) {
+		return c, fmt.Errorf("field %s: re and num do not combine with other string modifiers", fc.Field)
+	}
+	for _, v := range fc.Values {
+		if len(v) > maxRegexLen {
+			return c, fmt.Errorf("field %s: value exceeds %d bytes", fc.Field, maxRegexLen)
+		}
+		switch {
+		case num:
+			f, err := strconv.ParseFloat(v, 64)
+			if err != nil || math.IsNaN(f) {
+				return c, fmt.Errorf("field %s: %q is not a number", fc.Field, v)
+			}
+			c.nums = append(c.nums, f)
+		case re:
+			x, err := regexp.Compile(v)
+			if err != nil {
+				return c, fmt.Errorf("field %s: bad regex: %w", fc.Field, err)
+			}
+			c.res = append(c.res, x)
+		default:
+			pat, err := sigmaPattern(v, wild, windash)
+			if err != nil {
+				return c, fmt.Errorf("field %s: %w", fc.Field, err)
+			}
+			x, err := regexp.Compile(pat)
+			if err != nil {
+				return c, fmt.Errorf("field %s: %w", fc.Field, err)
+			}
+			c.res = append(c.res, x)
+		}
+	}
+	return c, nil
+}
+
+// sigma string parts: literal text, or one of these markers.
+const (
+	partStar = iota + 1
+	partOne
+)
+
+type sigPart struct {
+	lit  string
+	kind int
+}
+
+// sigmaPattern turns a Sigma string value into an anchored, case-insensitive
+// regex, the way pySigma's SigmaString and the reference runner do.
+func sigmaPattern(v, wild string, windash bool) (string, error) {
+	var parts []sigPart
+	var acc strings.Builder
+	flush := func() {
+		if acc.Len() > 0 {
+			parts = append(parts, sigPart{lit: acc.String()})
+			acc.Reset()
+		}
+	}
+	esc := false
+	for _, ch := range v {
+		switch {
+		case esc:
+			if ch != '*' && ch != '?' && ch != '\\' {
+				acc.WriteByte('\\')
+			}
+			acc.WriteRune(ch)
+			esc = false
+		case ch == '\\':
+			esc = true
+		case ch == '*' || ch == '?':
+			flush()
+			k := partStar
+			if ch == '?' {
+				k = partOne
+			}
+			parts = append(parts, sigPart{kind: k})
+		default:
+			acc.WriteRune(ch)
+		}
+	}
+	if esc {
+		acc.WriteByte('\\')
+	}
+	flush()
+	star := sigPart{kind: partStar}
+	if strings.Contains(wild, "c") || strings.Contains(wild, "e") {
+		if len(parts) == 0 || parts[0].kind != partStar {
+			parts = append([]sigPart{star}, parts...)
+		}
+	}
+	if strings.Contains(wild, "c") || strings.Contains(wild, "s") {
+		if len(parts) == 0 || parts[len(parts)-1].kind != partStar {
+			parts = append(parts, star)
+		}
+	}
+	var b strings.Builder
+	b.WriteString("(?is)^")
+	dashes := 0
+	for _, p := range parts {
+		switch p.kind {
+		case partStar:
+			b.WriteString(".*")
+		case partOne:
+			b.WriteString(".")
+		default:
+			if !windash {
+				b.WriteString(regexp.QuoteMeta(p.lit))
+				continue
+			}
+			rs := []rune(p.lit)
+			for i, ch := range rs {
+				// Python \B[-/]\b inside one literal part: not after a word
+				// character, and followed by one.
+				if (ch == '-' || ch == '/') && (i == 0 || !isWord(rs[i-1])) && i+1 < len(rs) && isWord(rs[i+1]) {
+					b.WriteString("(?:-|/|–|—|―)")
+					dashes++
+					continue
+				}
+				b.WriteString(regexp.QuoteMeta(string(ch)))
+			}
+		}
+	}
+	if dashes > maxWindash {
+		return "", fmt.Errorf("windash expands at most %d dashes per value", maxWindash)
+	}
+	b.WriteString("$")
+	return b.String(), nil
+}
+
+func isWord(r rune) bool { return r == '_' || unicode.IsLetter(r) || unicode.IsDigit(r) }
+
+// parseCondition parses a Sigma condition: selection names, "1 of X*",
+// "any of X*", "all of X*", "them", and/or/not and parentheses, with not >
+// and > or. Depth and length are bounded.
+func parseCondition(s string, names []string) (*condNode, error) {
+	toks := strings.Fields(strings.NewReplacer("(", " ( ", ")", " ) ").Replace(s))
+	if len(toks) > maxCondTokens {
+		return nil, fmt.Errorf("more than %d tokens", maxCondTokens)
+	}
+	cp := &condParser{toks: toks, names: names}
+	n, err := cp.or(0)
+	if err != nil {
+		return nil, err
+	}
+	if cp.i != len(toks) {
+		return nil, fmt.Errorf("unexpected %q", toks[cp.i])
+	}
+	return n, nil
+}
+
+type condParser struct {
+	toks  []string
+	i     int
+	names []string
+}
+
+func (p *condParser) peek() string {
+	if p.i < len(p.toks) {
+		return p.toks[p.i]
+	}
+	return ""
+}
+
+func (p *condParser) or(d int) (*condNode, error) {
+	return p.chain(d, "or", '|', p.and)
+}
+
+func (p *condParser) and(d int) (*condNode, error) {
+	return p.chain(d, "and", '&', p.unary)
+}
+
+func (p *condParser) chain(d int, word string, op byte, next func(int) (*condNode, error)) (*condNode, error) {
+	n, err := next(d)
+	if err != nil {
+		return nil, err
+	}
+	if p.peek() != word {
+		return n, nil
+	}
+	out := &condNode{op: op, kids: []*condNode{n}}
+	for p.peek() == word {
+		p.i++
+		k, err := next(d)
+		if err != nil {
+			return nil, err
+		}
+		out.kids = append(out.kids, k)
+	}
+	return out, nil
+}
+
+func (p *condParser) unary(d int) (*condNode, error) {
+	if d > maxCondDepth {
+		return nil, fmt.Errorf("nested deeper than %d", maxCondDepth)
+	}
+	t := p.peek()
+	p.i++
+	switch {
+	case t == "":
+		return nil, fmt.Errorf("unexpected end")
+	case t == "not":
+		k, err := p.unary(d + 1)
+		if err != nil {
+			return nil, err
+		}
+		return &condNode{op: '!', kids: []*condNode{k}}, nil
+	case t == "(":
+		n, err := p.or(d + 1)
+		if err != nil {
+			return nil, err
+		}
+		if p.peek() != ")" {
+			return nil, fmt.Errorf("missing )")
+		}
+		p.i++
+		return n, nil
+	case t == "1" || t == "any" || t == "all":
+		if p.peek() != "of" {
+			return nil, fmt.Errorf("%q must be followed by of", t)
+		}
+		p.i++
+		pat := p.peek()
+		p.i++
+		var kids []*condNode
+		for _, n := range p.names {
+			var ok bool
+			if pat == "them" {
+				ok = !strings.HasPrefix(n, "_")
+			} else {
+				ok, _ = path.Match(pat, n)
+			}
+			if ok {
+				kids = append(kids, &condNode{op: 's', name: n})
+			}
+		}
+		if len(kids) == 0 {
+			return nil, fmt.Errorf("%q matches no selection", pat)
+		}
+		op := byte('|')
+		if t == "all" {
+			op = '&'
+		}
+		return &condNode{op: op, kids: kids}, nil
+	case t == ")" || t == "and" || t == "or" || t == "of" || t == "|":
+		return nil, fmt.Errorf("unexpected %q", t)
+	}
+	i := sort.SearchStrings(p.names, t)
+	if i == len(p.names) || p.names[i] != t {
+		return nil, fmt.Errorf("unknown selection %q", t)
+	}
+	return &condNode{op: 's', name: t}, nil
+}
+
+// parseTimespan reads a Sigma timespan: a positive integer and s, m, h or d.
+func parseTimespan(s string) (time.Duration, error) {
+	if len(s) < 2 {
+		return 0, fmt.Errorf("bad timespan %q", s)
+	}
+	n, err := strconv.Atoi(s[:len(s)-1])
+	unit := map[byte]time.Duration{'s': time.Second, 'm': time.Minute, 'h': time.Hour, 'd': 24 * time.Hour}[s[len(s)-1]]
+	if err != nil || n < 1 || unit == 0 || n > 366*24*3600 {
+		return 0, fmt.Errorf("bad timespan %q", s)
+	}
+	return time.Duration(n) * unit, nil
+}
+
+// Logsource routing. A rule runs only on records from an adapter that
+// carries its logsource. Products name the adapters for that OS; generic
+// JSONL ("export") carries no OS, so it is allowed for every OS product
+// and the rule's field names do the rest.
+var (
+	categoryKinds = map[string]string{
+		"process_creation": "process",
+		"file_event":       "file",
+		"dns_query":        "dns",
+		"registry_set":     "registry",
+	}
+	categorySources = map[string][]string{
+		"webserver": {"webaccess"},
+		"proxy":     {"squid", "proxy-json"},
+	}
+	productSources = map[string][]string{
+		"windows": {"sysmon", "security", "eventlog", "export"},
+		"linux":   {"auditd", "sysmon", "tetragon", "falco", "bpftrace", "export"},
+		"macos":   {"eslogger", "export"},
+	}
+	// Cloud and identity products are matched by service; an empty service
+	// accepts every source listed for the product.
+	serviceSources = map[string]map[string][]string{
+		"aws":   {"cloudtrail": {"cloudtrail"}},
+		"azure": {"signinlogs": {"azure-activity"}, "auditlogs": {"azure-activity"}, "activitylogs": {"azure-activity"}},
+		"okta":  {"okta": {"okta"}},
+	}
+)
+
+// LogsourceMatches reports whether rec comes from a source that carries
+// the Sigma logsource ls. Unknown logsources match nothing.
+func LogsourceMatches(ls *Logsource, rec endpoint.Record) bool {
+	if ls == nil {
+		return false
+	}
+	if svc, ok := serviceSources[ls.Product]; ok {
+		if ls.Category != "" {
+			return false
+		}
+		if ls.Service == "" {
+			for _, srcs := range svc {
+				if contains(srcs, rec.Source) {
+					return true
+				}
+			}
+			return false
+		}
+		return contains(svc[ls.Service], rec.Source)
+	}
+	if ls.Service != "" {
+		return false
+	}
+	if srcs, ok := categorySources[ls.Category]; ok {
+		return ls.Product == "" && contains(srcs, rec.Source)
+	}
+	kind, ok := categoryKinds[ls.Category]
+	if !ok || rec.Kind != kind {
+		return false
+	}
+	if ls.Product == "" {
+		return true
+	}
+	return contains(productSources[ls.Product], rec.Source)
+}
+
+func contains(l []string, s string) bool {
+	for _, x := range l {
+		if x == s {
+			return true
+		}
+	}
+	return false
+}
+
+// Correlator evaluates correlation rules (event_count, value_count) over a
+// time-ordered record stream: a sliding window of Timespan per group-by
+// key. It fires on the event that reaches GTE, then clears that key so the
+// next alert needs a fresh GTE events. Memory is bounded: a key holds at
+// most GTE entries, and past maxKeys the least recently updated key is
+// evicted (ties broken by key, so runs are deterministic). Records missing
+// a group-by field, or the value_count field, are not counted.
+type Correlator struct {
+	maxKeys int
+	keys    map[string]*corrKey
+	// Evicted counts keys dropped at the cap; Late counts records older
+	// than their key's window, which are ignored.
+	Evicted, Late int
+}
+
+type corrKey struct {
+	last   time.Time
+	times  []time.Time          // event_count
+	values map[string]time.Time // value_count: value -> last seen
+}
+
+// NewCorrelator returns a Correlator holding at most maxKeys group keys.
+func NewCorrelator(maxKeys int) *Correlator {
+	if maxKeys < 1 {
+		maxKeys = 1
+	}
+	return &Correlator{maxKeys: maxKeys, keys: map[string]*corrKey{}}
+}
+
+// Keys reports how many group keys are held.
+func (c *Correlator) Keys() int { return len(c.keys) }
+
+// Observe feeds one record to a correlation rule. It returns true and the
+// group key when this record brings the key to the threshold.
+func (c *Correlator) Observe(r Rule, rec endpoint.Record) (bool, string) {
+	cr := r.Match.Correlation
+	if r.Match.Type != "fields" || cr == nil {
+		return false, ""
+	}
+	span, err := parseTimespan(cr.Timespan)
+	if err != nil {
+		return false, ""
+	}
+	if ok, _ := r.matchBase(rec); !ok {
+		return false, ""
+	}
+	parts := []string{r.ID}
+	for _, g := range cr.GroupBy {
+		v, ok := rec.Raw[g]
+		if !ok {
+			return false, ""
+		}
+		parts = append(parts, strings.Join(v, ","))
+	}
+	var val string
+	if cr.Type == "value_count" {
+		v, ok := rec.Raw[cr.Field]
+		if !ok {
+			return false, ""
+		}
+		val = strings.Join(v, ",")
+	}
+	key := strings.Join(parts, "\x00")
+	k := c.keys[key]
+	if k == nil {
+		if len(c.keys) >= c.maxKeys {
+			c.evict()
+		}
+		k = &corrKey{values: map[string]time.Time{}}
+		c.keys[key] = k
+	}
+	t := rec.Time
+	if t.Before(k.last.Add(-span)) {
+		c.Late++
+		return false, ""
+	}
+	if t.After(k.last) {
+		k.last = t
+	}
+	cut := k.last.Add(-span)
+	n := 0
+	if cr.Type == "event_count" {
+		kept := k.times[:0]
+		for _, x := range k.times {
+			if !x.Before(cut) {
+				kept = append(kept, x)
+			}
+		}
+		k.times = append(kept, t)
+		n = len(k.times)
+	} else {
+		for v, x := range k.values {
+			if x.Before(cut) {
+				delete(k.values, v)
+			}
+		}
+		if t.After(k.values[val]) || k.values[val].IsZero() {
+			k.values[val] = t
+		}
+		n = len(k.values)
+	}
+	if n >= cr.GTE {
+		k.times = nil
+		k.values = map[string]time.Time{}
+		return true, strings.Join(parts[1:], ",")
+	}
+	return false, ""
+}
+
+func (c *Correlator) evict() {
+	var oldest string
+	var ot time.Time
+	first := true
+	for key, k := range c.keys {
+		if first || k.last.Before(ot) || (k.last.Equal(ot) && key < oldest) {
+			oldest, ot, first = key, k.last, false
+		}
+	}
+	delete(c.keys, oldest)
+	c.Evicted++
 }

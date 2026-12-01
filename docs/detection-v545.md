@@ -51,11 +51,77 @@ status, docs link.
 
 | Gap | Upstream | Prerequisites | Existing path | Class | Semantic difference | Owner | Tests | Status | Docs |
 |---|---|---|---|---|---|---|---|---|---|
+| Pinned manifest | T `4fe185e`, every tracked file | clean checkout | new `tools/sigma-import/generate.py` | new | none | Task 3 | `test_generate.py` (two runs, identical SHA-256, equal to committed) | done | `tools/sigma-import/README.md` |
+| Inventory, every upstream item | T, 4,061 tracked files | none | `rules/upstream/inventory.json` | new | class framework/behavior/general from the top directory | Task 3 | counts computed by the generator | done | below |
+| Lockfile | T, 589 consumed files with blob SHA | none | `rules/upstream/threatdefence.lock.json` | new | none | Task 3 | `test_generate.py` | done | `tools/sigma-import/README.md` |
+| Attribution | T `LICENSE` | none | `THIRD_PARTY_NOTICES`, pack `attribution` block | new | none | Task 3 | `TestSnapshotAge` checks attribution | done | `THIRD_PARTY_NOTICES` |
+| Rule ID collisions | T | none | `rulepack.CheckIDCollisions`, used by `rules validate` and the generator | new | hand-written packs may still share a rule (starter/community `CURL_PIPE_SHELL`); imported rules may not | Task 3 | `TestCheckIDCollisions` | done | |
+| Pack validation | T | none | `validatePack` (`rulepack.go`) | extended | rejects unknown modifiers, regex or value over 2,048 bytes, duplicate IDs in a pack, references with `..`, leading `/`, `\` or `~` | Task 3 | `TestFieldsValidation`, `TestValidateRejectsDuplicateIDsAndTraversal` | done | |
+| Stale marking | T commit date | none | `rules list` (`rules_cmd.go`) | extended | pack carries `attribution.snapshot_date`; STALE past 30 days | Task 3 | `TestSnapshotAge` | done | `tools/sigma-import/README.md` |
+| Rollback | T | git history | documented procedure, `analyze --no-builtin-packs --rules <dir>` | covered | no new command | Task 3 | none (procedure) | done | `tools/sigma-import/README.md` |
+| IOC import | T `iocs/indicators.csv`, 1,808 rows | none | `internal/ioc` incident pack, `hunt --iocs` | extended | adds `source`, `review_by`; past `review_by` is skipped as stale | Task 3 | `TestReviewByExpiry`, `TestThreatDefenceIOCPackLoads` | done | below |
+| Exposure data | T `exposure/` | none | not imported | excluded | exposed consoles are not threat indicators | Task 3 | inventory | done | |
+
+Inventory counts at `4fe185e` (from `rules/upstream/inventory.json`):
+4,061 files; supported 470, partial 6, partial:untested 106, unsupported 235,
+excluded 3,244. By kind: Sigma 344 detection files plus 5 correlation files
+(5 retired), YARA 67, Suricata 148, Zeek scripts 20 (all `unsupported`: they
+need their own engines, whose output loads through the yara-match,
+suricata-eve and zeek adapters); Sentinel 399, Splunk 373, Elastic 12,
+generated queries 1,394 (`excluded`: queries for other engines; the Sigma
+source is imported instead); IOC feeds 569 (`excluded`: derived from
+`iocs/indicators.csv`); exposure 7 (`excluded`).
+
+IOC conversion: 1,808 rows, 1,683 converted. Not converted: port 39,
+favicon_mmh3 35 and md5 20 (no AgentDFIR indicator kind matches them), and
+31 values below the minimum length `ioc.Indicator.validate` accepts. 21
+converted rows had a `review_by` before the upstream commit date and are
+skipped as stale by `hunt`. Shared consoles: `feeds/ipv4.txt` holds 38 IPs
+that are also in `exposure/consoles.csv`; `iocs/indicators.csv` holds 58
+such IPs (the feed is a subset). All 58 are imported at `low` confidence with
+the note "shared/exposed console; context only".
 
 ### P0.2 Semantic detection import
 
 | Gap | Upstream | Prerequisites | Existing path | Class | Semantic difference | Owner | Tests | Status | Docs |
 |---|---|---|---|---|---|---|---|---|---|
+| `fields` evaluator | T Sigma, 344 rules in the pack | `endpoint.Record.Raw` (Task 2) | `rulepack.Rule.MatchRecord` (`fields.go`) | new | follows `tests/sigma/run_tests.py`: whole-field case-insensitive values, `*` `?` wildcards with escapes, case-sensitive `re` search, null only for absent fields | Task 3 | `TestFieldsValueSemantics`, `TestFieldsListsAllMissingAndNull`, `TestFieldsSelectionsAndConditions` | done | `tools/sigma-import/README.md` |
+| Logsource routing | T logsources (17 shapes) | adapter Source names | `rulepack.LogsourceMatches` | new | Sysmon matches both windows and linux products; generic JSONL (`export`) carries no OS and matches every OS product; Azure services all route to `azure-activity` | Task 3 | `TestFieldsLogsourceGating`, `TestThreatDefencePackLogsources` | done | |
+| Correlations | T, 5 rules (event_count 3, value_count 2) | ordered records | `rulepack.Correlator` | new | sliding per-key window; fires on the event that reaches `gte`, then clears the key; keys capped, least recently updated evicted; records missing a group-by field are not counted | Task 3 | `TestCorrelationEventCount`, `TestCorrelationValueCount`, `TestCorrelatorBoundsKeys` | partial | below |
+| Differential | T `tests/sigma/fixtures`, 237 files, 1,379 events | pySigma 2.2.0 in a scratch venv | `TestThreatDefenceFixtures` | new | none found | Task 3 | `TestThreatDefenceFixtures` plus oracle dump | done | `testdata/upstream/threatdefence/README.md` |
+| Sigma export | pack rules | none | `export.SigmaYAML` | extended | fields rules re-emit the upstream id, logsource and detection; correlations are skipped and counted | Task 3 | `TestSigmaExport` | done | |
+
+Correlation justification: P0.7 asks for per-principal stateful event
+windows, and C7 allows a bounded window in the `fields` evaluator when the
+chain engine does not fit. `internal/chain` matches ordered steps of
+different predicates, not counts of one predicate per key, so the counter
+lives in `rulepack.Correlator`. Sigma leaves window alignment to the
+backend; a sliding window also catches bursts that straddle a fixed-window
+boundary. The upstream runner does not evaluate correlations, so these five
+rules are `partial`, tested only by AgentDFIR unit tests.
+
+Differential result (pinned `4fe185e`, pySigma 2.2.0, Python 3.12):
+
+| Measure | Count |
+|---|---|
+| Sigma files | 349 (339 active detections, 5 correlations, 5 retired) |
+| Rules in the pack | 344 (339 detections, 5 correlations) |
+| Supported | 232 |
+| Partial | 6 (5 correlations, 1 webserver rule on `cs-headers`) |
+| Partial:untested (no upstream fixture) | 106 |
+| Unsupported Sigma rules | 0 |
+| Fixture events | 1,379 (1,355 for rules in the pack, 24 for retired rules) |
+| Go vs expected, own rule | 1,355 of 1,355 agree |
+| Go vs pySigma oracle, own rule, per event | 1,355 of 1,355 agree |
+| Go vs pySigma oracle, every event against every non-correlation rule | 467,481 of 467,481 agree (894 matches) |
+
+The last row runs every fixture event through every rule, bypassing
+logsource routing, to test value and condition semantics beyond each
+rule's own fixtures. The oracle is upstream's `run_tests.py`, loaded as a
+module in the scratch venv; it is not vendored.
+
+Older binaries reject `--rules rules/` with `invalid match.type "fields"`
+once this pack is in the directory.
 
 ### P0.3 Endpoint, network and cloud evidence
 
