@@ -38,12 +38,17 @@ type Engine struct {
 	MinSeverity string // INFO|LOW|MEDIUM|HIGH|CRITICAL (default LOW)
 	Sinks       []Sink
 	Out         io.Writer // console
+	// OnStore, when set, is told about every store snapshot after the
+	// first: state is "complete" or "partial" (the store kept changing
+	// while it was read), sha256 and size cover the bytes parsed.
+	OnStore func(path, state, sha256 string, size int64, newEvents, gaps int)
 
 	roots   []Root
 	live    *detect.Live
 	parsers map[string]lineParser // product -> parser
 	mu      sync.Mutex
 	stats   Stats
+	stores  map[string]*storeState // nil until the first PollStores
 }
 
 // Stats counts what the engine saw.
@@ -53,6 +58,11 @@ type Stats struct {
 	Findings int `json:"findings"`
 	Alerts   int `json:"alerts"`
 	Dropped  int `json:"alerts_dropped"`
+	// Whole-file JSON and SQLite stores (PollStores).
+	StoreSnapshots int `json:"store_snapshots"`
+	StorePartial   int `json:"store_partial"` // snapshots taken while the store kept changing
+	StoreGaps      int `json:"store_gaps"`    // rows or files that could not be parsed: counted loss
+	StoreRemoved   int `json:"store_removed"` // events an earlier snapshot had that the store no longer holds
 }
 
 type lineParser interface {

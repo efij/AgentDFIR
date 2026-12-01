@@ -52,7 +52,35 @@ Webhook: `POST`, `Content-Type: application/json`, 5 s timeout, one retry, bound
 
 ## Coverage
 
-Live parsing works on JSONL transcripts: Claude Code, Codex CLI, OpenClaw, Gemini/Cursor JSONL exports and any product pack whose sessions are JSONL. Products that persist whole JSON documents or SQLite stores (Cursor `store.db`, Cline `ui_messages.json`) are covered by `collect` + `triage`, not by the tail. Existing content at startup is history and never alerts; only new lines do.
+Live parsing works on JSONL transcripts: Claude Code, Codex CLI, OpenClaw, Gemini/Cursor JSONL exports and any product pack whose sessions are JSONL. Whole-file JSON documents and the Codex SQLite stores are read live too, by snapshot (next section). Cursor `store.db`, `state.vscdb` and Warp `warp.sqlite` are covered by `collect` + `triage` only. Existing content at startup is history and never alerts; only new lines and new rows do.
+
+## Agent stores live: whole-file JSON and SQLite
+
+Some agents do not append to a transcript. They rewrite a JSON document, or keep their history in SQLite with a write-ahead log. With `--detect`, after every poll the monitor checks these stores under the watched directories. When a store's size or modification time changed (for SQLite: the database or its `-wal`), it takes a read-only snapshot, parses it with the parser `triage` uses on a collected copy, and sends only events the earlier snapshots did not hold to the same rules and alert targets as transcript lines.
+
+| Store | Path under a watched directory | Parser |
+|---|---|---|
+| Codex thread history and state | `thread_history_*.sqlite`, `state_*.sqlite`, each with its `-wal` | `codexdb` on the pure-Go reader `sqlitero` |
+| Gemini CLI checkpoints and logs | `.gemini/tmp/**/*.json` | `genericchat` |
+| Cline and Roo Code tasks | `ui_messages.json`, `api_conversation_history.json` | `genericchat` |
+| Continue sessions | `.continue/sessions/*.json` | `genericchat` |
+| Copilot Chat (VS Code) | `chatSessions/*.json` | `genericchat` |
+
+How the snapshot is taken:
+
+- **Read-only.** Files are opened read-only and read into memory; nothing is written next to them or to disk. No SQLite library opens the live database, so no `-shm`, journal or lock file is created and no checkpoint runs. The `-shm` file is not read: it is an index the reader rebuilds from the WAL.
+- **WAL.** Committed WAL frames are applied over the database copy, the same way the offline parser treats a collected `-wal`: frames must carry the log's salt and a valid running checksum, and only frames up to the last commit count. Rows that live only in the WAL are seen before any checkpoint.
+- **Consistency.** The database and its WAL are read back to back. The read counts only when each file has the same identity, size and modification time afterwards, and its first 100 bytes still match the copy (SQLite rewrites the header and resalts the WAL in place). Otherwise the monitor retries, twice more with a short pause. If the store keeps changing, the last read is parsed, the snapshot is reported `STORE-PARTIAL`, and the store is read again on the next poll.
+- **Locks.** SQLite locks are advisory; the snapshot neither takes nor waits for one.
+- **Rotation and rewrites.** A store that appears after the start is new: all of its events are sent. A store that disappears is forgotten. Events an earlier snapshot held and the store no longer holds are counted and printed (`STORE-REWRITE`); they are not re-sent if they come back.
+- **No silent loss.** A file caught mid-rewrite (truncated JSON), a row that does not parse, a B-tree walk that stops at a bad page, a store over the size bound (32 MiB JSON, 1 GiB database, 256 MiB WAL) or a store that vanished during the read becomes a `TRACE_GAP` event, printed as `STORE-LOSS` and counted. Events from the earlier good snapshot are not re-sent when the next good one arrives.
+- **Identity.** An event is the same across snapshots when its content is the same, ignoring event numbering and byte offsets (both shift when an agent rewrites a file). One limit follows: if an agent deletes a message and writes an identical one between two polls, the monitor sees no change.
+- **Codex rollouts.** Threads that have a rollout transcript under the same Codex home are already tailed line by line, so their database items are not sent twice. This is the rule `triage` applies to a collected case.
+- **Journal.** With `--journal`, every snapshot after the first adds a `store_snapshot` record: path, `complete` or `partial`, SHA-256 and size of the bytes parsed, new events and gaps.
+
+At exit the monitor prints snapshot, partial, unparsed and rewritten counts next to the line counts.
+
+Not live: Cursor `store.db`, VS Code-style `state.vscdb` (Windsurf, Kiro) and Warp `warp.sqlite`. Their offline path carves JSON fragments out of the database bytes instead of reading rows, so there is no row identity to diff; collect and triage them.
 
 ## Live detection on endpoint logs: `monitor --record --tail <file> --detect`
 

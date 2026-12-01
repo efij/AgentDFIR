@@ -42,6 +42,9 @@ type Watcher struct {
 	OnGrow     func(path string, from, to int64)
 	OnShrink   func(path string, was, now int64)
 	OnGone     func(path string)
+	// OnCycle, when set, runs after the baseline pass and after every
+	// poll (live snapshots of whole-file JSON and SQLite stores).
+	OnCycle func()
 
 	offsets map[string]int64
 	lines   map[string]int
@@ -63,6 +66,9 @@ func (w *Watcher) Run(cycles int) error {
 				w.OnBaseline(path)
 			}
 		})
+		if w.OnCycle != nil {
+			w.OnCycle()
+		}
 	}
 	for i := 0; cycles <= 0 || i < cycles; i++ {
 		if i > 0 || cycles <= 0 {
@@ -102,6 +108,9 @@ func (w *Watcher) Run(cycles int) error {
 				}
 				delete(w.offsets, p)
 			}
+		}
+		if w.OnCycle != nil {
+			w.OnCycle()
 		}
 	}
 	return nil
