@@ -125,8 +125,12 @@ type RecordTap struct {
 	carry    []byte
 	carryOff int64
 	over     bool
-	batch    bytes.Buffer
-	offs     []int64 // input offset of each batched line
+	lines    [][]byte // complete lines not yet evaluated
+	offs     []int64  // input offset of each of them
+	heldAt   int64    // offset of the auditd lines held back once (-1: none)
+	noHold   bool
+	lastFI   os.FileInfo
+	lastOff  int64
 	lastSum  string
 	lastLen  int
 	saved    Checkpoint
@@ -137,7 +141,7 @@ type RecordTap struct {
 // NewRecordTap makes a tap whose checkpoint and scratch file live in dir.
 func NewRecordTap(dir string, src *Source, input string, on func([]endpoint.Record, time.Time) int) *RecordTap {
 	t := &RecordTap{Input: input, Src: src, Checkpoint: CheckpointPath(dir, src.Name()),
-		BatchFile: filepath.Join(dir, ".detect-"+src.Name()+".tmp"), OnRecords: on, now: time.Now}
+		BatchFile: filepath.Join(dir, ".detect-"+src.Name()+".tmp"), OnRecords: on, now: time.Now, heldAt: -1}
 	t.st.Loss = "none known"
 	src.SetDetect(t.st)
 	return t
@@ -181,8 +185,7 @@ func (t *RecordTap) endLine() {
 	sum := sha256.Sum256(t.carry)
 	t.lastSum, t.lastLen = hex.EncodeToString(sum[:]), len(t.carry)+1
 	if len(bytes.TrimSpace(line)) > 0 {
-		t.batch.Write(line)
-		t.batch.WriteByte('\n')
+		t.lines = append(t.lines, append([]byte(nil), line...))
 		t.offs = append(t.offs, t.carryOff)
 	}
 	t.carry = t.carry[:0]
@@ -194,18 +197,20 @@ func (t *RecordTap) Restart(why string, lost bool) {
 	if len(t.carry) > 0 || t.over {
 		t.endLine()
 	}
-	t.lastSum, t.lastLen = "", 0
+	t.lastSum, t.lastLen, t.noHold = "", 0, true
 	if lost {
 		t.st.Loss = "UNKNOWN: " + why + "; lines written between the last poll and the truncation were not read"
 	}
 }
 
 // Polled implements Tap: parse and hand on this poll's lines, then move
-// the checkpoint to the start of the first unread line.
+// the checkpoint to the start of the first line not yet evaluated.
 func (t *RecordTap) Polled(fi os.FileInfo, off int64) {
-	if t.batch.Len() > 0 {
-		t.flushBatch()
+	t.lastFI, t.lastOff = fi, off
+	if n := len(t.lines) - t.holdAudit(); n > 0 {
+		t.flushBatch(n)
 	}
+	t.noHold = false
 	t.Src.SetDetect(t.st)
 	if t.Checkpoint == "" || fi == nil {
 		return
@@ -213,6 +218,9 @@ func (t *RecordTap) Polled(fi os.FileInfo, off int64) {
 	at := off - int64(len(t.carry))
 	if t.over || len(t.carry) > 0 {
 		at = t.carryOff
+	}
+	if len(t.offs) > 0 {
+		at = t.offs[0] // held auditd lines are read again after a restart
 	}
 	c := Checkpoint{Input: t.Input, FileID: journal.FileID(fi), Size: fi.Size(), Offset: at, LastLineSHA256: t.lastSum, LastLineLen: t.lastLen}
 	if c.LastLineLen > int(at) { // the hashed line belongs to a previous file
@@ -236,27 +244,60 @@ func (t *RecordTap) Polled(fi os.FileInfo, off int64) {
 	t.saved = c
 }
 
-func (t *RecordTap) flushBatch() {
-	defer func() { t.batch.Reset(); t.offs = t.offs[:0] }()
+// holdAudit keeps the trailing lines of one auditd event (same serial)
+// for the next poll, once: auditd writes an event's records one by one,
+// and a poll between them would evaluate the event in parts.
+func (t *RecordTap) holdAudit() int {
+	if t.noHold || len(t.lines) == 0 || endpoint.Format(t.Src.Format()) != endpoint.FormatAuditd {
+		return 0
+	}
+	last, ok := parseSeq(SeqAuditSerial, t.lines[len(t.lines)-1])
+	if !ok {
+		return 0
+	}
+	k := 0
+	for k < len(t.lines) {
+		v, ok := parseSeq(SeqAuditSerial, t.lines[len(t.lines)-1-k])
+		if !ok || v != last {
+			break
+		}
+		k++
+	}
+	if t.offs[len(t.offs)-k] == t.heldAt {
+		return 0 // held for a poll already: the event is as complete as it gets
+	}
+	t.heldAt = t.offs[len(t.offs)-k]
+	return k
+}
+
+// flushBatch evaluates the first n pending lines.
+func (t *RecordTap) flushBatch(n int) {
+	var batch bytes.Buffer
+	for _, l := range t.lines[:n] {
+		batch.Write(l)
+		batch.WriteByte('\n')
+	}
+	offs := t.offs[:n]
+	defer func() { t.lines = append(t.lines[:0], t.lines[n:]...); t.offs = append(t.offs[:0], t.offs[n:]...) }()
 	format := endpoint.Format(t.Src.Format())
 	switch format {
 	case "", endpoint.FormatEVTX, "UNSUPPORTED", "unknown (empty so far)":
-		t.st.NotEvaluated += int64(len(t.offs))
+		t.st.NotEvaluated += int64(n)
 		if !t.noted {
 			t.noted = true
 			t.Src.Problem("live detection cannot read format " + strconv.Quote(string(format)) + "; lines are recorded, not evaluated")
 		}
 		return
 	}
-	if err := os.WriteFile(t.BatchFile, t.batch.Bytes(), 0o600); err != nil {
-		t.st.NotEvaluated += int64(len(t.offs))
+	if err := os.WriteFile(t.BatchFile, batch.Bytes(), 0o600); err != nil {
+		t.st.NotEvaluated += int64(n)
 		t.Src.Problem("live detection scratch file: " + err.Error())
 		return
 	}
 	lr, err := endpoint.Load(t.BatchFile, format)
 	_ = os.Remove(t.BatchFile)
 	if err != nil {
-		t.st.ParseSkipped += int64(len(t.offs))
+		t.st.ParseSkipped += int64(n)
 		t.Src.Problem("live detection: " + err.Error())
 		return
 	}
@@ -266,7 +307,8 @@ func (t *RecordTap) flushBatch() {
 	for i := range lr.Records {
 		r := &lr.Records[i]
 		r.Origin = t.Input
-		r.Ref = t.mapRef(r.Ref, base, in)
+		r.Ref = mapRef(r.Ref, base, in, offs)
+		r.SeqDomain = strings.ReplaceAll(r.SeqDomain, base, in)
 	}
 	t.st.Records += int64(len(lr.Records))
 	if t.OnRecords != nil && len(lr.Records) > 0 {
@@ -274,11 +316,15 @@ func (t *RecordTap) flushBatch() {
 	}
 }
 
-// mapRef turns "<batch>:<n>" into "<input>@<byte offset of that line>".
-func (t *RecordTap) mapRef(ref, base, in string) string {
+// mapRef turns "<batch>:<n>…" into "<input>@<byte offset of line n>…".
+func mapRef(ref, base, in string, offs []int64) string {
 	if rest, ok := strings.CutPrefix(ref, base+":"); ok {
-		if n, err := strconv.Atoi(rest); err == nil && n >= 1 && n <= len(t.offs) {
-			return in + "@" + strconv.FormatInt(t.offs[n-1], 10)
+		d := 0
+		for d < len(rest) && rest[d] >= '0' && rest[d] <= '9' {
+			d++
+		}
+		if n, err := strconv.Atoi(rest[:d]); err == nil && n >= 1 && n <= len(offs) {
+			return in + "@" + strconv.FormatInt(offs[n-1], 10) + rest[d:]
 		}
 	}
 	return strings.ReplaceAll(ref, base, in+" (live batch)")
@@ -305,8 +351,15 @@ func lineBefore(path string, off int64) ([]byte, bool) {
 	return b[i+1:], true
 }
 
-// Close removes the scratch file.
-func (t *RecordTap) Close() { _ = os.Remove(t.BatchFile) }
+// Close evaluates the lines still held back, moves the checkpoint past
+// them, and removes the scratch file.
+func (t *RecordTap) Close() {
+	if len(t.lines) > 0 {
+		t.noHold = true
+		t.Polled(t.lastFI, t.lastOff)
+	}
+	_ = os.Remove(t.BatchFile)
+}
 
 // ResumeFunc returns the Tailer.Resume that continues from the tap's
 // checkpoint: the same file (device:inode), not shorter than the offset,
