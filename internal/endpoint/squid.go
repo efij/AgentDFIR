@@ -19,6 +19,9 @@ import (
 
 var (
 	squidNativeRe = regexp.MustCompile(`^\d{9,10}\.\d{3}\s+-?\d+\s+\S+\s+[A-Z_]+/\d{3}\s+\d+\s+[A-Z_]+\s+\S+`)
+	// webTailRe reads the combined format's "referer" "user-agent" pair
+	// (Squid's combined logformat and web server access logs).
+	webTailRe     = regexp.MustCompile(`^\s*"((?:[^"\\]|\\.)*)" "((?:[^"\\]|\\.)*)"(.*)$`)
 	squidCommonRe = regexp.MustCompile(`^(\S+) \S+ (\S+) \[([^\]]+)\] "([A-Z_]+) (\S+)(?: [^"]*)?" (\d{3}) (-|\d+)(?: (\S+))?`)
 )
 
@@ -36,7 +39,7 @@ func isSquidCommon(l string) bool {
 func loadSquid(path string) (*LoadResult, error) {
 	res := &LoadResult{}
 	base := baseName(path)
-	err := scanLines(path, func(line string, n int) {
+	err := scanLines(path, res, func(line string, n int) {
 		if strings.TrimSpace(line) == "" {
 			return
 		}
@@ -61,6 +64,13 @@ func loadSquid(path string) (*LoadResult, error) {
 				}
 			}
 			r.Failed = squidFailure(code, status)
+			alias(&r, "timestamp", f[0])
+			alias(&r, "sc-status", status)
+			alias(&r, "sc-bytes", f[4])
+			alias(&r, "x-squid-result", code)
+			if len(f) > 8 {
+				alias(&r, "x-squid-hierarchy", f[8])
+			}
 		case squidCommonRe.MatchString(line):
 			m := squidCommonRe.FindStringSubmatch(line)
 			t, err := time.Parse("02/Jan/2006:15:04:05 -0700", m[3])
@@ -73,7 +83,17 @@ func loadSquid(path string) (*LoadResult, error) {
 				r.User = m[2]
 			}
 			code, _, _ := strings.Cut(m[8], ":")
+			// combined: "referer" "user-agent" follow the size, then the result code
+			if t := webTailRe.FindStringSubmatch(line[len(m[0])-len(m[8]):]); t != nil {
+				alias(&r, "cs-referrer", dash(unescapeLog(t[1])))
+				alias(&r, "c-useragent", dash(unescapeLog(t[2])))
+				code, _, _ = strings.Cut(strings.TrimSpace(t[3]), ":")
+			}
 			r.Failed = squidFailure(code, m[6])
+			alias(&r, "timestamp", m[3])
+			alias(&r, "sc-status", m[6])
+			alias(&r, "sc-bytes", dash(m[7]))
+			alias(&r, "x-squid-result", code)
 		default:
 			res.problem(at + ": not a Squid access.log line")
 			return
@@ -84,12 +104,33 @@ func loadSquid(path string) (*LoadResult, error) {
 			return
 		}
 		r.Kind, r.DestHost, r.DestPort, r.Source, r.Ref = "network", host, port, "squid", at
+		squidRaw(&r, host)
 		if r.Operation == "CONNECT" && r.DestPort == 0 {
 			r.DestPort = 443
 		}
 		res.Records = append(res.Records, r)
 	})
 	return res, err
+}
+
+// squidRaw adds the fields both formats share, under the Sigma proxy
+// names (c-ip and src_ip are the same client address). Squid logs no
+// separate resolved name, so r-dns is not set.
+func squidRaw(r *Record, host string) {
+	alias(r, "c-ip", r.SourceIP)
+	alias(r, "src_ip", r.SourceIP)
+	alias(r, "cs-method", r.Operation)
+	alias(r, "c-uri", r.URL)
+	alias(r, "cs-host", host)
+	alias(r, "cs-username", r.User)
+}
+
+// dash maps the access-log placeholder "-" to "".
+func dash(s string) string {
+	if s == "-" {
+		return ""
+	}
+	return s
 }
 
 // squidFailure: denied requests and HTTP errors are recorded, not dropped.
@@ -101,4 +142,31 @@ func squidFailure(code, status string) string {
 		return "HTTP " + status
 	}
 	return ""
+}
+
+// unescapeLog undoes the quoting access logs apply inside "…": Apache's
+// \" and \\, and Nginx's \xHH.
+func unescapeLog(s string) string {
+	if !strings.Contains(s, `\`) {
+		return s
+	}
+	var b strings.Builder
+	for i := 0; i < len(s); i++ {
+		if s[i] == '\\' && i+1 < len(s) {
+			switch c := s[i+1]; {
+			case c == 'x' && i+3 < len(s):
+				if v, err := strconv.ParseUint(s[i+2:i+4], 16, 8); err == nil {
+					b.WriteByte(byte(v))
+					i += 3
+					continue
+				}
+			case c == '"' || c == '\\':
+				b.WriteByte(c)
+				i++
+				continue
+			}
+		}
+		b.WriteByte(s[i])
+	}
+	return b.String()
 }

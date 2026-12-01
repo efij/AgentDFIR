@@ -141,6 +141,18 @@ func loadFalco(path string) (*LoadResult, error) {
 				rule, prio, t.Format("2006-01-02T15:04:05Z"), trimText(leaf(doc, "output"), 240)))
 		}
 		r.Host = leaf(doc, "hostname")
+		// Sigma names from the output fields that hold them (proc.cmdline
+		// is Falco's process name plus arguments), then the alert itself.
+		alias(&r, "Image", get("proc.exepath"))
+		alias(&r, "ParentImage", get("proc.pexepath"))
+		alias(&r, "CurrentDirectory", r.Cwd)
+		switch r.Kind {
+		case "process":
+			alias(&r, "CommandLine", get("proc.cmdline"))
+		case "file":
+			alias(&r, "TargetFilename", r.FilePath)
+		}
+		rawJSON(&r, "", doc)
 		res.Records = append(res.Records, r)
 	})
 	unsup.flush(res, "Falco plugin events are not host telemetry; import that source's own log instead")

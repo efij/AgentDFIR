@@ -157,7 +157,7 @@ func NewESParser() *ESParser {
 func loadESLogger(path string) (*LoadResult, error) {
 	p := NewESParser()
 	base := baseName(path)
-	err := scanLines(path, func(line string, n int) {
+	err := scanLines(path, p.res, func(line string, n int) {
 		p.Line([]byte(line), fmt.Sprintf("%s:%d", base, n))
 	})
 	return p.Finish(), err
@@ -232,6 +232,12 @@ func (p *ESParser) Line(line []byte, ref string) (rec Record, ok bool) {
 	if !keep {
 		return Record{}, false
 	}
+	// Raw: the whole message under its own dotted names (event.exec.args
+	// as one value per argument), after the aliases mapEvent set.
+	var doc map[string]any
+	if json.Unmarshal(line, &doc) == nil {
+		rawJSON(&r, "", doc)
+	}
 	p.res.Records = append(p.res.Records, r)
 	p.res.seqKind(r.SeqDomain, r.Kind)
 	return r, true
@@ -294,6 +300,13 @@ func (p *ESParser) mapEvent(r *Record, typ string, body json.RawMessage, ref str
 		setActor(r, e.Target)
 		r.Kind = "process"
 		r.Cmdline = joinArgs(e.Args)
+		// Sigma names. ParentImage is not set: the message does not carry
+		// the parent's image (ParentExe below is inferred from the stream).
+		alias(r, "Image", r.Exe)
+		alias(r, "CommandLine", r.Cmdline)
+		if e.Cwd != nil {
+			alias(r, "CurrentDirectory", clip(e.Cwd.Path, esMaxText))
+		}
 		if r.Cmdline == "" {
 			r.Cmdline = r.Exe
 		}
@@ -664,6 +677,8 @@ func fileRec(p *ESParser, r *Record, f *esFile, op, ref string) bool {
 		return false
 	}
 	r.Kind, r.FileOp, r.FilePath = "file", op, clip(f.Path, esMaxText)
+	alias(r, "TargetFilename", r.FilePath)
+	alias(r, "Image", r.Exe)
 	if f.Truncated {
 		r.FilePath += " (truncated by Endpoint Security)"
 	}

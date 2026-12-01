@@ -93,6 +93,7 @@ func loadTetragon(path string) (*LoadResult, error) {
 			res.problem(ref + ": " + typ + " without a hook name")
 			return
 		}
+		tetragonRaw(&r, body, doc)
 		res.Records = append(res.Records, r)
 	})
 	if exits > 0 {
@@ -100,6 +101,28 @@ func loadTetragon(path string) (*LoadResult, error) {
 	}
 	unsup.flush(res, "no mapping for this Tetragon event type")
 	return res, err
+}
+
+// tetragonRaw sets the Sigma names Tetragon has values for, then the
+// whole event under its own dotted names. Tetragon keeps the binary and
+// argv[1:] ("arguments") apart, not argv[0], so CommandLine and
+// ParentCommandLine are binary + " " + arguments.
+func tetragonRaw(r *Record, body, doc map[string]any) {
+	alias(r, "Image", r.Exe)
+	switch r.Kind {
+	case "process":
+		alias(r, "CommandLine", r.Cmdline)
+		alias(r, "CurrentDirectory", r.Cwd)
+		if par, ok := body["parent"].(map[string]any); ok {
+			alias(r, "ParentImage", leaf(par, "binary"))
+			if b := leaf(par, "binary"); b != "" {
+				alias(r, "ParentCommandLine", strings.TrimSpace(b+" "+leaf(par, "arguments")))
+			}
+		}
+	case "file":
+		alias(r, "TargetFilename", r.FilePath)
+	}
+	rawJSON(r, "", doc)
 }
 
 // tetragonEvent returns the event type key and its body.

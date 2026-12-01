@@ -46,7 +46,7 @@ func loadStorageLog(path string) (*LoadResult, error) {
 	res := &LoadResult{}
 	base := baseName(path)
 	azure := azureStorRe.MatchString(first)
-	err := scanLines(path, func(line string, n int) {
+	err := scanLines(path, res, func(line string, n int) {
 		if strings.TrimSpace(line) == "" {
 			return
 		}

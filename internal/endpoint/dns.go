@@ -51,7 +51,7 @@ func loadDNSLog(path string) (*LoadResult, error) {
 	// dnsmasq logs the answer on a later line: attach it to the latest
 	// query for that name.
 	pending := map[string]int{}
-	err := scanLines(path, func(line string, n int) {
+	err := scanLines(path, res, func(line string, n int) {
 		if strings.TrimSpace(line) == "" {
 			return
 		}
@@ -115,6 +115,20 @@ func loadDNSLog(path string) (*LoadResult, error) {
 			res.ignore() // forwarded, config, cache statistics …
 		}
 	})
+	// These logs have no field names. Raw uses the Sigma names: QueryName
+	// for dns_query rules, and query, record_type, src_ip, answer from the
+	// dns taxonomy. The name is as DestHost holds it (lower case, no
+	// trailing dot).
+	for i := range res.Records {
+		r := &res.Records[i]
+		alias(r, "QueryName", r.DestHost)
+		alias(r, "query", r.DestHost)
+		alias(r, "record_type", r.Operation)
+		alias(r, "src_ip", r.SourceIP)
+		if a := strings.Fields(r.Answers); len(a) > 0 {
+			r.SetRaw("answer", a...)
+		}
+	}
 	return res, err
 }
 

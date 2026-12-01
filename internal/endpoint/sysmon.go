@@ -28,6 +28,7 @@ type xmlEvent struct {
 			Name string `xml:"Name,attr"`
 		} `xml:"Provider"`
 		Channel   string `xml:"Channel"`
+		Computer  string `xml:"Computer"`
 		Execution struct {
 			ProcessID string `xml:"ProcessID,attr"`
 		} `xml:"Execution"`
@@ -96,11 +97,14 @@ func loadSysmonXML(path string) (*LoadResult, error) {
 		}
 		wev := &evtx.Event{Data: d, System: evtx.System{Provider: firstOf(ev.System.Provider.Name, "Microsoft-Windows-Sysmon"),
 			EventID: strings.TrimSpace(ev.System.EventID), TimeCreated: ev.System.TimeCreated.SystemTime, EventRecordID: strings.TrimSpace(ev.System.EventRecordID),
-			Channel: ev.System.Channel, ProcessID: ev.System.Execution.ProcessID}}
-		if res.addWinContext(wev, "file "+base) {
-			continue
+			Channel: ev.System.Channel, ProcessID: ev.System.Execution.ProcessID, Computer: strings.TrimSpace(ev.System.Computer)}}
+		n := len(res.Records)
+		if !res.addWinContext(wev, "file "+base) {
+			res.addSysmon(ev.System.EventID, ev.System.EventRecordID, ev.System.TimeCreated.SystemTime, d)
 		}
-		res.addSysmon(ev.System.EventID, ev.System.EventRecordID, ev.System.TimeCreated.SystemTime, d)
+		sys := wev.System
+		sys.Provider = ev.System.Provider.Name // the export's own, not the Sysmon default
+		res.winRaw(n, sys, d)
 	}
 	return res, nil
 }
@@ -156,6 +160,26 @@ func (res *LoadResult) addSysmon(eventID, recordID, systemTime string, d map[str
 			base.FileOp = "modify"
 		}
 		res.Records = append(res.Records, base)
+	}
+}
+
+// winRaw fills Raw for the records one Windows event produced (index n
+// on): every EventData/UserData field under its own name, and EventID,
+// Channel, Provider_Name and Computer from System (the Sigma names).
+// Security 4688 names its fields differently; its image fields are also
+// exposed under the Sysmon names (CommandLine is the same name in both).
+func (res *LoadResult) winRaw(n int, s evtx.System, d map[string]string) {
+	for i := n; i < len(res.Records); i++ {
+		r := &res.Records[i]
+		if strings.EqualFold(s.Provider, "Microsoft-Windows-Security-Auditing") && s.EventID == "4688" {
+			alias(r, "Image", d["NewProcessName"])
+			alias(r, "ParentImage", d["ParentProcessName"])
+		}
+		alias(r, "EventID", strings.TrimSpace(s.EventID))
+		alias(r, "Channel", s.Channel)
+		alias(r, "Provider_Name", s.Provider)
+		alias(r, "Computer", s.Computer)
+		rawMap(r, d)
 	}
 }
 
