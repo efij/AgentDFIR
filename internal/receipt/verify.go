@@ -191,14 +191,16 @@ func Verify(rs []Receipt, trust *Trust) Report {
 			}
 		}
 	}
+	byLine := make(map[int]int, len(rep.Results))
+	for i, r := range rep.Results {
+		byLine[r.Line] = i
+	}
 	for _, is := range issues {
 		if rep.ChainStatus == ChainOK {
 			rep.ChainStatus = is.Status
 		}
-		for i := range rep.Results {
-			if rep.Results[i].Line == is.Line && rep.Results[i].ChainStatus == ChainOK {
-				rep.Results[i].ChainStatus = is.Status
-			}
+		if i, ok := byLine[is.Line]; ok && rep.Results[i].ChainStatus == ChainOK {
+			rep.Results[i].ChainStatus = is.Status
 		}
 	}
 	rep.Chain = issues
