@@ -212,14 +212,23 @@ func VerifyFileSig(dataPath, sigPath, trustedPubPath string) error {
 	if err != nil {
 		return err
 	}
-	digest := sha256.Sum256(data)
 	if fields["public_key"] != hex.EncodeToString(pub) {
 		return errors.New("signature was not made by the trusted key")
 	}
-	if !ed25519.Verify(ed25519.PublicKey(pub), digest[:], sig) {
+	if !VerifyDigest(pub, data, sig) {
 		return errors.New("signature does not match file content")
 	}
 	return nil
+}
+
+// VerifyDigest reports whether sig is pub's ed25519 signature over
+// sha256(data), the scheme SignFile writes and Pipelock receipts use.
+func VerifyDigest(pub, data, sig []byte) bool {
+	if len(pub) != ed25519.PublicKeySize || len(sig) != ed25519.SignatureSize {
+		return false
+	}
+	digest := sha256.Sum256(data)
+	return ed25519.Verify(ed25519.PublicKey(pub), digest[:], sig)
 }
 
 // SigFile is the signature file's name inside a package.
@@ -301,7 +310,7 @@ func VerifyFileSigKey(dataPath, sigPath, pinnedHex string) (string, error) {
 	if fd := fields["file_sha256"]; fd != "" && fd != hex.EncodeToString(digest[:]) {
 		return pubHex, errors.New("file_sha256 does not match the file")
 	}
-	if !ed25519.Verify(ed25519.PublicKey(pub), digest[:], sig) {
+	if !VerifyDigest(pub, data, sig) {
 		return pubHex, errors.New("signature does not match file content")
 	}
 	return pubHex, nil

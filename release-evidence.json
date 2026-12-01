@@ -141,5 +141,57 @@
     "sha256": "",
     "reviewer": "efij (self-run by implementer; not an independent review)",
     "timestamp": "2026-12-01T20:10:00Z"
+  },
+  {
+    "gate": "P0.8-receipts",
+    "test_id": "RECEIPT-V1-FROZEN",
+    "status": "PASS",
+    "rationale": "Pipelock frozen ActionReceipt v1 fixtures (single + 5-entry chain, sha256 match upstream README) verify as trusted with the chain ok; re-encoded action_record equals producer bytes; one edited field in the frozen chain gives invalid_signature and prev_hash_mismatch on the next link.",
+    "commit": "138947869654cb717e1271d894163a14727036b2 (parent; change committed on v545/receipt)",
+    "command": "go test -race -count=1 ./internal/receipt ./internal/seal",
+    "environment": "darwin 26.7.3 x86_64 (Intel i5-1038NG7), go1.27.4, GOTOOLCHAIN=auto, CGO_ENABLED=1",
+    "artifact": "internal/receipt/testdata/pipelock-v1/",
+    "sha256": "c7475b5cca93c10dc97892335034e8f9a2cb935e473c9c1c84d803b7d8ff5b75 (single); f17357e9e3ed6ce7926ae4579c184404bbe7f92444e89465c1af323730d4b8e2 (chain)",
+    "reviewer": "efij (self-run by implementer; not an independent review)",
+    "timestamp": "2026-12-01T20:35:43Z"
+  },
+  {
+    "gate": "P0.8-receipts",
+    "test_id": "RECEIPT-NEGATIVE",
+    "status": "PASS",
+    "rationale": "Negative tests pass: key rotation across two keys, wrong key, unpinned key, tampered field, reordered, duplicated, missing middle, missing genesis, run_nonce change, unmarked key change, blocked action, permitted action carries no outcome field, conflict, revoked, expired, not-yet-valid, malformed (duplicate key, case alias, unknown field, missing field, bad action type, not JSON, deep nesting), over-cap input, recorder entries, trust file validation. No network.",
+    "commit": "138947869654cb717e1271d894163a14727036b2 (parent; change committed on v545/receipt)",
+    "command": "go test -race -count=1 ./internal/receipt",
+    "environment": "darwin 26.7.3 x86_64 (Intel i5-1038NG7), go1.27.4, GOTOOLCHAIN=auto, CGO_ENABLED=1",
+    "artifact": "internal/receipt/receipt_test.go",
+    "sha256": "",
+    "reviewer": "efij (self-run by implementer; not an independent review)",
+    "timestamp": "2026-12-01T20:35:43Z"
+  },
+  {
+    "gate": "P0.8-receipts",
+    "test_id": "RECEIPT-GO-TEST-ALL",
+    "status": "FAIL",
+    "rationale": "go test ./... on v545/receipt: 91 packages ok; the only failure is internal/fingerprint TestCurrent (zz_generated.go stale by design on parallel branches; regenerated at integration).",
+    "commit": "138947869654cb717e1271d894163a14727036b2 (parent; change committed on v545/receipt)",
+    "command": "go test -count=1 ./...",
+    "environment": "darwin 26.7.3 x86_64 (Intel i5-1038NG7), go1.27.4, GOTOOLCHAIN=auto, CGO_ENABLED=1",
+    "artifact": "",
+    "sha256": "",
+    "reviewer": "efij (self-run by implementer; not an independent review)",
+    "timestamp": "2026-12-01T20:35:43Z"
+  },
+  {
+    "gate": "P0.8-receipts",
+    "test_id": "PIPELOCK-V3-DSSE",
+    "status": "NOT_APPLICABLE",
+    "rationale": "Pipelock receipt v3 (DSSE) is listed only under [Unreleased] in the CHANGELOG at d14af97; unreleased upstream format, recorded unsupported in docs/receipts.md.",
+    "commit": "138947869654cb717e1271d894163a14727036b2 (parent; change committed on v545/receipt)",
+    "command": "grep -n 'Receipt v3' upstream/pipelock/CHANGELOG.md (under ## [Unreleased])",
+    "environment": "darwin 26.7.3 x86_64 (Intel i5-1038NG7), go1.27.4, GOTOOLCHAIN=auto, CGO_ENABLED=1",
+    "artifact": "docs/receipts.md",
+    "sha256": "",
+    "reviewer": "efij (self-run by implementer; not an independent review)",
+    "timestamp": "2026-12-01T20:35:43Z"
   }
 ]

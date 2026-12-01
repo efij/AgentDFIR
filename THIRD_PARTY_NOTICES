@@ -1,0 +1,26 @@
+Third-party notices for AgentDFIR
+
+## Pipelock (Apache-2.0)
+
+Source: https://github.com/pipelab-org/pipelock
+Commit: d14af975f34f83f00b27d4bf7f21ed39c5f3debd
+License: Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
+
+Upstream NOTICE:
+
+  Pipelock
+  Copyright 2026 Joshua Waldrep
+
+Used in AgentDFIR:
+
+- internal/receipt/format.go: the ActionReceipt v1 struct layout, signing
+  projection, replacement-escape normalization and session-open genesis
+  hash, derived from internal/receipt/action.go, canonical.go,
+  session_control.go, receipt.go and internal/jsonscan/replacement.go.
+  Modified: producer, policy and emitter code removed; types renamed into
+  package receipt.
+- internal/receipt/testdata/pipelock-v1/action-receipt-v1-single.json and
+  action-receipt-v1-chain.jsonl: unmodified copies of
+  sdk/conformance/testdata/frozen/v1/.
+
+Pipelock's enterprise/ directory (Elastic License 2.0) is not used.
