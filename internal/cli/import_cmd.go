@@ -9,6 +9,7 @@ import (
 
 	"github.com/efij/AgentDFIR/v5/internal/casepkg"
 	"github.com/efij/AgentDFIR/v5/internal/collector"
+	"github.com/efij/AgentDFIR/v5/internal/envhint"
 	"github.com/efij/AgentDFIR/v5/internal/parsers/aiexport"
 	"github.com/efij/AgentDFIR/v5/internal/products"
 	"github.com/efij/AgentDFIR/v5/internal/sanitize"
@@ -86,8 +87,21 @@ func collectImport(o importOpts) int {
 			o.aiPlan.Filter(func(p string) bool { return !skip(p) })
 		}
 	}
-	if len(profiles) == 0 && !o.fallback && !o.aiPlan.Found() {
+	var reloc relocation
+	if !o.aiOnly {
+		// Issue #79: homes are found by their startup files, so a home
+		// whose agent directory was moved away is searched too.
+		var homes []string
+		for _, pr := range append(collector.DiscoverProfiles(root, []products.Product{envhint.Marker()}, 12), profiles...) {
+			homes = append(homes, pr.Path)
+		}
+		reloc = findRelocations(root, homes, nestedSystemRoots(root)...)
+	}
+	if len(profiles) == 0 && !o.fallback && !o.aiPlan.Found() && !reloc.collectable() {
 		fmt.Fprintln(os.Stderr, "no user profiles with known AI agent products found under", sanitize.Terminal(root))
+		for _, h := range reloc.hints {
+			fmt.Fprintln(os.Stderr, "warning:", hintWarning(h, "no package was written"))
+		}
 		return 1
 	}
 
@@ -129,6 +143,7 @@ func collectImport(o importOpts) int {
 	start := time.Now()
 	total := collector.Stats{}
 	var firstErr error
+	collectedRoots := map[string]bool{}
 
 	fmt.Printf("Import tree: %s\n", root)
 	for _, pr := range profiles {
@@ -154,6 +169,7 @@ func collectImport(o importOpts) int {
 			if o.maxFileMB > 0 {
 				opts.MaxFileBytes = o.maxFileMB << 20
 			}
+			collectedRoots[configRoot] = true
 			_ = b.Log("collection_run_started", map[string]any{
 				"product": pid, "profile_root": pr.Path, "config_root": configRoot, "profile_user": pr.User,
 			})
@@ -171,6 +187,18 @@ func collectImport(o importOpts) int {
 				firstErr = runErr
 			}
 		}
+	}
+	relocOpts := collector.Options{Host: host}
+	if o.maxFileMB > 0 {
+		relocOpts.MaxFileBytes = o.maxFileMB << 20
+	}
+	rst, relocLines, rErr := reloc.collect(b, relocOpts, func(pid string) *products.CollectorManifest {
+		m, _ := products.ManifestAllPlatforms(pid)
+		return m
+	}, collectedRoots)
+	addStats(&total, rst)
+	if rErr != nil && firstErr == nil {
+		firstErr = rErr
 	}
 	sealedByPlan := map[string]bool{}
 	if o.aiPlan.Found() {
@@ -223,6 +251,9 @@ func collectImport(o importOpts) int {
 	fmt.Printf("Acquired:  %d artifacts (%d bytes)\n", total.Acquired, total.TotalBytes)
 	fmt.Printf("Symlinks:  %d recorded (never followed)\n", total.Symlinks)
 	fmt.Printf("Skipped:   %d   Failed: %d\n", total.Skipped, total.Failed)
+	for _, l := range relocLines {
+		fmt.Println(l)
+	}
 	if sealed.Signed {
 		fmt.Println("Signed:    SEAL.sig written (ed25519).")
 	}
