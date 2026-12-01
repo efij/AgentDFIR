@@ -226,10 +226,7 @@ func huntEndpoint(files []string, rulesDir string) (*correlate.ExternalResult, e
 		}
 		packs = append(packs, extra...)
 	}
-	packs, dropped := rulepack.Dedupe(packs)
-	for _, d := range dropped {
-		fmt.Fprintln(os.Stderr, "note: duplicate rule id: "+sanitize.Terminal(d))
-	}
+	packs, _ = rulepack.Dedupe(packs) // the shipped packs repeat one rule id on purpose; analyze notes it
 	var recs []endpoint.Record
 	for _, p := range files {
 		lr, err := endpoint.Load(p, endpoint.FormatAuto)

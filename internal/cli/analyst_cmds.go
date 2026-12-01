@@ -212,7 +212,7 @@ func cmdMonitor(args []string) int {
 				}
 			}
 		}
-		if len(paths) == 0 {
+		if len(paths) == 0 && len(rec.tails) == 0 && *rec.auditd == "" {
 			fmt.Fprintln(os.Stderr, "no AI tooling detected; pass directories to watch explicitly")
 			return 1
 		}
@@ -254,6 +254,7 @@ func cmdMonitor(args []string) int {
 	es := &esHandle{}
 	var jnl *journal.Journal
 	var rcd *recorder.Recorder
+	var live *liveEndpoint // field rules on tailed endpoint logs (--detect with --tail/--auditd)
 	if *useJournal || *anchorFile != "" || rec.enabled() {
 		home, err := monitorHome() // effective user's home; a root monitor refuses a state dir it does not own
 		if err != nil {
@@ -285,6 +286,7 @@ func cmdMonitor(args []string) int {
 			<-sig
 			es.Stop()
 			rcd.Stop()
+			live.flush()
 			_ = jn.Close()
 			os.Exit(130)
 		}()
@@ -305,6 +307,13 @@ func cmdMonitor(args []string) int {
 		}
 		wireTranscripts(w, r, paths)
 		es.rec = r
+		if eng != nil && (len(rec.tails) > 0 || *rec.auditd != "") {
+			if live, err = startLiveEndpoint(r, eng); err != nil {
+				fmt.Fprintln(os.Stderr, "monitor:", err)
+				return 1
+			}
+			defer live.flush() // after r.Stop below: the last poll's records are in
+		}
 		r.Start()
 		defer r.Stop()
 		rcd = r
