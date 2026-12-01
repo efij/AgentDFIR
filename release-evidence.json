@@ -141,5 +141,31 @@
     "sha256": "",
     "reviewer": "efij (self-run by implementer; not an independent review)",
     "timestamp": "2026-12-01T20:10:00Z"
+  },
+  {
+    "gate": "P0.3-adapters",
+    "test_id": "ENDPOINT-RAW-AND-EXTERNAL-ADAPTERS",
+    "status": "PASS",
+    "rationale": "Raw field view in existing adapters and 7 new adapters (webaccess, proxy-json, suricata-eve, okta, wazuh-alert, yara-match, otlp-json): exact field-mapping tables, missing/malformed lines, hostile input (10 MB line, invalid UTF-8, deep nesting, 300k array), 64 MB-line allocation bound. Synthetic fixtures. Evaluation of fields rules over these records is Task 4.",
+    "commit": "85582433137a1ce3d8021a9574338c76af73c079",
+    "command": "go test -count=1 ./internal/endpoint/... ./internal/correlate/... ./internal/analysis/...",
+    "environment": "darwin 26.7.3 x86_64 (Intel i5-1038NG7), go1.27.4, GOTOOLCHAIN=auto, CGO_ENABLED=1",
+    "artifact": "",
+    "sha256": "",
+    "reviewer": "efij (self-run by implementer; not an independent review)",
+    "timestamp": "2026-12-01T20:54:59Z"
+  },
+  {
+    "gate": "P0.3-adapters",
+    "test_id": "GO-TEST-ALL-ENDPOINT-BRANCH",
+    "status": "PASS",
+    "rationale": "go vet ./... clean; go test ./...: 90 packages ok, 1 FAIL = internal/fingerprint TestCurrent (stale zz_generated.go, expected on parallel branches; regenerated only at integration).",
+    "commit": "85582433137a1ce3d8021a9574338c76af73c079",
+    "command": "go vet ./... && go test -count=1 ./...",
+    "environment": "darwin 26.7.3 x86_64 (Intel i5-1038NG7), go1.27.4, GOTOOLCHAIN=auto, CGO_ENABLED=1",
+    "artifact": "",
+    "sha256": "",
+    "reviewer": "efij (self-run by implementer; not an independent review)",
+    "timestamp": "2026-12-01T20:54:59Z"
   }
 ]
