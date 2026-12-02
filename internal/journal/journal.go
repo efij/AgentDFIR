@@ -211,6 +211,27 @@ func (j *Journal) Store(path, state, sha256hex string, size int64, newEvents, ga
 	j.maybeSeal()
 }
 
+// Freeze records one AutoFreeze event (freeze_trigger, freeze_hold,
+// freeze_collect, freeze_result, freeze_release, freeze_request). fields
+// never carry a "path" key: the transcript verifiers group byte ranges by
+// path, and these records carry none.
+func (j *Journal) Freeze(kind string, fields map[string]any) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if j.closed {
+		return
+	}
+	rec := map[string]any{}
+	for k, v := range fields {
+		if k != "path" && k != "kind" && v != "" && v != nil {
+			rec[k] = v
+		}
+	}
+	rec["kind"] = kind
+	_ = j.append(rec)
+	j.maybeSeal()
+}
+
 // Gone records a journaled file that disappeared.
 func (j *Journal) Gone(path string) {
 	j.mu.Lock()

@@ -42,6 +42,10 @@ type Engine struct {
 	// first: state is "complete" or "partial" (the store kept changing
 	// while it was read), sha256 and size cover the bytes parsed.
 	OnStore func(path, state, sha256 string, size int64, newEvents, gaps int)
+	// OnFinding, when set, sees every finding before the severity filter
+	// and the sinks (monitor --freeze-on), so preservation never depends
+	// on an alert being delivered. It must not block.
+	OnFinding func(f schema.Finding)
 
 	roots   []Root
 	live    *detect.Live
@@ -129,6 +133,9 @@ func (e *Engine) Deliver(f schema.Finding) {
 }
 
 func (e *Engine) deliver(f schema.Finding) {
+	if e.OnFinding != nil {
+		e.OnFinding(f)
+	}
 	if sevRank(f.Severity) < sevRank(e.minSev()) {
 		return
 	}

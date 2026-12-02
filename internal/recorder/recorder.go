@@ -148,6 +148,7 @@ type Status struct {
 	Retention   *RetentionState `json:"retention,omitempty"`
 	Journal     string          `json:"journal,omitempty"`
 	AnchorFile  string          `json:"anchor_file,omitempty"`
+	Freeze      *FreezeSummary  `json:"freeze,omitempty"` // monitor --freeze-on
 }
 
 // Live reports whether the monitor that wrote s is still updating it.
@@ -198,6 +199,11 @@ type Recorder struct {
 	AnchorFile string
 	// OnTick runs at the end of every Tick, after the sources were read.
 	OnTick func(now time.Time)
+	// Holds is the AutoFreeze hold registry retention honours (set it
+	// whenever retention is on, freeze or not: holds outlive a run).
+	Holds *Holds
+	// Freezer, when set, reports its state in status.json.
+	Freezer *Freezer
 
 	mu        sync.Mutex
 	sources   []*Source
@@ -396,6 +402,9 @@ func (r *Recorder) flush() {
 	}
 }
 
+// FlushCaptures journals every capture's unflushed bytes now.
+func (r *Recorder) FlushCaptures() { r.flush() }
+
 // Prune applies the retention policy now.
 func (r *Recorder) Prune() []Pruned {
 	r.mu.Lock()
@@ -413,6 +422,7 @@ func (r *Recorder) Prune() []Pruned {
 		}
 	}
 	ret := *r.Retention
+	ret.Held = r.Holds
 	r.mu.Unlock()
 	r.flush() // journal everything up to now before deleting anything
 	now := r.now()
@@ -494,6 +504,9 @@ func (r *Recorder) Status() Status {
 	}
 	if r.stopped {
 		st.StoppedUTC = st.UpdatedUTC
+	}
+	if r.Freezer != nil {
+		st.Freeze = r.Freezer.Summary()
 	}
 	return st
 }

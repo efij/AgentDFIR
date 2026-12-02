@@ -234,3 +234,70 @@ func JournaledPaths(journalPath string) (map[string]JournaledFile, error) {
 	}
 	return out, sc.Err()
 }
+
+// PrefixAt returns the SHA-256 the journal recorded for the first size
+// bytes of path (an append ending exactly there, or a baseline of that
+// size), from the file's current identity. ok is false when no record ends
+// at size.
+func PrefixAt(journalPath, path string, size int64) (sum string, ok bool, err error) {
+	f, err := os.Open(journalPath)
+	if err != nil {
+		return "", false, err
+	}
+	defer f.Close()
+	sc := bufio.NewScanner(io.LimitReader(f, maxJournal))
+	sc.Buffer(make([]byte, 0, 64<<10), 16<<20)
+	for sc.Scan() {
+		var r rec
+		if json.Unmarshal(sc.Bytes(), &r) != nil || r.Path != path {
+			continue
+		}
+		switch r.Kind {
+		case "baseline":
+			sum, ok = "", false
+			if r.Size == size {
+				sum, ok = r.SHA256, true
+			}
+		case "append":
+			if r.Offset+r.Len == size {
+				sum, ok = r.Prefix, true
+			}
+		case "replaced", "truncate", "deleted":
+			sum, ok = "", false // a new file from here on
+		}
+	}
+	return sum, ok, sc.Err()
+}
+
+// WindowPaths lists the files (agent transcripts, not recorder captures)
+// the journal saw grow between from and to, and the agent stores it
+// snapshotted then.
+func WindowPaths(journalPath string, from, to time.Time) (files, stores []string, err error) {
+	f, err := os.Open(journalPath)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer f.Close()
+	seen := map[string]bool{}
+	sc := bufio.NewScanner(io.LimitReader(f, maxJournal))
+	sc.Buffer(make([]byte, 0, 64<<10), 16<<20)
+	for sc.Scan() {
+		var r rec
+		if json.Unmarshal(sc.Bytes(), &r) != nil {
+			continue
+		}
+		at, perr := time.Parse(time.RFC3339Nano, r.At)
+		if perr != nil || at.Before(from) || at.After(to) {
+			continue
+		}
+		switch {
+		case (r.Kind == "append" || r.Kind == "baseline") && r.Path != "" && !isRecorderCapture(r.Path) && !seen[r.Path]:
+			seen[r.Path] = true
+			files = append(files, r.Path)
+		case r.Kind == "store_snapshot" && r.Store != "" && !seen[r.Store]:
+			seen[r.Store] = true
+			stores = append(stores, r.Store)
+		}
+	}
+	return files, stores, sc.Err()
+}
