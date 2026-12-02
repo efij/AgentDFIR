@@ -426,6 +426,13 @@ func (e *ExternalEngine) externalAlert(rec endpoint.Record) []schema.Finding {
 		if m.Severity != "" {
 			sev = alertSeverity(rec.Source, m.Severity)
 		}
+		if m.Confidence != "" {
+			x.RuleConfidence = m.Confidence
+			// The higher of priority and the author's confidence, still capped at HIGH.
+			if c := alertSeverity("", m.Confidence); strings.Index(sevOrder, c) > strings.Index(sevOrder, sev) {
+				sev = c
+			}
+		}
 	}
 	if rec.AlertSHA256 != "" {
 		// The digest of the alert's own text: the same alert delivered

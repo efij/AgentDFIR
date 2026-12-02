@@ -153,3 +153,38 @@ func TestSuricataAlertSeverityAndRule(t *testing.T) {
 		}
 	}
 }
+
+// V2-SURICATA-SEVERITY: ThreatDefence rules set "metadata: confidence
+// High", which EVE writes as alert.metadata.confidence ["High"]. Severity is
+// the higher of the priority mapping and the confidence, and the
+// confidence stays in External.
+func TestSuricataAlertConfidence(t *testing.T) {
+	alert := func(sid, sev, meta string) string {
+		return `{"timestamp":"2026-11-21T10:00:00.000000+0000","event_type":"alert","src_ip":"198.51.100.20","dest_ip":"192.0.2.10","dest_port":443,"proto":"TCP","alert":{"action":"allowed","gid":1,"signature_id":` + sid + `,"rev":3,"signature":"TD confidence test","category":"Misc activity","severity":` + sev + meta + `}}`
+	}
+	lines := []string{
+		alert("3802001", "3", `,"metadata":{"created_at":["2026_05_01"],"confidence":["High"]}`),
+		alert("3802002", "3", `,"metadata":{"confidence":["Medium"]}`),
+		alert("3802003", "1", `,"metadata":{"confidence":["Low"]}`),
+		alert("3802004", "2", ``),
+	}
+	p := t.TempDir() + "/eve.json"
+	if err := os.WriteFile(p, []byte(strings.Join(lines, "\n")+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	res, err := endpoint.Load(p, endpoint.FormatSuricata)
+	if err != nil || len(res.Records) != 4 {
+		t.Fatalf("load: %v %+v", err, res)
+	}
+	out := EvaluateExternal(res.Records, nil, ExternalOptions{})
+	want := map[string][2]string{"3802001": {"HIGH", "High"}, "3802002": {"MEDIUM", "Medium"}, "3802003": {"HIGH", "Low"}, "3802004": {"MEDIUM", ""}}
+	if len(out.Findings) != 4 {
+		t.Fatalf("findings: %+v", out.Findings)
+	}
+	for _, f := range out.Findings {
+		x := f.External
+		if x == nil || [2]string{f.Severity, x.RuleConfidence} != want[x.RuleID] {
+			t.Errorf("finding %s %+v", f.Severity, x)
+		}
+	}
+}

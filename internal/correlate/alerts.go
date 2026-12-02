@@ -10,6 +10,9 @@ import (
 	"github.com/efij/AgentDFIR/v5/internal/schema"
 )
 
+// sevOrder ranks alertSeverity's results by their position.
+const sevOrder = "INFO LOW MEDIUM HIGH"
+
 // alertSeverity maps the other engine's severity onto ours, capped at
 // HIGH: an unverified claim never becomes CRITICAL here.
 func alertSeverity(source, s string) string {

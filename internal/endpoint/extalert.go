@@ -66,6 +66,9 @@ func epochMillis(s string) (time.Time, bool) {
 // Alert is what an external alert record says about itself.
 type Alert struct {
 	Engine, EngineVersion, RuleID, RuleName, RuleRev, Severity string
+	// Confidence is the rule author's own confidence (Suricata rule
+	// metadata "confidence High"), empty when the rule carries none.
+	Confidence string
 }
 
 // AlertMeta reads an external alert record's engine, version, rule and
@@ -83,8 +86,9 @@ func AlertMeta(r Record) Alert {
 		// Stock 4.x alerts carry no version; manager.version is read when present.
 		return Alert{Engine: "wazuh", EngineVersion: get("manager.version"), RuleID: get("rule.id"), RuleName: get("rule.description"), Severity: get("rule.level")}
 	case r.Source == "suricata":
-		// alert.severity is the signature priority, 1 the highest.
-		return Alert{Engine: "suricata", RuleID: get("alert.signature_id"), RuleName: get("alert.signature"), RuleRev: get("alert.rev"), Severity: get("alert.severity")}
+		// alert.severity is the signature priority, 1 the highest. Rule
+		// metadata reaches EVE as alert.metadata.<key>: [values].
+		return Alert{Engine: "suricata", RuleID: get("alert.signature_id"), RuleName: get("alert.signature"), RuleRev: get("alert.rev"), Severity: get("alert.severity"), Confidence: get("alert.metadata.confidence")}
 	case get("class_uid") != "":
 		return Alert{Engine: get("metadata.product.name"), EngineVersion: get("metadata.product.version"),
 			RuleID:   firstNonEmpty(get("finding_info.analytic.uid"), get("finding_info.uid")),

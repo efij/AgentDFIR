@@ -264,7 +264,9 @@ type ExternalAlert struct {
 	RuleID        string `json:"rule_id,omitempty"`
 	RuleName      string `json:"rule_name,omitempty"`
 	RuleRev       string `json:"rule_rev,omitempty"`
-	AlertSHA256   string `json:"alert_sha256,omitempty"`
+	// RuleConfidence is the rule author's confidence as the alert states it.
+	RuleConfidence string `json:"rule_confidence,omitempty"`
+	AlertSHA256    string `json:"alert_sha256,omitempty"`
 }
 
 // ChainStep is one matched step of an attack chain: which named step, which
