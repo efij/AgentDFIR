@@ -33,6 +33,14 @@ jobs:
         run: go build -trimpath ./...
       - name: test
         run: go test -race -timeout 30m ./...
+      # The junction test skips off Windows; show in the log that it ran here.
+      - name: junction test ran (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          out="$(go test -count=1 -v -run '^TestGlobDoesNotFollowWindowsJunction$' ./internal/collector)"
+          echo "$out"
+          grep -q -- '--- PASS: TestGlobDoesNotFollowWindowsJunction' <<<"$out"
       # The synthetic benchmark's hard checks (detection, evidence states,
       # provenance, tamper detection, compatibility, robustness). go test
       # already ran the quick subset and, where python3 exists, the
