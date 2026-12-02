@@ -194,6 +194,10 @@ func VerifyCapsule(dir string, o CapsuleVerifyOptions) (*CapsuleCheck, error) {
 			continue
 		}
 		exByID[e.ID] = e
+		if e.Disclosure != "exact_excerpt" && e.Disclosure != "redacted_excerpt" {
+			fail(FailAssertion, "excerpt %q: unknown disclosure %q", e.ID, e.Disclosure)
+			continue
+		}
 		if t, ok := files[e.File]; ok && e.Disclosure == "exact_excerpt" && (sha256Hex(t) != e.SourceSHA256 || int64(len(t)) != e.Length) {
 			fail(FailExcerptAltered, "%s: exact excerpt does not hash to its source_sha256", e.File)
 		}
@@ -208,14 +212,19 @@ func VerifyCapsule(dir string, o CapsuleVerifyOptions) (*CapsuleCheck, error) {
 				fail(FailExcerptAltered, "%s: excerpt does not match line %d of artifact %s in %s", e.File, e.Line, short(id), where)
 				continue
 			}
-			if t, ok := files[e.File]; ok && e.Disclosure == "redacted_excerpt" && rd != nil {
+			// The text is checked when exact (hashed above) or when the
+			// redaction is reproduced here; only a checked text is bound.
+			t, ok := files[e.File]
+			checked := ok && e.Disclosure == "exact_excerpt"
+			if ok && e.Disclosure == "redacted_excerpt" && rd != nil {
 				src := art[e.Offset : e.Offset+e.Length]
 				if scrubControls(rd.String(string(src), e.File)) != string(t) {
 					fail(FailExcerptAltered, "%s: redacted excerpt is not the redaction of its source line", e.File)
 					continue
 				}
+				checked = true
 			}
-			if isBound {
+			if isBound && checked {
 				bound[e.ID] = true
 			}
 		}
