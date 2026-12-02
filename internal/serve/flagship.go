@@ -41,7 +41,10 @@ func shellArg(s string) (string, bool) {
 	if s == "" || sanitize.Terminal(s) != s {
 		return "", false
 	}
-	if plainArg.MatchString(s) {
+	if s[0] == '-' {
+		s = "./" + s // a path, never an option
+	}
+	if s[0] != '~' && plainArg.MatchString(s) { // a quoted ~ is not expanded
 		return s, true
 	}
 	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'", true

@@ -219,10 +219,18 @@ func (t *RecordTap) Polled(fi os.FileInfo, off int64) {
 	if t.over || len(t.carry) > 0 {
 		at = t.carryOff
 	}
-	if len(t.offs) > 0 {
-		at = t.offs[0] // held auditd lines are read again after a restart
-	}
 	c := Checkpoint{Input: t.Input, FileID: journal.FileID(fi), Size: fi.Size(), Offset: at, LastLineSHA256: t.lastSum, LastLineLen: t.lastLen}
+	if len(t.offs) > 0 {
+		// held auditd lines are read again after a restart: the checkpoint
+		// sits before them, so it hashes the line before that offset, not
+		// the last line read
+		c.Offset, c.LastLineSHA256, c.LastLineLen = t.offs[0], "", 0
+		if line, ok := lineBefore(t.Input, c.Offset); ok {
+			sum := sha256.Sum256(line)
+			c.LastLineSHA256, c.LastLineLen = hex.EncodeToString(sum[:]), len(line)+1
+		}
+		at = c.Offset
+	}
 	if c.LastLineLen > int(at) { // the hashed line belongs to a previous file
 		c.LastLineSHA256, c.LastLineLen = "", 0
 	}

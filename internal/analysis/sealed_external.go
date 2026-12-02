@@ -35,6 +35,7 @@ type sealedExternal struct {
 	records  []endpoint.Record
 	health   []*endpoint.SourceHealth
 	ids      map[string]bool   // sealed external_log artifact ids
+	refs     map[string]bool   // refs of records read from the sealed copies
 	findings []schema.Finding  // receipt reports
 	lineage  map[string]string // receipt line lineage → artifact_id:line
 	receipts bool
@@ -49,12 +50,20 @@ func (s *sealedExternal) cleanup() {
 	}
 }
 
-// sealed reports whether ref cites a sealed external log (artifact_id:line).
+// sealed reports whether ref cites a record read from a sealed external
+// log. Provenance decides, not the ref's text: a file outside the case
+// named like an artifact id yields the same <artifact_id>:<line> refs.
 func (s *sealedExternal) sealed(ref string) bool {
-	if i := strings.IndexAny(ref, ": "); i > 0 {
-		return s.ids[ref[:i]]
+	return s != nil && s.refs[ref]
+}
+
+// shadow unseals the refs of records read from outside the case: when an
+// --endpoint file is named like a sealed artifact, a ref no longer tells
+// the sealed line from the outside one, so neither counts as sealed.
+func (s *sealedExternal) shadow(recs []endpoint.Record) {
+	for _, r := range recs {
+		delete(s.refs, r.Ref)
 	}
-	return false
 }
 
 // labelUnsealed grades endpoint findings that claim corroboration: one
@@ -96,7 +105,7 @@ func (s *sealedExternal) alertOptions(records []endpoint.Record) correlate.Exter
 // its artifact_id is refused (verify reports it); a file no adapter reads
 // is skipped with a note.
 func loadSealedExternal(pkg, trustKeys string, logf func(string, ...any)) (*sealedExternal, error) {
-	s := &sealedExternal{ids: map[string]bool{}, lineage: map[string]string{}}
+	s := &sealedExternal{ids: map[string]bool{}, refs: map[string]bool{}, lineage: map[string]string{}}
 	var trust *receipt.Trust
 	if trustKeys != "" {
 		t, err := receipt.LoadTrust(trustKeys)
@@ -163,6 +172,9 @@ func loadSealedExternal(pkg, trustKeys string, logf func(string, ...any)) (*seal
 			continue
 		}
 		logf("Sealed external log %s (%s): %s, %d records (%d skipped)", a.ArtifactID[:12], sanitize.Terminal(a.Product), lr.Format, len(lr.Records), lr.Skipped)
+		for _, r := range lr.Records {
+			s.refs[r.Ref] = true
+		}
 		s.records = append(s.records, lr.Records...)
 		s.health = append(s.health, lr.Health)
 	}

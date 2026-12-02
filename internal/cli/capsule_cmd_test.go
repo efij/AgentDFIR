@@ -254,6 +254,18 @@ func TestProofCapsule(t *testing.T) {
 	wantBoth(t, "exact-source capsule", export.CapsuleOriginalBound, gs, ps)
 	gs, ps = verifyBoth(t, exact, "--pubkey", issuerPub)
 	wantBoth(t, "exact-source capsule without the seal key", export.CapsuleDerivative, gs, ps)
+	// Redacted excerpts with the artifact disclosed: agentdfir verify
+	// reproduces the redaction and binds them; the Python verifier cannot,
+	// so it does not.
+	redArt := filepath.Join(dir, "redart.capsule")
+	ra := append(append([]string{}, args...), "--include-artifact", art, "--out", redArt)
+	if code, out := capture(t, append(ra, "--approve", approveDigest(t, ra...))...); code != 0 {
+		t.Fatalf("redacted export with artifact: %s", out)
+	}
+	gs, ps = verifyBoth(t, redArt, "--pubkey", issuerPub, "--seal-pubkey", sealPub)
+	if gs != export.CapsuleOriginalBound || (ps != "" && ps != export.CapsuleDerivative) {
+		t.Errorf("redacted capsule with artifact: go %s (want %s), python %s (want %s)", gs, export.CapsuleOriginalBound, ps, export.CapsuleDerivative)
+	}
 
 	// Receipts: an exact capsule of a sealed signed receipt.
 	src, err := os.ReadFile("../receipt/testdata/pipelock-v1/action-receipt-v1-chain.jsonl")
@@ -357,6 +369,32 @@ func TestProofCapsule(t *testing.T) {
 			b[0] ^= 0x20
 			os.WriteFile(p, b, 0o600)
 			resign(t, d, issuer, func(m *export.Capsule) { m.Excerpts[0].SourceSHA256 = sha256Of(b) })
+		}},
+		// An excerpt is bound only when its text was checked: an unknown
+		// disclosure is refused, and a redaction the verifier cannot
+		// reproduce leaves the altered text unbound (derivative).
+		{"unknown disclosure", exact, export.FailAssertion, []string{"--seal-pubkey", sealPub}, func(d string) {
+			p := filepath.Join(d, "excerpts", "e1.txt")
+			b, _ := os.ReadFile(p)
+			b[0] ^= 0x20
+			os.WriteFile(p, b, 0o600)
+			resign(t, d, issuer, func(m *export.Capsule) {
+				for i := range m.Excerpts {
+					m.Excerpts[i].Disclosure = ""
+				}
+			})
+		}},
+		{"unreproducible redaction", exact, export.CapsuleDerivative, []string{"--seal-pubkey", sealPub}, func(d string) {
+			p := filepath.Join(d, "excerpts", "e1.txt")
+			b, _ := os.ReadFile(p)
+			b[0] ^= 0x20
+			os.WriteFile(p, b, 0o600)
+			resign(t, d, issuer, func(m *export.Capsule) {
+				for i := range m.Excerpts {
+					m.Excerpts[i].Disclosure = "redacted_excerpt"
+				}
+				m.Redaction.Exact, m.Redaction.Spec.Categories = false, []string{"custom"}
+			})
 		}},
 	}
 	seen := map[string]bool{}

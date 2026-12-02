@@ -80,6 +80,19 @@ func recScope(r endpoint.Record) string {
 	return ""
 }
 
+// sameMachine reports whether two records can share a pid namespace: same
+// host when both name one, else same source file when both have one. A pid
+// on another machine is another process.
+func sameMachine(a, b endpoint.Record) bool {
+	if ha, hb := hostKey(a.Host), hostKey(b.Host); ha != "" && hb != "" {
+		return ha == hb
+	}
+	if a.Origin != "" && b.Origin != "" {
+		return a.Origin == b.Origin
+	}
+	return true
+}
+
 // at returns the latest process record with pid in scope sc started no
 // later than t (plus the host-rule clock slack), or -1. An empty scope
 // never resolves: a pid without a machine is not an identity.

@@ -356,9 +356,11 @@ func (x *impx) index() {
 
 func (x *impx) resolve(s SourceRef) string {
 	if s.Telemetry != "" {
-		// collect --external-log refs are "<adapter> <artifact_id>:<line>"
+		// collect --external-log refs are "<adapter> <artifact_id>:<line>".
+		// The name alone proves nothing (any --endpoint file can carry it):
+		// the source read must hash to that artifact id.
 		if i := strings.IndexByte(s.Telemetry, ' '); i >= 0 {
-			if id, _, ok := strings.Cut(s.Telemetry[i+1:], ":"); ok && x.manifest[id] {
+			if id, _, ok := strings.Cut(s.Telemetry[i+1:], ":"); ok && x.manifest[id] && s.TelemetrySHA256 == id {
 				return ResolveSealed
 			}
 		}

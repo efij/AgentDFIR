@@ -17,6 +17,7 @@ package rulepack
 // loosely.
 
 import (
+	"container/list"
 	"fmt"
 	"math"
 	"path"
@@ -615,18 +616,22 @@ func contains(l []string, s string) bool {
 // time-ordered record stream: a sliding window of Timespan per group-by
 // key. It fires on the event that reaches GTE, then clears that key so the
 // next alert needs a fresh GTE events. Memory is bounded: a key holds at
-// most GTE entries, and past maxKeys the least recently updated key is
-// evicted (ties broken by key, so runs are deterministic). Records missing
-// a group-by field, or the value_count field, are not counted.
+// most GTE entries, and past maxKeys a key whose window has passed is
+// dropped, else the least recently updated key is evicted (in input order,
+// so runs are deterministic), in O(1). Records missing a group-by field,
+// or the value_count field, are not counted.
 type Correlator struct {
 	maxKeys int
-	keys    map[string]*corrKey
+	keys    map[string]*list.Element // of *corrKey, most recently updated first
+	order   *list.List
 	// Evicted counts keys dropped at the cap; Late counts records older
 	// than their key's window, which are ignored.
 	Evicted, Late int
 }
 
 type corrKey struct {
+	key    string
+	span   time.Duration
 	last   time.Time
 	times  []time.Time          // event_count
 	values map[string]time.Time // value_count: value -> last seen
@@ -637,7 +642,7 @@ func NewCorrelator(maxKeys int) *Correlator {
 	if maxKeys < 1 {
 		maxKeys = 1
 	}
-	return &Correlator{maxKeys: maxKeys, keys: map[string]*corrKey{}}
+	return &Correlator{maxKeys: maxKeys, keys: map[string]*list.Element{}, order: list.New()}
 }
 
 // Keys reports how many group keys are held.
@@ -674,15 +679,18 @@ func (c *Correlator) Observe(r Rule, rec endpoint.Record) (bool, string) {
 		val = strings.Join(v, ",")
 	}
 	key := strings.Join(parts, "\x00")
-	k := c.keys[key]
-	if k == nil {
-		if len(c.keys) >= c.maxKeys {
-			c.evict()
-		}
-		k = &corrKey{values: map[string]time.Time{}}
-		c.keys[key] = k
-	}
 	t := rec.Time
+	var k *corrKey
+	if el := c.keys[key]; el != nil {
+		k = el.Value.(*corrKey)
+		c.order.MoveToFront(el)
+	} else {
+		if len(c.keys) >= c.maxKeys {
+			c.evict(t)
+		}
+		k = &corrKey{key: key, span: span, values: map[string]time.Time{}}
+		c.keys[key] = c.order.PushFront(k)
+	}
 	if t.Before(k.last.Add(-span)) {
 		c.Late++
 		return false, ""
@@ -720,15 +728,21 @@ func (c *Correlator) Observe(r Rule, rec endpoint.Record) (bool, string) {
 	return false, ""
 }
 
-func (c *Correlator) evict() {
-	var oldest string
-	var ot time.Time
-	first := true
-	for key, k := range c.keys {
-		if first || k.last.Before(ot) || (k.last.Equal(ot) && key < oldest) {
-			oldest, ot, first = key, k.last, false
-		}
+// evict makes room for one key by dropping the least recently updated
+// one. Its window may have ended before now (nothing lost); otherwise it
+// is a live key and counts in Evicted.
+// shortcut: only the tail is checked for expiry, so an expired key that
+// was updated recently is not preferred over a live tail; a time-ordered
+// stream keeps the oldest windows at the tail.
+func (c *Correlator) evict(now time.Time) {
+	el := c.order.Back()
+	if el == nil {
+		return
 	}
-	delete(c.keys, oldest)
-	c.Evicted++
+	k := el.Value.(*corrKey)
+	c.order.Remove(el)
+	delete(c.keys, k.key)
+	if !k.last.Add(k.span).Before(now) {
+		c.Evicted++
+	}
 }

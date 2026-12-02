@@ -145,15 +145,18 @@ func newHostView(events []schema.Event, records []endpoint.Record, opts Endpoint
 	return v
 }
 
-// procAt returns the process record for pid current at t: the latest one
-// started at or before t (plus clock slack), or -1.
-func (v *hostView) procAt(pid int, t time.Time) int {
+// procAt returns the process record for pid current at ref's time on
+// ref's machine: the latest one started at or before then (plus clock
+// slack), or -1.
+func (v *hostView) procAt(pid int, ref endpoint.Record) int {
 	best := -1
 	for _, i := range v.byPID[pid] {
-		if v.recs[i].Time.After(t.Add(hostPIDSlack)) {
+		if v.recs[i].Time.After(ref.Time.Add(hostPIDSlack)) {
 			break
 		}
-		best = i
+		if sameMachine(v.recs[i], ref) {
+			best = i
+		}
 	}
 	return best
 }
@@ -175,7 +178,7 @@ func (v *hostView) attributed(i int) bool {
 	if r.PID == 0 {
 		return false
 	}
-	if j := v.procAt(r.PID, r.Time); j >= 0 && j != i {
+	if j := v.procAt(r.PID, r); j >= 0 && j != i {
 		return v.lineage[j]
 	}
 	return false
@@ -196,7 +199,7 @@ func (v *hostView) isLineageRoot(i int) bool {
 	if r.PID == 0 {
 		return false
 	}
-	j := v.procAt(r.PID, r.Time)
+	j := v.procAt(r.PID, r)
 	if j < 0 || j == i {
 		return false
 	}
@@ -219,9 +222,9 @@ func (v *hostView) ancestors(i int, fn func(j int) bool) {
 			cur = j
 		}
 	case r.PPID != 0:
-		cur = v.procAt(r.PPID, r.Time)
+		cur = v.procAt(r.PPID, r)
 	case r.Kind != "process" && r.PID != 0:
-		if j := v.procAt(r.PID, r.Time); j >= 0 && j != i {
+		if j := v.procAt(r.PID, r); j >= 0 && j != i {
 			if fn(j) {
 				return
 			}
@@ -232,7 +235,7 @@ func (v *hostView) ancestors(i int, fn func(j int) bool) {
 					cur = k
 				}
 			} else if pr.PPID != 0 {
-				cur = v.procAt(pr.PPID, pr.Time)
+				cur = v.procAt(pr.PPID, pr)
 			}
 		}
 	}
@@ -249,7 +252,7 @@ func (v *hostView) ancestors(i int, fn func(j int) bool) {
 			}
 		}
 		if next < 0 && p.PPID > 1 {
-			next = v.procAt(p.PPID, p.Time)
+			next = v.procAt(p.PPID, p)
 		}
 		cur = next
 	}

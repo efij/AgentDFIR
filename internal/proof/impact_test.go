@@ -199,6 +199,20 @@ func TestImpactAliasesAndPIDReuse(t *testing.T) {
 	}
 }
 
+// The same pid on another host is another process (pre-5.5 bug: the
+// h2 delete was booked as an observed effect of the h1 call).
+func TestImpactSamePIDOtherHost(t *testing.T) {
+	g := &goldCase{}
+	g.call("b1", 60, schema.Event{Command: "sh build.sh"})
+	g.rec(endpoint.Record{Kind: "process", Time: at(60.1), PID: 700, PPID: 650, Exe: "/bin/sh", Cmdline: "sh build.sh"})
+	g.rec(endpoint.Record{Kind: "file", Time: at(63), PID: 700, FilePath: "/srv/db/prod.sqlite", FileOp: "delete", Host: "h2"})
+	l := g.run(t)
+	invariants(t, l)
+	if rs := rows(l, "/srv/db/prod.sqlite", ""); len(rs) != 0 {
+		t.Errorf("h2 delete booked against the h1 call: %s", dump(l))
+	}
+}
+
 func TestImpactCredentialScope(t *testing.T) {
 	g := &goldCase{}
 	g.call("r1", 5, schema.Event{Tool: "Read", Action: "read_file", File: "/home/u/.aws/credentials"})
@@ -409,4 +423,23 @@ func TestImpactDestructiveCallsAreRecordedAttempts(t *testing.T) {
 		t.Errorf("non-destructive call got a row: %+v", rs)
 	}
 	one(t, l, "network:backboard.railway.app", EffConnect, schema.ImpactAttemptRecorded)
+}
+
+// Telemetry passed with --endpoint under the name of a sealed artifact
+// cites <artifact_id>:<line>, but its bytes are not the sealed ones: only
+// a source whose hash is the artifact id resolves as sealed.
+func TestImpactResolveNeedsSealedBytes(t *testing.T) {
+	id := strings.Repeat("ab", 32)
+	x := &impx{manifest: map[string]bool{id: true}, refGrade: map[string]string{}}
+	spoof := SourceRef{Telemetry: "wazuh-alert " + id + ":1", TelemetryFile: id, TelemetrySHA256: strings.Repeat("cd", 32)}
+	if got := x.resolve(spoof); got == ResolveSealed {
+		t.Errorf("tampered copy named like an artifact resolved %s", got)
+	}
+	spoof.TelemetrySHA256 = ""
+	if got := x.resolve(spoof); got == ResolveSealed {
+		t.Errorf("unhashed file named like an artifact resolved %s", got)
+	}
+	if got := x.resolve(SourceRef{Telemetry: "wazuh-alert " + id + ":1", TelemetryFile: id, TelemetrySHA256: id}); got != ResolveSealed {
+		t.Errorf("sealed bytes resolved %s", got)
+	}
 }

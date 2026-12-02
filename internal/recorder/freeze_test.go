@@ -360,9 +360,9 @@ func TestFreezerStopDuringPostWindow(t *testing.T) {
 	f.Start()
 	f.Accept(trig("a", now))
 	notes := len(f.Holds.Incidents()[0].Coverage)
-	now = now.Add(time.Minute)
-	f.Stop()
+	f.Stop() // the clock is read by Start's goroutine: move it only once stopped
 	f.Stop() // safe twice, one note
+	now = now.Add(time.Minute)
 	inc := f.Holds.Incidents()[0]
 	if inc.State != FreezePending || inc.Phase != PhasePostWindow || len(*built) != 0 || !inc.held() {
 		t.Fatalf("stopped mid-window: %+v", inc)

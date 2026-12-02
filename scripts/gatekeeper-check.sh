@@ -12,6 +12,13 @@
 # Step 3 is the contract with users in docs/install.md.
 set -euo pipefail
 
+# Stamping a quarantine flag and running the copy pops a Gatekeeper dialog
+# on a desktop Mac, so this runs only on CI runners unless asked for.
+if [[ "${CI:-}" != "true" && "${ADFIR_GATEKEEPER_LOCAL:-}" != "1" ]]; then
+  echo "gatekeeper-check: skipped outside CI (it shows a Gatekeeper dialog on desktop Macs); set ADFIR_GATEKEEPER_LOCAL=1 to run it here"
+  exit 0
+fi
+
 BIN="${1:?usage: gatekeeper-check.sh <binary> <expected-version-string>}"
 WANT="${2:?usage: gatekeeper-check.sh <binary> <expected-version-string>}"
 [[ "$(uname -s)" == Darwin ]] || { echo "gatekeeper-check: not macOS, skipping"; exit 0; }

@@ -67,7 +67,7 @@ python3 -I tools/adfir-verify/adfir_verify.py <capsule> [--pubkey hex] [--seal-p
 1. `capsule.json.sig` names the SHA-256 of `capsule.json` and is a valid ed25519 signature over it. With `--pubkey`, the signer must be that key.
 2. `schema` is `agentdfir.proof-capsule/1`.
 3. Every listed member has an allowed path, is a regular file (symlinks are refused), and matches its SHA-256 and size. No unlisted file or directory exists.
-4. An exact excerpt hashes to its `source_sha256`.
+4. Every excerpt's `disclosure` is `exact_excerpt` or `redacted_excerpt`; any other value is `ASSERTION_UNSUPPORTED`. An exact excerpt hashes to its `source_sha256`.
 5. For each disclosed artifact: its bytes hash to its id; `seal/SHA256SUMS` is the case seal the manifest names; `SHA256SUMS` covers `seal/manifest.jsonl`; `seal/SEAL.sig` verifies with the key given by `--seal-pubkey`; the sealed manifest lists the artifact with that size. Every excerpt of that artifact must be the bytes at its coordinates.
 6. A receipt in an exact excerpt is re-verified. `agentdfir verify` parses it with the receipt verifier and the `--trust-keys` policy. The Python verifier checks the ed25519 signature over `signed_payload` and that the excerpt's `action_record` carries the same values.
 7. Every claim: one evidence entry per reference, in order; each entry either names an excerpt the capsule carries or is withheld with a reason; the reference names the excerpt's artifact and line (or an offset inside it); a claim graded `verified` or `corroborated`, or with `execution_state` `observed` or `impact_state` `OBSERVED_EFFECT`, discloses at least one excerpt.
@@ -82,7 +82,7 @@ The result has separate axes and one overall status.
 |---|---|
 | integrity | `INTACT`, `FAILED` |
 | issuer | `ISSUER_PINNED` (signer is the `--pubkey` key), `SIGNATURE_VALID_ISSUER_UNTRUSTED` (no key pinned: a valid signature by an unknown or self-supplied key is not trusted evidence) |
-| binding | `ORIGINAL_BOUND_VERIFIED` (every evidence entry is disclosed and bound to the original seal or to the case), `PARTIALLY_BOUND`, `ORIGINAL_BINDING_NOT_VERIFIED` |
+| binding | `ORIGINAL_BOUND_VERIFIED` (every evidence entry is disclosed and bound to the original seal or to the case), `PARTIALLY_BOUND`, `ORIGINAL_BINDING_NOT_VERIFIED`. An excerpt counts as bound only when its text was checked against the original line: an exact excerpt by hash, a redacted excerpt by reproducing its redaction. A redacted excerpt whose redaction is not reproduced (a custom pattern file, or the Python verifier, which never reproduces redaction) is at most `PARTIALLY_BOUND`. |
 | reproducibility | `AGREES_WITH_CASE_ANALYSIS` (`--case`, claims equal the case's recorded findings), `REPRODUCTION_NOT_POSSIBLE` (no case; the note says what is missing) |
 
 Overall status when no check fails:
@@ -150,4 +150,4 @@ Negative examples, one per failure status, are built and checked by both verifie
 
 - A whole-artifact reference (no line or offset) is withheld even when the artifact is disclosed with `--include-artifact`; the artifact's bytes are then in the capsule but the claim's binding axis stays below `ORIGINAL_BOUND_VERIFIED`.
 - Disclosed artifacts are capped at 256 MiB each; an excerpt at 64 KiB; a capsule at 256 findings.
-- Redaction of a redacted excerpt is reproduced only by `agentdfir verify` (both with a disclosed artifact and with `--case`), and not when a custom pattern file was used.
+- Redaction of a redacted excerpt is reproduced only by `agentdfir verify` (both with a disclosed artifact and with `--case`), and not when a custom pattern file was used. Where it is not reproduced, the excerpt is not counted as bound, so the same redacted capsule with a disclosed artifact is `ORIGINAL_BOUND_VERIFIED` under `agentdfir verify` and `DERIVATIVE_AUTHENTIC` under the Python verifier.

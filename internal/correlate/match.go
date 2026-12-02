@@ -210,7 +210,7 @@ func (ix *pidIndex) relatedOf(records []endpoint.Record, j int) []RelatedRecord 
 		return ok && !t.After(r.Time)
 	}
 	in := func(r endpoint.Record) bool {
-		return !r.Time.Before(p.Time) && r.Time.Sub(p.Time) <= relatedHorizon && !reused(r)
+		return sameMachine(r, p) && !r.Time.Before(p.Time) && r.Time.Sub(p.Time) <= relatedHorizon && !reused(r)
 	}
 	var out []RelatedRecord
 	for _, k := range ix.byPID[p.PID] {

@@ -1153,6 +1153,9 @@ def verify_capsule(d, pubkey="", seal_pubkey=""):
             fail("ASSERTION_UNSUPPORTED", "excerpt %r: duplicate id or file not listed" % e.get("id"))
             continue
         excerpts[e["id"]] = e
+        if e.get("disclosure") not in ("exact_excerpt", "redacted_excerpt"):
+            fail("ASSERTION_UNSUPPORTED", "excerpt %r: unknown disclosure %r" % (e.get("id"), e.get("disclosure")))
+            continue
         t = files.get(e["file"])
         if t is not None and e.get("disclosure") == "exact_excerpt" and (_sha(t) != e.get("source_sha256") or len(t) != e.get("length")):
             fail("EXCERPT_ALTERED", "%s: exact excerpt does not hash to its source_sha256" % e["file"])
@@ -1204,9 +1207,11 @@ def verify_capsule(d, pubkey="", seal_pubkey=""):
                     continue
                 if not excerpt_in_artifact(b, e):
                     fail("EXCERPT_ALTERED", "%s: excerpt does not match line %s of artifact %s" % (e["file"], e.get("line"), aid[:12]))
-                elif is_bound:
+                elif is_bound and e.get("disclosure") == "exact_excerpt" and e.get("file") in files:
+                    # only an exact excerpt's text is checked here; redaction
+                    # is not reproduced, so a redacted excerpt stays unbound
                     bound.add(e["id"])
-        notes.append("redacted excerpts: their source bytes are checked; the redaction itself is reproduced only by agentdfir verify")
+        notes.append("redacted excerpts: their source bytes are checked, but the redaction is reproduced only by agentdfir verify, so this verifier does not count them as original-bound")
 
     receipts = {}
     for e in excerpts.values():

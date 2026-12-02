@@ -2,6 +2,7 @@ package rulepack
 
 import (
 	"encoding/json"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -364,6 +365,48 @@ func TestCorrelatorBoundsKeys(t *testing.T) {
 	}
 	if ok, _ := c.Observe(r, ct(6, "errorCode", "AccessDenied", "k", "c")); !ok {
 		t.Fatal("surviving key lost its count")
+	}
+}
+
+// At the cap a key whose window has passed is dropped before a live one,
+// and a spray of unique keys costs O(1) per key, not a scan of all keys.
+func TestCorrelatorDropsExpiredFirstAndScales(t *testing.T) {
+	r := corrRule(t, &Correlation{Type: "event_count", GroupBy: []string{"k"}, Timespan: "1m", GTE: 2})
+	c := NewCorrelator(2)
+	c.Observe(r, ct(0, "errorCode", "AccessDenied", "k", "old"))
+	c.Observe(r, ct(100, "errorCode", "AccessDenied", "k", "live"))
+	c.Observe(r, ct(101, "errorCode", "AccessDenied", "k", "new"))
+	if c.Keys() != 2 || c.Evicted != 0 {
+		t.Fatalf("keys %d evicted %d: an expired key is not an eviction", c.Keys(), c.Evicted)
+	}
+	if ok, _ := c.Observe(r, ct(102, "errorCode", "AccessDenied", "k", "live")); !ok {
+		t.Fatal("the live key was dropped instead of the expired one")
+	}
+
+	// Timed against the same keys with no evictions, so a slow or loaded
+	// machine (-race) does not matter: a scan of every key per eviction
+	// is thousands of times slower, constant-time eviction is not.
+	const n = 100_000
+	recs := make([]endpoint.Record, n)
+	for i := range recs {
+		recs[i] = ct(i/1000, "errorCode", "AccessDenied", "k", strconv.Itoa(i))
+	}
+	run := func(cap int) (time.Duration, *Correlator) {
+		c := NewCorrelator(cap)
+		start := time.Now()
+		for _, rec := range recs {
+			c.Observe(r, rec)
+		}
+		return time.Since(start), c
+	}
+	free, _ := run(n)
+	capped, big := run(10_000)
+	t.Logf("%d unique keys: %s without evictions, %s at cap 10000", n, free, capped)
+	if capped > 5*free+time.Second {
+		t.Fatalf("eviction cost: %s at the cap against %s without", capped, free)
+	}
+	if big.Keys() > 10_000 {
+		t.Fatalf("keys %d over the cap", big.Keys())
 	}
 }
 

@@ -3,6 +3,7 @@ package endpoint
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
@@ -376,4 +377,30 @@ func TestOversizedLineMemoryBound(t *testing.T) {
 			t.Fatalf("%s: loading a 64 MB line allocated %d bytes", f, alloc)
 		}
 	}
+}
+
+// FuzzExternalAdapters feeds arbitrary input to every external adapter
+// (and auto-detection): none may panic, and AlertMeta must accept any
+// record they produce. Run with a short -fuzzminimizetime (for example
+// 2s): minimizing a multi-line seed otherwise takes the whole budget.
+func FuzzExternalAdapters(f *testing.F) {
+	seeds, _ := filepath.Glob(extDir + "*")
+	for _, p := range seeds {
+		if b, err := os.ReadFile(p); err == nil {
+			f.Add(string(b))
+		}
+	}
+	f.Fuzz(func(t *testing.T, in string) {
+		p := write(t, "x.log", in)
+		for _, fm := range []Format{FormatAuto, FormatSuricata, FormatOkta, FormatWazuh, FormatYARA, FormatOTLP,
+			FormatProxyJSON, FormatWebAccess, FormatExternalAlertV1} {
+			lr, err := Load(p, fm)
+			if err != nil {
+				continue
+			}
+			for _, r := range lr.Records {
+				_ = AlertMeta(r)
+			}
+		}
+	})
 }

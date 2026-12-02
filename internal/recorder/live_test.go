@@ -167,3 +167,41 @@ func TestLiveTapConcurrentSources(t *testing.T) {
 		t.Fatalf("checkpoints must not look like captures: %v", CaptureFiles(out))
 	}
 }
+
+func auditEvent(serial int, cmd string) (syscall, execve string) {
+	return fmt.Sprintf(`type=SYSCALL msg=audit(1788084%03d.000:%d): arch=c000003e syscall=59 success=yes exit=0 ppid=1 pid=%d auid=1000 uid=1000 comm="%s" exe="/usr/bin/%s"`+"\n", serial, serial, 4000+serial, cmd, cmd),
+		fmt.Sprintf(`type=EXECVE msg=audit(1788084%03d.000:%d): argc=1 a0="%s"`+"\n", serial, serial, cmd)
+}
+
+// A monitor killed (no Stop) after a poll that held an auditd event's
+// first line resumes at that line: nothing re-read from byte 0, nothing
+// evaluated twice, no loss reported.
+func TestLiveTapAuditdHeldLineSurvivesCrash(t *testing.T) {
+	dir := t.TempDir()
+	in, out := filepath.Join(dir, "audit.log"), filepath.Join(dir, "state")
+	s1, e1 := auditEvent(1, "history")
+	appendFile(t, in, s1+e1)
+	a := startLive(t, out, in)
+	a.r.Tick()
+	s2, e2 := auditEvent(2, "first")
+	s3, e3 := auditEvent(3, "second")
+	appendFile(t, in, s2+e2+s3) // event 3's SYSCALL is held for the next poll
+	a.r.Tick()
+	if len(a.recs) != 1 || a.recs[0].Cmdline != "first" {
+		t.Fatalf("first run: %+v", a.recs)
+	}
+	// killed here: no Stop, no Close
+	s4, e4 := auditEvent(4, "third")
+	appendFile(t, in, e3+s4+e4)
+	b := startLive(t, out, in)
+	b.r.Tick()
+	b.r.Stop()
+	var got []string
+	for _, r := range b.recs {
+		got = append(got, r.Cmdline)
+	}
+	d := b.src.Snapshot().Detect
+	if strings.Join(got, ",") != "second,third" || !strings.HasPrefix(d.Resume, "resumed at byte") || d.Loss != "none known" {
+		t.Fatalf("after crash: %v, %+v", got, d)
+	}
+}

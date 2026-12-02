@@ -143,8 +143,44 @@ offline. Nothing here blocks, quarantines or changes another system.
   and held, now with a coverage note saying when recording stopped; the
   monitor says so on exit and `monitor freeze status` gives the command
   that seals it.
+- **Same pid on another host joined to the agent's process** (present in
+  shipped releases since 4.0.0): related records, agent lineage and the
+  host and Windows rules matched records by pid alone. A file delete by
+  pid 700 on one host was related to the agent's pid 700 on another, and
+  the impact ledger booked it as `OBSERVED_EFFECT` of that tool call.
+  Records now join by pid only on the same host, or the same source file
+  when no host is named.
+- **Live auditd detection re-read its input after a crash**: with an
+  event's lines held for the next poll, the checkpoint stored the offset
+  of the first held line but the hash of the last line read. A monitor
+  killed without a clean stop then re-read the whole file, raised its
+  alerts again and reported loss as `UNKNOWN`. The checkpoint now hashes
+  the line before its own offset.
+- **Correlation rules slowed down on many unique keys**: each new group
+  key at the cap scanned every held key. Eviction is now constant time,
+  and a key whose window has passed is dropped before a live one.
+- `scripts/gatekeeper-check.sh` runs only when `CI=true` or
+  `ADFIR_GATEKEEPER_LOCAL=1`: run on a desktop Mac it shows a Gatekeeper
+  dialog.
 
 ### Security
+- **An `--endpoint` file named like a sealed artifact counted as
+  sealed**: analysis and the impact ledger decided "sealed" from the
+  artifact id at the start of a reference, so a tampered copy of
+  `raw/<id>` passed with `--endpoint` graded as sealed evidence. A record
+  is now sealed only when it was read from the case's sealed copy, and
+  the ledger also requires the source to hash to the artifact id.
+- **Proof capsule excerpts bound without checking their text**: an
+  unknown or empty `disclosure`, a custom redaction pattern file, or (in
+  the Python verifier) any redacted excerpt was counted as bound to the
+  original, giving `ORIGINAL_BOUND_VERIFIED`. An unknown disclosure is now
+  `ASSERTION_UNSUPPORTED`, and an excerpt is bound only when its text was
+  compared: exact by hash, redacted by reproducing the redaction.
+- Commands the `serve` explorer offers from case data put `./` before a
+  value starting with `-` and quote one starting with `~`, so a crafted
+  `reports/autofreeze.json` cannot turn a path into an option.
+- The external adapters (Suricata, Okta, Wazuh, YARA, OTLP, proxy, web
+  access, external-alert-v1) have a fuzz target, `FuzzExternalAdapters`.
 - `collect --external-log` refuses symbolic links and non-regular files,
   bounds size with `--max-file-mb`, and re-hashes the original after the
   copy.
