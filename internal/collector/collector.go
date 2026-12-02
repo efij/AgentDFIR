@@ -375,8 +375,9 @@ func (r *runner) collectPattern(entry products.ManifestEntry, pattern string) er
 }
 
 // throughSymlink reports whether match, found by globbing pattern, lies
-// below a symlinked directory, and records that directory (once) like any
-// other symlink. Nothing below it is taken. match itself is left to the
+// below a symlink or junction, and records that entry (once) through
+// ingestPath: SYMLINK_NOT_FOLLOWED for a symlink, SKIPPED_IRREGULAR_TYPE
+// for a junction or other irregular entry. Nothing below it is taken. match itself is left to the
 // caller, which already records it if it is a symlink.
 func (r *runner) throughSymlink(entry products.ManifestEntry, pattern, match string) bool {
 	dir := symlinkedDir(pattern, match)
@@ -393,9 +394,11 @@ func (r *runner) throughSymlink(entry products.ManifestEntry, pattern, match str
 	return true
 }
 
-// symlinkedDir returns the first directory between pattern's literal root
-// and match that is a symlink, or "". filepath.Glob follows symlinked
-// directories in mid-path segments; WalkDir does not, and neither may we.
+// symlinkedDir returns the first path component between pattern's literal
+// root and match that Lstat does not report as a plain directory, or "".
+// filepath.Glob follows symlinked directories in mid-path segments, and an
+// NTFS junction too (Lstat reports it as irregular, not as a symlink);
+// WalkDir does not, and neither may we.
 func symlinkedDir(pattern, match string) string {
 	root := pattern
 	for strings.ContainsAny(root, "*?[") {
@@ -409,7 +412,7 @@ func symlinkedDir(pattern, match string) string {
 	parts := strings.Split(rel, string(filepath.Separator))
 	for _, part := range parts[:len(parts)-1] {
 		dir = filepath.Join(dir, part)
-		if info, err := os.Lstat(dir); err == nil && info.Mode()&os.ModeSymlink != 0 {
+		if info, err := os.Lstat(dir); err == nil && !info.IsDir() {
 			return dir
 		}
 	}

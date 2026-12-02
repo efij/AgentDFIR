@@ -173,8 +173,9 @@ offline. Nothing here blocks, quarantines or changes another system.
   sealed the file it pointed at under the in-profile path, while the
   summary said symlinks were never followed. Only `**` trees refused to
   follow them. Every directory between a rule's root and a glob match is
-  now checked; a symlink is recorded as `SYMLINK_NOT_FOLLOWED` and
-  nothing below it is taken. The pre-run survey skips it too. This
+  now checked; a symlink is recorded as `SYMLINK_NOT_FOLLOWED`, a Windows
+  junction (`mklink /J`, which Go reports as irregular, not as a symlink)
+  as `SKIPPED_IRREGULAR_TYPE`, and nothing below either is taken. The pre-run survey skips it too. This
   existed in every release from v0.4.0, the first with a mid-path glob
   rule, through v5.1.0.
 - **An `--endpoint` file named like a sealed artifact counted as
