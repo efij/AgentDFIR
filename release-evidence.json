@@ -1222,5 +1222,70 @@
     "sha256": "0a18b09a53eb21ba9adab2b985d4948a6ef6c8d8b143b76958d2ed51874208f1",
     "reviewer": "efij (self-review; not independent)",
     "timestamp": "2026-12-02T10:00:00Z"
+  },
+  {
+    "gate": "P0.13-impact",
+    "test_id": "IMPACT-DESTROY-ROWS",
+    "status": "PASS",
+    "rationale": "Incident demo gap: the ledger for pocketos-wipe listed only the connection to backboard.railway.app. Calls cited by a data-destruction finding now get a destroy row on a command_target resource, ATTEMPT_RECORDED from the transcript alone (contradicted calls UNKNOWN); chain findings and non-destruction findings add none.",
+    "commit": "3526b233cb30e7a1bd3f6c35cf2413d41fa9a7ec",
+    "command": "go test ./internal/proof -run TestImpactDestructiveCallsAreRecordedAttempts",
+    "environment": "darwin/amd64, go1.27.4, macOS 26.7.3, Intel i5-1038NG7 (8 threads), 16 GiB RAM (development laptop, local run, not a lab)",
+    "artifact": "",
+    "sha256": "",
+    "reviewer": "",
+    "timestamp": "2026-12-02T12:00:00Z"
+  },
+  {
+    "gate": "P0.9-capsule",
+    "test_id": "CAPSULE-UNGRADED-CLAIM",
+    "status": "PASS",
+    "rationale": "Incident demo gap: verify capsule printed grade \"\" for transcript findings. Per docs/action-proof.md (Compatibility) transcript findings carry no proof grade, so the grade stays absent; the CLI prints 'grade not set' and the Python verifier omits proof_grade_asserted as the Go verifier already did. OCSF and SARIF already omit empty proof fields (addProofFields).",
+    "commit": "3526b233cb30e7a1bd3f6c35cf2413d41fa9a7ec",
+    "command": "go test ./internal/cli -run TestProofCapsule",
+    "environment": "darwin/amd64, go1.27.4, macOS 26.7.3, Intel i5-1038NG7 (8 threads), 16 GiB RAM (development laptop, local run, not a lab)",
+    "artifact": "",
+    "sha256": "",
+    "reviewer": "",
+    "timestamp": "2026-12-02T12:00:00Z"
+  },
+  {
+    "gate": "P0.11-autofreeze",
+    "test_id": "FREEZE-STOP-IN-POST-WINDOW",
+    "status": "PASS",
+    "rationale": "Incident demo gap: a monitor stopped during the post-window left the incident PENDING without explanation. It stays PENDING and held (nothing sealed short), Stop adds a coverage note with the stop time, the monitor prints the recovery command on exit, freeze status shows a next: line while no monitor runs, and the next start seals it.",
+    "commit": "3526b233cb30e7a1bd3f6c35cf2413d41fa9a7ec",
+    "command": "go test ./internal/recorder -run TestFreezerStopDuringPostWindow; go test ./internal/cli -run TestMonitorFreezeStoppedInPostWindow",
+    "environment": "darwin/amd64, go1.27.4, macOS 26.7.3, Intel i5-1038NG7 (8 threads), 16 GiB RAM (development laptop, local run, not a lab)",
+    "artifact": "",
+    "sha256": "",
+    "reviewer": "",
+    "timestamp": "2026-12-02T12:00:00Z"
+  },
+  {
+    "gate": "P0.13-impact",
+    "test_id": "DEMO-INCIDENT-RERUN",
+    "status": "PASS",
+    "rationale": "scripts/demo-incident.sh rerun on the fix: exit 0, about 15 s, incident SEALED, impact ledger 4 ATTEMPT_RECORDED rows (3 destroy, 1 connect), capsule claims 'grade not set' and 'external_unverified', Go verifier ORIGINAL_BOUND_VERIFIED, Python verifier DERIVATIVE_AUTHENTIC. Output in docs/walkthroughs/incident-demo.md with host and work paths replaced.",
+    "commit": "3526b233cb30e7a1bd3f6c35cf2413d41fa9a7ec",
+    "command": "AGENTDFIR=./agentdfir scripts/demo-incident.sh <workdir>",
+    "environment": "darwin/amd64, go1.27.4, macOS 26.7.3, Intel i5-1038NG7 (8 threads), 16 GiB RAM (development laptop, local run, not a lab)",
+    "artifact": "",
+    "sha256": "",
+    "reviewer": "",
+    "timestamp": "2026-12-02T12:00:00Z"
+  },
+  {
+    "gate": "P0.13-impact",
+    "test_id": "FULL-SUITE-DEMO-FIXES",
+    "status": "PASS",
+    "rationale": "go generate ./internal/fingerprint (no change), gofmt -l clean, go vet ./... clean, go test -timeout 40m ./...: exit 0, 93 packages ok, none failed.",
+    "commit": "3526b233cb30e7a1bd3f6c35cf2413d41fa9a7ec",
+    "command": "go generate ./internal/fingerprint && gofmt -l ./internal ./cmd && go vet ./... && go test -timeout 40m ./...",
+    "environment": "darwin/amd64, go1.27.4, macOS 26.7.3, Intel i5-1038NG7 (8 threads), 16 GiB RAM (development laptop, local run, not a lab)",
+    "artifact": "",
+    "sha256": "",
+    "reviewer": "",
+    "timestamp": "2026-12-02T12:00:00Z"
   }
 ]
