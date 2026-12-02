@@ -100,6 +100,23 @@ offline. Nothing here blocks, quarantines or changes another system.
   cases are unchanged.
 
 ### Fixed
+- **ThreatDefence IOC false alarms**: 13 indicators now load at `low`, so
+  `hunt` shows them as context and never as a HIT on their own: four
+  vendor telemetry hosts every legitimate install contacts
+  (`logs.aliasrobotics.com`, `strix.gateway.scarf.sh`, `oob.openhack.com`,
+  the Decepticon telemetry gateway) and nine generic strings such as
+  `SystemUpdate` and `/api/beacon`. Four values that could never match are
+  dropped: three globs and a CIDR range stored as a domain, since
+  indicators match literally. The pack goes from 1,683 to 1,679
+  indicators; the reviewed list and each reason are in
+  `tools/sigma-import/generate.py` and the inventory.
+- **Upstream drift workflows failed every run**: they read `.repo` from
+  the lockfile, which stores `.repository`. The monthly workflow now takes
+  its Go version from `go.mod`.
+- **Wazuh decoder and rule headers** said Apache-2.0; they are MIT, like
+  the rest of the repository.
+- **Full Apache-2.0 text** for the Pipelock-derived receipt code is in
+  `LICENSES/Apache-2.0.txt`, referenced from `THIRD_PARTY_NOTICES`.
 - **PID reuse in correlated related records**: `relatedOf` tied file and
   network records within 10 minutes to the first process holding a pid,
   even after a later process with a different parent took that pid on
@@ -164,6 +181,9 @@ offline. Nothing here blocks, quarantines or changes another system.
   dialog.
 
 ### Security
+- **Workflow actions pinned to commit SHAs**: every GitHub Action in
+  `.github/workflows` now runs from a full commit SHA with the release
+  named in a comment, instead of a movable tag.
 - **An `--endpoint` file named like a sealed artifact counted as
   sealed**: analysis and the impact ledger decided "sealed" from the
   artifact id at the start of a reference, so a tampered copy of
