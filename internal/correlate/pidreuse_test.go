@@ -33,3 +33,28 @@ func TestRelatedSkipsReusedPID(t *testing.T) {
 		t.Fatalf("related across pid reuse: %v", paths)
 	}
 }
+
+// The same pid on another host is another process: its file delete must
+// not be related to the tool call's process on h1.
+func TestRelatedSkipsSamePIDOtherHost(t *testing.T) {
+	t0 := time.Date(2026, 8, 30, 10, 0, 0, 0, time.UTC)
+	ev := []schema.Event{{EventID: "b1", EventType: schema.EventToolCall, Tool: "Bash", Host: "h1",
+		Command: "sh build.sh", Timestamp: t0.Format(time.RFC3339)}}
+	recs := []endpoint.Record{
+		{Kind: "process", Time: t0.Add(100 * time.Millisecond), PID: 700, PPID: 650, Exe: "/bin/sh", Cmdline: "sh build.sh", Host: "h1", Source: "auditd", Ref: "a:1"},
+		{Kind: "file", Time: t0.Add(200 * time.Millisecond), PID: 700, FilePath: "/w/own.txt", FileOp: "create", Host: "h1", Source: "auditd", Ref: "a:2"},
+		{Kind: "file", Time: t0.Add(3 * time.Second), PID: 700, FilePath: "/srv/db/prod.sqlite", FileOp: "delete", Host: "h2", Source: "auditd", Ref: "b:1"},
+		{Kind: "process", Time: t0.Add(3 * time.Second), PID: 800, PPID: 700, Exe: "/bin/rm", Host: "h2", Source: "auditd", Ref: "b:2"},
+	}
+	res, _ := Endpoint(ev, recs, EndpointOptions{})
+	if len(res.Matches) != 1 {
+		t.Fatalf("matches: %+v", res.Matches)
+	}
+	var refs []string
+	for _, r := range res.Matches[0].Related {
+		refs = append(refs, r.Record.Ref)
+	}
+	if len(refs) != 1 || refs[0] != "a:2" {
+		t.Fatalf("related across hosts: %v", refs)
+	}
+}

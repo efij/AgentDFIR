@@ -116,14 +116,15 @@ type span struct {
 // on the context record must agree with it, so a recycled pid does not
 // borrow another process's ancestry. A record whose own image is an
 // agent binary is the agent itself.
-func (w *winRules) agentProc(pid int, exe string, t time.Time) (endpoint.Record, bool) {
+func (w *winRules) agentProc(r endpoint.Record) (endpoint.Record, bool) {
+	pid, exe := r.PID, r.Exe
 	if exe != "" && agentProcess(w.names, exe, "") {
 		return endpoint.Record{PID: pid, Exe: exe}, true
 	}
 	if pid == 0 {
 		return endpoint.Record{}, false
 	}
-	best := w.procAt(pid, t)
+	best := w.procAt(pid, r)
 	if best < 0 {
 		return endpoint.Record{}, false
 	}
@@ -150,20 +151,22 @@ func (w *winRules) descended(i int) bool {
 		if a.PPID <= 1 || a.PPID == a.PID {
 			return false
 		}
-		i = w.procAt(a.PPID, a.Time)
+		i = w.procAt(a.PPID, a)
 	}
 	return false
 }
 
-// procAt is the index of the latest process record with pid starting no
-// later than t (plus clock slack), or -1.
-func (w *winRules) procAt(pid int, t time.Time) int {
+// procAt is the index of the latest process record with pid on ref's
+// machine starting no later than ref (plus clock slack), or -1.
+func (w *winRules) procAt(pid int, ref endpoint.Record) int {
 	best := -1
 	for _, i := range w.byPID[pid] {
-		if w.host[i].Time.After(t.Add(pidSlack)) {
+		if w.host[i].Time.After(ref.Time.Add(pidSlack)) {
 			break
 		}
-		best = i
+		if sameMachine(w.host[i], ref) {
+			best = i
+		}
 	}
 	return best
 }
@@ -200,7 +203,7 @@ func (w *winRules) registry(r endpoint.Record) (schema.Finding, bool) {
 	default:
 		return schema.Finding{}, false
 	}
-	p, ok := w.agentProc(r.PID, r.Exe, r.Time)
+	p, ok := w.agentProc(r)
 	if !ok {
 		return schema.Finding{}, false
 	}
@@ -228,7 +231,7 @@ func (w *winRules) explicitCreds(r endpoint.Record) (schema.Finding, bool) {
 	if r.Operation != "explicit-credentials" {
 		return schema.Finding{}, false
 	}
-	p, ok := w.agentProc(r.PID, r.Exe, r.Time)
+	p, ok := w.agentProc(r)
 	if !ok {
 		return schema.Finding{}, false
 	}

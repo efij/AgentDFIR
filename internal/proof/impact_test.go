@@ -199,6 +199,20 @@ func TestImpactAliasesAndPIDReuse(t *testing.T) {
 	}
 }
 
+// The same pid on another host is another process (pre-5.5 bug: the
+// h2 delete was booked as an observed effect of the h1 call).
+func TestImpactSamePIDOtherHost(t *testing.T) {
+	g := &goldCase{}
+	g.call("b1", 60, schema.Event{Command: "sh build.sh"})
+	g.rec(endpoint.Record{Kind: "process", Time: at(60.1), PID: 700, PPID: 650, Exe: "/bin/sh", Cmdline: "sh build.sh"})
+	g.rec(endpoint.Record{Kind: "file", Time: at(63), PID: 700, FilePath: "/srv/db/prod.sqlite", FileOp: "delete", Host: "h2"})
+	l := g.run(t)
+	invariants(t, l)
+	if rs := rows(l, "/srv/db/prod.sqlite", ""); len(rs) != 0 {
+		t.Errorf("h2 delete booked against the h1 call: %s", dump(l))
+	}
+}
+
 func TestImpactCredentialScope(t *testing.T) {
 	g := &goldCase{}
 	g.call("r1", 5, schema.Event{Tool: "Read", Action: "read_file", File: "/home/u/.aws/credentials"})

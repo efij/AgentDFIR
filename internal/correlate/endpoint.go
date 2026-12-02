@@ -484,12 +484,22 @@ func splitCompound(cmd string) []string {
 // buildLineage marks records whose process (or any ancestor visible in the
 // telemetry) is an agent binary.
 func buildLineage(records []endpoint.Record, agentNames map[string]bool) []bool {
-	// pid → latest process record index (pids recycle; last exec wins within the log).
-	byPID := map[int]int{}
+	// pid → process record indexes (pids recycle; last exec on the same
+	// machine wins within the log).
+	byPID := map[int][]int{}
 	for i, r := range records {
 		if r.Kind == "process" && r.PID != 0 {
-			byPID[r.PID] = i
+			byPID[r.PID] = append(byPID[r.PID], i)
 		}
+	}
+	parentOf := func(pid int, child endpoint.Record) (int, bool) {
+		idx := byPID[pid]
+		for k := len(idx) - 1; k >= 0 && len(idx)-k <= maxScopeScan; k-- {
+			if sameMachine(records[idx[k]], child) {
+				return idx[k], true
+			}
+		}
+		return 0, false
 	}
 	isAgentExe := func(exe, cmd string) bool { return agentProcess(agentNames, exe, cmd) }
 	out := make([]bool, len(records))
@@ -499,9 +509,9 @@ func buildLineage(records []endpoint.Record, agentNames map[string]bool) []bool 
 			continue
 		}
 		// Walk the pid tree (bounded).
-		pid := r.PPID
+		pid, child := r.PPID, r
 		for hop := 0; hop < 16 && pid > 1; hop++ {
-			idx, ok := byPID[pid]
+			idx, ok := parentOf(pid, child)
 			if !ok {
 				break
 			}
@@ -510,7 +520,7 @@ func buildLineage(records []endpoint.Record, agentNames map[string]bool) []bool 
 				out[i] = true
 				break
 			}
-			pid = p.PPID
+			pid, child = p.PPID, p
 		}
 		if !out[i] && r.Kind != "process" && isAgentExe(r.Exe, r.Cmdline) {
 			// network/file activity performed by the agent process itself
