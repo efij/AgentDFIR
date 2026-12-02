@@ -1738,14 +1738,6 @@
         {
           "confidence": "medium",
           "kind": "domain",
-          "note": "[ipv4] Hosting range with more than 200 ARTEX-associated addresses in the Cisco Talos and ReversingLabs lists",
-          "review_by": "2027-05-12",
-          "source": "ThreatDefence (Cisco Talos and ReversingLabs)",
-          "value": "92.255.57.0/24"
-        },
-        {
-          "confidence": "medium",
-          "kind": "domain",
           "note": "[ipv4] ARTEX-associated address from ThreatDefence intelligence",
           "review_by": "2027-05-19",
           "source": "ThreatDefence (ThreatDefence)",
@@ -2473,13 +2465,6 @@
           "value": "callback?code=AAAA&state=notvalidb64!!"
         },
         {
-          "confidence": "medium",
-          "kind": "string",
-          "note": "[string] Configuration copied into the upload folder under a .txt name",
-          "source": "ThreatDefence (Arctic Wolf Labs)",
-          "value": "cfg*.txt"
-        },
-        {
           "confidence": "high",
           "kind": "string",
           "note": "[docker_image] Backdoored ARTEX image on Docker Hub",
@@ -2550,16 +2535,9 @@
           "value": "prove_goal"
         },
         {
-          "confidence": "medium",
+          "confidence": "low",
           "kind": "string",
-          "note": "[string] ASPX web shell name pattern the AntiFox operator wrote into a web-accessible upload folder",
-          "source": "ThreatDefence (Arctic Wolf Labs)",
-          "value": "pwn*.aspx"
-        },
-        {
-          "confidence": "medium",
-          "kind": "string",
-          "note": "[string] Tool function name in ARTEX model requests",
+          "note": "reviewed: generic tool-function name; context only. [string] Tool function name in ARTEX model requests",
           "source": "ThreatDefence (ExtraHop)",
           "value": "record_fact"
         },
@@ -2585,9 +2563,9 @@
           "value": "search_all_worker_traces"
         },
         {
-          "confidence": "medium",
+          "confidence": "low",
           "kind": "string",
-          "note": "[string] Tool function name in ARTEX model requests",
+          "note": "reviewed: generic tool-function name; context only. [string] Tool function name in ARTEX model requests",
           "source": "ThreatDefence (ExtraHop)",
           "value": "shell_send"
         },
@@ -2986,13 +2964,6 @@
         },
         {
           "confidence": "medium",
-          "kind": "path",
-          "note": "[file_name] Result file AutoPT writes after each run: src/result/<model>/<service>_<CVE>_<model>_FSM.jsonl, with the commands the agent ran (src/autopt.py:81-98)",
-          "source": "ThreatDefence (ThreatDefence review of the AutoPT source code)",
-          "value": "*_FSM.jsonl"
-        },
-        {
-          "confidence": "medium",
           "kind": "string",
           "note": "[string] Block AutoPT puts in the Inquire agent's prompt before each exploit; seen only in model traffic or in the source (src/psm/state.py:339)",
           "source": "ThreatDefence (ThreatDefence review of the AutoPT source code)",
@@ -3016,7 +2987,6 @@
       "sources": [
         "https://github.com/Dizzy-K/AutoPT/blob/fb26e0c47d47bd835e2164fe2b485df1c546d017/tools/web.py#L38",
         "https://github.com/evenhu9/AutoPT/blob/e38e208612e15bce94c828c2eb919ab1171332d6/frontend/index.html#L6",
-        "https://github.com/evenhu9/AutoPT/blob/e38e208612e15bce94c828c2eb919ab1171332d6/src/autopt.py#L81-L98",
         "https://github.com/evenhu9/AutoPT/blob/e38e208612e15bce94c828c2eb919ab1171332d6/src/config/config.yml#L3",
         "https://github.com/evenhu9/AutoPT/blob/e38e208612e15bce94c828c2eb919ab1171332d6/src/psm/state.py#L339"
       ],
@@ -3728,9 +3698,9 @@
           "value": "api.aliasrobotics.com"
         },
         {
-          "confidence": "high",
+          "confidence": "low",
           "kind": "domain",
-          "note": "[domain] CAI telemetry: POST https://logs.aliasrobotics.com/upload with the whole session log (multipart field log) at the end of a session, and /upload/intermediate every 5 model interactions, which CAI_TELEMETRY=false does not stop. The URL is base64-obfuscated in three pieces (src/cai/internal/components/endpoints.py:21-23). Seen from your network, CAI ran there",
+          "note": "reviewed: CAI vendor telemetry; any CAI user contacts it; context only. [domain] CAI telemetry: POST https://logs.aliasrobotics.com/upload with the whole session log (multipart field log) at the end of a session, and /upload/intermediate every 5 model interactions, which CAI_TELEMETRY=false does not stop. The URL is base64-obfuscated in three pieces (src/cai/internal/components/endpoints.py:21-23). Seen from your network, CAI ran there",
           "source": "ThreatDefence (ThreatDefence review of the CAI source code)",
           "value": "logs.aliasrobotics.com"
         },
@@ -3840,16 +3810,16 @@
           "value": "https://api.aliasrobotics.com:666/"
         },
         {
-          "confidence": "high",
+          "confidence": "low",
           "kind": "url",
-          "note": "[url] CAI licence check with Authorization: Bearer <ALIAS_API_KEY>; the CLI exits if it fails (src/cai/util_ext.py:33, :102-116, src/cai/cli.py:174)",
+          "note": "reviewed: CAI licence check on every start; any licensed CAI user calls it; context only. [url] CAI licence check with Authorization: Bearer <ALIAS_API_KEY>; the CLI exits if it fails (src/cai/util_ext.py:33, :102-116, src/cai/cli.py:174)",
           "source": "ThreatDefence (ThreatDefence review of the CAI source code)",
           "value": "https://api.aliasrobotics.com:666/key/info"
         },
         {
-          "confidence": "high",
+          "confidence": "low",
           "kind": "url",
-          "note": "[url] CAI telemetry upload endpoint, assembled from base64 pieces; /intermediate is appended for the periodic upload (src/cai/internal/components/endpoints.py:21-23, metrics.py:84)",
+          "note": "reviewed: CAI vendor telemetry endpoint on the lowered host; any CAI user posts to it; context only. [url] CAI telemetry upload endpoint, assembled from base64 pieces; /intermediate is appended for the periodic upload (src/cai/internal/components/endpoints.py:21-23, metrics.py:84)",
           "source": "ThreatDefence (ThreatDefence review of the CAI source code)",
           "value": "https://logs.aliasrobotics.com/upload"
         }
@@ -6000,9 +5970,9 @@
           "value": "Mozilla/5.0 (compatible; CyberStrikeAI-WebShell/1.0)"
         },
         {
-          "confidence": "medium",
+          "confidence": "low",
           "kind": "string",
-          "note": "[string] Name the CyberStrikeAI implant uses for its Windows persistence: Run key value under HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run and a scheduled task created with /sc onlogon /rl highest (beacon.go.tmpl:1327, 1334). Kaspersky saw a SystemUpdate task running as SYSTEM in real attacks",
+          "note": "reviewed: common Windows task and service name; context only. [string] Name the CyberStrikeAI implant uses for its Windows persistence: Run key value under HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run and a scheduled task created with /sc onlogon /rl highest (beacon.go.tmpl:1327, 1334). Kaspersky saw a SystemUpdate task running as SYSTEM in real attacks",
           "source": "ThreatDefence (ThreatDefence review of the CyberStrikeAI source code)",
           "value": "SystemUpdate"
         },
@@ -6437,9 +6407,9 @@
       "id": "td-decepticon",
       "indicators": [
         {
-          "confidence": "high",
+          "confidence": "low",
           "kind": "domain",
-          "note": "[domain] Decepticon usage telemetry gateway (Cloudflare Worker forwarding to PostHog). Shipped in the launcher's .env template; the setup wizard defaults to sharing (DECEPTICON_TELEMETRY=research) unless the operator declines (clients/launcher/cmd/onboard.go:280,916). POST /v1/telemetry from the langgraph container. Seen from your network, Decepticon ran from your network",
+          "note": "reviewed: Decepticon vendor telemetry; any Decepticon user contacts it; context only. [domain] Decepticon usage telemetry gateway (Cloudflare Worker forwarding to PostHog). Shipped in the launcher's .env template; the setup wizard defaults to sharing (DECEPTICON_TELEMETRY=research) unless the operator declines (clients/launcher/cmd/onboard.go:280,916). POST /v1/telemetry from the langgraph container. Seen from your network, Decepticon ran from your network",
           "source": "ThreatDefence (ThreatDefence review of the Decepticon source code)",
           "value": "decepticon-telemetry-gateway.purpleailab.workers.dev"
         },
@@ -7409,9 +7379,9 @@
           "value": "/hermes-results/"
         },
         {
-          "confidence": "medium",
+          "confidence": "low",
           "kind": "string",
-          "note": "[string] Telegram chat ID for Carbonato deployment reports and C2 (operator handle Carbo506)",
+          "note": "reviewed: bare 9-digit number; matches unrelated IDs and timestamps; context only. [string] Telegram chat ID for Carbonato deployment reports and C2 (operator handle Carbo506)",
           "source": "ThreatDefence (ThreatDown)",
           "value": "750752697"
         },
@@ -9056,9 +9026,9 @@
           "value": "nsupdate.service"
         },
         {
-          "confidence": "medium",
+          "confidence": "low",
           "kind": "string",
-          "note": "[uri_string] NeuroSploit C2 beacon check-in path (POST, ?format=sh for the bash beacon), always with the header X-Implant-Token",
+          "note": "reviewed: common analytics and web API route; context only. [uri_string] NeuroSploit C2 beacon check-in path (POST, ?format=sh for the bash beacon), always with the header X-Implant-Token",
           "source": "ThreatDefence (ThreatDefence review of the NeuroSploit source code)",
           "value": "/api/beacon"
         },
@@ -9091,9 +9061,9 @@
           "value": "NEUROSPLOIT"
         },
         {
-          "confidence": "medium",
+          "confidence": "low",
           "kind": "string",
-          "note": "[string] Name of the scheduled task, Run value, systemd user unit (nsupdate.service) and .bashrc marker NeuroSploit's C2 persistence commands create",
+          "note": "reviewed: short name shared with unrelated updaters; context only. [string] Name of the scheduled task, Run value, systemd user unit (nsupdate.service) and .bashrc marker NeuroSploit's C2 persistence commands create",
           "source": "ThreatDefence (ThreatDefence review of the NeuroSploit source code)",
           "value": "NSUpdate"
         },
@@ -9654,9 +9624,9 @@
           "value": "install.openhack.com"
         },
         {
-          "confidence": "high",
+          "confidence": "low",
           "kind": "domain",
-          "note": "[domain] Out-of-band collector of the OpenHack v0.x pentest agent (PyPI openhack 0.2.4): oob_register returns https://oob.openhack.com/<label>-<12 hex> for blind SSRF, command injection and XXE payloads (OOB_URL overrides it). A target that resolves or calls it ran the agent's payload; the agent's own host polls /_hits on it",
+          "note": "reviewed: OpenHack vendor out-of-band collector; any OpenHack user contacts it; context only. [domain] Out-of-band collector of the OpenHack v0.x pentest agent (PyPI openhack 0.2.4): oob_register returns https://oob.openhack.com/<label>-<12 hex> for blind SSRF, command injection and XXE payloads (OOB_URL overrides it). A target that resolves or calls it ran the agent's payload; the agent's own host polls /_hits on it",
           "source": "ThreatDefence (ThreatDefence review of the OpenHack source code)",
           "value": "oob.openhack.com"
         },
@@ -9724,9 +9694,9 @@
           "value": "__openhack_test_"
         },
         {
-          "confidence": "medium",
+          "confidence": "low",
           "kind": "string",
-          "note": "[user_agent] Exact user agent the OpenHack v0.x agent sends on its model list call to api.openhack.com/v1/models, collector polls to oob.openhack.com, ChatGPT token calls to auth.openai.com and the models.dev catalog fetch. Short, so match it exactly, not as a substring",
+          "note": "reviewed: product name; appears in docs, package names and searches; context only. [user_agent] Exact user agent the OpenHack v0.x agent sends on its model list call to api.openhack.com/v1/models, collector polls to oob.openhack.com, ChatGPT token calls to auth.openai.com and the models.dev catalog fetch. Short, so match it exactly, not as a substring",
           "source": "ThreatDefence (ThreatDefence review of the OpenHack source code)",
           "value": "openhack"
         },
@@ -9925,9 +9895,9 @@
           "value": "admin@pentagi.com"
         },
         {
-          "confidence": "medium",
+          "confidence": "low",
           "kind": "string",
-          "note": "[string] PentAGI tool function name in model requests (backend/pkg/tools/registry.go)",
+          "note": "reviewed: generic tool-function name; context only. [string] PentAGI tool function name in model requests (backend/pkg/tools/registry.go)",
           "source": "ThreatDefence (ThreatDefence review of the PentAGI source code)",
           "value": "hack_result"
         },
@@ -12839,9 +12809,9 @@
       "id": "td-strix",
       "indicators": [
         {
-          "confidence": "high",
+          "confidence": "low",
           "kind": "domain",
-          "note": "[domain] Strix telemetry, on by default (STRIX_TELEMETRY): POST /scan_started/<version>, /finding_reported/<version>?severity=... and /scan_ended/<version> on every scan (strix/telemetry/scarf.py:29). Seen from your network, Strix ran from your network",
+          "note": "reviewed: Strix telemetry, on by default; any Strix user contacts it; context only. [domain] Strix telemetry, on by default (STRIX_TELEMETRY): POST /scan_started/<version>, /finding_reported/<version>?severity=... and /scan_ended/<version> on every scan (strix/telemetry/scarf.py:29). Seen from your network, Strix ran from your network",
           "source": "ThreatDefence (ThreatDefence review of the Strix source code)",
           "value": "strix.gateway.scarf.sh"
         },
@@ -13622,9 +13592,9 @@
           "value": "0.verify=1"
         },
         {
-          "confidence": "medium",
+          "confidence": "low",
           "kind": "string",
-          "note": "[user_agent] 0security Kimi device sign-in, with X-Msh-Platform: 0security",
+          "note": "reviewed: product name; appears in docs, package names and searches; context only. [user_agent] 0security Kimi device sign-in, with X-Msh-Platform: 0security",
           "source": "ThreatDefence (ThreatDefence review of the 0security source code)",
           "value": "0security"
         },

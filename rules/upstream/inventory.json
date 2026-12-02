@@ -38,7 +38,7 @@
       "zeek-intel": 81
     },
     "iocs": {
-      "converted": 1683,
+      "converted": 1679,
       "not_converted": {
         "account_name (too short to match safely)": 2,
         "favicon_mmh3": 35,
@@ -50,6 +50,43 @@
         "user_agent (too short to match safely)": 5
       },
       "past_review_by": 21,
+      "reviewed_overrides": {
+        "dropped": [
+          {
+            "framework": "autopt",
+            "reason": "glob pattern; indicators match literally, not as globs",
+            "source": "ThreatDefence review of the AutoPT source code",
+            "source_url": "https://github.com/evenhu9/AutoPT/blob/e38e208612e15bce94c828c2eb919ab1171332d6/src/autopt.py#L81-L98",
+            "type": "file_name",
+            "value": "*_FSM.jsonl"
+          },
+          {
+            "framework": "artex",
+            "reason": "CIDR range stored as a domain; indicators match literally, not as ranges",
+            "source": "Cisco Talos and ReversingLabs",
+            "source_url": "https://github.com/Cisco-Talos/IOCs/blob/main/2026/11/artex-and-beyond.txt",
+            "type": "ipv4",
+            "value": "92.255.57.0/24"
+          },
+          {
+            "framework": "artex",
+            "reason": "glob pattern; indicators match literally, not as globs",
+            "source": "Arctic Wolf Labs",
+            "source_url": "https://github.com/rtkwlf/wolf-tools/blob/main/pack_alerts/202611-antifox-alibaba-hosted-platforms-facilitate-web-cloud-intrusions/README.md",
+            "type": "string",
+            "value": "cfg*.txt"
+          },
+          {
+            "framework": "artex",
+            "reason": "glob pattern; indicators match literally, not as globs",
+            "source": "Arctic Wolf Labs",
+            "source_url": "https://github.com/rtkwlf/wolf-tools/blob/main/pack_alerts/202611-antifox-alibaba-hosted-platforms-facilitate-web-cloud-intrusions/README.md",
+            "type": "string",
+            "value": "pwn*.aspx"
+          }
+        ],
+        "lowered": 15
+      },
       "rows": 1808,
       "shared_console_ips": 58,
       "shared_console_ips_in_feeds_ipv4": 38

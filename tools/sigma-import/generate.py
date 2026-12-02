@@ -28,7 +28,7 @@ from pathlib import Path
 import yaml
 from sigma.rule import SigmaRule
 
-GENERATOR_VERSION = "1"
+GENERATOR_VERSION = "2"
 REPO_URL = "https://github.com/ThreatDefence/agentic-attack-detections"
 PACK = "threatdefence-sigma"
 SUPPORTED_MODS = {"contains", "startswith", "endswith", "all", "re", "windash"}
@@ -220,6 +220,38 @@ IOC_KINDS = {
 }
 
 
+# Reviewed overrides, keyed by the exact upstream value. Each entry was
+# checked against the converted pack; revisit on every upstream bump.
+# "low" puts the indicator in hunt Context: shown, never a HIT on its own.
+IOC_LOW = {
+    # Vendor-owned telemetry hosts: every legitimate install of the tool calls them.
+    "logs.aliasrobotics.com": "CAI vendor telemetry; any CAI user contacts it",
+    "https://logs.aliasrobotics.com/upload": "CAI vendor telemetry endpoint on the lowered host; any CAI user posts to it",
+    "https://api.aliasrobotics.com:666/key/info": "CAI licence check on every start; any licensed CAI user calls it",
+    "strix.gateway.scarf.sh": "Strix telemetry, on by default; any Strix user contacts it",
+    "oob.openhack.com": "OpenHack vendor out-of-band collector; any OpenHack user contacts it",
+    "decepticon-telemetry-gateway.purpleailab.workers.dev": "Decepticon vendor telemetry; any Decepticon user contacts it",
+    # Generic substrings that ordinary software, logs and text also contain.
+    "NSUpdate": "short name shared with unrelated updaters",
+    "SystemUpdate": "common Windows task and service name",
+    "/api/beacon": "common analytics and web API route",
+    "750752697": "bare 9-digit number; matches unrelated IDs and timestamps",
+    "shell_send": "generic tool-function name",
+    "record_fact": "generic tool-function name",
+    "hack_result": "generic tool-function name",
+    "openhack": "product name; appears in docs, package names and searches",
+    "0security": "product name; appears in docs, package names and searches",
+}
+# Values that can never match as written: string and domain indicators match
+# literally, so a glob or a CIDR range is not expanded. Reported in the inventory.
+IOC_DROP = {
+    "cfg*.txt": "glob pattern; indicators match literally, not as globs",
+    "pwn*.aspx": "glob pattern; indicators match literally, not as globs",
+    "*_FSM.jsonl": "glob pattern; indicators match literally, not as globs",
+    "92.255.57.0/24": "CIDR range stored as a domain; indicators match literally, not as ranges",
+}
+
+
 def ioc_usable(kind, value):
     """Mirror of ioc.Indicator.validate's length rules, so counts are honest."""
     v = value.strip()
@@ -240,7 +272,14 @@ def convert_iocs(td, version, today):
     rows = list(csv.DictReader(io.StringIO((td / "iocs/indicators.csv").read_text(encoding="utf-8"))))
     consoles = {r["address"].strip() for r in csv.DictReader(io.StringIO((td / "exposure/consoles.csv").read_text(encoding="utf-8")))}
     incidents, counts = {}, {"rows": len(rows), "converted": 0, "shared_console_ips": 0, "past_review_by": 0, "not_converted": {}}
+    lowered, dropped = 0, []
     for r in rows:
+        value = r["value"].strip()
+        if value in IOC_DROP:
+            # Keep provenance: an incident's sources list only cites kept indicators.
+            dropped.append({"value": value, "type": r["type"], "framework": r["framework"], "reason": IOC_DROP[value],
+                            "source": r["source"], "source_url": r["source_url"]})
+            continue
         kind = IOC_KINDS.get(r["type"])
         if not kind or not ioc_usable(kind, r["value"]):
             key = r["type"] if not kind else r["type"] + " (too short to match safely)"
@@ -250,13 +289,17 @@ def convert_iocs(td, version, today):
         if r["type"] in ("ipv4", "ipv6") and r["value"].strip() in consoles:
             conf, note = "low", "shared/exposed console; context only. " + note
             counts["shared_console_ips"] += 1
+        if value in IOC_LOW:
+            if conf != "low":
+                lowered += 1
+            conf, note = "low", f"reviewed: {IOC_LOW[value]}; context only. " + note
         if r["review_by"] and r["review_by"] < today:
             counts["past_review_by"] += 1
         fw = r["framework"] or "unattributed"
         inc = incidents.setdefault(fw, {"id": "td-" + fw, "title": f"ThreatDefence indicators: {fw}", "sources": set(), "indicators": []})
         if r["source_url"]:
             inc["sources"].add(r["source_url"])
-        ind = {"kind": kind, "value": r["value"].strip(), "confidence": conf, "note": note,
+        ind = {"kind": kind, "value": value, "confidence": conf, "note": note,
                "source": f"ThreatDefence ({r['source']})" if r["source"] else "ThreatDefence"}
         if r["review_by"]:
             ind["review_by"] = r["review_by"]
@@ -270,6 +313,7 @@ def convert_iocs(td, version, today):
         incs.append(inc)
     feed = {l.strip() for l in (td / "feeds/ipv4.txt").read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")}
     counts["shared_console_ips_in_feeds_ipv4"] = len(feed & consoles)
+    counts["reviewed_overrides"] = {"lowered": lowered, "dropped": sorted(dropped, key=lambda x: x["value"])}
     pack = {"pack": "threatdefence-iocs", "version": version,
             "note": "ThreatDefence indicators (MIT), converted by tools/sigma-import. An indicator hit is context, not proof of compromise.",
             "incidents": incs}
