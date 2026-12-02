@@ -83,7 +83,10 @@ offline. Nothing here blocks, quarantines or changes another system.
   ([#80](https://github.com/efij/AgentDFIR/pull/80), contributed by
   @seanthegeek). The conversation stores are collected and sealed and
   reported as UNSUPPORTED (no decoder); folded paths are built with
-  slashes on Windows.
+  slashes on Windows. The desktop app's Chromium cookie store, and on
+  Linux and Windows its `Local State` (which holds the cookie key), are
+  collected only with `--include-browser`, under the browser opt-in
+  (`browser.antigravity_cookies_<os>`), never by default.
 - **Sentinel, Splunk and Elastic examples** (`docs/integrations/`) for
   the existing OCSF, SARIF and alert-sink output.
 
@@ -164,6 +167,17 @@ offline. Nothing here blocks, quarantines or changes another system.
   dialog.
 
 ### Security
+- **Collection followed symlinked directories in mid-path globs**: a
+  rule such as Windsurf `workspaceStorage/*/state.vscdb` or Antigravity
+  `plugin_data/*/token.json` went through a symlinked directory and
+  sealed the file it pointed at under the in-profile path, while the
+  summary said symlinks were never followed. Only `**` trees refused to
+  follow them. Every directory between a rule's root and a glob match is
+  now checked; a symlink is recorded as `SYMLINK_NOT_FOLLOWED`, a Windows
+  junction (`mklink /J`, which Go reports as irregular, not as a symlink)
+  as `SKIPPED_IRREGULAR_TYPE`, and nothing below either is taken. The pre-run survey skips it too. This
+  existed in every release from v0.4.0, the first with a mid-path glob
+  rule, through v5.1.0.
 - **An `--endpoint` file named like a sealed artifact counted as
   sealed**: analysis and the impact ledger decided "sealed" from the
   artifact id at the start of a reference, so a tampered copy of

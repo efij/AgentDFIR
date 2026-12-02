@@ -33,8 +33,11 @@ func TestBrowserIsOptInOnly(t *testing.T) {
 	}
 	seen := map[string]bool{}
 	for _, e := range m.Entries {
-		if e.Category != "browser_history" {
-			t.Errorf("%s: category %q, want browser_history (never agent_session: transcript rules must not scan a whole history DB)", e.ID, e.Category)
+		// Browser cookie stores (Antigravity's) ride the same opt-in as
+		// credentials; everything else is history.
+		if cookies := strings.HasPrefix(e.ID, "browser.antigravity_cookies_"); cookies && (e.Category != "credentials" || e.Sensitivity != "critical") ||
+			!cookies && e.Category != "browser_history" {
+			t.Errorf("%s: category %q, want browser_history (never agent_session: transcript rules must not scan a whole history DB), or credentials/critical for a cookie store", e.ID, e.Category)
 		}
 		if !strings.HasPrefix(e.ID, "browser.") || !strings.Contains(e.ID, "_") {
 			t.Errorf("%s: rule id must be browser.<name>_<platform>", e.ID)

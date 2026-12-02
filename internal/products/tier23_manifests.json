@@ -1978,20 +1978,6 @@
           "sensitivity": "high"
         },
         {
-          "id": "antigravity.app_cookies_macos",
-          "platforms": [
-            "darwin"
-          ],
-          "paths": [
-            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Cookies",
-            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Cookies-journal",
-            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Partitions/*/Cookies",
-            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Partitions/*/Cookies-journal"
-          ],
-          "category": "credentials",
-          "sensitivity": "critical"
-        },
-        {
           "id": "antigravity.app_chromium_state_macos",
           "platforms": [
             "darwin"
@@ -2086,7 +2072,6 @@
             "linux"
           ],
           "paths": [
-            "${PROFILE_ROOT}/.config/Antigravity/Local State",
             "${PROFILE_ROOT}/.config/Antigravity/Preferences",
             "${PROFILE_ROOT}/.config/Antigravity/Network Persistent State",
             "${PROFILE_ROOT}/.config/Antigravity/app_storage.json",
@@ -2100,20 +2085,6 @@
           ],
           "category": "product_state",
           "sensitivity": "high"
-        },
-        {
-          "id": "antigravity.app_cookies_linux",
-          "platforms": [
-            "linux"
-          ],
-          "paths": [
-            "${PROFILE_ROOT}/.config/Antigravity/Cookies",
-            "${PROFILE_ROOT}/.config/Antigravity/Cookies-journal",
-            "${PROFILE_ROOT}/.config/Antigravity/Partitions/*/Cookies",
-            "${PROFILE_ROOT}/.config/Antigravity/Partitions/*/Cookies-journal"
-          ],
-          "category": "credentials",
-          "sensitivity": "critical"
         },
         {
           "id": "antigravity.app_chromium_state_linux",
@@ -2210,7 +2181,6 @@
             "windows"
           ],
           "paths": [
-            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Local State",
             "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Preferences",
             "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Network Persistent State",
             "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Network/Network Persistent State",
@@ -2226,22 +2196,6 @@
           ],
           "category": "product_state",
           "sensitivity": "high"
-        },
-        {
-          "id": "antigravity.app_cookies_windows",
-          "platforms": [
-            "windows"
-          ],
-          "paths": [
-            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Cookies",
-            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Cookies-journal",
-            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Network/Cookies",
-            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Network/Cookies-journal",
-            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Partitions/*/Cookies",
-            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Partitions/*/Cookies-journal"
-          ],
-          "category": "credentials",
-          "sensitivity": "critical"
         },
         {
           "id": "antigravity.app_chromium_state_windows",

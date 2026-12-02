@@ -176,6 +176,7 @@ type runner struct {
 	err     error
 	mu      sync.Mutex
 	stopped bool
+	linked  map[string]bool // symlinked directories a glob matched through, recorded once
 }
 
 func newRunner(b *casepkg.Builder, opts Options, st *Stats) *runner {
@@ -334,6 +335,9 @@ func (r *runner) collectPattern(entry products.ManifestEntry, pattern string) er
 				return fmt.Errorf("glob %s: %w", base, err)
 			}
 			for _, m := range matches {
+				if r.throughSymlink(entry, base, m) {
+					continue
+				}
 				if err := r.walkTree(entry, m); err != nil {
 					return err
 				}
@@ -347,7 +351,9 @@ func (r *runner) collectPattern(entry products.ManifestEntry, pattern string) er
 			return fmt.Errorf("glob %s: %w", pattern, err)
 		}
 		for _, m := range matches {
-			r.ingestPath(entry, m)
+			if !r.throughSymlink(entry, pattern, m) {
+				r.ingestPath(entry, m)
+			}
 		}
 		return nil
 	default:
@@ -366,6 +372,51 @@ func (r *runner) collectPattern(entry products.ManifestEntry, pattern string) er
 		r.ingestPath(entry, pattern)
 		return nil
 	}
+}
+
+// throughSymlink reports whether match, found by globbing pattern, lies
+// below a symlink or junction, and records that entry (once) through
+// ingestPath: SYMLINK_NOT_FOLLOWED for a symlink, SKIPPED_IRREGULAR_TYPE
+// for a junction or other irregular entry. Nothing below it is taken. match itself is left to the
+// caller, which already records it if it is a symlink.
+func (r *runner) throughSymlink(entry products.ManifestEntry, pattern, match string) bool {
+	dir := symlinkedDir(pattern, match)
+	if dir == "" {
+		return false
+	}
+	if !r.linked[dir] {
+		if r.linked == nil {
+			r.linked = map[string]bool{}
+		}
+		r.linked[dir] = true
+		r.ingestPath(entry, dir)
+	}
+	return true
+}
+
+// symlinkedDir returns the first path component between pattern's literal
+// root and match that Lstat does not report as a plain directory, or "".
+// filepath.Glob follows symlinked directories in mid-path segments, and an
+// NTFS junction too (Lstat reports it as irregular, not as a symlink);
+// WalkDir does not, and neither may we.
+func symlinkedDir(pattern, match string) string {
+	root := pattern
+	for strings.ContainsAny(root, "*?[") {
+		root = filepath.Dir(root)
+	}
+	rel, err := filepath.Rel(root, match)
+	if err != nil {
+		return ""
+	}
+	dir := root
+	parts := strings.Split(rel, string(filepath.Separator))
+	for _, part := range parts[:len(parts)-1] {
+		dir = filepath.Join(dir, part)
+		if info, err := os.Lstat(dir); err == nil && !info.IsDir() {
+			return dir
+		}
+	}
+	return ""
 }
 
 func (r *runner) walkTree(entry products.ManifestEntry, base string) error {
@@ -674,7 +725,9 @@ func (s *surveyor) walk(pattern string) {
 		if strings.ContainsAny(base, "*?[") {
 			matches, _ := filepath.Glob(base)
 			for _, m := range matches {
-				s.tree(m)
+				if symlinkedDir(base, m) == "" {
+					s.tree(m)
+				}
 			}
 			return
 		}
@@ -682,7 +735,9 @@ func (s *surveyor) walk(pattern string) {
 	case strings.ContainsAny(pattern, "*?["):
 		matches, _ := filepath.Glob(pattern)
 		for _, m := range matches {
-			s.file(m)
+			if symlinkedDir(pattern, m) == "" {
+				s.file(m)
+			}
 		}
 	default:
 		s.file(pattern)

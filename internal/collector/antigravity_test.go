@@ -189,10 +189,16 @@ func antigravityProfile(t *testing.T) (root string, taken map[string]string, lef
 	// "Antigravity" in the manifest would report the other spelling.
 	writeFolded(scope, "app_credential_scope_"+suffix)
 	writeFolded(secrets, "cli_plugin_secrets_"+suffix)
-	write(electron+"Cookies", "app_cookies_"+suffix)
-	write(electron+"Cookies-journal", "app_cookies_"+suffix)
-	write(electron+"Partitions/anon/Cookies", "app_cookies_"+suffix)
-	write(electron+"Local State", "app_state_"+suffix)
+	// Cookies, and on Linux and Windows the Local State that holds their
+	// key, are browser data: only --include-browser takes them.
+	write(electron+"Cookies", "")
+	write(electron+"Cookies-journal", "")
+	write(electron+"Partitions/anon/Cookies", "")
+	if runtime.GOOS == "darwin" {
+		write(electron+"Local State", "app_state_"+suffix)
+	} else {
+		write(electron+"Local State", "")
+	}
 	write(electron+"Preferences", "app_state_"+suffix)
 	write(electron+"Network Persistent State", "app_state_"+suffix)
 	write(electron+"app_storage.json", "app_state_"+suffix)
@@ -204,8 +210,8 @@ func antigravityProfile(t *testing.T) (root string, taken map[string]string, lef
 	if runtime.GOOS == "windows" {
 		// Windows keeps the cookie and Trust Tokens stores under Network/;
 		// only a Windows runner exercises these lines.
-		write(electron+"Network/Cookies", "app_cookies_"+suffix)
-		write(electron+"Network/Cookies-journal", "app_cookies_"+suffix)
+		write(electron+"Network/Cookies", "")
+		write(electron+"Network/Cookies-journal", "")
 		write(electron+"Network/Trust Tokens", "app_chromium_state_"+suffix)
 		write(electron+"Network/Trust Tokens-journal", "app_chromium_state_"+suffix)
 		write(electron+"Network/Network Persistent State", "app_state_"+suffix)
