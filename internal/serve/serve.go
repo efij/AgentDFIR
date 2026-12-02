@@ -33,6 +33,7 @@ import (
 	"github.com/efij/AgentDFIR/v5/internal/mitigate"
 	"github.com/efij/AgentDFIR/v5/internal/notes"
 	"github.com/efij/AgentDFIR/v5/internal/overlay"
+	"github.com/efij/AgentDFIR/v5/internal/recorder"
 	"github.com/efij/AgentDFIR/v5/internal/report"
 	"github.com/efij/AgentDFIR/v5/internal/sanitize"
 	"github.com/efij/AgentDFIR/v5/internal/schema"
@@ -102,6 +103,11 @@ type Server struct {
 	// The proof report, built on request and kept per session scope.
 	pmu    sync.Mutex
 	pcache map[string]map[string]any
+	icache map[string]any // the impact ledger, built on first request
+
+	// The monitor state directory whose holds.json lists preserved
+	// incidents (AutoFreeze); read only.
+	freezeDir string
 }
 
 // Load reads (normalizing if needed) everything the UI serves.
@@ -112,6 +118,9 @@ func Load(pkg string, opts Options) (*Server, error) {
 	}
 	s := &Server{pkg: pkg, man: man, arts: man.Current(), store: casepkg.NewStore(pkg, man), mitEnv: defaultMitigateEnv, applyToken: newApplyToken()}
 	s.info, _ = report.ReadCaseInfo(pkg)
+	if home, err := recorder.Home(); err == nil {
+		s.freezeDir = recorder.Dir(home)
+	}
 	// Quick verification: the seal over the small sealed files, both hash
 	// chains end to end, the manifest cross-check and every blob's
 	// presence. Re-hashing gigabytes of evidence on every open would make
@@ -237,6 +246,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/health", s.apiHealth)
 	mux.HandleFunc("/api/supplychain", s.apiSupplyChain)
 	mux.HandleFunc("/api/reconstruct", s.apiReconstruct)
+	mux.HandleFunc("/api/incidents", s.apiIncidents)
+	mux.HandleFunc("/api/capsule", s.apiCapsule)
+	mux.HandleFunc("/api/impact", s.apiImpact)
 	return guard(mux)
 }
 

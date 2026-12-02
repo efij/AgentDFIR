@@ -552,6 +552,8 @@ pre.raw{margin:0;padding:12px 14px;border-radius:var(--r-sm);background:var(--su
         <button data-m="map" aria-pressed="false">Agent map</button>
         <button data-m="lineage" aria-pressed="false">Who did what</button>
         <button data-m="proof" aria-pressed="false">Proof</button>
+        <button data-m="impact" aria-pressed="false">Impact</button>
+        <button data-m="incidents" aria-pressed="false">Preserved incidents</button>
         <button data-m="supplychain" aria-pressed="false">Supply chain</button>
         <button data-m="reconstruct" aria-pressed="false">Reconstruct</button>
         <button data-m="bookmarks" aria-pressed="false">Bookmarks</button>
@@ -1020,7 +1022,7 @@ function renderFinding(){
   const acc=S.accounts[f.account];
   const noteText=['AgentDFIR finding: '+p.title,'How bad: '+sevOf(f.severity).w+' — '+cf[0].toLowerCase(),'When: '+when(f.timestamp),f.session?'Conversation: “'+sessName(f.session)+'”':'',acc?'Account: '+acc.label:'','What happened: '+p.what,f.description?'Detector detail: '+mask(noCli(f.description)):'','Evidence: '+(f.evidence||[]).slice(0,3).join('; '),'Rule id: '+f.rule_id].filter(Boolean).join('\n');
   const bm=h('button',{class:'btn sm','aria-pressed':String(isBookmarked(f.key)),onclick:()=>toggleBookmark(f.key,()=>{ const on=isBookmarked(f.key); bm.setAttribute('aria-pressed',String(on)); bm.replaceChildren(icon('i-star','sm'),on?'Bookmarked — remove':'Bookmark'); })},icon('i-star','sm'),isBookmarked(f.key)?'Bookmarked — remove':'Bookmark');
-  w.append(h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},h('button',{class:'btn sm',onclick:()=>copyText(noteText).then(()=>toast('Copied — paste it into an email or chat')).catch(()=>toast('Copy blocked — select the text in Technical details'))},'Copy a note for your IT contact'),bm));
+  w.append(h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},h('button',{class:'btn sm',onclick:()=>openCapsule(f.index)},'Export proof'),h('button',{class:'btn sm',onclick:()=>copyText(noteText).then(()=>toast('Copied — paste it into an email or chat')).catch(()=>toast('Copy blocked — select the text in Technical details'))},'Copy a note for your IT contact'),bm));
   w.append(h('h2',{class:'sub'},'Who did what, through whom'));
   w.append(h('p',{class:'muted',style:'margin:-4px 0 10px;font-size:13.5px'},'From the AI account that asked to what the flagged step reached. Every line is backed by a record; click a box or a line for where it comes from.'));
   w.append(lineagePanel('/api/lineage?finding='+f.index,[f.event_id].concat((f.steps||[]).map(x=>x.event_id)).filter(Boolean).map(x=>'tool:'+x)));
@@ -1410,6 +1412,8 @@ function renderMore(){
   if(moreTab==='proof') return renderProof(box);
   if(moreTab==='supplychain') return renderSupplyChain(box);
   if(moreTab==='reconstruct') return renderReconstruct(box);
+  if(moreTab==='impact') return renderImpact(box);
+  if(moreTab==='incidents') return renderIncidents(box);
   if(moreTab==='lineage'){ box.append(h('div',{class:'panel'},h('h2',null,'Who did what, through whom'),h('p',null,'The whole case: the AI account that asked, the agents and helper agents, the actions they took, the programs the computer ran for them, and the addresses, files and cloud resources those reached. Every line is backed by a record; click one for its source. Open a finding or a conversation for just its part.')),lineagePanel('/api/lineage')); return; }
 }
 function renderSearch(box,q0){
@@ -1933,6 +1937,135 @@ function renderReconstruct(box){
   }).catch(err=>box.replaceChildren(h('div',{class:'empty'},'Could not load: '+err.message)));
 }
 
+// ---- v5.5: Preserved incidents, Impact, Export proof
+// Every string below came from holds.json, the case or the ledger (through
+// the server's sanitizer) and reaches the page through h() as text.
+// Element.append writes null as text; the conditional pieces go through this.
+const ap=(el,...k)=>el.append(...k.filter(x=>x!=null&&x!==false));
+const cmdRow=c=>h('div',{class:'cmdbox',style:'margin:4px 0 12px'},h('code',null,c),h('button',{class:'btn sm','aria-label':'Copy command',onclick:()=>copyText(c).then(()=>toast('Copied')).catch(()=>toast('Copy blocked: select the command'))},'Copy'));
+const FREEZEW={SEALED:['ok','Sealed'],INCOMPLETE:['serious','Incomplete'],FAILED:['act','Failed'],PENDING:['look','Pending'],RELEASED:['plain','Released']};
+const PHASEW={post_window:'still recording the post-window',collecting:'building the case'};
+const freezeChip=v=>{ const x=FREEZEW[v]||['plain',v||'unknown']; return h('span',{class:'chip '+x[0]},x[1]); };
+function renderIncidents(box){
+  ap(box,h('div',{class:'loading'},'Reading the incident list…'));
+  api('/api/incidents').then(d=>{
+    box.replaceChildren();
+    const head=h('div',{class:'panel'},h('h2',null,'Preserved incidents'),
+      h('p',null,'Incidents AutoFreeze kept on this computer: a detection (or you) asked the recorder to hold the evidence around a moment and seal it into a case. Read from '+M(d.holds_file||'holds.json')+'. This view changes nothing; releasing a hold is a command you run yourself.'));
+    ap(box,head);
+    if(!d.available){ ap(head,h('p',null,h('b',null,M(d.reason||'The list could not be read.'))),h('p',{class:'muted',style:'font-size:13.5px'},'The monitor shows the same problem with:'),cmdRow(d.status_cmd)); return; }
+    const L=d.incidents||[];
+    if(!L.length){ ap(head,h('p',{class:'muted'},'No incident has been preserved on this computer. AutoFreeze is off until the monitor runs with --freeze-on, for example:'),cmdRow('agentdfir monitor --record --freeze-on HIGH --freeze-pre 15m --freeze-post 5m')); return; }
+    const cnt={}; L.forEach(i=>cnt[i.state]=(cnt[i.state]||0)+1);
+    ap(head,h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},Object.entries(cnt).map(([k,n])=>h('span',{class:'tag'},(FREEZEW[k]||['',k])[1]+': '+n))));
+    L.forEach(i=>ap(box,incidentPanel(i)));
+  }).catch(err=>box.replaceChildren(h('div',{class:'empty'},h('b',null,'The incident list could not be loaded'),err.message)));
+}
+function incidentPanel(i){
+  const p=h('section',{class:'panel',style:'overflow:auto','aria-label':'Incident '+M(i.incident_id)});
+  ap(p,h('h2',{style:'display:flex;gap:10px;align-items:center;flex-wrap:wrap'},freezeChip(i.state),h('span',{class:'mono',style:'font-size:15px'},M(i.incident_id)),i.this_case?h('span',{class:'tag'},'This case'):null),
+    h('p',null,(i.phase?'Pending: '+(PHASEW[i.phase]||M(i.phase))+'. ':'')+'Window '+span2(i.window_from_utc,i.window_to_utc)+(i.host?' on '+M(i.host):'')+'. '+(i.held?'The hold stands: retention keeps these captures.':'The hold was released'+(i.released_utc?' '+when(i.released_utc):'')+(i.release_reason?' ('+M(i.release_reason)+')':'')+'.')),
+    i.from_case?h('p',{class:'muted',style:'font-size:13.5px'},'This record comes from the open case, not from this computer’s incident list.'):null);
+  if((i.missing||[]).length) ap(p,h('h3',null,'Missing from the case'),h('ul',{class:'steps-l'},i.missing.map(m=>h('li',null,h('b',null,'Missing: '),M(m)))));
+  if(i.error) ap(p,h('p',null,h('b',null,'Why it failed: '),M(i.error)));
+  const tr=i.triggers||[];
+  if(tr.length) ap(p,h('h3',null,'What triggered it'),vtbl(['Source','Rule','Severity','Why it matched','Summary','Event time','Received'],tr.map(t=>[t.source==='operator'?'Operator'+(t.operator?' ('+t.operator+')':''):'Detection',t.rule_id,t.severity?sevChip(t.severity):'',clip(t.reason||'',200),clip(t.summary||'',240),t.event_utc?when(t.event_utc):'',t.received_utc?when(t.received_utc):'']),50),
+    i.duplicate_triggers?h('p',{class:'muted',style:'font-size:13px'},plural(i.duplicate_triggers,'repeat')+' of the same detection counted, not listed.'):null);
+  const sg=i.segments||[];
+  if(sg.length) ap(p,h('details',{class:'tech',style:'margin-top:12px'},h('summary',null,'Held captures ('+sg.length+(i.segments_omitted?' of '+(sg.length+i.segments_omitted):'')+')'),
+    vtbl(['Capture','Source','Created','Size at hold','Copied','Journal check'],sg.map(s=>[h('span',{class:'mono'},clip(s.path||'',140)),s.source,s.created_utc?when(s.created_utc):'',String(s.size_at_hold||0),s.copied_bytes?String(s.copied_bytes):'not copied',clip(s.journal_check||'',200)]),200)));
+  if((i.coverage_notes||[]).length) ap(p,h('details',{class:'tech',style:'margin-top:12px'},h('summary',null,'Coverage notes ('+i.coverage_notes.length+')'),h('ul',{class:'steps-l'},i.coverage_notes.map(n=>h('li',null,M(n))))));
+  if(i.case){ ap(p,h('h3',null,'The case'),h('p',{class:'mono',style:'font-size:13px;word-break:break-all'},M(i.case)));
+    if(i.this_case) ap(p,h('button',{class:'btn sm',onclick:()=>go('findings')},'Go to this case’s findings'));
+    else if(i.open_cmd){ ap(p,h('p',{class:'muted',style:'font-size:13.5px'},'Check it and open it in its own explorer:'),cmdRow(i.verify_cmd),cmdRow(i.open_cmd)); }
+    else ap(p,h('p',{class:'muted',style:'font-size:13.5px'},'The path holds characters that cannot be shown exactly, so no command is offered; run agentdfir monitor freeze status in a terminal.')); }
+  if(i.release_cmd) ap(p,h('h3',null,'Release the hold'),h('p',{class:'muted',style:'font-size:13.5px'},'Run this when you are done with the captures. Replace <why> with your reason: it goes into the journal. The case itself is kept.'),cmdRow(i.release_cmd));
+  else if(i.held&&!i.from_case) ap(p,h('p',{class:'muted',style:'font-size:13.5px'},'The incident id holds characters that cannot be shown exactly, so no release command is offered; run agentdfir monitor freeze status in a terminal.'));
+  return p;
+}
+// Impact: effect classes in the order the ledger document gives.
+const IMPW={OBSERVED_EFFECT:['act','Observed effect','An independent record shows the effect'],ATTEMPT_RECORDED:['look','Attempt recorded','The agent recorded the call; no record of the outcome'],POSSIBLE_EXPOSURE:['serious','Possible exposure','Inferred reach of a credential the call touched; never observed'],NO_EFFECT_SUPPORTED:['ok','No effect: refusal recorded','The resource side recorded a refusal of this call'],UNKNOWN:['plain','Unknown','Missing, contradictory or insufficient evidence']};
+const IMPORDER=Object.keys(IMPW);
+const impChip=v=>{ const x=IMPW[v]||['plain',v||'unknown']; return h('span',{class:'chip '+x[0],title:x[2]||null},x[1]); };
+const RESW={sealed:['ok','Sealed'],external_unsealed:['look','External, unsealed'],unresolved:['plain','Unresolved']};
+const ATTW={high:'Strong',medium:'Medium',low:'Weak',unknown:'Unknown'};
+let impClass='';
+function renderImpact(box){
+  ap(box,h('div',{class:'loading'},'Building the impact ledger…'));
+  api('/api/impact').then(d=>{
+    box.replaceChildren();
+    const head=h('div',{class:'panel'},h('h2',null,'Impact: what the agents’ actions reached'),
+      h('p',null,'One row per resource, effect and tool call. The class says how far the evidence goes: an observed effect rests on an independent record, an attempt only on the agent’s own record, a possible exposure is inferred scope. Nothing here contacts a system or changes anything.'));
+    ap(box,head);
+    if(!d.available){ ap(head,h('p',null,h('b',null,M(d.reason||'Not available for this case.'))),d.cli?cmdRow(d.cli):null); return; }
+    const L=d.ledger||{}, sm=L.summary||{}, cls=sm.classes||{}, rows=(L.rows||[]).slice().sort((a,b)=>IMPORDER.indexOf(a.impact_state)-IMPORDER.indexOf(b.impact_state));
+    ap(head,h('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},h('span',{class:'tag'},plural(sm.resources||0,'resource')),h('span',{class:'tag'},plural(sm.rows||0,'row')),h('span',{class:'tag'},plural(sm.evidence_records||0,'evidence record')),sm.unknown_resources?h('span',{class:'tag'},plural(sm.unknown_resources,'resource')+' only unknown'):null),
+      h('p',{class:'muted',style:'font-size:13.5px;margin-top:10px'},'Same ledger on the command line:'),cmdRow(d.cli));
+    if(L.truncated||L.rows_omitted) ap(head,h('p',{role:'note'},h('b',null,'Truncated: '),plural(L.rows_omitted||0,'row')+' left out at a bound. The counts above include them; the command above lists every row.'));
+    if(!rows.length){ ap(box,h('div',{class:'panel'},h('p',{class:'muted'},'No agent action in this case reached a resource the ledger can name.'))); }
+    else {
+      const seg=h('div',{class:'seg',role:'group','aria-label':'Show rows by effect class'});
+      const list=h('div',{style:'overflow:auto'});
+      const draw=()=>{ seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===impClass)));
+        const R=impClass?rows.filter(r=>r.impact_state===impClass):rows;
+        list.replaceChildren(R.length?vtbl(['Class','Resource','Effect','Cause','Attribution','Evidence','Limitations'],R.map(impactRow),1000):h('p',{class:'muted'},'No row in this class.')); };
+      [['','Every class',sm.rows||rows.length]].concat(IMPORDER.map(k=>[k,IMPW[k][1],(cls[k]||{}).rows||0])).forEach(([k,t,n])=>seg.append(h('button',{'data-c':k,'aria-pressed':'false',onclick:()=>{impClass=k; draw();}},t,h('span',{class:'c'},String(n)))));
+      ap(box,h('div',{class:'panel',style:'overflow:auto'},h('h2',null,'Ledger rows'),seg,list)); draw(); }
+    const fi=L.finding_impacts||[];
+    if(fi.length) ap(box,h('div',{class:'panel',style:'overflow:auto'},h('h2',null,'Findings that set an impact class themselves'),h('p',null,'Listed as the detector set them, never upgraded.'),vtbl(['Finding','Class','Proof grade','Evidence'],fi.map(x=>[h('span',null,h('b',null,clip(x.title||x.rule_id,160)),h('div',{class:'muted mono',style:'font-size:12px'},M(x.rule_id))),impChip(x.impact_state),x.proof_grade,clip((x.evidence_refs||[]).join('; '),300)]),500)));
+    const extra=[].concat(L.notes||[]);
+    if(extra.length) ap(box,h('details',{class:'tech'},h('summary',null,'Notes ('+extra.length+')'),h('ul',{class:'steps-l'},extra.slice(0,300).map(x=>h('li',null,M(x))))));
+    const vf=L.verification||{}; if(Object.keys(vf).length) ap(box,h('details',{class:'tech'},h('summary',null,'How to check this ledger'),h('ul',{class:'steps-l'},Object.entries(vf).map(([k,v])=>h('li',null,h('b',null,M(k).replace(/_/g,' ')+': '),M(v))))));
+  }).catch(err=>box.replaceChildren(h('div',{class:'empty'},h('b',null,'The impact ledger could not be loaded'),err.message)));
+}
+function impactRow(r){
+  const res=r.resource||{}, c=r.cause||{}, at=r.attribution||{};
+  const ev=(r.evidence||[]).map((e,i)=>{ const x=RESW[e.resolution]||['plain',e.resolution||'unknown'];
+    return h('div',{style:'margin:0 0 6px'},h('span',{class:'chip '+x[0]},x[1]),' ',h('span',{class:'muted',style:'font-size:12.5px'},e.role==='effect'?'independent record':'agent’s record'),' ',
+      e.resolution==='unresolved'?h('span',{class:'muted',style:'font-size:12.5px'},'no source can be named'):(proofRef(e,'Source '+(i+1))||h('span',{class:'mono',style:'font-size:12px'},clip(e.telemetry_file||e.artifact_id||'',60)))); });
+  return [h('span',null,impChip(r.impact_state),r.rationale?h('div',{class:'muted',style:'font-size:12.5px;margin-top:4px'},clip(r.rationale,240)):null),
+    h('span',null,h('b',null,clip(res.label||res.id||'',140)),h('div',{class:'muted',style:'font-size:12px'},M(res.kind||'')+(res.host?' on '+M(res.host):'')),h('div',{class:'mono',style:'font-size:11.5px;word-break:break-all'},clip(res.id||'',160)),(res.alias_candidates||[]).length?h('div',{class:'muted',style:'font-size:12px'},'May be the same as: '+clip(res.alias_candidates.join(', '),200)):null),
+    M(r.effect||''),
+    h('span',null,h('b',null,M(c.tool||'tool')),' ',h('span',{class:'muted',style:'font-size:12.5px'},when(c.timestamp||r.time)),h('div',{style:'font-size:13px'},clip(c.claim||'',160)),(c.findings||[]).length?h('div',{class:'muted',style:'font-size:12px'},'Flagged by '+M(c.findings.join(', '))):null,c.event_id?h('button',{class:'btn sm',style:'margin-top:4px',onclick:()=>showProof(c.event_id)},'Show proof'):null),
+    h('span',{title:(at.basis||[]).join('; ')||null},ATTW[at.level||'unknown']||M(at.level),r.proof_grade?h('div',{class:'muted',style:'font-size:12px'},'grade: '+M(r.proof_grade)):null,r.source_completeness?h('div',{class:'muted',style:'font-size:12px'},'telemetry: '+M(r.source_completeness)):null),
+    ev.length?h('div',null,ev):'none',
+    h('span',null,(r.limitations||[]).length?h('ul',{class:'steps-l',style:'margin:0'},r.limitations.slice(0,8).map(l=>h('li',null,M(l)))):'None recorded.',r.next_evidence?h('div',{style:'font-size:12.5px;margin-top:4px'},h('b',null,'Next source to read: '),M(r.next_evidence)):null)];
+}
+// Export proof: the capsule --preview of one finding, in the side panel.
+function openCapsule(idx,exact){
+  openDrawer('Export proof'); const box=$('#dbody'); box.replaceChildren(h('div',{class:'loading'},'Planning the capsule…'));
+  api('/api/capsule?finding='+encodeURIComponent(idx)+(exact?'&exact=1':'')).then(d=>{
+    box.replaceChildren();
+    ap(box,h('p',null,'A proof capsule is a signed folder with this finding and the sealed log lines it cites. Someone else can check it offline without the whole case. Nothing is written until you run the command at the bottom.'));
+    const seg=h('div',{class:'seg',role:'group','aria-label':'Excerpts'},h('button',{'aria-pressed':String(!exact),onclick:()=>openCapsule(idx,false)},'Redacted (default)'),h('button',{'aria-pressed':String(!!exact),onclick:()=>openCapsule(idx,true)},'Exact lines'));
+    ap(box,seg);
+    if(!d.available){ ap(box,h('p',null,h('b',null,M(d.reason||'Not available.'))),h('p',{class:'muted',style:'font-size:13.5px'},'The command line says the same with:'),cmdRow(d.preview_cmd)); return; }
+    const m=d.manifest||{}, cl=(m.claims||[])[0]||{}, f=cl.finding||{}, ex={}, red=m.redaction||{};
+    (m.excerpts||[]).forEach(x=>ex[x.id]=x);
+    const dl=h('dl',{class:'facts2'}); const add=(k,v,mono)=>{ if(v==null||v==='') return; dl.append(h('dt',null,k),h('dd',{class:mono?'mono':null},v)); };
+    add('Claim',h('span',null,f.severity?sevChip(f.severity):null,' ',clip(f.title||'',200)));
+    add('Rule',M(f.rule_id),true);
+    add('Disclosure',red.exact_excerpts?h('span',{class:'chip serious'},'Exact: original line bytes'):h('span',{class:'chip ok'},'Redacted: '+M((red.policy||{}).categories?(red.policy.categories||[]).join(', '):'')));
+    add('Case',M((m.case||{}).case_id),true); add('Case seal',M((m.case||{}).seal_digest),true);
+    add('Files',plural(d.files||0,'file')+', '+(d.bytes||0).toLocaleString()+' bytes');
+    ap(box,h('h3',null,'What it will hold'),dl);
+    const evs=cl.evidence||[];
+    ap(box,h('h3',null,'Evidence the claim cites'),evs.length?vtbl(['Reference','In the capsule','Source'],evs.map(e=>{ const x=ex[e.excerpt]||{};
+      return [h('span',{class:'mono',style:'font-size:12px'},clip(e.ref||'',160)),e.withheld?h('span',null,h('span',{class:'chip plain'},'Withheld'),h('div',{style:'font-size:12.5px;margin-top:4px'},M(e.withheld))):h('span',null,h('span',{class:'chip '+(x.disclosure==='exact_excerpt'?'serious':'ok')},x.disclosure==='exact_excerpt'?'Exact line':'Redacted line'),h('pre',{class:'raw',style:'margin-top:6px;max-height:160px'},M((d.excerpt_text||{})[x.file]||''))),
+        x.artifact_id?h('span',{class:'mono',style:'font-size:12px',title:x.artifact_id},'artifact '+x.artifact_id.slice(0,12)+'…, line '+x.line):'none']; }),100):h('p',{class:'muted'},'The finding cites no evidence reference.'));
+    if(red.exact_excerpts) ap(box,h('p',{class:'muted',style:'font-size:13.5px'},'Passwords, tokens and keys are hidden on this screen only. The exact capsule holds them as they are in the log; the --preview command prints them in full.'));
+    if((m.limitations||[]).length) ap(box,h('h3',null,'What it will not show'),h('ul',{class:'steps-l'},m.limitations.map(l=>h('li',null,M(l)))));
+    ap(box,h('h3',null,'Write it'),
+      h('p',{style:'font-size:13.5px'},'Disclosure digest: ',h('code',{style:'word-break:break-all'},d.digest)),
+      h('p',{class:'muted',style:'font-size:13.5px'},d.raw?'This capsule discloses unredacted bytes, so the export needs the approval digest of exactly this preview. The command below carries it; the CLI refuses it if the selection or the policy changed.':'Redacted excerpts need no approval digest. Compare the digest above with what the preview command prints.'),
+      h('p',{class:'muted',style:'font-size:13.5px'},'Review on the command line first (prints every byte, writes nothing):'),cmdRow(d.preview_cmd),
+      h('p',{class:'muted',style:'font-size:13.5px'},'Then write and sign it (the case is fully re-verified first):'),cmdRow(d.export_cmd),
+      d.verify_cmd?h('p',{class:'muted',style:'font-size:13.5px'},'The recipient checks it with your public key:'):null,d.verify_cmd?cmdRow(d.verify_cmd):null,
+      h('p',{class:'muted',style:'font-size:12.5px'},'The digest names the agentdfir binary, so it matches when the same binary that runs this explorer runs the export.'));
+    ap(box,h('details',{class:'tech'},h('summary',null,'capsule.json as it would be written'),h('pre',{class:'raw'},M(JSON.stringify(m,null,2)))));
+  }).catch(err=>box.replaceChildren(h('div',{class:'empty'},h('b',null,'The capsule could not be planned'),err.message)));
+}
+
 // ---- Bookmarks (in the case file) and saved filters (this browser only)
 const isBookmarked=key=>(S.notes.pins||[]).some(p=>p.target===key);
 function toggleBookmark(key,after){ const on=!isBookmarked(key); post('pin',key,on?'on':'off','').then(()=>{ toast(on?'Bookmarked — saved in the case file':'Bookmark removed'); if(after) after(); }).catch(e=>toast('Could not save: '+e.message)); }
@@ -2047,7 +2180,7 @@ function fuzzy(q,text){
 function palHL(text,idx){ const d=h('span'); if(!idx||!idx.length){ d.textContent=text; return d; } const set=new Set(idx); let buf='', inM=false;
   const flush=m=>{ if(!buf) return; d.append(m?h('mark',null,buf):buf); buf=''; };
   [...text].forEach((c,i)=>{ const m=set.has(i); if(m!==inM){ flush(inM); inM=m; } buf+=c; }); flush(inM); return d; }
-const MORE_TABS=[['search','Search everything','Every action, finding and original file'],['conversations','AI conversations','Chats from AI-service exports and browser history'],['extensions','Extensions & agent plugins','Editor extensions, agent plugins and skills'],['lineage','Who did what','People, agents, actions and what they reached'],['proof','Proof','Each action’s claim, evidence chain, assurance and limitations'],['supplychain','Supply chain','Skills, plugins, hooks and MCP servers: origin, drift, relationships'],['reconstruct','Reconstruct','One incident across cases: timeline, delegation, hand-offs, stages'],['bookmarks','Bookmarks','Bookmarked findings, key evidence and saved filters'],['compare','Compare cases','What this case shares with another'],['mcp','Plugin (MCP) activity','Every plugin call and what came back'],['plugins','Plugins installed','MCP servers in the settings files'],['memory','Memory files','What the agents keep between conversations'],['crosscheck','Cross-check','What independent evidence confirms'],['map','Agent map','Which agent started which'],['evidence','About the evidence','Integrity, seal and verification']];
+const MORE_TABS=[['search','Search everything','Every action, finding and original file'],['conversations','AI conversations','Chats from AI-service exports and browser history'],['extensions','Extensions & agent plugins','Editor extensions, agent plugins and skills'],['lineage','Who did what','People, agents, actions and what they reached'],['proof','Proof','Each action’s claim, evidence chain, assurance and limitations'],['impact','Impact','What each agent action reached, by how far the evidence goes'],['incidents','Preserved incidents','AutoFreeze incidents kept on this computer'],['supplychain','Supply chain','Skills, plugins, hooks and MCP servers: origin, drift, relationships'],['reconstruct','Reconstruct','One incident across cases: timeline, delegation, hand-offs, stages'],['bookmarks','Bookmarks','Bookmarked findings, key evidence and saved filters'],['compare','Compare cases','What this case shares with another'],['mcp','Plugin (MCP) activity','Every plugin call and what came back'],['plugins','Plugins installed','MCP servers in the settings files'],['memory','Memory files','What the agents keep between conversations'],['crosscheck','Cross-check','What independent evidence confirms'],['map','Agent map','Which agent started which'],['evidence','About the evidence','Integrity, seal and verification']];
 function openMore(tab){ moreTab=tab; go('more'); $$('#moreseg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===tab))); }
 function fullSearch(q){ palRecent.add(q); moreTab='search'; go('more',true); $$('#moreseg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m==='search'))); const box=$('#more'); box.replaceChildren(); renderSearch(box,q); }
 function palStatic(){
