@@ -2,7 +2,7 @@
 
 A SOC analyst has a Wazuh alert and the log line it fired on. This walkthrough seals both into a case, analyzes the sealed bytes, verifies the case with AgentDFIR and with the independent Python verifier, makes a redacted copy for a vendor, and shows that one flipped bit fails verification.
 
-Everything below was run with the 5.45 branch build on synthetic input, in a fresh temporary `HOME` (no prior key, no prior case). Paths are shortened to `/tmp/demo`. The five "host rule ... not evaluated" lines analyze prints for this input are left out.
+Everything below was run with the 5.5 branch build on synthetic input, in a fresh temporary `HOME` (no prior key, no prior case). Paths are shortened to `/tmp/demo`. The five "host rule ... not evaluated" lines analyze prints for this input are left out.
 
 **Measured time to the first verified case:** 6.3 s from an empty `HOME` (`collect` of both files, including first-run signing key creation, plus `verify`), on one macOS laptop run. A clean real host was not measured.
 

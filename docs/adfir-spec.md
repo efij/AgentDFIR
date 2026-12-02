@@ -359,7 +359,7 @@ MUST ignore properties they do not know.
   built-in rules, embedded packs);
 - `rule_set`: the built-in rules' fingerprint, whether the embedded packs
   ran, every loaded pack with its SHA-256, and the SHA-256 of every file
-  in an analyst-supplied rules directory; from 5.45, `digest`, the
+  in an analyst-supplied rules directory; from 5.5, `digest`, the
   SHA-256 of the `rule_set` object's JSON with `digest` empty (a
   reproduction compares it only when both manifests carry it);
 - `input`: `seal_sha256` (the SHA-256 of `SHA256SUMS`, which commits to
@@ -369,7 +369,7 @@ MUST ignore properties they do not know.
   (endpoint logs, IOC feeds, shell history, gateway log and map, receipt
   trust policy) by path, size and SHA-256. When the case holds sealed
   receipts or a trust policy was given, `receipt_parser_version` and
-  `receipt_algorithm` name the receipt verifier (5.45 and later). Honeytokens are recorded by **count only**: any
+  `receipt_algorithm` name the receipt verifier (5.5 and later). Honeytokens are recorded by **count only**: any
   digest of planted secrets stored in the package would let its holder
   confirm guessed tokens. `reused_correlation` and `overlay_reused` say
   when the analysis carried forward results of an earlier run (event

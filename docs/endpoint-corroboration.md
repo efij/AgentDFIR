@@ -250,7 +250,7 @@ Every adapter keeps a second view of each record next to the normalized fields: 
 - Raw is in memory only. It is never written to `corroboration.json`, reports or exports, because it can hold raw command arguments that must stay in the sealed zone.
 - Per record, at most 256 names, 64 KiB of names plus values, and 32 levels of nesting. Values past a cap are dropped and counted (`RawTruncated`); the record itself is kept.
 - Sigma names (`Image`, `CommandLine`, `ParentImage`, `TargetFilename`, `QueryName` …) are added only where the source holds exactly that value. A source that does not record a value never gets the name. The tables below say which source field each comes from.
-- Over-long lines (more than 4 MiB) are skipped and counted in every line-based adapter, not just the new ones. Before v5.45 one such line failed the whole file.
+- Over-long lines (more than 4 MiB) are skipped and counted in every line-based adapter, not just the new ones. Before v5.5 one such line failed the whole file.
 
 ### Sigma names per adapter
 

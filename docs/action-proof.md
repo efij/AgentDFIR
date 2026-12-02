@@ -87,7 +87,7 @@ Not covered: Sysmon XML and evtx_dump JSON exports do not fill sequence numbers 
 
 ## External sources: alerts, sealed logs and receipts
 
-From 5.45 a finding can name where its evidence came from and how far it is proven. These fields are set only on findings that carry them; older findings leave them empty.
+From 5.5 a finding can name where its evidence came from and how far it is proven. These fields are set only on findings that carry them; older findings leave them empty.
 
 | `source_kind` | `proof_grade` | When |
 |---|---|---|

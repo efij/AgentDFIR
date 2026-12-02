@@ -112,7 +112,7 @@ type RuleSet struct {
 	RulesDir      string    `json:"rules_dir,omitempty"`
 	RulesDirFiles []FileRef `json:"rules_dir_files,omitempty"`
 	// Digest is the SHA-256 of the fields above (RuleSetDigest): one value
-	// naming the whole rule set. Absent in manifests before 5.45.
+	// naming the whole rule set. Absent in manifests before 5.5.
 	Digest string `json:"digest,omitempty"`
 }
 

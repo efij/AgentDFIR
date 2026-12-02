@@ -31,12 +31,12 @@
         "exposure/ is a dated list of internet-facing consoles. Its README calls it a record of what is exposed, not a detection feed."
       ],
       "agentdfir_consumes": [
-        "Sigma rules, evaluated natively on endpoint records through the v5.45 fields rule type (subset and dispositions in rules/upstream/inventory.json).",
+        "Sigma rules, evaluated natively on endpoint records through the v5.5 fields rule type (subset and dispositions in rules/upstream/inventory.json).",
         "Sigma test fixtures, as conformance cases for that evaluator.",
         "iocs/indicators.csv, converted to the hunt --iocs format with review_by and confidence kept; exposure/ is skipped."
       ],
       "integration_status": "native",
-      "integration_status_note": "Target for v5.45.0. The Sigma import and IOC conversion are built on parallel branches and were not merged into this branch when this entry was written.",
+      "integration_status_note": "Shipped in v5.5.0: the Sigma import (rules/threatdefence-sigma.json) and the IOC conversion are merged on feat/agentic-threat-detection.",
       "test_maturity_observed": {
         "sigma_files": 349,
         "sigma_active_detection_rules": 339,

@@ -9,7 +9,7 @@ import (
 	"github.com/efij/AgentDFIR/v5/internal/repro"
 )
 
-// 5.45 adds the rule-set digest and the receipt fields to the analysis
+// 5.5 adds the rule-set digest and the receipt fields to the analysis
 // manifest. For a case without receipts or external logs nothing about
 // the findings may change: a trust policy given anyway leaves the findings
 // fingerprint as it was, and a reproduction against a manifest written
@@ -30,7 +30,7 @@ func TestReceiptFieldsLeaveOldCasesAlone(t *testing.T) {
 			}
 			for _, f := range res.Findings {
 				if f.SourceKind != "" || f.ProofGrade != "" {
-					t.Errorf("old case gained a 5.45 field: %s %s %s", f.RuleID, f.SourceKind, f.ProofGrade)
+					t.Errorf("old case gained a 5.5 field: %s %s %s", f.RuleID, f.SourceKind, f.ProofGrade)
 				}
 			}
 			m, _ := repro.Read(repro.Path(plain))
@@ -45,7 +45,7 @@ func TestReceiptFieldsLeaveOldCasesAlone(t *testing.T) {
 			if m.Options.TrustKeys != nil || m.Options.ReceiptParser != "" || m2.Options.ReceiptParser == "" || m.RuleSet.Digest == "" {
 				t.Errorf("manifest fields: plain %+v / trust %+v", m.Options, m2.Options)
 			}
-			old := *m // as a pre-5.45 binary wrote it
+			old := *m // as a pre-5.5 binary wrote it
 			old.RuleSet.Digest = ""
 			c := repro.Compare(&old, m, nil, nil)
 			if !c.Reproduced || len(c.Differences) != 0 {

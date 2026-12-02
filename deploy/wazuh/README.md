@@ -77,14 +77,14 @@ Checked with `wazuh-logtest` in `wazuh/wazuh-manager:4.14.7` (image digest in `r
 Both lines ended with `**Alert to be generated.` and `groups: ['agentdfir']`. `/var/ossec/bin/wazuh-analysisd -t` exited 0 with the files installed. Commands, run on a scratch container that was removed afterwards:
 
 ```sh
-docker run -d --name adfir-v545-wazuh-logtest wazuh/wazuh-manager:4.14.7
-docker cp agentdfir_decoders.xml adfir-v545-wazuh-logtest:/var/ossec/etc/decoders/
-docker cp agentdfir_rules.xml   adfir-v545-wazuh-logtest:/var/ossec/etc/rules/
-docker exec adfir-v545-wazuh-logtest chown wazuh:wazuh /var/ossec/etc/decoders/agentdfir_decoders.xml /var/ossec/etc/rules/agentdfir_rules.xml
-docker exec adfir-v545-wazuh-logtest /var/ossec/bin/wazuh-control restart
-tr -d '\n' < syslog-line.txt | docker exec -i adfir-v545-wazuh-logtest /var/ossec/bin/wazuh-logtest
-tr -d '\n' < file-line.txt   | docker exec -i adfir-v545-wazuh-logtest /var/ossec/bin/wazuh-logtest
-docker rm -f adfir-v545-wazuh-logtest
+docker run -d --name adfir-v55-wazuh-logtest wazuh/wazuh-manager:4.14.7
+docker cp agentdfir_decoders.xml adfir-v55-wazuh-logtest:/var/ossec/etc/decoders/
+docker cp agentdfir_rules.xml   adfir-v55-wazuh-logtest:/var/ossec/etc/rules/
+docker exec adfir-v55-wazuh-logtest chown wazuh:wazuh /var/ossec/etc/decoders/agentdfir_decoders.xml /var/ossec/etc/rules/agentdfir_rules.xml
+docker exec adfir-v55-wazuh-logtest /var/ossec/bin/wazuh-control restart
+tr -d '\n' < syslog-line.txt | docker exec -i adfir-v55-wazuh-logtest /var/ossec/bin/wazuh-logtest
+tr -d '\n' < file-line.txt   | docker exec -i adfir-v55-wazuh-logtest /var/ossec/bin/wazuh-logtest
+docker rm -f adfir-v55-wazuh-logtest
 ```
 
 Only those two lines (one MEDIUM, one HIGH) went through `wazuh-logtest`. Rules 100502 (INFO/LOW) and 100505 (CRITICAL) use the same field match with another value and were not exercised.

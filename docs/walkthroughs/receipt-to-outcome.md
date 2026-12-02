@@ -4,7 +4,7 @@ Pipelock writes signed ActionReceipt v1 receipts for the decisions its mediator 
 
 A receipt proves the mediator's decision within its scoped channel, not the action's outcome. Outcome needs an independent witness (an OS, service or resource record), which is why every receipt finding carries `proof_grade: none`.
 
-Run with the 5.45 branch build in a fresh temporary `HOME`, on the frozen Pipelock conformance chain (`internal/receipt/testdata/pipelock-v1/action-receipt-v1-chain.jsonl`, Apache-2.0, see its NOTICE). Paths are shortened to `/tmp/demo`; the analyze lines for stages with nothing to report are left out.
+Run with the 5.5 branch build in a fresh temporary `HOME`, on the frozen Pipelock conformance chain (`internal/receipt/testdata/pipelock-v1/action-receipt-v1-chain.jsonl`, Apache-2.0, see its NOTICE). Paths are shortened to `/tmp/demo`; the analyze lines for stages with nothing to report are left out.
 
 `trust.json` pins the conformance key:
 

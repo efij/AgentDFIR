@@ -1,6 +1,9 @@
-# v5.45 detection ledger
+# v5.5 detection ledger
 
-Tracks every work package for v5.45.0: detection of agentic threats in external
+This release was renamed to 5.5.0 before it was published. The ledger moved
+here from its earlier file name; rows and commits are unchanged.
+
+Tracks every work package for v5.5.0: detection of agentic threats in external
 telemetry, alert-to-sealed-case import, proof grades and signed receipts. Each
 row names its source commit, the existing code it extends, its test IDs and its
 status. Machine-readable gate results live in
@@ -292,13 +295,15 @@ are collected as an extra config root of the product, resolved inside the
 tree offline. launchd and registry values are not read. Tests:
 `internal/envhint/envhint_test.go`, `internal/cli/relocate_test.go`,
 `internal/diskimage/relocate_test.go`, `internal/products/configenv_test.go`.
-Status: implemented, see [DFIR interop](dfir-interop.md#agent-directories-moved-by-an-environment-variable).
+Commits: `2b0acc7`, `f719465` (merged in `723feed`).
+Status: DONE, see [DFIR interop](dfir-interop.md#agent-directories-moved-by-an-environment-variable).
 
 ### PR #80: Antigravity detection and collection
 
-External fork PR by seanthegeek, open, with no CI checks run and six caveats
-stated by its author. This release neither merges it nor builds a second
-Antigravity collector. Status: NOT_APPLICABLE to v5.45.0, tracked on the PR.
+External fork PR by seanthegeek, merged as `ca65c75`, with fixes on top:
+`aa40cf4` reports Antigravity conversation stores as UNSUPPORTED and `d56bdee`
+builds folded Antigravity paths with slashes on Windows. No second Antigravity
+collector was built. Status: DONE.
 
 ### Adrian-OSS
 
