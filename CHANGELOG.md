@@ -164,6 +164,16 @@ offline. Nothing here blocks, quarantines or changes another system.
   dialog.
 
 ### Security
+- **Collection followed symlinked directories in mid-path globs**: a
+  rule such as Windsurf `workspaceStorage/*/state.vscdb` or Antigravity
+  `plugin_data/*/token.json` went through a symlinked directory and
+  sealed the file it pointed at under the in-profile path, while the
+  summary said symlinks were never followed. Only `**` trees refused to
+  follow them. Every directory between a rule's root and a glob match is
+  now checked; a symlink is recorded as `SYMLINK_NOT_FOLLOWED` and
+  nothing below it is taken. The pre-run survey skips it too. This
+  existed in every release from v0.4.0, the first with a mid-path glob
+  rule, through v5.1.0.
 - **An `--endpoint` file named like a sealed artifact counted as
   sealed**: analysis and the impact ledger decided "sealed" from the
   artifact id at the start of a reference, so a tampered copy of
