@@ -1,5 +1,5 @@
 <!--
-  AgentDFIR alert decoder for Wazuh (written for AgentDFIR, Apache-2.0).
+  AgentDFIR alert decoder for Wazuh (written for AgentDFIR, MIT).
   Input: the line `agentdfir monitor --alert syslog://<manager>:514` sends,
     <PRI>1 <time> <host> agentdfir - <RULE_ID> - {"time":...,"source":"agentdfir-monitor","finding":{...}}
   The JSON envelope (internal/realtime/alert.go, type Alert) is decoded with

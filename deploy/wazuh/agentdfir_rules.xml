@@ -1,5 +1,5 @@
 <!--
-  AgentDFIR alert rules for Wazuh (written for AgentDFIR, Apache-2.0).
+  AgentDFIR alert rules for Wazuh (written for AgentDFIR, MIT).
   IDs 100500-100509 sit in the Wazuh custom range; renumber if they clash
   with your local rules. Levels follow AgentDFIR severity:
   INFO/LOW 3, MEDIUM 7, HIGH 10, CRITICAL 12.
