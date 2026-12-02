@@ -7,6 +7,142 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+Detect agentic threats. Preserve the incident. Prove what happened. Show
+the impact. This release reads the telemetry a SOC already has, with or
+without an agent transcript, keeps the evidence of a detected incident,
+and hands a signed, claim-scoped proof to whoever has to check it. Every
+feature, its tests and its commits are listed in
+`docs/detection-v55.md`; gate runs are in `release-evidence.json`.
+Checks that could not run here are marked BLOCKED there, not passed.
+Everything stays pure Go with no new runtime dependency, local and
+offline. Nothing here blocks, quarantines or changes another system.
+
+### Added
+- **ThreatDefence Sigma pack** (`rules/threatdefence-sigma.json`, embedded):
+  344 rules (339 detections, 5 correlations) imported from
+  ThreatDefence at a pinned commit by `tools/sigma-import/generate.py`,
+  with an inventory of every upstream file, a lockfile of blob digests,
+  attribution in `THIRD_PARTY_NOTICES` and a STALE mark in `rules list`
+  after 30 days. 232 rules are supported, 6 partial and 106 have no
+  upstream test event. A differential against upstream's own runner
+  (pySigma 2.2.0) agrees on all 1,355 test events for rules in the pack.
+  The ThreatDefence IOC feed loads into `hunt` with `source` and
+  `review_by`; indicators past `review_by` are skipped as stale.
+- **`fields` match type** for rule packs: a Sigma subset (whole-field
+  case-insensitive values, wildcards, modifiers, conditions, `null`) over
+  the original field names of a record, with logsource routing and
+  bounded `event_count` / `value_count` correlations.
+- **Raw field view** in the existing adapters (Sysmon, `.evtx`, JSONL/CSV,
+  auditd, eslogger, Tetragon, Falco, cloud audit, Squid, Zeek, DNS) and
+  **new adapters**: web access logs, proxy and WAF JSON, Suricata EVE,
+  Okta System Log, Wazuh alerts, YARA / YARA-X matches, OTLP JSON.
+- **Transcript-free evaluation**: field rules run on a log with no agent
+  transcript, offline (`analyze --endpoint`, `hunt --endpoint`) and live
+  (`monitor --record --tail --detect`); the same closed input gives the
+  same findings both ways. Imported SIEM alerts become `EXTERNAL_ALERT`
+  leads, never a second witness.
+- **SIEM alert to sealed case**: `collect --out <case> --external-log
+  <file> [--source-name]` seals an alert or log export into a new round
+  (artifact type `external_log`), and `analyze` reads it from the sealed
+  bytes with `<artifact_id>:<line>` references. Generic alert contract
+  `external-alert-v1` with an OCSF Detection Finding mapping; a Wazuh
+  decoder and rules for AgentDFIR alerts in `deploy/wazuh`.
+- **Proof grades and attribution** on findings (`proof_grade`,
+  `attribution`, `execution_state`, `impact_state`,
+  `source_completeness`, `external`), also in OCSF and SARIF output.
+  All additive and outside the findings fingerprint.
+- **Pipelock ActionReceipt v1 verification** (`internal/receipt`,
+  `--trust-keys`): single receipts, JSONL and chains, with every chain
+  defect reported. A receipt records a decision, never an outcome.
+- **Incident AutoFreeze** (`monitor --freeze-on`, off by default): a
+  selected detection or an operator request holds the recorder's
+  captures against retention, records a post-window, and seals the held
+  bytes into an ordinary verified `.adfir` case. `monitor freeze
+  status|release`. Registry `holds.json` (`agentdfir.autofreeze/1`).
+  See `docs/incident-autofreeze.md`.
+- **Portable proof capsule** (`export --proof-capsule --finding`): the
+  selected findings and the sealed lines they cite, redacted by default
+  and signed, verified offline by `agentdfir verify <capsule>` and by the
+  standard-library Python verifier. Schema
+  `docs/schemas/proof-capsule-v1.json`. See `docs/proof-capsule.md`.
+- **Impact ledger** (`report --format impact`): one row per resource,
+  effect and tool call with an effect class (`OBSERVED_EFFECT`,
+  `ATTEMPT_RECORDED`, `POSSIBLE_EXPOSURE`, `NO_EFFECT_SUPPORTED`,
+  `UNKNOWN`), its evidence and what it does not show; `--case` adds other
+  cases through strong joins only. Schema
+  `docs/schemas/impact-ledger-v1.json`. See `docs/impact-ledger.md`.
+- **Explorer**: More › Preserved incidents, More › Impact, and Export
+  proof on each finding. All read-only; the export itself stays a CLI
+  command.
+- **Live agent-store snapshots**: `monitor --detect` reads whole-file JSON
+  stores and the Codex SQLite thread stores (with committed WAL frames)
+  read-only after every poll.
+- **Benchmark suites** `upstream`, `external` and `kf`, and upstream
+  drift, weekly and monthly workflows that report only.
+- **Antigravity** detection and collection
+  ([#80](https://github.com/efij/AgentDFIR/pull/80), contributed by
+  @seanthegeek). The conversation stores are collected and sealed and
+  reported as UNSUPPORTED (no decoder); folded paths are built with
+  slashes on Windows.
+- **Sentinel, Splunk and Elastic examples** (`docs/integrations/`) for
+  the existing OCSF, SARIF and alert-sink output.
+
+### Changed
+- **Older binaries cannot load `--rules rules/`**: they reject the pack
+  with `invalid match.type "fields"` once `threatdefence-sigma.json` is
+  in the directory. Point an older binary at a directory without it.
+- A line adapter now skips and counts an over-long line instead of
+  failing the whole file.
+- Documentation: the README Go badge said 1.22; `go.mod` requires Go
+  1.27.0, and older toolchains build only by downloading it.
+- The `repro` manifest records `trust_keys`, `receipt_parser_version`,
+  `receipt_algorithm` and `rule_set.digest`. Fingerprints of existing
+  cases are unchanged.
+
+### Fixed
+- **PID reuse in correlated related records**: `relatedOf` tied file and
+  network records within 10 minutes to the first process holding a pid,
+  even after a later process with a different parent took that pid on
+  the same machine. The pid tie now ends there.
+- **Proof chains dropped a second edge into a node already listed**: a
+  command naming a destination hid the process's connection and its
+  outcome, and a `read_file` call hid the file record. Both are now in
+  the chain.
+- **Suricata EVE severity** (found in conformance testing, before
+  release): `alert.severity` is the rule priority (1 highest) and now maps
+  1 to HIGH, 2 to MEDIUM and 3 or more to LOW; the rule's
+  `metadata: confidence` can raise it, still capped at HIGH. Signature
+  name and revision are kept.
+- **Cognito sign-up rule never matched** (found in conformance testing,
+  before release): arrays of objects such as
+  `requestParameters.userAttributes` now carry each element under the
+  array key, as the upstream runner compares them.
+- **Agent directories moved by an environment variable**
+  ([#79](https://github.com/efij/AgentDFIR/issues/79), reported by
+  @seanthegeek): `collect`, `run`, `--import` and `--image` look for every
+  product `config_env` variable in startup and environment files, record
+  hints in `collection.jsonl` with a summary warning, and collect plain
+  `NAME=/abs/path` values from `/etc/environment` and `environment.d` as
+  an extra config root. Shell files are reported only; launchd and
+  registry values are not read.
+- `codexdb` no longer drops B-tree walk errors.
+
+### Security
+- `collect --external-log` refuses symbolic links and non-regular files,
+  bounds size with `--max-file-mb`, and re-hashes the original after the
+  copy.
+- Receipt parsing is capped at 64 MiB input, 1 MiB per line and depth 64,
+  and refuses duplicate keys.
+- A proof capsule redacts secrets, emails, paths and IPs by default and
+  discloses raw bytes only with `--approve <digest>` from `--preview`.
+  A capsule cannot be revoked once sent.
+- AutoFreeze refuses a `--freeze-dir` that is a symlink, inside a
+  watched path or overlapping the state directory, creates it `0700`, and
+  pauses pruning when the hold registry is unreadable instead of deleting
+  held captures.
+- The upstream drift workflows fetch ThreatDefence as git objects only
+  and never check out or run its content.
+
 ## [5.1.0] — 2026-11-30
 
 ### Fixed

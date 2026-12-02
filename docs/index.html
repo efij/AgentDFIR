@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AgentDFIR — Incident response for AI agents</title>
-<meta name="description" content="Open-source DFIR for AI agents. Collect Claude Code, Codex, Cursor, Gemini CLI, Copilot and other agent evidence into sealed, hash-chained packages, reconstruct attack chains mapped to MITRE ATLAS, and see the exact log line behind every finding. Nothing leaves the machine.">
+<meta name="description" content="Open-source DFIR for AI agents. Detect agentic threats in the logs you already have, preserve the incident in a sealed case, show its impact and hand over a proof anyone can verify offline. Claude Code, Codex, Cursor, Gemini CLI, Copilot and more. Nothing leaves the machine.">
 <link rel="canonical" href="https://efij.github.io/AgentDFIR/">
 <meta name="theme-color" content="#0a0d12">
 <meta property="og:type" content="website">
@@ -427,7 +427,7 @@ footer a:hover{color:var(--text)}
       AgentDFIR
     </a>
     <nav class="nav-links" aria-label="Main">
-      <a href="#v5">New in v5</a>
+      <a href="#v55">New in v5.5</a>
       <a href="#evidence">Evidence</a>
       <a href="#chains">Attack chains</a>
       <a href="#incidents">Incidents</a>
@@ -510,6 +510,40 @@ footer a:hover{color:var(--text)}
     <div class="marquee rev" aria-hidden="true"><ul class="track"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 24H2V0h20zM17 4.8H7v14.4h10z"/></svg><span>OpenCode</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.035 2.723h9.253A2.712 2.712 0 0 1 24 5.435v10.529a2.712 2.712 0 0 1-2.712 2.713H8.047Zm-1.681 2.6L6.766 19.677h5.598l-.399 1.6H2.712A2.712 2.712 0 0 1 0 18.565V8.036a2.712 2.712 0 0 1 2.712-2.712Z"/></svg><span>Warp</span></li><li><span class="mono-ico" aria-hidden="true">&gt;_</span><span>Codex app</span></li><li><span class="mono-ico" aria-hidden="true">Ro</span><span>Roo Code</span></li><li><span class="mono-ico" aria-hidden="true">Ai</span><span>Aider</span></li><li><span class="mono-ico" aria-hidden="true">Ki</span><span>Kiro</span></li><li><span class="mono-ico" aria-hidden="true">Co</span><span>Continue</span></li><li><span class="mono-ico" aria-hidden="true">Ws</span><span>Windsurf</span></li><li><span class="mono-ico" aria-hidden="true">OC</span><span>OpenClaw</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.922 16.997C23.061 18.492 18.063 22.02 12 22.02 5.937 22.02.939 18.492.078 16.997A.641.641 0 0 1 0 16.741v-2.869a.883.883 0 0 1 .053-.22c.372-.935 1.347-2.292 2.605-2.656.167-.429.414-1.055.644-1.517a10.098 10.098 0 0 1-.052-1.086c0-1.331.282-2.499 1.132-3.368.397-.406.89-.717 1.474-.952C7.255 2.937 9.248 1.98 11.978 1.98c2.731 0 4.767.957 6.166 2.093.584.235 1.077.546 1.474.952.85.869 1.132 2.037 1.132 3.368 0 .368-.014.733-.052 1.086.23.462.477 1.088.644 1.517 1.258.364 2.233 1.721 2.605 2.656a.841.841 0 0 1 .053.22v2.869a.641.641 0 0 1-.078.256Zm-11.75-5.992h-.344a4.359 4.359 0 0 1-.355.508c-.77.947-1.918 1.492-3.508 1.492-1.725 0-2.989-.359-3.782-1.259a2.137 2.137 0 0 1-.085-.104L4 11.746v6.585c1.435.779 4.514 2.179 8 2.179 3.486 0 6.565-1.4 8-2.179v-6.585l-.098-.104s-.033.045-.085.104c-.793.9-2.057 1.259-3.782 1.259-1.59 0-2.738-.545-3.508-1.492a4.359 4.359 0 0 1-.355-.508Zm2.328 3.25c.549 0 1 .451 1 1v2c0 .549-.451 1-1 1-.549 0-1-.451-1-1v-2c0-.549.451-1 1-1Zm-5 0c.549 0 1 .451 1 1v2c0 .549-.451 1-1 1-.549 0-1-.451-1-1v-2c0-.549.451-1 1-1Zm3.313-6.185c.136 1.057.403 1.913.878 2.497.442.544 1.134.938 2.344.938 1.573 0 2.292-.337 2.657-.751.384-.435.558-1.15.558-2.361 0-1.14-.243-1.847-.705-2.319-.477-.488-1.319-.862-2.824-1.025-1.487-.161-2.192.138-2.533.529-.269.307-.437.808-.438 1.578v.021c0 .265.021.562.063.893Zm-1.626 0c.042-.331.063-.628.063-.894v-.02c-.001-.77-.169-1.271-.438-1.578-.341-.391-1.046-.69-2.533-.529-1.505.163-2.347.537-2.824 1.025-.462.472-.705 1.179-.705 2.319 0 1.211.175 1.926.558 2.361.365.414 1.084.751 2.657.751 1.21 0 1.902-.394 2.344-.938.475-.584.742-1.44.878-2.497Z"/></svg><span>Copilot Chat</span></li></ul><ul class="track" aria-hidden="true"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 24H2V0h20zM17 4.8H7v14.4h10z"/></svg><span>OpenCode</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.035 2.723h9.253A2.712 2.712 0 0 1 24 5.435v10.529a2.712 2.712 0 0 1-2.712 2.713H8.047Zm-1.681 2.6L6.766 19.677h5.598l-.399 1.6H2.712A2.712 2.712 0 0 1 0 18.565V8.036a2.712 2.712 0 0 1 2.712-2.712Z"/></svg><span>Warp</span></li><li><span class="mono-ico" aria-hidden="true">&gt;_</span><span>Codex app</span></li><li><span class="mono-ico" aria-hidden="true">Ro</span><span>Roo Code</span></li><li><span class="mono-ico" aria-hidden="true">Ai</span><span>Aider</span></li><li><span class="mono-ico" aria-hidden="true">Ki</span><span>Kiro</span></li><li><span class="mono-ico" aria-hidden="true">Co</span><span>Continue</span></li><li><span class="mono-ico" aria-hidden="true">Ws</span><span>Windsurf</span></li><li><span class="mono-ico" aria-hidden="true">OC</span><span>OpenClaw</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.922 16.997C23.061 18.492 18.063 22.02 12 22.02 5.937 22.02.939 18.492.078 16.997A.641.641 0 0 1 0 16.741v-2.869a.883.883 0 0 1 .053-.22c.372-.935 1.347-2.292 2.605-2.656.167-.429.414-1.055.644-1.517a10.098 10.098 0 0 1-.052-1.086c0-1.331.282-2.499 1.132-3.368.397-.406.89-.717 1.474-.952C7.255 2.937 9.248 1.98 11.978 1.98c2.731 0 4.767.957 6.166 2.093.584.235 1.077.546 1.474.952.85.869 1.132 2.037 1.132 3.368 0 .368-.014.733-.052 1.086.23.462.477 1.088.644 1.517 1.258.364 2.233 1.721 2.605 2.656a.841.841 0 0 1 .053.22v2.869a.641.641 0 0 1-.078.256Zm-11.75-5.992h-.344a4.359 4.359 0 0 1-.355.508c-.77.947-1.918 1.492-3.508 1.492-1.725 0-2.989-.359-3.782-1.259a2.137 2.137 0 0 1-.085-.104L4 11.746v6.585c1.435.779 4.514 2.179 8 2.179 3.486 0 6.565-1.4 8-2.179v-6.585l-.098-.104s-.033.045-.085.104c-.793.9-2.057 1.259-3.782 1.259-1.59 0-2.738-.545-3.508-1.492a4.359 4.359 0 0 1-.355-.508Zm2.328 3.25c.549 0 1 .451 1 1v2c0 .549-.451 1-1 1-.549 0-1-.451-1-1v-2c0-.549.451-1 1-1Zm-5 0c.549 0 1 .451 1 1v2c0 .549-.451 1-1 1-.549 0-1-.451-1-1v-2c0-.549.451-1 1-1Zm3.313-6.185c.136 1.057.403 1.913.878 2.497.442.544 1.134.938 2.344.938 1.573 0 2.292-.337 2.657-.751.384-.435.558-1.15.558-2.361 0-1.14-.243-1.847-.705-2.319-.477-.488-1.319-.862-2.824-1.025-1.487-.161-2.192.138-2.533.529-.269.307-.437.808-.438 1.578v.021c0 .265.021.562.063.893Zm-1.626 0c.042-.331.063-.628.063-.894v-.02c-.001-.77-.169-1.271-.438-1.578-.341-.391-1.046-.69-2.533-.529-1.505.163-2.347.537-2.824 1.025-.462.472-.705 1.179-.705 2.319 0 1.211.175 1.926.558 2.361.365.414 1.084.751 2.657.751 1.21 0 1.902-.394 2.344-.938.475-.584.742-1.44.878-2.497Z"/></svg><span>Copilot Chat</span></li></ul></div>
   </div>
 </div>
+
+<section id="v55" class="band">
+  <div class="wrap split">
+    <div class="rv">
+      <h2>From an alert to a proof someone else can check.</h2>
+      <p class="sub" style="margin-top:18px">New in v5.5: detect agentic threats, preserve the incident, prove what happened, show the impact. AgentDFIR reads the logs a SOC already has, with or without an agent transcript, keeps the evidence when a detection fires, and hands a signed proof of one finding to whoever has to check it. Everything runs locally and offline; nothing is blocked or changed on another system.</p>
+      <ul class="stg points">
+        <li><b>Detect from your own telemetry.</b> The ThreatDefence Sigma pack (344 rules) runs on Sysmon, auditd, eslogger, Falco, cloud audit, proxy, web access, Suricata EVE and Okta logs, offline or on a tailed log. Wazuh and Suricata alerts come in as leads, never as a second witness.</li>
+        <li><b><code>monitor --freeze-on HIGH</code>.</b> AutoFreeze holds the recorder's captures around a detection, keeps recording for a post-window, and seals them into an ordinary verified case. Off by default.</li>
+        <li><b><code>report --format impact</code>.</b> One row per resource and effect: observed effect, attempt recorded, possible exposure, refusal recorded or unknown, with the evidence behind it and what it does not show.</li>
+        <li><b><code>export --proof-capsule</code>.</b> One finding and the sealed lines it cites, redacted by default and signed. The recipient checks it offline with <code>agentdfir verify</code> or the standard-library Python verifier.</li>
+      </ul>
+    </div>
+    <div class="rv">
+      <div class="panel">
+        <div class="ph"><span>alert to proof, five steps</span></div>
+<pre><span class="c"># 1. seal a SIEM alert and its log</span>
+<b>agentdfir collect</b> --out case.adfir \
+  --external-log alerts.json --source-name wazuh
+<span class="c"># 2. keep the evidence when a rule fires</span>
+<b>agentdfir monitor</b> --record --tail falco.json \
+  --freeze-on HIGH
+<span class="c"># 3. attribution and impact</span>
+<b>agentdfir report</b> &lt;incident&gt; --format impact
+<span class="c"># 4. a signed proof of one finding</span>
+<b>agentdfir export</b> &lt;incident&gt; --proof-capsule \
+  --finding 3 --out finding3.capsule
+<span class="c"># 5. checked offline, by anyone</span>
+<b>agentdfir verify</b> finding3.capsule</pre>
+      </div>
+      <p class="sub" style="margin-top:18px;font-size:15px">Limits: AutoFreeze is tested on macOS only so far; Windows and Linux lab runs, live SIEM ingestion and clean-machine capsule checks are marked BLOCKED, not passed. The impact ledger is measured on synthetic cases. A capsule cannot be revoked once sent. <a class="more" style="margin:0" href="https://github.com/efij/AgentDFIR/blob/main/docs/detection-v55.md">Every feature, test and limit</a></p>
+    </div>
+  </div>
+</section>
 
 <section id="evidence">
   <div class="wrap split">
@@ -947,6 +981,12 @@ Result:             <span class="bad">FAILED — 2 problem(s):</span>
       <a href="https://github.com/efij/AgentDFIR/blob/main/docs/accountability.md"><b>Accountability</b><span>Who asked, who allowed, what happened, and whether it went beyond the request.</span></a>
       <a href="https://github.com/efij/AgentDFIR/blob/main/docs/evidence-authentication.md"><b>Evidence authentication</b><span>Seal chain, custody package, FRE 902(13)/(14) certification. Not legal advice.</span></a>
       <a href="https://github.com/efij/AgentDFIR/blob/main/docs/selfcheck.md"><b>Offline self-check</b><span>Prove on your own machine: no socket, no child process, no stray writes.</span></a>
+      <a href="https://github.com/efij/AgentDFIR/blob/main/docs/incident-autofreeze.md"><b>Incident AutoFreeze</b><span>monitor --freeze-on: hold the recorder's captures around a detection and seal them into a case.</span></a>
+      <a href="https://github.com/efij/AgentDFIR/blob/main/docs/proof-capsule.md"><b>Proof capsule</b><span>One finding and the sealed lines it cites, signed, verified offline.</span></a>
+      <a href="https://github.com/efij/AgentDFIR/blob/main/docs/impact-ledger.md"><b>Impact ledger</b><span>Which resources were affected, which only possibly, and where the evidence runs out.</span></a>
+      <a href="https://github.com/efij/AgentDFIR/blob/main/docs/walkthroughs/soc-alert-to-sealed-case.md"><b>SOC alert to sealed case</b><span>A Wazuh alert and its log line, sealed, analyzed and verified.</span></a>
+      <a href="https://github.com/efij/AgentDFIR/blob/main/docs/receipts.md"><b>Pipelock receipts</b><span>ActionReceipt v1 verification, trust policy and chain defects.</span></a>
+      <a href="https://github.com/efij/AgentDFIR/blob/main/docs/detection-v55.md"><b>v5.5 ledger</b><span>Every v5.5 feature with its tests, commits, status and what is BLOCKED.</span></a>
       <a href="https://github.com/efij/AgentDFIR/blob/main/docs/serve.md"><b>Case explorer</b><span>Overview, findings, story diagram, coverage, lineage, AI conversations, compare.</span></a>
       <a href="https://github.com/efij/AgentDFIR/blob/main/docs/detection-coverage.md"><b>Detection coverage</b><span>236 detections mapped to MITRE ATLAS 2026.09 and ATT&amp;CK v20.0.</span></a>
       <a href="https://github.com/efij/AgentDFIR/blob/main/docs/action-proof.md"><b>Action proof</b><span>Per-action evidence chain, per-kind coverage, collection health.</span></a>

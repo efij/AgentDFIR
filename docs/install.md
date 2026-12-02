@@ -212,7 +212,33 @@ go install github.com/efij/AgentDFIR/v5/cmd/agentdfir@latest
 ```
 
 Builds locally, lands in `$(go env GOPATH)/bin`. Reports its version without
-the `v` prefix (from Go module metadata).
+the `v` prefix (from Go module metadata). Needs Go 1.27.0 or later (`go.mod`).
+An older Go 1.21+ toolchain downloads go1.27.0 on its own unless
+`GOTOOLCHAIN=local` is set or the machine is offline.
+
+---
+
+## After installing: what the SOC workflow needs
+
+Nothing else to install. The ThreatDefence Sigma pack, the log adapters,
+AutoFreeze, proof capsules and the impact ledger are all in the one binary.
+
+- **Live detection and AutoFreeze** (`monitor --record --tail <log>
+  --freeze-on HIGH`) read logs you already write. Reading
+  `/var/log/audit/audit.log` or running `--es` (macOS `eslogger`) needs
+  root, as it did before. See [incident-autofreeze.md](incident-autofreeze.md)
+  and the [monitoring quickstart](quickstart-monitor.md).
+- **Independent capsule and case verification** with
+  `tools/adfir-verify/adfir_verify.py` needs only Python 3 and its
+  standard library, on any machine. See [proof-capsule.md](proof-capsule.md#verify).
+- **Mixing versions:** a binary older than this release refuses
+  `--rules rules/` with `invalid match.type "fields"` once
+  `rules/threatdefence-sigma.json` is in that directory. Upgrade every
+  machine that loads that directory, or point older binaries at a
+  directory without it.
+
+To try the whole path on synthetic data, follow the
+[incident demo walkthrough](walkthroughs/incident-demo.md).
 
 ---
 
