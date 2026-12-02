@@ -307,7 +307,7 @@ an independent review.
 | benchmark --no-perf --python-verifier | PASS | verdict PASS, Python verifier 32/32 VERIFIED. `WP9-BENCH-FULL-PYVERIFIER` |
 | selfcheck --offline (macOS sandbox-exec) | PASS | `WP9-SELFCHECK-OFFLINE`; the Linux job was not run here |
 | release-smoke (macOS) | PASS | `WP9-RELEASE-SMOKE-MACOS` |
-| release-smoke Windows and Linux, selfcheck Linux | BLOCKED | no runners here. `WP9-RELEASE-SMOKE-WINDOWS-LINUX` |
+| release-smoke Windows and Linux, selfcheck Linux | PASS | GitHub Actions on all three OSes. `WP9-CI-THREE-OS` (supersedes `WP9-RELEASE-SMOKE-WINDOWS-LINUX`) |
 | actionlint | PASS | 0 findings on 7 workflows, shellcheck not installed. `WP9-ACTIONLINT` (supersedes `P09-WF-ACTIONLINT`) |
 | OSS/Pro boundary | PASS | no new dependency, no outbound client, no Pro code, keys, endpoints or telemetry. `WP9-OSS-PRO-BOUNDARY` |
 | Relative link check | PASS | 336 links, 2 old anchors fixed. `WP9-LINKCHECK` |

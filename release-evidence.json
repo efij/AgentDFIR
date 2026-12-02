@@ -1898,5 +1898,31 @@
     "sha256": "9019082b9064d176737d34ede6a9dfc3174cd5a7d03b519a784c0aeb72a286b0",
     "reviewer": "efij (self-run by implementer; not an independent review)",
     "timestamp": "2026-12-02T12:00:00Z"
+  },
+  {
+    "gate": "V3-security-fix",
+    "test_id": "COLLECT-JUNCTION-WINDOWS-CI",
+    "status": "PASS",
+    "rationale": "TestGlobDoesNotFollowWindowsJunction ran and passed on GitHub Actions windows-latest (CI run 46866017673, job 143407479944): the log shows '=== RUN   TestGlobDoesNotFollowWindowsJunction' and '--- PASS: TestGlobDoesNotFollowWindowsJunction (0.06s)'. The CI step fails unless that PASS line appears, so a skip cannot pass silently.",
+    "commit": "560bd37",
+    "command": "gh run view 46866017673 --job 143407479944 --log | grep TestGlobDoesNotFollowWindowsJunction",
+    "environment": "GitHub Actions windows-latest",
+    "artifact": "",
+    "sha256": "",
+    "reviewer": "efij (self-run by implementer; not an independent review)",
+    "timestamp": "2026-12-02T12:00:00Z"
+  },
+  {
+    "gate": "WP9-V1",
+    "test_id": "WP9-CI-THREE-OS",
+    "status": "PASS",
+    "rationale": "Supersedes BLOCKED row WP9-RELEASE-SMOKE-WINDOWS-LINUX. CI run 46866017673 on the release commit 7c8ffae: test (ubuntu, macos, windows; go test -race), release-smoke (ubuntu, macos), release-smoke-windows and selfcheck-offline (ubuntu, macos) all succeeded. The lab gates in WP9-LAB-WINDOWS-LINUX stay BLOCKED: CI runners are not a lab host.",
+    "commit": "7c8ffae",
+    "command": "gh run view 46866017673 --json jobs",
+    "environment": "GitHub Actions ubuntu-latest, macos-latest, windows-latest",
+    "artifact": "",
+    "sha256": "",
+    "reviewer": "efij (self-run by implementer; not an independent review)",
+    "timestamp": "2026-12-02T12:00:00Z"
   }
 ]
