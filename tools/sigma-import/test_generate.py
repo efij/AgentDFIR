@@ -6,6 +6,7 @@ Runs the generator twice into two scratch copies of the inputs it reads and
 requires byte-identical outputs, equal to the files committed in rules/.
 """
 import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -42,6 +43,34 @@ class Deterministic(unittest.TestCase):
         self.assertEqual(first, committed, "committed outputs are stale: rerun generate.py")
         for rel, sha in sorted(first.items()):
             print(sha, rel)
+
+
+class IOCOverrides(unittest.TestCase):
+    def test_overrides_lower_and_drop(self):
+        sys.path.insert(0, str(HERE))
+        import generate
+        hdr = "type,value,confidence,context,actor,source,source_url,reported,review_by,framework\n"
+        rows = ["domain,strix.gateway.scarf.sh,high,telemetry,,,,,,strix",
+                "string,NSUpdate,medium,task name,,,,,,neurosploit",
+                "string,cfg*.txt,medium,glob,,,,,,artex",
+                "ipv4,92.255.57.0/24,medium,range,,,,,,artex",
+                "string,{{1337*73}},low,literal probe,,,,,,burp",
+                "string,NSUpdate-keep-me,high,not overridden,,,,,,neurosploit"]
+        with tempfile.TemporaryDirectory() as d:
+            td = Path(d)
+            for rel, body in {"iocs/indicators.csv": hdr + "\n".join(rows) + "\n",
+                              "exposure/consoles.csv": "address,port\n", "feeds/ipv4.txt": ""}.items():
+                (td / rel).parent.mkdir(parents=True, exist_ok=True)
+                (td / rel).write_text(body, encoding="utf-8")
+            pack, counts = generate.convert_iocs(td, "v", "2026-01-01")
+        got = {i["value"]: i["confidence"] for inc in pack["incidents"] for i in inc["indicators"]}
+        self.assertEqual(got, {"strix.gateway.scarf.sh": "low", "NSUpdate": "low",
+                               "{{1337*73}}": "low", "NSUpdate-keep-me": "high"})
+        self.assertEqual(counts["converted"], 4)
+        self.assertEqual(counts["reviewed_overrides"]["lowered"], 2)
+        self.assertEqual([(x["value"], bool(x["reason"])) for x in counts["reviewed_overrides"]["dropped"]],
+                         [("92.255.57.0/24", True), ("cfg*.txt", True)])
+        json.dumps(counts)  # inventory must stay serialisable
 
 
 if __name__ == "__main__":

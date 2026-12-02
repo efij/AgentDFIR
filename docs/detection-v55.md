@@ -77,9 +77,17 @@ generated queries 1,394 (`excluded`: queries for other engines; the Sigma
 source is imported instead); IOC feeds 569 (`excluded`: derived from
 `iocs/indicators.csv`); exposure 7 (`excluded`).
 
-IOC conversion: 1,808 rows, 1,683 converted. Not converted: port 39,
-favicon_mmh3 35 and md5 20 (no AgentDFIR indicator kind matches them), and
-31 values below the minimum length `ioc.Indicator.validate` accepts. 21
+IOC conversion: 1,808 rows, 1,679 converted. Not converted: port 39,
+favicon_mmh3 35 and md5 20 (no AgentDFIR indicator kind matches them),
+31 values below the minimum length `ioc.Indicator.validate` accepts, and
+4 values dropped by review because they can never match as written:
+three globs (`cfg*.txt`, `pwn*.aspx`, `*_FSM.jsonl`) and one CIDR range
+stored as a domain (`92.255.57.0/24`). Indicators match literally. The
+review also lowers 13 indicators to `low`: four vendor telemetry hosts that
+every legitimate install contacts, and nine generic strings such as
+`SystemUpdate` and `/api/beacon`. Both lists, with a reason per value, are
+`IOC_LOW` and `IOC_DROP` in `tools/sigma-import/generate.py`; the drops are
+listed in `counts.iocs.reviewed_overrides` of `rules/upstream/inventory.json`. 21
 converted rows had a `review_by` before the upstream commit date and are
 skipped as stale by `hunt`. Shared consoles: `feeds/ipv4.txt` holds 38 IPs
 that are also in `exposure/consoles.csv`; `iocs/indicators.csv` holds 58

@@ -38,7 +38,7 @@
       "zeek-intel": 81
     },
     "iocs": {
-      "converted": 1683,
+      "converted": 1679,
       "not_converted": {
         "account_name (too short to match safely)": 2,
         "favicon_mmh3": 35,
@@ -50,6 +50,35 @@
         "user_agent (too short to match safely)": 5
       },
       "past_review_by": 21,
+      "reviewed_overrides": {
+        "dropped": [
+          {
+            "framework": "autopt",
+            "reason": "glob pattern; indicators match literally, not as globs",
+            "type": "file_name",
+            "value": "*_FSM.jsonl"
+          },
+          {
+            "framework": "artex",
+            "reason": "CIDR range stored as a domain; indicators match literally, not as ranges",
+            "type": "ipv4",
+            "value": "92.255.57.0/24"
+          },
+          {
+            "framework": "artex",
+            "reason": "glob pattern; indicators match literally, not as globs",
+            "type": "string",
+            "value": "cfg*.txt"
+          },
+          {
+            "framework": "artex",
+            "reason": "glob pattern; indicators match literally, not as globs",
+            "type": "string",
+            "value": "pwn*.aspx"
+          }
+        ],
+        "lowered": 13
+      },
       "rows": 1808,
       "shared_console_ips": 58,
       "shared_console_ips_in_feeds_ipv4": 38

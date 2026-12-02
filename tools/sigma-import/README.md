@@ -24,6 +24,13 @@ TD_UPSTREAM=<td> /tmp/sigvenv/bin/python -I tools/sigma-import/test_generate.py 
 go test ./internal/rulepack/ ./internal/ioc/ ./internal/export/
 ```
 
+IOC rows pass through a reviewed override table in `generate.py`:
+`IOC_LOW` lowers vendor telemetry hosts and generic strings to `low`
+(shown as hunt context, never a HIT alone) and `IOC_DROP` removes values
+that cannot match literally, such as globs and CIDR ranges. Each entry
+carries its reason; dropped values are listed in the inventory under
+`counts.iocs.reviewed_overrides`. Recheck both tables on every upstream bump.
+
 `test_generate.py` runs the generator twice in scratch copies and requires
 identical bytes, equal to the committed files. The generator reads upstream
 files as data and never runs upstream code. It stops on a rule ID that
