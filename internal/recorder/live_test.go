@@ -195,7 +195,9 @@ func TestLiveTapAuditdHeldLineSurvivesCrash(t *testing.T) {
 	if len(a.recs) != 1 || a.recs[0].Cmdline != "first" {
 		t.Fatalf("first run: %+v", a.recs)
 	}
-	// killed here: no Stop, no Close
+	// killed here: no Stop, no Close. Its files are released only when the
+	// test ends, or Windows cannot delete the temp dir.
+	defer a.r.Stop()
 	s4, e4 := auditEvent(4, "third")
 	appendFile(t, in, e3+s4+e4)
 	b := startLive(t, out, in)
