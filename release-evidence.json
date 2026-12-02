@@ -1105,5 +1105,18 @@
     "sha256": "",
     "reviewer": "",
     "timestamp": "2026-12-02T02:30:11Z"
+  },
+  {
+    "gate": "P0.11-P0.13-WP5",
+    "test_id": "WP5-explorer-flagship-views",
+    "status": "PASS",
+    "rationale": "internal/serve TestIncidentsRoute, TestIncidentsFromCase, TestCapsuleRoute, TestImpactRoute, TestShellArg, TestFlagshipViewsReachable pass (hostile ids, paths and trigger text sanitized; release command only for held, displayable ids, shell-quoted; capsule preview writes nothing). On a simulated toxic-chain case the explorer's capsule digests equal the CLI --preview digests (redacted and --redact none), and the shown --approve command wrote a capsule that agentdfir verify reports DERIVATIVE_AUTHENTIC. Headless Chromium (playwright-core 1.65.1) click-through, light and dark: Impact class filter by keyboard, Export proof drawer, Exact lines toggle, Escape closes; no console errors. go vet ./... exit 0; go test -timeout 40m ./... all packages ok.",
+    "commit": "531bf2f",
+    "command": "go test ./internal/serve; agentdfir export <case> --proof-capsule --finding 0 [--redact none] --preview; go vet ./... && go test -timeout 40m ./...",
+    "environment": "darwin/amd64, go1.27.4, macOS 26.7.3 (development laptop, local run)",
+    "artifact": "docs/img/v55-incidents.png, docs/img/v55-export-proof.png",
+    "sha256": "",
+    "reviewer": "",
+    "timestamp": "2026-12-02T07:08:43Z"
   }
 ]
