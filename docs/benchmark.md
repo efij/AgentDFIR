@@ -109,7 +109,7 @@ read reports that as a problem rather than passing.
 
 ## Cross-platform and v5 suites
 
-Nine suites run after the sections above, and each ends in its own
+Twelve suites run after the sections above, and each ends in its own
 **PASS / FAIL / SKIP** verdict, in the Markdown report and under
 `suites` in the JSON. Every suite carries the label *synthetic or
 tool-generated fixtures; not a comparison with any other product*.
@@ -127,6 +127,9 @@ through another tool.
 | Evidence fields | a generated transcript whose tool calls carry three credential-shaped values (built at run time) in an MCP message, nested MCP arguments, a URL query and file content | the MCP call records its sorted top-level argument keys, an argument digest and its paired outcome; nested values never surface; a URL is reduced to scheme and host; AGENT_CREDENTIAL_TO_EXTERNAL_TOOL sees the credential; and no credential value appears in any file of the package outside the sealed source (`normalized/`, `detections/`, reports) or in the events and findings |
 | Cross-case graph | four sealed, analyzed packages, compared in pairs with `correlate-cases --graph`. Strong pair: a session runs `ssh devbox "claude --resume <id> …"` and the session with that id, in the other package, deletes a release directory. Weak-only pair: two unrelated sessions sharing only a destination IP and near-identical prompt text. Both packages of a pair are collected on the benchmark machine, so each package's events are stamped with an execution environment (the field a container or endpoint witness sets) to stand for two hosts | strong pair: a strong `session_id_in_command` edge and the CHAIN_CROSS_HOST_AGENT_PROPAGATION finding; weak pair: weak edges only, no finding, no prompt text in the graph |
 | MITRE catalogs | every ATLAS and ATT&CK reference of the built-in rules, embedded pack rules and built-in chains, and of every finding the detection section produced; the ATLAS relevance inventory (`internal/mitre/data/atlas-relevance.json`) | every ATLAS ID exists in ATLAS 2026.09; every ATT&CK ID is active (not revoked or deprecated) in ATT&CK Enterprise v20.0; the inventory gate passes (208/208 classified, no errors, no planned placeholders, every P0 observable technique covered or excepted); all 17 v5 rules and chains are listed in the inventory |
+| Upstream conformance | the vendored ThreatDefence Sigma pack: `rules/upstream/inventory.json` (every upstream file at the pinned commit), `rules/upstream/threatdefence.lock.json`, and upstream's own test events in `testdata/upstream/threatdefence/fixtures` (237 files) | every inventory item has a disposition (supported, partial, partial:untested, unsupported, excluded) and the header counts equal the items'; each generated file's SHA-256 equals the lockfile's, and so does the pack compiled into the binary; each vendored test-event file is the locked upstream git blob; every test event of a supported Sigma rule is evaluated and gets upstream's expected verdict (`rulepack.DiffThreatDefence`, the same differential `TestThreatDefenceFixtures` runs), and so does every test event of any rule in the pack. The report gives the denominators: items per disposition, Sigma rules per disposition, events and agreements. SKIP without a checkout |
+| External | synthetic logs in six adapter formats (web access log, proxy JSON, Zeek DNS JSON, Linux Sysmon, Windows Sysmon, Suricata EVE), each an attack input and a benign twin that differs only in the trigger value; trigger values come from the vendored upstream test events. The Windows pair is twelve events, for the TD_REMOTE_TASKLIST_FANOUT correlation | through the real adapters and the packs' fields rules with no transcript (`correlate.EvaluateExternal`, the `analyze --endpoint` path): each attack input raises its rule (the Suricata alert an EXTERNAL_ALERT), each benign twin raises nothing; then the offline batch and the live stream engine (`monitor --record --tail --detect`) give the same findings over all of them, fed to the stream out of event-time order, with nothing counted late |
+| KF | AutoFreeze: a journaled capture directory of six daily segments. Proof capsule: the toxic-chain scenario collected, analyzed and signed, exported as a redacted capsule and as an exact-source capsule with its original artifact. Impact ledger: the generated synthetic cases of held-out seeds 1000-1199 (`proof.EvalImpact`, the split `TestImpactEvalHeldOut` gates) | AutoFreeze: in one sequential run and 25 runs racing retention against an incident hold, no held segment is deleted and every unheld segment past retention is pruned. Proof capsule: both capsules verify (DERIVATIVE_AUTHENTIC, ORIGINAL_BOUND_VERIFIED); each of 14 mutation classes, on its own copy, is reported as that class by the Go verifier and, with `--repo` / `--python-verifier`, by the Python verifier. Impact ledger: no false OBSERVED_EFFECT, no NO_EFFECT_SUPPORTED without an affirmative refusal or against the label, no row that must not exist, OBSERVED_EFFECT precision and recall at least 95%. Not run here: false-complete on loss or crash (TestFreezeBuildNeverClaimsCompleteOnLoss, TestGateFreezeCrashMidCopy) and the forged receipt class (TestProofCapsule), which need the CLI |
 | Evidence integrity | the integrity and compatibility sections above, and `tools/adfir-verify/adfir_verify.py` (Python 3 standard library) over every package this run built and the five historical packages | every mutation detected, every historical package verifies, the Python verifier says VERIFIED on every package; SKIP, with the reason, without `--repo` / `--python-verifier` or when `python3` is not on `PATH` |
 
 **Expected failures.** A check can be marked as failing on this build for
@@ -179,6 +182,36 @@ independent corpus are reported separately; none are published yet. The
 number that carries information is the coverage gap: 145 alert rules
 have no attack fixture at all. The per-platform rows are small (two
 attack fixtures each on macOS and Linux).
+
+### v5.5 suites: upstream, external, kf
+
+Commands, from the repository root (`--python-verifier` is a switch; it
+runs `tools/adfir-verify/adfir_verify.py` from the checkout):
+
+```
+go run ./cmd/agentdfir benchmark --quick
+go run ./cmd/agentdfir benchmark --no-perf --python-verifier
+go test -run 'TestV55|TestUpstreamSkips|TestGitBlob' ./internal/benchmark
+```
+
+Results on darwin/amd64 (Intel i5-1038NG7, 8 threads), Go 1.27.4,
+2026-12-02, commit `d49ab85` plus this change:
+
+| Suite | Result |
+|---|---|
+| Upstream conformance | 4,061 upstream files, all dispositioned: supported 470, partial 6, partial:untested 106, unsupported 235, excluded 3,244. Sigma rules and correlations: supported 232, partial 6, untested 106, excluded 5. Lockfile digests and the embedded pack match; 237/237 test-event files are the locked blobs. Differential: 1,355/1,355 events agree, all of them on the 232 supported rules |
+| External | 6/6 adapters: the attack input raises its rule, the benign twin raises nothing; batch and stream agree on 34 records (18 findings), none late |
+| KF | AutoFreeze: 26 runs (25 racing), 151 segments held, 0 deleted, every unheld segment pruned. Proof capsule: 14/14 mutation classes reported as their class by the Go and the Python verifier. Impact ledger, held-out seeds 1000-1199: 2,501 labels, OBSERVED_EFFECT precision and recall 100% (Wilson 95% lower bound 99.7%, 1,400 TP, 0 FP, 0 FN), 0 false OBSERVED_EFFECT, 0 false NO_EFFECT_SUPPORTED |
+
+The three suites take about 3 s together. Wall time with `go run`
+(compile included): `--quick` 50 s (59 s before the suites were added,
+same machine, run to run variation), full `--no-perf --python-verifier`
+86 s. The performance case, base binary against this one on the same
+machine (`--save-baseline` then `--baseline`): analyze 22,635 ms against
+23,296 ms (-2.8%), peak heap -12.9%; no regression. Against the embedded
+baseline (`testdata/perf-baseline.json`, recorded on darwin/arm64 with
+11 CPUs by 3.2.0) the run warns of a 520% analyze-time difference; that
+compares two different machines and is not a regression of this change.
 
 ### Performance: v5 against v4.5
 

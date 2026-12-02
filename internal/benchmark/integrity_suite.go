@@ -56,33 +56,15 @@ func runEvidenceIntegrity(r *Report, o Options, work string) {
 	ei.Checks = append(ei.Checks, c)
 
 	v := &ei.Verifier
-	// The verifier is a script from the checkout, so it runs only when
-	// the operator named the checkout (--repo) or opted in
-	// (--python-verifier): a checkout found by walking up from the
-	// working directory may be anyone's directory.
-	root := ""
+	py, script, skip := pythonVerifier(o)
 	switch {
-	case o.RepoRoot != "":
-		if abs, err := filepath.Abs(o.RepoRoot); err == nil && isRepoRoot(abs) {
-			root = abs
-		}
-	case o.PythonVerifier:
-		root = repoFinder("")
-	}
-	py, err := exec.LookPath("python3")
-	switch {
-	case o.RepoRoot == "" && !o.PythonVerifier:
-		v.Status, v.Reason = SuiteSkip, "the Python verifier is a script in the source checkout and runs only when asked: pass --repo <checkout> or --python-verifier"
-	case root == "":
-		v.Status, v.Reason = SuiteSkip, "tools/adfir-verify/adfir_verify.py not found: --repo does not name a checkout of this module, or no checkout was found from the working directory"
-	case err != nil:
-		v.Status, v.Reason = SuiteSkip, "python3 is not on PATH"
+	case skip != "":
+		v.Status, v.Reason = SuiteSkip, skip
 	default:
 		v.Status, v.Python = SuitePass, "python3"
 		if out, err := exec.Command(py, "--version").Output(); err == nil {
 			v.Python = strings.TrimSpace(string(out))
 		}
-		script := filepath.Join(root, "tools", "adfir-verify", "adfir_verify.py")
 		v.Script = script
 		logf(o, "evidence integrity: running %s", script)
 		var pkgs, names []string
@@ -134,6 +116,33 @@ func runEvidenceIntegrity(r *Report, o Options, work string) {
 	}
 	s := verdict("evidence integrity", sum, ei.Checks, v.Status == SuiteFail)
 	r.Suites = append(r.Suites, s)
+}
+
+// pythonVerifier resolves python3 and tools/adfir-verify/adfir_verify.py,
+// or says why the independent verifier does not run. The verifier is a
+// script from the checkout, so it runs only when the operator named the
+// checkout (--repo) or opted in (--python-verifier): a checkout found by
+// walking up from the working directory may be anyone's directory.
+func pythonVerifier(o Options) (py, script, skip string) {
+	root := ""
+	switch {
+	case o.RepoRoot != "":
+		if abs, err := filepath.Abs(o.RepoRoot); err == nil && isRepoRoot(abs) {
+			root = abs
+		}
+	case o.PythonVerifier:
+		root = repoFinder("")
+	}
+	py, err := exec.LookPath("python3")
+	switch {
+	case o.RepoRoot == "" && !o.PythonVerifier:
+		return "", "", "the Python verifier is a script in the source checkout and runs only when asked: pass --repo <checkout> or --python-verifier"
+	case root == "":
+		return "", "", "tools/adfir-verify/adfir_verify.py not found: --repo does not name a checkout of this module, or no checkout was found from the working directory"
+	case err != nil:
+		return "", "", "python3 is not on PATH"
+	}
+	return py, filepath.Join(root, "tools", "adfir-verify", "adfir_verify.py"), ""
 }
 
 func logf(o Options, format string, a ...any) {
@@ -201,6 +210,7 @@ func runSuites(r *Report, o Options, work string, prov *provenanceChecker) {
 	runInterop(r, o, filepath.Join(work, "suites", "interop"))
 	detectionSuite(r, o)
 	runV5Suites(r, o, work, prov)
+	runV55Suites(r, o, work)
 	logf("evidence integrity: mutations, historical packages, Python verifier")
 	runEvidenceIntegrity(r, o, filepath.Join(work, "suites", "integrity"))
 }
