@@ -399,6 +399,7 @@ func Run(pkg string, o Options) (*Result, error) {
 				if h := lr.Health; h != nil && h.Verdict == endpoint.HealthPartial {
 					o.logf("  collection health: PARTIAL (%d sequence gap(s), %d drop signal(s)); absence in the affected intervals is not evaluated", h.Gaps, len(h.Drops)+h.DropsOmitted)
 				}
+				sealedExt.shadow(lr.Records)
 				records = append(records, lr.Records...)
 				health = append(health, lr.Health)
 			}

@@ -424,3 +424,22 @@ func TestImpactDestructiveCallsAreRecordedAttempts(t *testing.T) {
 	}
 	one(t, l, "network:backboard.railway.app", EffConnect, schema.ImpactAttemptRecorded)
 }
+
+// Telemetry passed with --endpoint under the name of a sealed artifact
+// cites <artifact_id>:<line>, but its bytes are not the sealed ones: only
+// a source whose hash is the artifact id resolves as sealed.
+func TestImpactResolveNeedsSealedBytes(t *testing.T) {
+	id := strings.Repeat("ab", 32)
+	x := &impx{manifest: map[string]bool{id: true}, refGrade: map[string]string{}}
+	spoof := SourceRef{Telemetry: "wazuh-alert " + id + ":1", TelemetryFile: id, TelemetrySHA256: strings.Repeat("cd", 32)}
+	if got := x.resolve(spoof); got == ResolveSealed {
+		t.Errorf("tampered copy named like an artifact resolved %s", got)
+	}
+	spoof.TelemetrySHA256 = ""
+	if got := x.resolve(spoof); got == ResolveSealed {
+		t.Errorf("unhashed file named like an artifact resolved %s", got)
+	}
+	if got := x.resolve(SourceRef{Telemetry: "wazuh-alert " + id + ":1", TelemetryFile: id, TelemetrySHA256: id}); got != ResolveSealed {
+		t.Errorf("sealed bytes resolved %s", got)
+	}
+}

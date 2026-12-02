@@ -237,3 +237,32 @@ func TestExternalLogBound(t *testing.T) {
 		t.Fatal("a refused input still created the case")
 	}
 }
+
+// A file outside the case named like a sealed artifact (a tampered copy
+// of raw/<id> passed with --endpoint) is not sealed: sealing is decided by
+// where the record was read from, never by the ref's prefix.
+func TestEndpointFileNamedLikeSealedArtifact(t *testing.T) {
+	dir := t.TempDir()
+	auth := writeFile(t, filepath.Join(dir, "auth.log"), socAuthLine1+"\n"+socAuthLine2+"\n")
+	pkg := filepath.Join(dir, "case.adfir")
+	if code, out := capture(t, "collect", "--out", pkg, "--external-log", auth, "--source-name", "web-01-auth", "--no-sign"); code != 0 {
+		t.Fatalf("collect exit %d:\n%s", code, out)
+	}
+	authID := sha256Of([]byte(socAuthLine1 + "\n" + socAuthLine2 + "\n"))
+	spoofDir := filepath.Join(dir, "spoof")
+	os.Mkdir(spoofDir, 0o700)
+	spoof := writeFile(t, filepath.Join(spoofDir, authID), strings.Replace(socAlert, `"5715"`, `"5716"`, 1)+"\n")
+	var alert *schema.Finding
+	fs := analyzeJSON(t, pkg, "--endpoint", spoof)
+	for i := range fs {
+		if fs[i].RuleID == "EXTERNAL_ALERT" {
+			alert = &fs[i]
+		}
+	}
+	if alert == nil || alert.EvidenceRefs[0] != authID+":1" {
+		t.Fatalf("spoofed alert: %+v", alert)
+	}
+	if alert.ProofGrade != schema.ProofExternalUnverified || !strings.Contains(alert.Description, "not sealed in the case") {
+		t.Fatalf("an --endpoint file named like a sealed artifact was treated as sealed: %+v", alert)
+	}
+}
