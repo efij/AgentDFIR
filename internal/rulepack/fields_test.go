@@ -383,20 +383,27 @@ func TestCorrelatorDropsExpiredFirstAndScales(t *testing.T) {
 		t.Fatal("the live key was dropped instead of the expired one")
 	}
 
+	// Timed against the same keys with no evictions, so a slow or loaded
+	// machine (-race) does not matter: a scan of every key per eviction
+	// is thousands of times slower, constant-time eviction is not.
 	const n = 100_000
-	big := NewCorrelator(10_000)
 	recs := make([]endpoint.Record, n)
 	for i := range recs {
 		recs[i] = ct(i/1000, "errorCode", "AccessDenied", "k", strconv.Itoa(i))
 	}
-	start := time.Now()
-	for _, rec := range recs {
-		big.Observe(r, rec)
+	run := func(cap int) (time.Duration, *Correlator) {
+		c := NewCorrelator(cap)
+		start := time.Now()
+		for _, rec := range recs {
+			c.Observe(r, rec)
+		}
+		return time.Since(start), c
 	}
-	d := time.Since(start)
-	t.Logf("%d unique keys at cap 10000: %s", n, d)
-	if d > 2*time.Second {
-		t.Fatalf("%d unique keys took %s", n, d)
+	free, _ := run(n)
+	capped, big := run(10_000)
+	t.Logf("%d unique keys: %s without evictions, %s at cap 10000", n, free, capped)
+	if capped > 5*free+time.Second {
+		t.Fatalf("eviction cost: %s at the cap against %s without", capped, free)
 	}
 	if big.Keys() > 10_000 {
 		t.Fatalf("keys %d over the cap", big.Keys())
