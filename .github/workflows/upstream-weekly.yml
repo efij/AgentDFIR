@@ -30,10 +30,10 @@ jobs:
             echo "::error::$LOCK is missing; there is no pinned upstream commit to compare against"
             exit 1
           fi
-          repo=$(jq -r '.repo // empty' "$LOCK")
+          repo=$(jq -r '.repository // empty' "$LOCK")
           pinned=$(jq -r '.commit // empty' "$LOCK")
           if [ -z "$repo" ] || [ -z "$pinned" ]; then
-            echo "::error::$LOCK has no .repo or .commit"
+            echo "::error::$LOCK has no .repository or .commit"
             exit 1
           fi
           case "$repo" in https://*) url=$repo ;; *) url="https://github.com/$repo" ;; esac
