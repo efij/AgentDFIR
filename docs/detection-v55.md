@@ -292,7 +292,7 @@ an independent review.
 | Gate | Status | Evidence |
 |---|---|---|
 | gofmt, go vet, go build -trimpath | PASS | `WP9-GOFMT`, `WP9-VET`, `WP9-BUILD-TRIMPATH` |
-| go test -race ./... | BLOCKED | stopped on a hold before it finished (6 packages ok, 0 FAIL so far); rerun needed. `GO-TEST-RACE-CHANGED` (FAIL) is still open. `WP9-TEST-RACE` |
+| go test -race ./... | PASS | rerun after the review fixes were merged: 93 packages ok, 0 FAIL, no data race. `V1-TEST-RACE-MERGED` (supersedes `WP9-TEST-RACE` and `GO-TEST-RACE-CHANGED`) |
 | benchmark --quick | PASS | verdict PASS, 0 FAIL. `WP9-BENCH-QUICK` |
 | benchmark --no-perf --python-verifier | PASS | verdict PASS, Python verifier 32/32 VERIFIED. `WP9-BENCH-FULL-PYVERIFIER` |
 | selfcheck --offline (macOS sandbox-exec) | PASS | `WP9-SELFCHECK-OFFLINE`; the Linux job was not run here |
