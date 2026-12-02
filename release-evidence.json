@@ -1105,5 +1105,57 @@
     "sha256": "",
     "reviewer": "",
     "timestamp": "2026-12-02T02:30:11Z"
+  },
+  {
+    "gate": "P0.6-WP6-quick",
+    "test_id": "WP6-benchmark-quick",
+    "status": "PASS",
+    "rationale": "benchmark --quick: 0 failures, 0 warnings; suites: acquisition PASS, per-OS corroboration PASS, forensic interop PASS, detection quality PASS, v5 detections PASS, evidence fields PASS, cross-case graph PASS, MITRE catalogs PASS, upstream conformance PASS, external PASS, kf PASS, evidence integrity PASS. Wall time 49.9 s with go run (compile included) against 59.0 s for the base binary before the suites were added (same machine, run to run variation); the three new suites take about 3 s in go test.",
+    "commit": "0eee086",
+    "command": "go run ./cmd/agentdfir benchmark --quick --json --out quick.json --repo .",
+    "environment": "darwin/amd64, go1.27.4, macOS 26.7.3, Intel i5-1038NG7 (8 threads), 16 GiB RAM, APFS SSD (development laptop, local run, not a lab)",
+    "artifact": "quick.json (scratchpad, not committed)",
+    "sha256": "bd123fd63b60797618b727b5232ef7dd713814f9bd9924869777fbe0b8b3ed78",
+    "reviewer": "",
+    "timestamp": "2026-12-02T04:30:00Z"
+  },
+  {
+    "gate": "P0.6-WP6-full",
+    "test_id": "WP6-benchmark-full-no-perf",
+    "status": "PASS",
+    "rationale": "benchmark --no-perf --python-verifier: 0 failures, 0 warnings, 86.3 s wall (go run). upstream: 4061 upstream files, all dispositioned (supported 470, partial 6, partial:untested 106, unsupported 235, excluded 3244); Sigma rules: supported 232, partial 6, untested 106, excluded 5; differential 1355/1355 events agree, 1355/1355 on 232 supported rules. external: 6/6 adapters: attack input raises its rule, benign twin silent; batch and stream agree on 34 records (18 findings). kf: AutoFreeze: 151 held segments, 0 deleted, 5 pruned (false-complete: unit gates in internal/cli); proof capsule: 14/14 mutation classes caught by the Go and Python verifiers; forged receipt is gated by TestProofCapsule in internal/cli; impact ledger on held-out seeds 1000-1199: 2501 labels, P 100.0% R 100.0%, 0 false OBSERVED_EFFECT, 0 false NO_EFFECT_SUPPORTED.",
+    "commit": "0eee086",
+    "command": "go run ./cmd/agentdfir benchmark --no-perf --python-verifier --json --out full.json",
+    "environment": "darwin/amd64, go1.27.4, macOS 26.7.3, Intel i5-1038NG7 (8 threads), 16 GiB RAM, APFS SSD (development laptop, local run, not a lab)",
+    "artifact": "full.json (scratchpad, not committed)",
+    "sha256": "87614f390da331538ed29d2fbc872e9d52d2eba19847f9a6fadacfb5b11aab18",
+    "reviewer": "",
+    "timestamp": "2026-12-02T04:30:00Z"
+  },
+  {
+    "gate": "P0.6-WP6-perf",
+    "test_id": "WP6-perf-regression",
+    "status": "PASS",
+    "rationale": "Performance case (400 sessions, 24000 tool calls), base binary d49ab85 against 0eee086 on the same machine: analyze 22635 ms vs 23296 ms (-2.8%), peak heap -12.9%; within the 25% bound, no regression. The embedded testdata/perf-baseline.json was recorded by 3.2.0 on darwin/arm64 (11 CPUs); against it this machine shows +520% analyze time, a cross-machine difference, not a regression of this change (base binary shows the same).",
+    "commit": "0eee086",
+    "command": "adfir-base benchmark --save-baseline base-baseline.json --repo .; adfir-new benchmark --baseline base-baseline.json --repo .",
+    "environment": "darwin/amd64, go1.27.4, macOS 26.7.3, Intel i5-1038NG7 (8 threads), 16 GiB RAM, APFS SSD (development laptop, local run, not a lab)",
+    "artifact": "new-perf.json (scratchpad, not committed)",
+    "sha256": "0a18b09a53eb21ba9adab2b985d4948a6ef6c8d8b143b76958d2ed51874208f1",
+    "reviewer": "",
+    "timestamp": "2026-12-02T04:30:00Z"
+  },
+  {
+    "gate": "P0.6-WP6-tests",
+    "test_id": "WP6-go-vet-test",
+    "status": "PASS",
+    "rationale": "go vet ./... exit 0; go test -timeout 40m ./... (4m06s): 92 packages ok, one failure: internal/fingerprint TestCurrent (stale fingerprint, expected on a feature branch, zz_generated.go not regenerated per brief).",
+    "commit": "0eee086",
+    "command": "go vet ./... && go test -timeout 40m ./...",
+    "environment": "darwin/amd64, go1.27.4, macOS 26.7.3, Intel i5-1038NG7 (8 threads), 16 GiB RAM, APFS SSD (development laptop, local run, not a lab)",
+    "artifact": "",
+    "sha256": "",
+    "reviewer": "",
+    "timestamp": "2026-12-02T04:30:00Z"
   }
 ]
