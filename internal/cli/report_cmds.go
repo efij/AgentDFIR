@@ -179,6 +179,9 @@ func cmdExport(args []string) int {
 	if len(args) > 0 && args[0] == "custody" {
 		return cmdExportCustody(args[1:])
 	}
+	if hasFlag(args, "proof-capsule") {
+		return cmdExportCapsule(args)
+	}
 	if hasFlag(args, "production") {
 		return cmdExportProduction(args)
 	}

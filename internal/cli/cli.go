@@ -578,6 +578,9 @@ func cmdCollect(args []string) int {
 }
 
 func cmdVerify(args []string) int {
+	if capsuleArg(args) {
+		return cmdVerifyCapsule(args) // a proof capsule has its own flags
+	}
 	fs := flag.NewFlagSet("verify", flag.ContinueOnError)
 	pubkey := fs.String("pubkey", "", "expected signer public key (hex) to pin")
 	reproduce := fs.Bool("reproduce", false, "re-run the recorded analysis from the sealed evidence and compare findings fingerprints")
