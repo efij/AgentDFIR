@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -94,7 +95,11 @@ func TestLiveTapRestartOnReplacedOrTamperedInput(t *testing.T) {
 	b.r.Tick()
 	b.r.Stop()
 	d := b.src.Snapshot().Detect
-	if len(b.recs) != 4 || !strings.HasPrefix(d.Loss, "UNKNOWN") || !strings.Contains(d.Resume, "replaced") {
+	why := "replaced"
+	if runtime.GOOS == "windows" {
+		why = "line before the checkpoint changed" // no device:inode on Windows (journal/fileid_windows.go)
+	}
+	if len(b.recs) != 4 || !strings.HasPrefix(d.Loss, "UNKNOWN") || !strings.Contains(d.Resume, why) {
 		t.Fatalf("replaced: %d records, %+v", len(b.recs), d)
 	}
 	// A garbage checkpoint is ignored: start as without one (from the end).

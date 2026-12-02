@@ -30,3 +30,10 @@ internal/receipt/testdata/** -text
 rules/threatdefence-sigma.json -text
 rules/upstream/** -text
 internal/rulepack/packs/threatdefence-sigma.json -text
+
+# Endpoint log and alert fixtures: tests hash their lines (alert_sha256,
+# lineage), so a Windows checkout must keep the committed bytes.
+internal/endpoint/testdata/** -text
+
+# Impact ledger golden, compared byte for byte with what the code prints (LF).
+internal/proof/testdata/impact-ledger-example.json text eol=lf
