@@ -214,4 +214,27 @@ func (r *Report) writeSuites(p func(string, ...any)) {
 			checkTable(p, sec.checks)
 		}
 	}
+	if v := r.V55; v != nil {
+		var up []Check
+		if v.Upstream != nil {
+			up = v.Upstream.Checks
+		}
+		for _, sec := range []struct {
+			title, text string
+			checks      []Check
+		}{
+			{"Upstream conformance", "The vendored ThreatDefence Sigma pack (`rules/threatdefence-sigma.json`) against `rules/upstream/inventory.json` (every upstream file at the pinned commit, with a disposition), `rules/upstream/threatdefence.lock.json` (digests of the generated files and the upstream blobs), and upstream's own test events in `testdata/upstream/threatdefence/fixtures`, each evaluated by the pack compiled into this binary.", up},
+			{"External (transcript-free)", "Synthetic logs, one attack input and a benign twin per adapter, loaded by the real adapters and run through the packs' fields rules with no transcript (the `analyze --endpoint` path). Trigger values come from the vendored upstream test events. Then the offline batch and the live stream engine (`monitor --record --tail --detect`) over the same closed input, fed to the stream out of event-time order.", v.External},
+			{"KF: AutoFreeze, proof capsule, impact ledger", "AutoFreeze: retention racing an incident hold on a journaled capture directory. Proof capsule: a redacted and an exact-source capsule exported from a sealed, signed case, then one copy per mutation class through the Go verifier and, when asked for, the Python verifier. Impact ledger: generated synthetic cases with labels, held-out seeds. " + kfFalseComplete + ".", v.KF},
+		} {
+			if len(sec.checks) == 0 {
+				continue
+			}
+			p("### %s", sec.title)
+			p("")
+			p("%s", sec.text)
+			p("")
+			checkTable(p, sec.checks)
+		}
+	}
 }

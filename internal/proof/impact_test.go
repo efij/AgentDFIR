@@ -9,7 +9,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/efij/AgentDFIR/v5/internal/casepkg"
 	"github.com/efij/AgentDFIR/v5/internal/correlate"
 	"github.com/efij/AgentDFIR/v5/internal/crosscase"
 	"github.com/efij/AgentDFIR/v5/internal/endpoint"
@@ -21,67 +20,13 @@ import (
 // real pipeline: correlate.Endpoint over the events and records, the
 // lineage graph, the proof report, then the ledger.
 
-const goldArt = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-
-var goldT0 = time.Date(2026, 8, 30, 10, 0, 0, 0, time.UTC)
-
-type goldCase struct {
-	events  []schema.Event
-	records []endpoint.Record
-	health  []*endpoint.SourceHealth
-	sealed  func(ref string) bool
-}
-
-func at(s float64) time.Time { return goldT0.Add(time.Duration(s * float64(time.Second))) }
-
-func (g *goldCase) call(id string, sec float64, e schema.Event) {
-	e.EventID, e.EventType, e.Timestamp = id, schema.EventToolCall, at(sec).Format(time.RFC3339Nano)
-	if e.Host == "" {
-		e.Host = "h1"
-	}
-	e.SessionID, e.SourceArtifact, e.SourcePath, e.SourceLine = "s1", goldArt, "projects/p/s1.jsonl", len(g.events)+1
-	if e.Tool == "" {
-		e.Tool = "Bash"
-	}
-	if e.Corroboration == "" {
-		e.Corroboration = schema.StateObserved
-	}
-	g.events = append(g.events, e)
-}
-
-func (g *goldCase) rec(r endpoint.Record) {
-	if r.Host == "" {
-		r.Host = "h1"
-	}
-	if r.Origin == "" {
-		r.Origin = "/t/audit.log"
-	}
-	if r.Source == "" {
-		r.Source = "auditd"
-	}
-	r.Ref = fmt.Sprintf("%s:%d", strings.TrimPrefix(r.Origin, "/t/"), len(g.records)+1)
-	g.records = append(g.records, r)
-}
-
 func (g *goldCase) run(t *testing.T) *Impact {
 	t.Helper()
-	if g.health == nil {
-		seen := map[string]bool{}
-		for _, r := range g.records {
-			if !seen[r.Origin] {
-				seen[r.Origin] = true
-				g.health = append(g.health, &endpoint.SourceHealth{Origin: r.Origin, File: strings.TrimPrefix(r.Origin, "/t/"), SHA256: strings.Repeat("b", 64), Verdict: endpoint.HealthUnknown})
-			}
-		}
-	}
-	res, _ := correlate.Endpoint(g.events, g.records, correlate.EndpointOptions{Health: g.health, Sealed: g.sealed})
-	gr, err := lineage.Build(lineage.Input{CaseID: "GOLD", Events: g.events, Correlation: res}, lineage.Options{})
+	l, err := g.ledger()
 	if err != nil {
 		t.Fatal(err)
 	}
-	man := &casepkg.Manifest{CaseID: "GOLD", Artifacts: []casepkg.ArtifactRecord{{ArtifactID: goldArt, LogicalPath: "projects/p/s1.jsonl", Size: 10}}}
-	in := Input{CaseID: "GOLD", Events: g.events, Correlation: res, Graph: gr, Manifest: man}
-	return BuildImpact(in, Build(in, Options{}), ImpactOptions{})
+	return l
 }
 
 func rows(l *Impact, resSub, effect string) []ImpactRow {
@@ -114,33 +59,10 @@ func dump(l *Impact) string {
 	return b.String()
 }
 
-// invariants hold for every ledger: no OBSERVED_EFFECT without a
-// resolvable effect reference, no NO_EFFECT_SUPPORTED without an
-// affirmative record, no secret value in the output.
 func invariants(t *testing.T, l *Impact) {
 	t.Helper()
-	for _, r := range l.Rows {
-		switch r.Class {
-		case schema.ImpactObservedEffect:
-			ok := false
-			for _, e := range r.Evidence {
-				ok = ok || (e.Role == RoleEffect && (e.Resolution == ResolveSealed || e.Resolution == ResolveExternal))
-			}
-			if !ok {
-				t.Errorf("OBSERVED_EFFECT without a resolvable effect record: %+v", r)
-			}
-			if r.Resource.Kind == ResCredentialScope {
-				t.Errorf("credential scope observed: %+v", r)
-			}
-		case schema.ImpactNoEffectSupported:
-			if !strings.Contains(r.Rationale, "refused") {
-				t.Errorf("NO_EFFECT_SUPPORTED without an affirmative refusal: %+v", r)
-			}
-		}
-	}
-	js, _ := json.Marshal(l)
-	if bytes.Contains(js, []byte("AKIAIOSFODNN7EXAMPLE")) {
-		t.Error("secret value in the ledger")
+	for _, v := range impactViolations(l) {
+		t.Error(v)
 	}
 }
 
