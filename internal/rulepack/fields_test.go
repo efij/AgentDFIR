@@ -2,6 +2,7 @@ package rulepack
 
 import (
 	"encoding/json"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -364,6 +365,41 @@ func TestCorrelatorBoundsKeys(t *testing.T) {
 	}
 	if ok, _ := c.Observe(r, ct(6, "errorCode", "AccessDenied", "k", "c")); !ok {
 		t.Fatal("surviving key lost its count")
+	}
+}
+
+// At the cap a key whose window has passed is dropped before a live one,
+// and a spray of unique keys costs O(1) per key, not a scan of all keys.
+func TestCorrelatorDropsExpiredFirstAndScales(t *testing.T) {
+	r := corrRule(t, &Correlation{Type: "event_count", GroupBy: []string{"k"}, Timespan: "1m", GTE: 2})
+	c := NewCorrelator(2)
+	c.Observe(r, ct(0, "errorCode", "AccessDenied", "k", "old"))
+	c.Observe(r, ct(100, "errorCode", "AccessDenied", "k", "live"))
+	c.Observe(r, ct(101, "errorCode", "AccessDenied", "k", "new"))
+	if c.Keys() != 2 || c.Evicted != 0 {
+		t.Fatalf("keys %d evicted %d: an expired key is not an eviction", c.Keys(), c.Evicted)
+	}
+	if ok, _ := c.Observe(r, ct(102, "errorCode", "AccessDenied", "k", "live")); !ok {
+		t.Fatal("the live key was dropped instead of the expired one")
+	}
+
+	const n = 100_000
+	big := NewCorrelator(10_000)
+	recs := make([]endpoint.Record, n)
+	for i := range recs {
+		recs[i] = ct(i/1000, "errorCode", "AccessDenied", "k", strconv.Itoa(i))
+	}
+	start := time.Now()
+	for _, rec := range recs {
+		big.Observe(r, rec)
+	}
+	d := time.Since(start)
+	t.Logf("%d unique keys at cap 10000: %s", n, d)
+	if d > 2*time.Second {
+		t.Fatalf("%d unique keys took %s", n, d)
+	}
+	if big.Keys() > 10_000 {
+		t.Fatalf("keys %d over the cap", big.Keys())
 	}
 }
 
