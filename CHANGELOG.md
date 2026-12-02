@@ -7,6 +7,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [5.5.0] — 2026-12-02
+
 Detect agentic threats. Preserve the incident. Prove what happened. Show
 the impact. This release reads the telemetry a SOC already has, with or
 without an agent transcript, keeps the evidence of a detected incident,
@@ -195,7 +197,12 @@ offline. Nothing here blocks, quarantines or changes another system.
   junction (`mklink /J`, which Go reports as irregular, not as a symlink)
   as `SKIPPED_IRREGULAR_TYPE`, and nothing below either is taken. The pre-run survey skips it too. This
   existed in every release from v0.4.0, the first with a mid-path glob
-  rule, through v5.1.0.
+  rule, through v5.1.0. Known limit: a symlink in a rule's fixed path,
+  before the first glob, is still followed, as in earlier releases.
+- **Antigravity browser cookies need `--include-browser`**: the
+  Antigravity desktop app's Chromium cookie store, and on Linux and
+  Windows its `Local State` (which holds the cookie key), are collected
+  only when you pass `--include-browser`, never by default.
 - **Workflow actions pinned to commit SHAs**: every GitHub Action in
   `.github/workflows` now runs from a full commit SHA with the release
   named in a comment, instead of a movable tag.

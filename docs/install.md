@@ -261,7 +261,7 @@ workflow using GitHub's OIDC identity. The signature and certificate ship as a
 [cosign](https://github.com/sigstore/cosign) installed:
 
 ```sh
-V=v0.12.1; A=agentdfir-$V-darwin-arm64
+V=v5.5.0; A=agentdfir-$V-darwin-arm64
 cosign verify-blob --bundle "$A.sigstore.json" \
   --certificate-identity "https://github.com/efij/AgentDFIR/.github/workflows/release.yml@refs/tags/$V" \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
