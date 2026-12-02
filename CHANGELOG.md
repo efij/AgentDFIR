@@ -83,7 +83,10 @@ offline. Nothing here blocks, quarantines or changes another system.
   ([#80](https://github.com/efij/AgentDFIR/pull/80), contributed by
   @seanthegeek). The conversation stores are collected and sealed and
   reported as UNSUPPORTED (no decoder); folded paths are built with
-  slashes on Windows.
+  slashes on Windows. The desktop app's Chromium cookie store, and on
+  Linux and Windows its `Local State` (which holds the cookie key), are
+  collected only with `--include-browser`, under the browser opt-in
+  (`browser.antigravity_cookies_<os>`), never by default.
 - **Sentinel, Splunk and Elastic examples** (`docs/integrations/`) for
   the existing OCSF, SARIF and alert-sink output.
 

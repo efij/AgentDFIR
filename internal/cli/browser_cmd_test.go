@@ -143,3 +143,67 @@ func TestRunIncludeBrowserReachesTheFindings(t *testing.T) {
 		t.Fatalf("AI_WEB_SHARE_LINK_VISITED fired %d times, want 1", share)
 	}
 }
+
+// Antigravity's Chromium cookie store (and, on Linux and Windows, the Local
+// State that holds its key) is browser data: a default collect leaves it,
+// --include-browser takes it under the browser opt-in.
+func TestCollectAntigravityCookiesNeedIncludeBrowser(t *testing.T) {
+	electron := map[string]string{"darwin": "Library/Application Support/Antigravity", "windows": "AppData/Roaming/Antigravity"}[runtime.GOOS]
+	if electron == "" {
+		electron = ".config/Antigravity"
+	}
+	home := t.TempDir()
+	want := []string{electron + "/Cookies", electron + "/Cookies-journal", electron + "/Partitions/p1/Cookies"}
+	if runtime.GOOS != "darwin" {
+		want = append(want, electron+"/Local State")
+	}
+	for _, rel := range append(want, ".gemini/antigravity/conversations/c1.db") {
+		p := filepath.Join(home, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte("synthetic "+rel), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	taken := func(pkg string) map[string]casepkg.ArtifactRecord {
+		t.Helper()
+		man, err := casepkg.ReadManifest(pkg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := map[string]casepkg.ArtifactRecord{}
+		for _, a := range man.Current() {
+			if a.Status == casepkg.StatusOK {
+				got[a.LogicalPath] = a
+			}
+		}
+		return got
+	}
+
+	plain := filepath.Join(t.TempDir(), "plain.adfir")
+	if code := Main([]string{"collect", "--product", "antigravity", "--path", home, "--out", plain, "--no-sign"}); code != 0 {
+		t.Fatalf("collect exit %d", code)
+	}
+	got := taken(plain)
+	if _, ok := got[".gemini/antigravity/conversations/c1.db"]; !ok {
+		t.Fatal("default collect missed the conversation store")
+	}
+	for _, rel := range want {
+		if a, ok := got[rel]; ok {
+			t.Errorf("default collect took %s under %s", rel, a.CollectorRule)
+		}
+	}
+
+	opted := filepath.Join(t.TempDir(), "opted.adfir")
+	if code := Main([]string{"collect", "--product", "antigravity", "--path", home, "--include-browser", "--out", opted, "--no-sign"}); code != 0 {
+		t.Fatalf("collect --include-browser exit %d", code)
+	}
+	got = taken(opted)
+	for _, rel := range want {
+		a, ok := got[rel]
+		if !ok || a.Product != "browser" || a.ArtifactType != "credentials" || a.Sensitivity != "critical" {
+			t.Errorf("--include-browser: %s = %+v (taken %v); want browser / credentials / critical", rel, a, ok)
+		}
+	}
+}
