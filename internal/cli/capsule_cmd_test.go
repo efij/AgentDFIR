@@ -180,6 +180,18 @@ func TestProofCapsule(t *testing.T) {
 	}
 	gs, ps := verifyBoth(t, red, "--pubkey", issuerPub)
 	wantBoth(t, "redacted capsule", export.CapsuleDerivative, gs, ps)
+	// Transcript findings carry no proof grade (action-proof.md, Compatibility):
+	// the text output says so instead of printing an empty grade.
+	if _, out := capture(t, "verify", red, "--pubkey", issuerPub); strings.Contains(out, `grade ""`) || !strings.Contains(out, "grade not set") {
+		t.Errorf("ungraded claim printed as an empty grade:\n%s", out)
+	}
+	if py, err := exec.LookPath("python3"); err == nil {
+		script, _ := filepath.Abs("../../tools/adfir-verify/adfir_verify.py")
+		pout, _ := exec.Command(py, "-I", script, red, "--json", "--pubkey", issuerPub).Output()
+		if strings.Contains(string(pout), `"proof_grade_asserted": ""`) {
+			t.Errorf("python verifier emits an empty grade:\n%s", pout)
+		}
+	}
 	socRed := filepath.Join(dir, "soc.capsule")
 	if code, out := capture(t, "export", soc, "--proof-capsule", "--finding", "EXTERNAL_ALERT", "--sign", issuer, "--out", socRed); code != 0 {
 		t.Fatalf("export soc: %s", out)

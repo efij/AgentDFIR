@@ -349,3 +349,33 @@ func TestHoldsKeepsBoundedReleasedHistory(t *testing.T) {
 		t.Fatalf("kept %d, first %s", len(incs), incs[0].ID)
 	}
 }
+
+// A monitor stopped during the post-window leaves the incident PENDING and
+// held (nothing is sealed short), notes when recording stopped, and the
+// next start seals it with both coverage notes.
+func TestFreezerStopDuringPostWindow(t *testing.T) {
+	dir := t.TempDir()
+	now := time.Now().UTC()
+	f, _, built := newTestFreezer(t, dir, &now)
+	f.Start()
+	f.Accept(trig("a", now))
+	notes := len(f.Holds.Incidents()[0].Coverage)
+	now = now.Add(time.Minute)
+	f.Stop()
+	f.Stop() // safe twice, one note
+	inc := f.Holds.Incidents()[0]
+	if inc.State != FreezePending || inc.Phase != PhasePostWindow || len(*built) != 0 || !inc.held() {
+		t.Fatalf("stopped mid-window: %+v", inc)
+	}
+	if len(inc.Coverage) != notes+1 || !strings.Contains(inc.Coverage[notes], "monitor stopped at") {
+		t.Fatalf("stop not noted: %q", inc.Coverage)
+	}
+	now = now.Add(10 * time.Minute)
+	f2, _, built2 := newTestFreezer(t, dir, &now)
+	f2.Resume()
+	f2.Poll()
+	inc = f2.Holds.Incidents()[0]
+	if len(*built2) != 1 || inc.State != FreezeSealed || len(inc.Coverage) != notes+2 {
+		t.Fatalf("not sealed on the next start: %+v", inc)
+	}
+}

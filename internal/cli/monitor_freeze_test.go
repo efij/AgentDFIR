@@ -342,3 +342,26 @@ func TestMonitorFreezeOffByDefault(t *testing.T) {
 		t.Fatalf("status.json has a freeze block:\n%s", b)
 	}
 }
+
+// A monitor stopped inside the post-window says the incident stays
+// PENDING, and freeze status gives the command that seals it.
+func TestMonitorFreezeStoppedInPostWindow(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	empty := filepath.Join(home, "no-transcripts")
+	_ = os.MkdirAll(empty, 0o700)
+	procs := filepath.Join(home, "procs.jsonl")
+	_ = os.WriteFile(procs, []byte(fmt.Sprintf(tmuxHit, 0)), 0o600)
+	code, out := capture(t, "monitor", empty, "--record", "--no-mcp-config", "--tail", procs, "--tail-from-start",
+		"--freeze-on", "MEDIUM", "--freeze-pre", "1m", "--freeze-post", "1h",
+		"--freeze-dir", filepath.Join(home, "incidents"), "--quiet", "--cycles", "15", "--interval", "100ms")
+	if code != 0 || !strings.Contains(out, "stopped in its post-window: it stays PENDING") {
+		t.Fatalf("monitor exit %d:\n%s", code, out)
+	}
+	code, out = capture(t, "monitor", "freeze", "status")
+	if code != 0 || !strings.Contains(out, "PENDING (post_window)") || !strings.Contains(out, "next: no monitor is running") ||
+		!strings.Contains(out, "coverage: the monitor stopped at") {
+		t.Fatalf("freeze status exit %d:\n%s", code, out)
+	}
+}

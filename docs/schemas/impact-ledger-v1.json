@@ -131,14 +131,14 @@
           "required": ["id", "kind", "label"],
           "additionalProperties": false,
           "properties": {
-            "id": {"type": "string", "minLength": 1, "description": "Typed and exact: file:<host>:<path>, network:<host or address>, cloud:<provider>:<resource>, process:<host>:<pid>@<start time>, mcp:<server>, repo:<host>:<remote>:<branch>, credential_scope:<host>:<path>. Secrets in ids are masked."},
-            "kind": {"enum": ["file", "network_destination", "cloud_resource", "process", "mcp_server", "repository", "credential_scope"]},
+            "id": {"type": "string", "minLength": 1, "description": "Typed and exact: file:<host>:<path>, network:<host or address>, cloud:<provider>:<resource>, process:<host>:<pid>@<start time>, mcp:<server>, repo:<host>:<remote>:<branch>, credential_scope:<host>:<path>, command_target:<host>:<event id>. Secrets in ids are masked."},
+            "kind": {"enum": ["file", "network_destination", "cloud_resource", "process", "mcp_server", "repository", "credential_scope", "command_target"]},
             "label": {"type": "string"},
             "host": {"type": "string"},
             "alias_candidates": {"type": "array", "items": {"type": "string"}, "description": "Other ids that may name the same object by path form; never merged."}
           }
         },
-        "effect": {"enum": ["write", "delete", "rename", "read", "access", "connect", "transfer", "api_call", "execute", "call", "push", "credential_reach"]},
+        "effect": {"enum": ["write", "delete", "rename", "read", "access", "connect", "transfer", "api_call", "execute", "call", "push", "credential_reach", "destroy"]},
         "impact_state": {"$ref": "#/$defs/class"},
         "cause": {
           "type": "object",

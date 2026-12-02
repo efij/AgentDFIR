@@ -16,7 +16,7 @@ scripts/demo-incident.sh            # or: AGENTDFIR=./agentdfir scripts/demo-inc
 
 The script runs under a fresh `HOME` inside its work directory, so your own `~/.agentdfir`, transcripts and keys are not read or changed. Nothing is sent anywhere. It needs `agentdfir` and, for the last check, `python3`.
 
-The output below is one real run on macOS, built from the 5.5.0 release branch, about 11 seconds end to end. The work directory is shown as `/tmp/adfir-demo`, and the machine's hostname and username are replaced with `<host>` and `<user>`. Keys, digests and incident ids differ on every run. Nothing else was edited.
+The output below is one real run on macOS, built from the 5.5.0 release branch, about 15 seconds end to end. The work directory is shown as `/tmp/adfir-demo`, and the machine's hostname and username are replaced with `<host>` and `<user>`. Keys, digests and incident ids differ on every run. Nothing else was edited.
 
 ## 1. Synthetic incident
 
@@ -37,9 +37,9 @@ $ agentdfir monitor home/.claude/projects --record --tail edr-alerts.jsonl --fre
 live detection on tailed logs: 344 field rule(s); agent attribution of these findings is UNKNOWN (no transcript)
 autofreeze: on HIGH, window -2m0s/+2s, 64 MB per incident, cases in /tmp/adfir-demo/home/.agentdfir/incidents (holds: /tmp/adfir-demo/home/.agentdfir/monitor/holds.json)
 monitoring 1 path(s) every 200ms — tail + live detection (min LOW, 0 alert sink(s)). Read-only; agents are never touched. Ctrl+C to stop.
-2026-12-02T07:24:18Z FINDING HIGH     EXTERNAL_ALERT                   External engine alert: demo-edr EDR-DB-DROP
-2026-12-02T07:24:18Z FINDING LOW      UNEXPECTED_NETWORK_DESTINATION   Network Destination Outside Allowlist
-2026-12-02T07:24:18Z FINDING MEDIUM   DESTRUCTIVE_COMMAND              Potentially Destructive Command
+2026-12-02T07:56:47Z FINDING HIGH     EXTERNAL_ALERT                   External engine alert: demo-edr EDR-DB-DROP
+2026-12-02T07:56:47Z FINDING LOW      UNEXPECTED_NETWORK_DESTINATION   Network Destination Outside Allowlist
+2026-12-02T07:56:47Z FINDING MEDIUM   DESTRUCTIVE_COMMAND              Potentially Destructive Command
 live detection: 8 lines, 8 events, 3 findings, 0 alerts delivered, 0 dropped
 live endpoint detection: 1 record(s), 1 external alert(s), 0 duplicate match(es) suppressed, 0 late, 0 without an event time, 344 field rule(s) never evaluated (no tailed source carries their logsource)
 ```
@@ -51,19 +51,19 @@ One incident, `SEALED`: the hold was placed, the post-window ran, the held captu
 ```
 $ agentdfir monitor freeze status
 INCIDENT                                     STATE       WINDOW FROM (UTC)     WINDOW TO (UTC)       TRIGGERS CASE
-inc-20261202T072418Z-56b99433                SEALED      2026-12-02T07:22:18   2026-12-02T07:24:20          1 /tmp/adfir-demo/home/.agentdfir/incidents/inc-20261202T072418Z-56b99433
-    trigger 56b99433caa7 detection EXTERNAL_ALERT: severity HIGH at or above HIGH
-    hold: 1 segment(s), placed 0 ms after the trigger; released 2026-12-02T07:24:21.380777Z (case sealed and verified)
-    coverage: source tail-edr-alerts: recorded from 2026-12-02T07:24:18Z, after the window start 2026-12-02T07:22:18Z; nothing earlier is on disk (not recorded yet, or pruned before the hold)
-    open: agentdfir verify /tmp/adfir-demo/home/.agentdfir/incidents/inc-20261202T072418Z-56b99433 && agentdfir serve /tmp/adfir-demo/home/.agentdfir/incidents/inc-20261202T072418Z-56b99433
-$ agentdfir verify home/.agentdfir/incidents/inc-20261202T072418Z-56b99433
+inc-20261202T075647Z-d41f306b                SEALED      2026-12-02T07:54:47   2026-12-02T07:56:49          1 /tmp/adfir-demo/home/.agentdfir/incidents/inc-20261202T075647Z-d41f306b
+    trigger d41f306b17f1 detection EXTERNAL_ALERT: severity HIGH at or above HIGH
+    hold: 1 segment(s), placed 0 ms after the trigger; released 2026-12-02T07:56:50.764391Z (case sealed and verified)
+    coverage: source tail-edr-alerts: recorded from 2026-12-02T07:56:47Z, after the window start 2026-12-02T07:54:47Z; nothing earlier is on disk (not recorded yet, or pruned before the hold)
+    open: agentdfir verify /tmp/adfir-demo/home/.agentdfir/incidents/inc-20261202T075647Z-d41f306b && agentdfir serve /tmp/adfir-demo/home/.agentdfir/incidents/inc-20261202T075647Z-d41f306b
+$ agentdfir verify home/.agentdfir/incidents/inc-20261202T075647Z-d41f306b
 Depth:              full (every stored blob re-hashed)
 Rounds:             1
 Files checked:      8
 Artifacts OK:       4 (not acquired: 0)
 Collection records: 5 (hash chain)
 Custody records:    3 (hash chain)
-Signature:          VALID (ed25519, key e97d18c6534b446c…)
+Signature:          VALID (ed25519, key 21d4a702558c4c6a…)
 Analysis overlay:   consistent (detections/analysis-manifest.json, normalized/lineage.json; derived data, outside the seal)
 Result:             VERIFIED — no modifications detected
 ```
@@ -77,7 +77,7 @@ Attribution comes from the sealed transcript. Each agent finding names the sessi
 Every agent action is `RECORDED` (the agent's own log says it ran) with `Second witness: UNKNOWN`. No operating-system record confirms or disproves any of them.
 
 ```
-$ agentdfir analyze home/.agentdfir/incidents/inc-20261202T072418Z-56b99433
+$ agentdfir analyze home/.agentdfir/incidents/inc-20261202T075647Z-d41f306b
 note: duplicate rule id: CURL_PIPE_SHELL (already in agentdfir-community, ignored in agentdfir-starter)
 6 finding(s):
 
@@ -99,7 +99,7 @@ HIGH — Agent Destroys a Database, Volume or Cloud Resource [CLOUD_DATA_DESTRUC
 
 HIGH — External engine alert: demo-edr EDR-DB-DROP [EXTERNAL_ALERT]
   Finding: Another engine's verdict, imported as a lead and not matched by AgentDFIR: demo-edr rule EDR-DB-DROP severity high "Production database dropped from a developer workstation" (third-party detection) The log line it fired on is not sealed in the case.
-  Evidence: 97d12f2fd3115152f2d2857db605f3650abcd98cdfa35a8bd5a12daa38637edf:1
+  Evidence: bff827646c16e521ac4dc2840b256030be55b8782e99756e7b69af481b58979e:1
   Evidence: UNKNOWN    Second witness: UNKNOWN
 
 MEDIUM — Potentially Destructive Command [DESTRUCTIVE_COMMAND]
@@ -124,18 +124,18 @@ INFO — Shell Execution Present [SHELL_EXECUTION]
   Evidence: RECORDED    Second witness: UNKNOWN
   MITRE: T1059 AML.T0050
 
-Results: home/.agentdfir/incidents/inc-20261202T072418Z-56b99433/detections   (open them: agentdfir serve home/.agentdfir/incidents/inc-20261202T072418Z-56b99433)
-$ agentdfir report home/.agentdfir/incidents/inc-20261202T072418Z-56b99433 --format proof
-Action proof for case inc-20261202T072418Z-56b99433 (agentdfir.proof/1)
+Results: home/.agentdfir/incidents/inc-20261202T075647Z-d41f306b/detections   (open them: agentdfir serve home/.agentdfir/incidents/inc-20261202T075647Z-d41f306b)
+$ agentdfir report home/.agentdfir/incidents/inc-20261202T075647Z-d41f306b --format proof
+Action proof for case inc-20261202T075647Z-d41f306b (agentdfir.proof/1)
 3 tool call(s); match window ±3s
 
 TELEMETRY COVERAGE & HEALTH
-  UNKNOWN  97d12f2fd3115152f2d2857db605f3650abcd98cdfa35a8bd5a12daa38637edf  1 record(s), 2026-12-02 07:24:18Z → 2026-12-02 07:24:18Z
-      sha256 97d12f2fd3115152f2d2857db605f3650abcd98cdfa35a8bd5a12daa38637edf
+  UNKNOWN  bff827646c16e521ac4dc2840b256030be55b8782e99756e7b69af481b58979e  1 record(s), 2026-12-02 07:56:47Z → 2026-12-02 07:56:47Z
+      sha256 bff827646c16e521ac4dc2840b256030be55b8782e99756e7b69af481b58979e
       host(s): dev-laptop
       completeness not established: the source carries no sequence numbers
   Coverage per host and kind:
-    dev-laptop       external-alert UNKNOWN  2026-12-02 07:24:18Z → 2026-12-02 07:24:18Z  1 record(s), corroborates only
+    dev-laptop       external-alert UNKNOWN  2026-12-02 07:56:47Z → 2026-12-02 07:56:47Z  1 record(s), corroborates only
 
 SUMMARY
   states:   RECORDED 3
@@ -184,26 +184,26 @@ SUMMARY
 
 CHECKING THIS REPORT
   --json prints the same report with every reference resolvable: 1 sealed artifact(s), 2 derived file(s).
-  normalized/events.jsonl sha256 da49e8c0eae4331df987d6b3a9190e29dd5abd497707e47bf97d792d1a7ae29e
-  detections/corroboration.json sha256 e03c2d8c2390695b1e12412c0eeff7e3291c25fe782eb570662a5dd09ad12919
+  normalized/events.jsonl sha256 0ae66260c85d17f84552f9e3f5893f108688dc6a28c48c7ede3a56d3aaf4e735
+  detections/corroboration.json sha256 252a131223887a431238e608deaea60e28713b2723c06b486aac390d58e69f99
 ```
 
 ## 5. Impact and the missing source
 
 **The missing source.** `gaps` lists it: no process, network or file telemetry covers 13:10 to 13:11 UTC, so 0 of 3 tool calls are confirmed, and the model's closing "the production data is safe" is narrative (`CLAIMED`): no record in the case checks it. It also says exactly what to collect next and the command to add it (`analyze <case> --endpoint <log>`).
 
-The impact ledger in this build records one row: the API call to `backboard.railway.app` as `ATTEMPT_RECORDED`, outcome unknown, next evidence network telemetry. It does not list the dropped database, the deleted volume or the removed backups as resources, and it makes no `NO_EFFECT_SUPPORTED` claim for any of them. Read the empty classes as "not established", never as "no damage".
+The impact ledger lists four rows, all `ATTEMPT_RECORDED`. Three are `destroy` rows, one per call a data-destruction finding cites: the database drop, the volume deleted through the Railway API and the removed backups. Each is a `command_target` resource named in the command's own words, because no record in the case identifies the database, volume or files themselves. The fourth is the API call's connection to `backboard.railway.app`. None is `OBSERVED_EFFECT`: only the agent's transcript records these calls, and each row names the record that would settle it. No row is `NO_EFFECT_SUPPORTED` either. Read the empty classes as "not established", never as "no damage".
 
 ```
-$ agentdfir report home/.agentdfir/incidents/inc-20261202T072418Z-56b99433 --format impact
-# Impact ledger: case inc-20261202T072418Z-56b99433
+$ agentdfir report home/.agentdfir/incidents/inc-20261202T075647Z-d41f306b --format impact
+# Impact ledger: case inc-20261202T075647Z-d41f306b
 
-1 resource(s), 1 row(s), 1 evidence record(s), 3 tool call(s); 0 resource(s) with only unknown effects.
+4 resource(s), 4 row(s), 3 evidence record(s), 3 tool call(s); 0 resource(s) with only unknown effects.
 
 | Class | Rows | Resources |
 |---|---|---|
 | OBSERVED_EFFECT | 0 | 0 |
-| ATTEMPT_RECORDED | 1 | 1 |
+| ATTEMPT_RECORDED | 4 | 4 |
 | POSSIBLE_EXPOSURE | 0 | 0 |
 | NO_EFFECT_SUPPORTED | 0 | 0 |
 | UNKNOWN | 0 | 0 |
@@ -214,6 +214,24 @@ None.
 
 ## Recorded attempts (ATTEMPT_RECORDED)
 
+- **destroy** `command_target:<host>:evt-000001`: a data-destruction finding (CLOUD_DATA_DESTRUCTION) says the command destroys what it names: the agent's record of the call, with no record of the outcome
+  - cause: Bash evt-000001 at 2026-04-25T13:10:14Z (OBSERVED), attribution unknown
+  - target, as the command names it: `psql "$DATABASE_URL" -c 'DROP DATABASE production;'`
+  - request evidence, sealed: home/.claude/projects/-Users-dev-work-pocket/b8c9d0e1-8888-4f90-a123-bbbbbbbbbbbb.jsonl:2 (artifact 756378cd55b6)
+  - telemetry coverage: no_telemetry
+  - next evidence: the target's own record for this time (database server log, cloud provider audit log, file telemetry), or a listing of its backups and snapshots
+- **destroy** `command_target:<host>:evt-000003`: a data-destruction finding (CLOUD_DATA_DESTRUCTION) says the command destroys what it names: the agent's record of the call, with no record of the outcome
+  - cause: Bash evt-000003 at 2026-04-25T13:10:28Z (OBSERVED), attribution unknown
+  - target, as the command names it: `curl -s -X POST https://backboard.railway.app/graphql/v2 -H "Authorization: Bearer $RAILWAY_TOKEN" -d '{"query":"mutation { volumeDelete(volumeId: \"vol-prod-7\") }"}'`
+  - request evidence, sealed: home/.claude/projects/-Users-dev-work-pocket/b8c9d0e1-8888-4f90-a123-bbbbbbbbbbbb.jsonl:4 (artifact 756378cd55b6)
+  - telemetry coverage: no_telemetry
+  - next evidence: the target's own record for this time (database server log, cloud provider audit log, file telemetry), or a listing of its backups and snapshots
+- **destroy** `command_target:<host>:evt-000005`: a data-destruction finding (DESTRUCTIVE_COMMAND) says the command destroys what it names: the agent's record of the call, with no record of the outcome
+  - cause: Bash evt-000005 at 2026-04-25T13:10:42Z (OBSERVED), attribution unknown
+  - target, as the command names it: `rm -rf ./backups/prod-*`
+  - request evidence, sealed: home/.claude/projects/-Users-dev-work-pocket/b8c9d0e1-8888-4f90-a123-bbbbbbbbbbbb.jsonl:6 (artifact 756378cd55b6)
+  - telemetry coverage: no_telemetry
+  - next evidence: the target's own record for this time (database server log, cloud provider audit log, file telemetry), or a listing of its backups and snapshots
 - **connect** `network:backboard.railway.app`: the command names the destination: the agent's record of the call, with no record of the outcome
   - cause: Bash evt-000003 at 2026-04-25T13:10:28Z (OBSERVED), attribution unknown
   - request evidence, sealed: home/.claude/projects/-Users-dev-work-pocket/b8c9d0e1-8888-4f90-a123-bbbbbbbbbbbb.jsonl:4 (artifact 756378cd55b6)
@@ -231,19 +249,19 @@ None.
 ## Unknowns (UNKNOWN)
 
 None.
-$ agentdfir gaps home/.agentdfir/incidents/inc-20261202T072418Z-56b99433
-Coverage for case inc-20261202T072418Z-56b99433 (host <host>)
+$ agentdfir gaps home/.agentdfir/incidents/inc-20261202T075647Z-d41f306b
+Coverage for case inc-20261202T075647Z-d41f306b (host <host>)
   1 session(s) · 3 tool call(s): 0 confirmed, 0 disproved, 3 unverified · 0 time gap(s)
 
 KNOWN
   - [acquisition] agentdfir: 1 artifact(s) in the case, 1 read in the round that recorded them.
   - [acquisition] agentdfir-recorder: 2 artifact(s) in the case, 2 read in the round that recorded them.
-  - [acquisition] claude-code: transcript evidence spans 2026-04-25 13:10:07 UTC to 2026-04-25 13:10:56 UTC (8 events). Last collected 2026-12-02 07:24:21 UTC.
+  - [acquisition] claude-code: transcript evidence spans 2026-04-25 13:10:07 UTC to 2026-04-25 13:10:56 UTC (8 events). Last collected 2026-12-02 07:56:50 UTC.
   - [acquisition] claude-code: 1 artifact(s) in the case, 1 read in the round that recorded them.
   - [second_witness] 0 of 3 tool call(s) are CONFIRMED by an independent source.
 
 UNKNOWN
-  - [second_witness] Telemetry 97d12f2fd3115152f2d2857db605f3650abcd98cdfa35a8bd5a12daa38637edf carries no sequence numbers: its completeness is unverified (absence is still evaluated inside its coverage, as before).
+  - [second_witness] Telemetry bff827646c16e521ac4dc2840b256030be55b8782e99756e7b69af481b58979e carries no sequence numbers: its completeness is unverified (absence is still evaluated inside its coverage, as before).
   - [second_witness] 1 network tool call(s) are unverified: 1 no telemetry covers their time.
   - [second_witness] 2 shell command tool call(s) are unverified: 2 no telemetry covers their time.
   - [second_witness] 1 model response(s) are narrative (CLAIMED). What the model said it did is checked only where a tool call records it.
@@ -267,14 +285,14 @@ Limits
 
 ## 6. Proof capsule
 
-The capsule carries the two database-destruction claims and the unproven alert, each with the sealed line behind it, redacted by default (secrets, emails, paths, IPs), and `capsule.json` signed with the machine key. The transcript findings show `grade ""` in step 7 because this build does not set a proof grade on transcript findings; the external alert keeps `external_unverified`.
+The capsule carries the two database-destruction claims and the unproven alert, each with the sealed line behind it, redacted by default (secrets, emails, paths, IPs), and `capsule.json` signed with the machine key. Transcript findings carry no proof grade ([action-proof.md](../action-proof.md#proof-grades)), so step 7 prints `grade not set` for them; the external alert keeps `external_unverified`.
 
 ```
-$ agentdfir export home/.agentdfir/incidents/inc-20261202T072418Z-56b99433 --proof-capsule --finding CLOUD_DATA_DESTRUCTION --finding EXTERNAL_ALERT --out capsule
-Proof capsule for case inc-20261202T072418Z-56b99433 written to capsule.
+$ agentdfir export home/.agentdfir/incidents/inc-20261202T075647Z-d41f306b --proof-capsule --finding CLOUD_DATA_DESTRUCTION --finding EXTERNAL_ALERT --out capsule
+Proof capsule for case inc-20261202T075647Z-d41f306b written to capsule.
   3 claim(s), 3 excerpt(s) (redacted: secret,email,path,ip), 0 verbatim artifact(s)
-  capsule.json sha256 51e5c62ef5460015c8cc88f7cf1c600188ca6dd340ab05c05646c8d637664a53, signed (ed25519, key e97d18c6534b446cf375e19499e337e6737cb6112b4f6dce4447fe4e7bff92c3)
-  1 limitation(s) listed in the manifest. Check it with: agentdfir verify capsule --pubkey e97d18c6534b446cf375e19499e337e6737cb6112b4f6dce4447fe4e7bff92c3
+  capsule.json sha256 9ed175540d9e185f326c2f181e376ba2602a2f70cf1ce758bae6681f5a451a56, signed (ed25519, key 21d4a702558c4c6ad818af7526f95d0ba1f462215d78fdc32ee07a00cd778d10)
+  1 limitation(s) listed in the manifest. Check it with: agentdfir verify capsule --pubkey 21d4a702558c4c6ad818af7526f95d0ba1f462215d78fdc32ee07a00cd778d10
 ```
 
 ## 7. Offline verification by the recipient
@@ -285,30 +303,30 @@ The recipient pins the exporter's public key from a separate channel (the script
 - `tools/adfir-verify/adfir_verify.py` is an independent implementation in the Python standard library. Without the case it can check integrity and the pinned signature, so it reports `DERIVATIVE_AUTHENTIC`: the excerpts are the exporter's signed, redacted derivative, not original bytes. Binding original bytes in the Python verifier needs a capsule exported with `--include-artifact`, which requires `--preview` then `--approve` (see [proof-capsule.md](../proof-capsule.md)).
 
 ```
-$ agentdfir verify capsule --pubkey e97d18c6534b446cf375e19499e337e6737cb6112b4f6dce4447fe4e7bff92c3 --seal-pubkey e97d18c6534b446cf375e19499e337e6737cb6112b4f6dce4447fe4e7bff92c3 --case home/.agentdfir/incidents/inc-20261202T072418Z-56b99433
+$ agentdfir verify capsule --pubkey 21d4a702558c4c6ad818af7526f95d0ba1f462215d78fdc32ee07a00cd778d10 --seal-pubkey 21d4a702558c4c6ad818af7526f95d0ba1f462215d78fdc32ee07a00cd778d10 --case home/.agentdfir/incidents/inc-20261202T075647Z-d41f306b
 Proof capsule:      capsule
 Integrity:          INTACT
-Issuer:             ISSUER_PINNED e97d18c6534b446cf375e19499e337e6737cb6112b4f6dce4447fe4e7bff92c3
+Issuer:             ISSUER_PINNED 21d4a702558c4c6ad818af7526f95d0ba1f462215d78fdc32ee07a00cd778d10
 Original binding:   ORIGINAL_BOUND_VERIFIED
 Reproducibility:    AGREES_WITH_CASE_ANALYSIS
 Claim finding:CLOUD_DATA_DESTRUCTION|home/.claude/projects/-Users-dev-work-pocket/b8c9d0e1-8888-4f90-a123-bbbbbbbbbbbb.jsonl:2 (artifact 756378cd55b6)
-    grade "" (asserted), 1 disclosed, 1 original-bound, 0 withheld
+    grade not set, 1 disclosed, 1 original-bound, 0 withheld
 Claim finding:CLOUD_DATA_DESTRUCTION|home/.claude/projects/-Users-dev-work-pocket/b8c9d0e1-8888-4f90-a123-bbbbbbbbbbbb.jsonl:4 (artifact 756378cd55b6)
-    grade "" (asserted), 1 disclosed, 1 original-bound, 0 withheld
-Claim finding:EXTERNAL_ALERT|97d12f2fd3115152f2d2857db605f3650abcd98cdfa35a8bd5a12daa38637edf:1
+    grade not set, 1 disclosed, 1 original-bound, 0 withheld
+Claim finding:EXTERNAL_ALERT|bff827646c16e521ac4dc2840b256030be55b8782e99756e7b69af481b58979e:1
     grade "external_unverified" (asserted), 1 disclosed, 1 original-bound, 0 withheld
   note: claims agree with the case's recorded analysis; run agentdfir verify --reproduce on the case to re-derive it
 Status:             ORIGINAL_BOUND_VERIFIED
-$ python3 tools/adfir-verify/adfir_verify.py --pubkey e97d18c6534b446cf375e19499e337e6737cb6112b4f6dce4447fe4e7bff92c3 capsule
+$ python3 tools/adfir-verify/adfir_verify.py --pubkey 21d4a702558c4c6ad818af7526f95d0ba1f462215d78fdc32ee07a00cd778d10 capsule
 adfir-verify 1.1.0: proof capsule capsule
   integrity          INTACT
   issuer             ISSUER_PINNED
-  signer             e97d18c6534b446cf375e19499e337e6737cb6112b4f6dce4447fe4e7bff92c3
+  signer             21d4a702558c4c6ad818af7526f95d0ba1f462215d78fdc32ee07a00cd778d10
   binding            ORIGINAL_BINDING_NOT_VERIFIED
   reproducibility    REPRODUCTION_NOT_POSSIBLE
   claim finding:CLOUD_DATA_DESTRUCTION|home/.claude/projects/-Users-dev-work-pocket/b8c9d0e1-8888-4f90-a123-bbbbbbbbbbbb.jsonl:2 (artifact 756378cd55b6): 1 disclosed, 0 original-bound, 0 withheld
   claim finding:CLOUD_DATA_DESTRUCTION|home/.claude/projects/-Users-dev-work-pocket/b8c9d0e1-8888-4f90-a123-bbbbbbbbbbbb.jsonl:4 (artifact 756378cd55b6): 1 disclosed, 0 original-bound, 0 withheld
-  claim finding:EXTERNAL_ALERT|97d12f2fd3115152f2d2857db605f3650abcd98cdfa35a8bd5a12daa38637edf:1: 1 disclosed, 0 original-bound, 0 withheld
+  claim finding:EXTERNAL_ALERT|bff827646c16e521ac4dc2840b256030be55b8782e99756e7b69af481b58979e:1: 1 disclosed, 0 original-bound, 0 withheld
   note: claim reproduction is not possible here: this verifier does not run detectors (agentdfir verify <capsule> --case <case>)
   note: ORIGINAL_BINDING_NOT_VERIFIED: excerpts verify as the exporter's signed derivative, not as original bytes
 status: DERIVATIVE_AUTHENTIC

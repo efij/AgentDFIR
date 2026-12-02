@@ -210,8 +210,13 @@ func cmdVerifyCapsule(args []string) int {
 		fmt.Printf("Original binding:   %s\n", c.Binding)
 		fmt.Printf("Reproducibility:    %s\n", c.Reproducibility)
 		for _, cl := range c.Claims {
-			fmt.Printf("Claim %s\n    grade %q (asserted), %d disclosed, %d original-bound, %d withheld\n",
-				sanitize.Terminal(cl.ID), cl.Grade, cl.Disclosed, cl.Bound, cl.Withheld)
+			// Findings that predate proof grades carry none (docs/action-proof.md, Compatibility).
+			grade := "grade not set"
+			if cl.Grade != "" {
+				grade = fmt.Sprintf("grade %q (asserted)", cl.Grade)
+			}
+			fmt.Printf("Claim %s\n    %s, %d disclosed, %d original-bound, %d withheld\n",
+				sanitize.Terminal(cl.ID), grade, cl.Disclosed, cl.Bound, cl.Withheld)
 			for _, r := range cl.Receipts {
 				fmt.Printf("    receipt %s\n", sanitize.Terminal(r))
 			}

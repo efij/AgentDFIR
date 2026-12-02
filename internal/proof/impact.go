@@ -41,6 +41,7 @@ const (
 	ResMCP             = "mcp_server"
 	ResRepo            = "repository"
 	ResCredentialScope = "credential_scope"
+	ResCommandTarget   = "command_target" // what a destructive command names; no record identifies the object
 )
 
 // Effects. File access, content read and write are distinct; so are a
@@ -58,6 +59,7 @@ const (
 	EffCall            = "call"
 	EffPush            = "push"
 	EffCredentialReach = "credential_reach" // what a credential could reach, never observed use
+	EffDestroy         = "destroy"          // a data-destruction finding cites the call
 )
 
 // Evidence roles and how each reference resolves.
@@ -208,7 +210,13 @@ var nextEvidence = map[string]string{
 	EffCall:            "the MCP server's own request log",
 	EffPush:            "the repository host's audit log or the remote's reflog",
 	EffCredentialReach: "the credential issuer's audit log for uses of this credential after the access",
+	EffDestroy:         "the target's own record for this time (database server log, cloud provider audit log, file telemetry), or a listing of its backups and snapshots",
 }
+
+// destructionTechniques are the ATT&CK impact techniques whose findings
+// say a call destroys data: Data Destruction, Data Encrypted for Impact,
+// Inhibit System Recovery, Disk Wipe.
+var destructionTechniques = []string{"T1485", "T1486", "T1490", "T1561"}
 
 type impx struct {
 	in        Input
@@ -218,6 +226,7 @@ type impx struct {
 	refGrade  map[string]string
 	manifest  map[string]bool
 	findingBy map[string][]string // "path:line" → rule ids
+	destroys  map[string][]string // "path:line" → rule ids of data-destruction findings citing it
 	rows      map[string]*ImpactRow
 	byEvent   map[string][]string // event id → row keys
 }
@@ -232,7 +241,7 @@ func BuildImpact(in Input, r *Report, o ImpactOptions) *Impact {
 		Rows:   []ImpactRow{}, FindingImpacts: []FindingImpact{}, Notes: append([]string{}, r.Notes...), Derived: append([]DerivedFile{}, r.Derived...),
 		Summary: ImpactSummary{Classes: map[string]ClassCount{}, Actions: len(r.Actions)}}
 	x := &impx{in: in, nodes: map[string]*lineage.Node{}, events: map[string]*schema.Event{}, attr: map[string]*schema.Attribution{},
-		refGrade: map[string]string{}, manifest: map[string]bool{}, findingBy: map[string][]string{}, rows: map[string]*ImpactRow{}, byEvent: map[string][]string{}}
+		refGrade: map[string]string{}, manifest: map[string]bool{}, findingBy: map[string][]string{}, destroys: map[string][]string{}, rows: map[string]*ImpactRow{}, byEvent: map[string][]string{}}
 	x.index()
 	chainCut := 0
 	for _, a := range r.Actions {
@@ -322,10 +331,21 @@ func (x *impx) index() {
 		}
 	}
 	for _, f := range x.in.Findings {
+		// A chain finding cites every step's line, not only the destructive one.
+		destroy := len(f.ChainSteps) == 0 && !strings.HasPrefix(f.RuleID, "CHAIN_")
+		if destroy {
+			destroy = false
+			for _, t := range destructionTechniques {
+				destroy = destroy || strings.HasPrefix(f.MitreATTACK, t)
+			}
+		}
 		for _, ref := range f.EvidenceRefs {
 			k := ref
 			if i := strings.IndexByte(ref, ' '); i > 0 {
 				k = ref[:i]
+			}
+			if ids := x.destroys[k]; destroy && len(ids) < 10 && (len(ids) == 0 || ids[len(ids)-1] != f.RuleID) {
+				x.destroys[k] = append(ids, f.RuleID)
 			}
 			if ids := x.findingBy[k]; len(ids) < 10 && (len(ids) == 0 || ids[len(ids)-1] != f.RuleID) {
 				x.findingBy[k] = append(ids, f.RuleID)
@@ -391,7 +411,8 @@ func (x *impx) action(a Action) {
 	if host == "" {
 		host = "unknown-host"
 	}
-	findings := x.findingBy[fmt.Sprintf("%s:%d", a.Source.LogicalPath, a.Source.Line)]
+	lineKey := fmt.Sprintf("%s:%d", a.Source.LogicalPath, a.Source.Line)
+	findings := x.findingBy[lineKey]
 	cause := ImpactCause{EventID: a.EventID, Timestamp: a.Timestamp, Tool: a.Tool, SessionID: a.SessionID, AgentID: a.AgentID, Claim: a.Claim,
 		EvidenceState: a.State, Findings: findings, Source: a.Source}
 	attr := x.attr[a.EventID]
@@ -533,6 +554,19 @@ func (x *impx) action(a Action) {
 			attempt(ImpactResource{ID: "repo:" + host + ":" + detect.MaskSecrets(remote) + ":" + detect.MaskSecrets(branch), Kind: ResRepo,
 				Label: detect.MaskSecrets(remote + " " + branch), Host: host}, EffPush, "the command pushes to the remote")
 		}
+	}
+	if rules := x.destroys[lineKey]; len(rules) > 0 {
+		// The command names its target in its own words (a database, a
+		// volume id, a glob): one resource per call, never joined by text.
+		label := a.Claim
+		if ev != nil {
+			label = detect.MaskSecrets(ev.FullCommand())
+		}
+		if len(label) > 200 {
+			label = strings.ToValidUTF8(label[:200], "") + "..."
+		}
+		attempt(ImpactResource{ID: "command_target:" + host + ":" + a.EventID, Kind: ResCommandTarget, Label: label, Host: host}, EffDestroy,
+			"a data-destruction finding ("+strings.Join(rules, ", ")+") says the command destroys what it names")
 	}
 	x.credentialScope(a.EventID)
 }

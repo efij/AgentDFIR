@@ -608,7 +608,7 @@ func cmdMonitorFreeze(args []string) int {
 			_ = enc.Encode(doc)
 			return 0
 		}
-		printFreezeIncidents(doc.Incidents)
+		printFreezeIncidents(doc.Incidents, live)
 		return 0
 	case "release":
 		if live {
@@ -651,7 +651,10 @@ func cmdMonitorFreeze(args []string) int {
 	return 0
 }
 
-func printFreezeIncidents(incs []recorder.Incident) {
+// freezeResumeHint says how an incident left in its post-window is closed.
+const freezeResumeHint = "To seal it, start the monitor again on the same state directory: agentdfir monitor <paths> --record --freeze-on <severity>"
+
+func printFreezeIncidents(incs []recorder.Incident, live bool) {
 	if len(incs) == 0 {
 		fmt.Println("no preserved incidents")
 		return
@@ -677,6 +680,9 @@ func printFreezeIncidents(incs []recorder.Incident) {
 		}
 		if inc.Error != "" {
 			fmt.Println("    error: " + sanitize.Terminal(inc.Error))
+		}
+		if !live && inc.State == recorder.FreezePending && inc.Phase == recorder.PhasePostWindow {
+			fmt.Println("    next: no monitor is running, so this window is not closed and nothing is sealed yet. " + freezeResumeHint)
 		}
 		if inc.Case != "" && (inc.State == recorder.FreezeSealed || inc.State == recorder.FreezeIncomplete) {
 			fmt.Println("    open: agentdfir verify " + sanitize.Terminal(inc.Case) + " && agentdfir serve " + sanitize.Terminal(inc.Case))

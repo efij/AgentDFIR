@@ -921,18 +921,29 @@ func (f *Freezer) Start() {
 }
 
 // Stop drains the queue (holds for what was accepted) and waits for a
-// build in progress. Windows still open stay PENDING and are resumed by
-// the next start. Safe on nil and more than once.
+// build in progress. Windows still open stay PENDING and held, with a
+// coverage note saying when recording stopped, and are closed by the next
+// start (Resume): sealing now would cut the window short for good. Safe
+// on nil and more than once.
 func (f *Freezer) Stop() {
 	if f == nil || f.stop == nil {
 		return
 	}
 	select {
 	case <-f.stop:
+		f.wg.Wait()
+		return
 	default:
 		close(f.stop)
 	}
 	f.wg.Wait()
+	now := f.clock().UTC().Format(time.RFC3339Nano)
+	for _, inc := range f.Holds.Incidents() {
+		if inc.State == FreezePending && inc.Phase == PhasePostWindow {
+			note := "the monitor stopped at " + now + ", before the post-window ended at " + inc.WindowToUTC + "; nothing was recorded from then until the next start"
+			_ = f.Holds.Update(inc.ID, func(i *Incident) { i.Coverage = append(i.Coverage, note) })
+		}
+	}
 }
 
 // dirBytes is the size of the regular files under dir (links not

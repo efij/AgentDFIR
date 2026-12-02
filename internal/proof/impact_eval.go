@@ -33,10 +33,11 @@ const goldArt = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 var goldT0 = time.Date(2026, 8, 30, 10, 0, 0, 0, time.UTC)
 
 type goldCase struct {
-	events  []schema.Event
-	records []endpoint.Record
-	health  []*endpoint.SourceHealth
-	sealed  func(ref string) bool
+	events   []schema.Event
+	records  []endpoint.Record
+	health   []*endpoint.SourceHealth
+	sealed   func(ref string) bool
+	findings []schema.Finding
 }
 
 func at(s float64) time.Time { return goldT0.Add(time.Duration(s * float64(time.Second))) }
@@ -87,7 +88,7 @@ func (g *goldCase) ledger() (*Impact, error) {
 		return nil, err
 	}
 	man := &casepkg.Manifest{CaseID: "GOLD", Artifacts: []casepkg.ArtifactRecord{{ArtifactID: goldArt, LogicalPath: "projects/p/s1.jsonl", Size: 10}}}
-	in := Input{CaseID: "GOLD", Events: g.events, Correlation: res, Graph: gr, Manifest: man}
+	in := Input{CaseID: "GOLD", Events: g.events, Correlation: res, Graph: gr, Manifest: man, Findings: g.findings}
 	return BuildImpact(in, Build(in, Options{}), ImpactOptions{}), nil
 }
 

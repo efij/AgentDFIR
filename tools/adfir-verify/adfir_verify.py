@@ -1227,8 +1227,10 @@ def verify_capsule(d, pubkey="", seal_pubkey=""):
     for cl in m.get("claims") or []:
         f = cl.get("finding") or {}
         refs, links, cid = f.get("evidence_refs") or [], cl.get("evidence") or [], cl.get("id", "")
-        cc = {"id": cid, "rule_id": f.get("rule_id", ""), "proof_grade_asserted": f.get("proof_grade", ""),
+        cc = {"id": cid, "rule_id": f.get("rule_id", ""),
               "evidence_disclosed": 0, "evidence_original_bound": 0, "evidence_withheld": 0, "receipts": []}
+        if f.get("proof_grade"):  # absent on findings that predate proof grades, as in the Go verifier
+            cc["proof_grade_asserted"] = f["proof_grade"]
         if not cid.startswith("finding:%s|" % f.get("rule_id", "")):
             fail("ASSERTION_UNSUPPORTED", "%s: claim id does not name its rule" % cid)
         if len(links) != len(refs):

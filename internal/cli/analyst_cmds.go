@@ -327,7 +327,15 @@ func cmdMonitor(args []string) int {
 				fmt.Fprintln(os.Stderr, "monitor:", err)
 				return 2
 			}
-			defer fz.Stop() // before the journal closes: drains the queue, waits for a build
+			defer func() { // before the journal closes: drains the queue, waits for a build
+				fz.Stop()
+				for _, inc := range fz.Holds.Incidents() {
+					if inc.State == recorder.FreezePending && inc.Phase == recorder.PhasePostWindow {
+						fmt.Printf("autofreeze: %s stopped in its post-window: it stays PENDING and held, nothing is lost. %s\n",
+							sanitize.Terminal(inc.ID), freezeResumeHint)
+					}
+				}
+			}()
 		}
 		r.Start()
 		defer r.Stop()

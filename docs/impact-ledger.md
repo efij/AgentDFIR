@@ -43,6 +43,7 @@ Ids are typed and exact. Two paths, users, hosts or addresses are never joined b
 | `mcp_server` | `mcp:<server>` |
 | `repository` | `repo:<host>:<remote>:<branch>` (from `git push` in the command) |
 | `credential_scope` | `credential_scope:<host>:<path>` |
+| `command_target` | `command_target:<host>:<event id>`: what a destructive command names (a database, a volume id, a glob). The command's own words are the `label`; no record identifies the object, so each call is its own resource and two calls are never joined |
 
 Secrets in paths and names are masked as everywhere else in AgentDFIR. A credential file's path is listed; its content never is.
 
@@ -60,6 +61,7 @@ Secrets in paths and names are masked as everywhere else in AgentDFIR. A credent
 | `call` | an MCP server named by the tool call |
 | `push` | `git push` in the command |
 | `credential_reach` | inferred from a credential file the call touched |
+| `destroy` | a finding with a data-destruction technique (ATT&CK T1485, T1486, T1490, T1561, not an attack-chain finding) cites the call; on a `command_target`, so at most `ATTEMPT_RECORDED` (`UNKNOWN` when covering telemetry contradicts the call) |
 
 Access, content read and transfer are distinct effects. Opening a credential file is not disclosure to anyone.
 

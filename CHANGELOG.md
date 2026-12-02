@@ -126,6 +126,23 @@ offline. Nothing here blocks, quarantines or changes another system.
   an extra config root. Shell files are reported only; launchd and
   registry values are not read.
 - `codexdb` no longer drops B-tree walk errors.
+- **Impact ledger left out destructive calls** (found in the incident
+  demo, before release): a database drop, a volume deleted through an API
+  or `rm -rf` on backups produced no row unless the command also named a
+  destination. A call cited by a data-destruction finding (ATT&CK T1485,
+  T1486, T1490, T1561; not chain findings) now gets a `destroy` row on a
+  `command_target` resource, `ATTEMPT_RECORDED` from the transcript alone.
+- **`verify` printed `grade ""` for capsule claims without a proof grade**
+  (found in the incident demo, before release): it now prints
+  `grade not set`, and the Python verifier leaves `proof_grade_asserted`
+  out of its JSON as the Go verifier does. Transcript findings still
+  carry no grade, as documented.
+- **AutoFreeze incident cut off by a monitor stop** (found in the incident
+  demo, before release): stopping the monitor during a post-window left
+  the incident `PENDING` with no explanation. It still stays `PENDING`
+  and held, now with a coverage note saying when recording stopped; the
+  monitor says so on exit and `monitor freeze status` gives the command
+  that seals it.
 
 ### Security
 - `collect --external-log` refuses symbolic links and non-regular files,

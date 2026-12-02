@@ -117,6 +117,7 @@ Receipt statuses keep the names of [receipts.md](receipts.md): `trusted`, `valid
 - A redacted excerpt proves only what the exporter signed. Without the case or a disclosed artifact it cannot be shown to come from the original evidence, and a fragment of a file cannot be proved to belong to that file without the whole file. No Merkle or zero-knowledge inclusion proof is attempted.
 - An exact excerpt of a disclosed artifact, with the case seal verified by a pinned key, is original bytes. The finding about those bytes is still an assertion: the capsule does not carry the rule inputs, so the claim's predicate is not re-run. `--case` compares claims with the case's recorded analysis; `agentdfir verify --reproduce <case>` re-derives that analysis.
 - Proof grade, attribution, execution and impact fields are copied from the case's analysis. A capsule never raises them.
+- A claim whose finding has no `proof_grade` (transcript findings, which predate grades: [action-proof.md](action-proof.md#proof-grades), Compatibility) has none in the capsule either: `verify` prints `grade not set`, and both verifiers leave `proof_grade_asserted` out of their JSON. No grade is not the grade `none`.
 - Nothing here is a claim of legal admissibility or of absolute truth.
 
 ## Privacy

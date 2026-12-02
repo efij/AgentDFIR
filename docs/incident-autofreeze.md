@@ -185,6 +185,14 @@ to rebuild.
   finds `SHA256SUMS`, verifies the case, reads the sealed trigger record
   back and records the result. Nothing is sealed twice.
 - **Failed builds** are retried at start, up to 3 attempts in total.
+- **Monitor stopped during the post-window** (Ctrl+C, `--cycles` reached,
+  service stop). The incident stays `PENDING/post_window` and its captures
+  stay held; nothing is sealed short, so a restart inside the window can
+  still record the rest of it. A coverage note records when recording
+  stopped. The monitor prints that on exit, and `monitor freeze status`
+  shows a `next:` line while no monitor runs. To seal it, start
+  `agentdfir monitor <paths> --record --freeze-on <severity>` again on the
+  same state directory (test `TestFreezerStopDuringPostWindow`).
 - **Window ended while the monitor was down.** The incident gets a coverage
   note and is closed with what was recorded.
 - **Disk pressure.** Before copying, free space must cover the copy plus a

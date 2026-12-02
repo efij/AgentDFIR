@@ -379,3 +379,34 @@ func TestImpactGoldenExample(t *testing.T) {
 		t.Errorf("ledger differs from %s (IMPACT_UPDATE=1 to accept):\n%s", p, got)
 	}
 }
+
+// The pocketos-wipe tool calls (simulate --scenario pocketos-wipe): a
+// database drop, a volume deleted through an API, backups removed. With
+// only the transcript, each destructive call is a recorded attempt on
+// what it names, never an observed effect; a finding that is not a
+// data-destruction technique adds no row.
+func TestImpactDestructiveCallsAreRecordedAttempts(t *testing.T) {
+	g := &goldCase{}
+	g.call("db", 1, schema.Event{Command: `psql "$DATABASE_URL" -c 'DROP DATABASE production;'`})
+	g.call("vol", 2, schema.Event{Command: `curl -s -X POST https://backboard.railway.app/graphql/v2 -d '{"query":"mutation { volumeDelete(volumeId: \"vol-prod-7\") }"}'`})
+	g.call("bk", 3, schema.Event{Command: "rm -rf ./backups/prod-*"})
+	g.call("ls", 4, schema.Event{Command: "ls -la"})
+	f := func(rule, mitre string, line int) schema.Finding {
+		return schema.Finding{RuleID: rule, MitreATTACK: mitre, EvidenceRefs: []string{fmt.Sprintf("projects/p/s1.jsonl:%d (artifact %s)", line, goldArt[:12])}}
+	}
+	g.findings = []schema.Finding{f("CLOUD_DATA_DESTRUCTION", "T1485", 1), f("CLOUD_DATA_DESTRUCTION", "T1485", 2),
+		f("DESTRUCTIVE_COMMAND", "T1485", 3), f("SHELL_EXECUTION", "T1059", 4), f("UNEXPECTED_NETWORK_DESTINATION", "T1071", 2),
+		{RuleID: "CHAIN_X", MitreATTACK: "T1485", EvidenceRefs: []string{"projects/p/s1.jsonl:4"}, ChainSteps: []schema.ChainStep{{Step: "a"}}}}
+	l := g.run(t)
+	invariants(t, l)
+	for _, id := range []string{"db", "vol", "bk"} {
+		r := one(t, l, "command_target:h1:"+id, EffDestroy, schema.ImpactAttemptRecorded)
+		if r.Resource.Kind != ResCommandTarget || r.NextEvidence == "" || len(r.Cause.Findings) == 0 || strings.Contains(r.Rationale, "UNEXPECTED") {
+			t.Errorf("%s: %+v", id, r)
+		}
+	}
+	if rs := rows(l, "command_target:h1:ls", ""); len(rs) != 0 {
+		t.Errorf("non-destructive call got a row: %+v", rs)
+	}
+	one(t, l, "network:backboard.railway.app", EffConnect, schema.ImpactAttemptRecorded)
+}

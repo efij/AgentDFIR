@@ -45,6 +45,9 @@ func WriteImpactText(w io.Writer, l *Impact) {
 			}
 			fmt.Fprintf(w, "- **%s** `%s`: %s\n", t(r.Effect), t(r.Resource.ID), t(r.Rationale))
 			fmt.Fprintf(w, "  - cause: %s %s at %s (%s), attribution %s\n", t(r.Cause.Tool), t(r.Cause.EventID), t(r.Time), t(r.Cause.EvidenceState), t(attr))
+			if r.Resource.Kind == ResCommandTarget {
+				fmt.Fprintf(w, "  - target, as the command names it: `%s`\n", t(r.Resource.Label))
+			}
 			for _, e := range r.Evidence {
 				ref := e.Telemetry
 				if ref == "" {
