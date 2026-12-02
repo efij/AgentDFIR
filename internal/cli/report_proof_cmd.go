@@ -21,12 +21,15 @@ and the telemetry coverage and collection-health facts behind the state. The
 `
 
 // isProofReport reports whether a report invocation asks for --format proof.
-func isProofReport(args []string) bool {
+func isProofReport(args []string) bool { return isReportFormat(args, "proof") }
+
+// isReportFormat reports whether a report invocation asks for --format name.
+func isReportFormat(args []string, name string) bool {
 	for i, a := range args {
 		switch {
-		case a == "--format=proof" || a == "-format=proof":
+		case a == "--format="+name || a == "-format="+name:
 			return true
-		case (a == "--format" || a == "-format") && i+1 < len(args) && args[i+1] == "proof":
+		case (a == "--format" || a == "-format") && i+1 < len(args) && args[i+1] == name:
 			return true
 		}
 	}

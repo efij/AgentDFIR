@@ -189,6 +189,7 @@ type Input struct {
 	Graph       *lineage.Graph
 	Manifest    *casepkg.Manifest
 	Derived     []DerivedFile
+	Findings    []schema.Finding // read by the impact ledger only
 }
 
 // Options select and bound.
@@ -394,10 +395,41 @@ func (b *builder) action(e schema.Event) Action {
 			continue
 		}
 		for _, ed := range b.out[n] {
+			if to := b.nodes[ed.To]; to != nil && to.Kind == lineage.KindOutcome {
+				continue // outcomes once the walk has collected what the chain cites
+			}
+			if _, down := depth[ed.To]; ed.To == tid || (seen[ed.To] && !down) {
+				continue // never back up the chain
+			}
+			if len(a.Chain) >= maxChain {
+				a.Truncated = true
+				break
+			}
+			for _, r := range ed.Refs {
+				cited[refKey(r)] = true
+			}
+			// A second edge into a node already on the chain (the command
+			// names a destination, the telemetry shows the connection) is
+			// listed too: it carries its own basis and records.
+			a.Chain = append(a.Chain, b.step(ed))
 			if seen[ed.To] {
 				continue
 			}
-			if to := b.nodes[ed.To]; to != nil && to.Kind == lineage.KindOutcome && !citesAny(ed.Refs, cited) {
+			seen[ed.To] = true
+			depth[ed.To] = depth[n] + 1
+			queue = append(queue, ed.To)
+		}
+	}
+	// Outcome edges are followed only when they cite a record the chain
+	// already cites, so a file or host other calls also touched does not
+	// lend this call their effects.
+	for i := 0; i < len(a.Chain) && !a.Truncated; i++ {
+		n := a.Chain[i].Node
+		if d, ok := depth[n]; !ok || d >= 3 || a.Chain[i].Role == lineage.KindOutcome {
+			continue
+		}
+		for _, ed := range b.out[n] {
+			if to := b.nodes[ed.To]; to == nil || to.Kind != lineage.KindOutcome || seen[ed.To] || !citesAny(ed.Refs, cited) {
 				continue
 			}
 			if len(a.Chain) >= maxChain {
@@ -405,12 +437,7 @@ func (b *builder) action(e schema.Event) Action {
 				break
 			}
 			seen[ed.To] = true
-			for _, r := range ed.Refs {
-				cited[refKey(r)] = true
-			}
 			a.Chain = append(a.Chain, b.step(ed))
-			depth[ed.To] = depth[n] + 1
-			queue = append(queue, ed.To)
 		}
 	}
 	a.Confidence = confidence(a.Chain)

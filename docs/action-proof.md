@@ -152,7 +152,7 @@ In this release only `CLOUD_DESTRUCTIVE_BURST` sets it: the provider's audit log
 
 ## Bounds
 
-At most 5,000 actions (`--max`); the rest are counted in `actions_omitted`. Chains have at most 64 steps and go three hops below the tool call. Coverage keeps at most 256 hosts, 256 windows per (host, kind) and 100 partial intervals per entry. Coverage decisions are bounded like correlation matches (20,000). Sources keep at most 200 drop signals and 50 gap ranges per domain; the rest are counted.
+At most 5,000 actions (`--max`); the rest are counted in `actions_omitted`. Chains have at most 64 steps and go three hops below the tool call. A second edge into a node already on the chain is listed as its own step (the command names a destination and the telemetry shows the process connecting to it), and outcome steps are added after the walk, each only when it cites a record the chain already cites. The [impact ledger](impact-ledger.md) reads these chains per resource. Coverage keeps at most 256 hosts, 256 windows per (host, kind) and 100 partial intervals per entry. Coverage decisions are bounded like correlation matches (20,000). Sources keep at most 200 drop signals and 50 gap ranges per domain; the rest are counted.
 
 ## Fixtures
 
