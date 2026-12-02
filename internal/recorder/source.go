@@ -40,6 +40,7 @@ type Source struct {
 	drops     int64
 	problems  []string
 	notes     []string
+	detect    *DetectStatus
 
 	seqKind  string
 	haveSeq  bool
@@ -80,6 +81,8 @@ type SourceStatus struct {
 	Rotations    int64    `json:"rotations,omitempty"`
 	Problems     []string `json:"problems,omitempty"`
 	Notes        []string `json:"notes,omitempty"`
+	// Detect is the live-detection accounting (--detect on a --tail).
+	Detect *DetectStatus `json:"detect,omitempty"`
 }
 
 // NewSource makes a source in state not-started.
@@ -311,5 +314,9 @@ func (s *Source) Snapshot() SourceStatus {
 	st.GapSamples = append([]string(nil), s.samples...)
 	st.Problems = append([]string(nil), s.problems...)
 	st.Notes = append([]string(nil), s.notes...)
+	if s.detect != nil {
+		d := *s.detect
+		st.Detect = &d
+	}
 	return st
 }

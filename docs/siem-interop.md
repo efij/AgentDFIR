@@ -28,3 +28,21 @@ Converts declarative rule packs (the shipped `rules/` directory or [agentdfir-ru
 - `contains` → `|contains`, `regex` → `|re`; ATT&CK IDs become `attack.tXXXX` tags; severity maps to Sigma `level`.
 
 Built-in Go rules (orphan agents, session tampering, exfiltration sequences…) are stateful and multi-event; they are not expressible as Sigma selections and are not exported.
+
+## Wazuh
+
+Two directions, both offline.
+
+**AgentDFIR findings into Wazuh.** `agentdfir monitor --alert syslog://<manager>:514` (or `--alert /path/alerts.jsonl` read by a Wazuh `localfile` with `log_format json`) sends each finding as the JSON envelope in `internal/realtime/alert.go`. [`deploy/wazuh/`](../deploy/wazuh/) holds a decoder and rules written for AgentDFIR (IDs 100500-100505, group `agentdfir`), a saved search and a visualization for the Wazuh dashboard, and install, uninstall and rollback steps. The decoder and rules were checked with `wazuh-logtest` in `wazuh/wazuh-manager:4.14.7` against alert lines AgentDFIR produced; see the README there for the commands and output.
+
+**Wazuh alerts into a sealed case.** Seal the alert export and the log it fired on, then analyze the sealed bytes:
+
+```
+agentdfir collect --out case.adfir --external-log alerts.json --source-name wazuh --external-log auth.log --source-name web-01
+agentdfir analyze case.adfir
+agentdfir verify case.adfir
+```
+
+Each alert becomes an `EXTERNAL_ALERT` finding with `source_kind: external_alert`, `external` (engine `wazuh`, the Wazuh rule ID, the SHA-256 of the alert line) and `proof_grade: external_unverified`. Severity follows `rule.level` (12 and up HIGH, 8 to 11 MEDIUM, 4 to 7 LOW, below 4 INFO) and never goes above HIGH. An alert delivered twice is one finding. When an AgentDFIR rule matches the sealed line in `full_log`, the alert is recorded as a lead for that finding, the finding names the alert, and neither counts as a second witness ([action-proof.md](action-proof.md#external-sources-alerts-sealed-logs-and-receipts)). Walkthrough: [walkthroughs/soc-alert-to-sealed-case.md](walkthroughs/soc-alert-to-sealed-case.md).
+
+Other engines can use the generic contract [`schemas/external-alert-v1.json`](schemas/external-alert-v1.json) (engine, engine_version, rule_id, rule_name, severity, time, host, raw_ref, raw), one JSON object per line. The same adapter reads a minimal OCSF Detection Finding (class_uid 2004).

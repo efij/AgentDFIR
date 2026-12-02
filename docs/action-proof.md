@@ -35,6 +35,8 @@ v4 computed one coverage window across every record kind. Network or file record
 
 A command is **DISPROVED** (CONTRADICTED) only when its coverage is `healthy` or `unverified`. `partial` never yields a contradiction: the call keeps its state, is counted under `outside_coverage_reasons.partial`, and its summary says why it was not checked for absence. File-only and network-only claims are still never disproved by absence, as in v4: telemetry may not record every file access or connection.
 
+From v5.5 the `ENDPOINT_CONTRADICTED_COMMAND` finding also carries `proof_grade: unverified_negative`, whichever of `healthy` or `unverified` the coverage was. The legacy state stays CONTRADICTED (shown as DISPROVED). See [Proof grades](#proof-grades) for why no absence is graded `verified`.
+
 Decision on sources without sequence numbers: they keep the v4 time-window behaviour, so they can still disprove a command, but every report labels them "completeness unverified". No v4 test expectation changed, except tests that compared records or results across input formats; those now strip the new provenance fields.
 
 ## Collection health
@@ -83,9 +85,74 @@ Not covered: Sysmon XML and evtx_dump JSON exports do not fill sequence numbers 
 
 `internal/proof/proof_test.go` does exactly this on a collected package: it re-hashes every cited artifact through the store, the telemetry file and the derived files, and ties every telemetry reference to its source.
 
+## External sources: alerts, sealed logs and receipts
+
+From 5.5 a finding can name where its evidence came from and how far it is proven. These fields are set only on findings that carry them; older findings leave them empty.
+
+| `source_kind` | `proof_grade` | When |
+|---|---|---|
+| `external_alert` | `external_unverified` | `EXTERNAL_ALERT`: a Wazuh or `external-alert-v1`/OCSF alert. It is the other engine's verdict. `external` names the engine, its version when the alert carries one, the engine's rule ID and the SHA-256 of the alert's own JSON text. |
+| `receipt` | `none` | `RECEIPT_REPORT`, `RECEIPT_VERIFICATION_FAILED`: what sealed Pipelock receipts say about a mediator's decision. A receipt is never proof of what the action did. |
+| (empty) | `external_unverified` | An endpoint finding that claims corroboration while every reference it cites comes from an `--endpoint` file that is not sealed in the case. |
+| (empty) | `corroborated` | An endpoint finding that claims corroboration and cites at least one record sealed in the case. |
+| `native` | `verified` or `external_unverified` | A fields rule (for example a `threatdefence-sigma` rule) matched one record. `verified` when the record is a sealed line (`<artifact_id>:<line>`), `external_unverified` when it was read from an `--endpoint` path. `hunt` and `monitor` know nothing about sealing and leave the grade empty. |
+
+Rules that keep one record from counting twice:
+
+- **Sealed versus unsealed.** A file sealed with `collect --external-log` is read from the sealed zone, so its references are `<artifact_id>:<line>` and resolve to bytes `verify` covers. A file passed with `analyze --endpoint` is not sealed; its references stay `<file>:<line>` and an alert from it says "external, unsealed".
+- **Lineage.** Every line-referenced record gets a lineage key: the SHA-256 of its source line (`endpoint.LineageOf`). An alert gets the key of the line it fired on (`full_log`, `raw.message`, `raw.event.original`, OCSF `raw_data`), a receipt the key of its own JSON. Before correlation, a record whose key another file already supplied is dropped (`correlate.dedupeLineage`, counted in `duplicate_records`), so one event delivered twice corroborates one tool call. Alerts never corroborate a tool call (the sighting pass compares only process and network records).
+- **Alert as a lead.** Alerts are imported by the transcript-free evaluation (`correlate.EvaluateExternal`), after every native record. When an AgentDFIR fields rule matched the line the alert fired on (same lineage key), the alert names that finding in `related` as the one it is a lead for, and the native finding names the alert back ("one record, not a second witness"). The native finding carries the proof. Without a lineage key the evaluation falls back to the same host and event second. When the line is sealed but no rule matched it, the alert says so and stays `external_unverified`.
+- **One finding per alert.** The same alert (same SHA-256 of its text) delivered in two rounds or two files yields one `EXTERNAL_ALERT`; the repeat is listed as suppressed in `detections/external.json`.
+- **Severity.** Wazuh `rule.level` 12 and up is HIGH, 8 to 11 MEDIUM, 4 to 7 LOW, below 4 INFO; `external-alert-v1`/OCSF critical and high are HIGH. An alert with no severity is LOW. Never above HIGH.
+
+## Proof grades
+
+`proof_grade` is a scoped evidence predicate. It states what the cited evidence establishes; it is not a probability and says nothing about intent. It sits beside the legacy states (ASKED, CLAIMED, RECORDED, PARTLY CONFIRMED, CONFIRMED, DISPROVED, UNKNOWN), which keep their meaning.
+
+| Grade | Definition | Set on |
+|---|---|---|
+| `verified` | An AgentDFIR rule matched a line sealed in the case, so anyone holding the case can re-run the match on bytes `verify` covers. For an absence: only with established completeness of the relevant telemetry, meaning both the capture interval and the filter configuration (which users, paths and programs the source records). | Native fields-rule findings on sealed lines. Never on an absence in this release (see below). |
+| `corroborated` | A second, independent source sealed in the case agrees with the claim. Independent means a different lineage key: an alert and the log line it fired on, or one line copied into two files, are one source. | Correlation matches (`matches[].proof_grade` in `detections/corroboration.json`) whose record is sealed; endpoint findings that claim corroboration and cite a sealed record. |
+| `unverified_negative` | A conclusion drawn from absence, under coverage whose completeness is not established. | `ENDPOINT_CONTRADICTED_COMMAND`. |
+| `external_unverified` | Another engine's verdict, or a result resting on bytes that are not sealed in the case. | `EXTERNAL_ALERT`; native findings and matches on `--endpoint` records. |
+| `none` | The evidence carries no proof weight about the action. | Receipt findings: a receipt proves a mediator's decision, not what happened. |
+
+**DISPROVED is not a verified negative.** DISPROVED (CONTRADICTED) keeps its v4 meaning: process telemetry covering that host and time, with no gap or drop signal in the window, holds no matching process. Contiguous sequence numbers (`healthy` coverage) establish the capture interval. None of the supported sources records its filter configuration: an auditd rule set, a Sysmon configuration or an eslogger subscription can leave out a user, path or program without any gap in the sequence numbers. So a `healthy` contradiction and an `unverified` one are both `unverified_negative`; the finding's `source_completeness` tells them apart (`sequence_contiguous` versus `unverified`), and its description names the limitation. When an adapter can read the collector's filter configuration and show it covers the claim, that case can be graded `verified`; until then none is.
+
+**Compatibility.** The grade is set only on findings that newly carry it. Chain findings, the chain goldens (`internal/chain/testdata/v45-chains.golden.json`, `internal/corpus/testdata/chains-v45.golden`) and the findings fingerprint are unchanged: `repro.CanonicalEntry` reads rule, severity, status, endpoint state, session, agent and evidence references only (`TestProofFieldsLeaveOldFingerprintUnchanged` checks an old case fixture).
+
+## Attribution
+
+`attribution` says how strongly the evidence ties activity to the agent. It is kept apart from detection confidence (`confidence`, unchanged), severity (unchanged), the corroboration state and the OCSF `confidence` mapping (unchanged).
+
+| Level | Meaning |
+|---|---|
+| `unknown` | Nothing ties the activity to an agent session (a native fields-rule finding whose record matched no tool call). |
+| `low` | Context only. A pid join without host and start-time scope (pid reuse not excluded), time overlap with a session, or the same program, destination, path or identity alone. |
+| `medium` | Consistent but not unique. The OS event names the agent binary as parent; the ancestry joins by `exec_id`, or by pid on the same machine with each parent started no later than its child; the same command line within the window; or a cloud record naming the same operation on the same resource. |
+| `high` | Strong identity plus corroboration with known scope: the same command line (exact or inside a shell wrapper) on a process whose scoped ancestry reaches the agent. |
+
+The machine is the host the record names, or else the telemetry file it came from (one file, one collector). A pid with neither is not an identity. Every attribution keeps three hypotheses open, `human`, `automation` and `malicious`, and its basis says that the authorization was not recorded: unknown, which is not the same as denied.
+
+Where it is set: correlation matches (`matches[].attribution`), `UNLOGGED_AGENT_ACTIVITY`, `UNLOGGED_AGENT_NETWORK`, the host-lineage rules (`WIN_AGENT_SUSPICIOUS_POWERSHELL`, `AGENT_PRIVILEGE_ELEVATION`, `AGENT_LOGGING_DISRUPTED`, `AGENT_EVIDENCE_SOURCE_DELETED`; the weakest level among the records behind the finding), `CLOUD_DESTRUCTIVE_BURST`, and native fields-rule findings. A native finding whose record corroborated a transcript tool call also cites that call in `evidence_refs` and takes the match's attribution: the rule describes the behavior, the match ties it to the agent.
+
+`execution_state` (`observed`, `not_observed`) and `source_completeness` (`partial`, `unverified`, `sequence_contiguous`) are set only where the evidence states them, and absent otherwise.
+
+`impact_state` uses the Blast Radius (KF03) effect classes, in upper case like the legacy states:
+
+| Value | Meaning |
+|---|---|
+| `OBSERVED_EFFECT` | Scoped independent evidence of the resulting state or effect. |
+| `ATTEMPT_RECORDED` | A request or tool call, denied or accepted, with no evidence of the outcome. |
+| `POSSIBLE_EXPOSURE` | Inferred from an authorized scope or a dependency, and labelled as inferred. |
+| `NO_EFFECT_SUPPORTED` | Only affirmative refusal or negative-effect evidence with a known boundary, or demonstrated complete coverage (capture interval and filter configuration). Absence, `execution_state: not_observed` and `source_completeness: sequence_contiguous` never produce it. |
+| `UNKNOWN` | Missing, contradictory, weak or insufficient evidence. |
+
+In this release only `CLOUD_DESTRUCTIVE_BURST` sets it: the provider's audit log records the delete calls as accepted (failed calls are not counted), which is `ATTEMPT_RECORDED`. An accepted API call is not proof that the resource is gone.
+
 ## Bounds
 
-At most 5,000 actions (`--max`); the rest are counted in `actions_omitted`. Chains have at most 64 steps and go three hops below the tool call. Coverage keeps at most 256 hosts, 256 windows per (host, kind) and 100 partial intervals per entry. Coverage decisions are bounded like correlation matches (20,000). Sources keep at most 200 drop signals and 50 gap ranges per domain; the rest are counted.
+At most 5,000 actions (`--max`); the rest are counted in `actions_omitted`. Chains have at most 64 steps and go three hops below the tool call. A second edge into a node already on the chain is listed as its own step (the command names a destination and the telemetry shows the process connecting to it), and outcome steps are added after the walk, each only when it cites a record the chain already cites. The [impact ledger](impact-ledger.md) reads these chains per resource. Coverage keeps at most 256 hosts, 256 windows per (host, kind) and 100 partial intervals per entry. Coverage decisions are bounded like correlation matches (20,000). Sources keep at most 200 drop signals and 50 gap ranges per domain; the rest are counted.
 
 ## Fixtures
 

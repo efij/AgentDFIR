@@ -123,7 +123,7 @@ func loadUnifiedLog(path string) (*LoadResult, error) {
 	if bytes.HasPrefix(first, []byte("[")) {
 		err = p.array(br, base)
 	} else {
-		err = scanLines(path, func(line string, n int) {
+		err = scanLines(path, p.res, func(line string, n int) {
 			line = strings.TrimSpace(line)
 			if line == "" {
 				return

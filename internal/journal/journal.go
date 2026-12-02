@@ -195,6 +195,43 @@ func (j *Journal) Shrink(path string, was, now int64) {
 	delete(j.files, path)
 }
 
+// Store records one live snapshot of a whole-file JSON or SQLite agent
+// store: whether it was read consistently, a hash of the bytes parsed, and
+// how many new events and unparsed rows it held.
+func (j *Journal) Store(path, state, sha256hex string, size int64, newEvents, gaps int) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if j.closed {
+		return
+	}
+	// "store", not "path": the transcript verifiers group byte ranges by
+	// path, and a snapshot record carries none.
+	_ = j.append(map[string]any{"kind": "store_snapshot", "store": path, "state": state, "sha256": sha256hex,
+		"size": size, "new_events": newEvents, "gaps": gaps})
+	j.maybeSeal()
+}
+
+// Freeze records one AutoFreeze event (freeze_trigger, freeze_hold,
+// freeze_collect, freeze_result, freeze_release, freeze_request). fields
+// never carry a "path" key: the transcript verifiers group byte ranges by
+// path, and these records carry none.
+func (j *Journal) Freeze(kind string, fields map[string]any) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if j.closed {
+		return
+	}
+	rec := map[string]any{}
+	for k, v := range fields {
+		if k != "path" && k != "kind" && v != "" && v != nil {
+			rec[k] = v
+		}
+	}
+	rec["kind"] = kind
+	_ = j.append(rec)
+	j.maybeSeal()
+}
+
 // Gone records a journaled file that disappeared.
 func (j *Journal) Gone(path string) {
 	j.mu.Lock()

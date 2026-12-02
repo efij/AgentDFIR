@@ -552,3 +552,22 @@ func TestPackageExemptionNeedsPackageManagerAndNoBypass(t *testing.T) {
 		t.Fatalf("alias exempted: %+v", f)
 	}
 }
+
+// A parent pid names a process on the same machine only: a logger stop on
+// h2 whose ppid equals the agent shell's pid on h1 is not agent lineage.
+func TestHostRulesPIDOtherHost(t *testing.T) {
+	var recs []endpoint.Record
+	for _, r := range macTree() {
+		r.Host = "h1"
+		recs = append(recs, r)
+	}
+	stop := hproc(5, 4121, 4111, "/bin/launchctl", "launchctl bootout system/com.apple.auditd")
+	stop.Host = "h1"
+	if f := hostRunRule(t, "AGENT_LOGGING_DISRUPTED", append(recs, stop)...); len(f) != 1 {
+		t.Fatalf("same host: %+v", f)
+	}
+	stop.Host = "h2"
+	if f := hostRunRule(t, "AGENT_LOGGING_DISRUPTED", append(recs, stop)...); len(f) != 0 {
+		t.Fatalf("h2 stop attributed to the h1 agent: %+v", f)
+	}
+}

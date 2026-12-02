@@ -22,6 +22,10 @@ type Retention struct {
 	Spec     string        // as given (e.g. "7d,2GB")
 	MaxAge   time.Duration // 0 = no age bound
 	MaxBytes int64         // 0 = no size bound
+	// Held, when set, is the AutoFreeze hold registry: a held capture is
+	// never deleted and does not count toward MaxBytes (so holding old
+	// captures cannot push newer ones out).
+	Held *Holds
 }
 
 // RetentionState is the retention part of status.json.
@@ -136,6 +140,11 @@ func (r Retention) Prune(dir string, known map[string]journal.JournaledFile, act
 	if jn == nil {
 		return nil, []string{"retention needs the journal; nothing pruned"}
 	}
+	if r.Held != nil {
+		if err := r.Held.Err(); err != nil {
+			return nil, []string{"retention paused: " + err.Error()}
+		}
+	}
 	type cand struct {
 		path      string
 		size      int64
@@ -172,7 +181,9 @@ func (r Retention) Prune(dir string, known map[string]journal.JournaledFile, act
 			jsz = n // journaled in this session: the live journal knows best
 		}
 		all = append(all, cand{p, fi.Size(), created, jsz})
-		total += fi.Size()
+		if r.Held == nil || !r.Held.IsHeld(p) {
+			total += fi.Size()
+		}
 	}
 	sort.SliceStable(all, func(i, j int) bool {
 		if !all[i].created.Equal(all[j].created) {
@@ -199,10 +210,21 @@ func (r Retention) Prune(dir string, known map[string]journal.JournaledFile, act
 			problems = append(problems, "cannot hash "+c.path+": "+err.Error()+"; not pruned")
 			continue
 		}
-		jn.Prune(c.path, c.size, sha, c.journaled, prefixSHA, reason)
-		if err := os.Remove(c.path); err != nil {
-			jn.PruneFailed(c.path, err.Error())
-			problems = append(problems, "prune "+c.path+": "+err.Error())
+		var rmErr error
+		del := func() {
+			jn.Prune(c.path, c.size, sha, c.journaled, prefixSHA, reason)
+			if rmErr = os.Remove(c.path); rmErr != nil {
+				jn.PruneFailed(c.path, rmErr.Error())
+			}
+		}
+		if r.Held == nil {
+			del()
+		} else if by := r.Held.unlessHeld(c.path, del); by != "" {
+			problems = append(problems, filepath.Base(c.path)+": held by "+by+"; kept past the retention policy")
+			continue
+		}
+		if rmErr != nil {
+			problems = append(problems, "prune "+c.path+": "+rmErr.Error())
 			continue
 		}
 		total -= c.size

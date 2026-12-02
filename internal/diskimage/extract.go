@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/efij/AgentDFIR/v5/internal/envhint"
 	"github.com/efij/AgentDFIR/v5/internal/products"
 )
 
@@ -183,9 +184,14 @@ func FindCandidates(fsys fs.FS, prods []products.Product, lim Limits) *Candidate
 	if fi, err := fs.Stat(fsys, "."); err == nil {
 		w.enterDir(".", fi)
 	}
+	var homes []string // issue #79: every directory holding a startup file
+	marker := []products.Product{envhint.Marker()}
 	for len(queue) > 0 && !c.Capped {
 		it := queue[0]
 		queue = queue[1:]
+		if len(productsAt(fsys, it.p, marker)) > 0 {
+			homes = append(homes, it.p)
+		}
 		if found := productsAt(fsys, it.p, prods); len(found) > 0 {
 			c.Profiles = append(c.Profiles, ProfileHit{Path: it.p, Products: found})
 			continue // a profile's subtree is not itself a profile
@@ -207,6 +213,9 @@ func FindCandidates(fsys fs.FS, prods []products.Product, lim Limits) *Candidate
 			}
 			queue = append(queue, item{child, it.depth + 1})
 		}
+	}
+	if !c.Capped {
+		w.relocationHints(homes, prods)
 	}
 	// System-wide manifest entries (${SYSTEM_ROOT}/etc/claude-code/** …).
 	done := map[string]bool{}
@@ -238,6 +247,34 @@ func FindCandidates(fsys fs.FS, prods []products.Product, lim Limits) *Candidate
 	}
 	sort.Strings(c.Files)
 	return c
+}
+
+// relocationHints extracts the startup and environment files that set a
+// relocation variable, so the import pass reports them, and the config-root
+// files of each plain /etc/environment or environment.d path (issue #79).
+func (w *walker) relocationHints(homes []string, prods []products.Product) {
+	hints, probs := envhint.Scan(w.fsys, envhint.Scopes(homes), prods)
+	for _, p := range probs {
+		w.problem("relocation search: %s", p)
+	}
+	for _, h := range hints {
+		w.addFile(strings.TrimPrefix(h.File, "/"))
+		d := h.Dir()
+		if d == "" || !envhint.RealDir(w.fsys, d) {
+			continue
+		}
+		man, err := products.ManifestAllPlatforms(h.Product)
+		if err != nil || man == nil {
+			continue
+		}
+		for _, e := range man.Entries {
+			for _, pat := range e.Paths {
+				if strings.HasPrefix(pat, "${CONFIG_ROOT}") {
+					w.resolvePattern(expandPattern(pat, "", d))
+				}
+			}
+		}
+	}
 }
 
 func productsAt(fsys fs.FS, dir string, prods []products.Product) []string {

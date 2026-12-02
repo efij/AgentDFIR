@@ -208,25 +208,40 @@ func TestSigmaExport(t *testing.T) {
 		t.Fatal(err)
 	}
 	dir := t.TempDir()
-	written, err := WriteSigmaDir(packs, dir)
+	written, skipped, err := WriteSigmaDir(packs, dir)
 	if err != nil {
 		t.Fatal(err)
 	}
-	total := 0
+	total, correlations := 0, 0
 	for _, p := range packs {
 		total += len(p.Rules)
+		for _, r := range p.Rules {
+			if r.Match.Correlation != nil {
+				correlations++
+			}
+		}
 	}
-	if len(written) != total || total < 30 {
-		t.Fatalf("written=%d total=%d", len(written), total)
+	if len(written)+skipped != total || skipped != correlations || total < 30 {
+		t.Fatalf("written=%d skipped=%d total=%d correlations=%d", len(written), skipped, total, correlations)
 	}
-	// Every file: required Sigma keys, one selection, valid level.
+	// Every file: required Sigma keys, a non-empty detection, valid level.
 	for _, w := range written {
 		b, _ := os.ReadFile(w)
 		s := string(b)
-		for _, key := range []string{"title: ", "id: ", "status: experimental", "logsource:", "detection:", "  selection:", "  condition: selection", "level: "} {
+		for _, key := range []string{"title: ", "id: ", "status: experimental", "logsource:", "detection:", "  condition: ", "level: "} {
 			if !strings.Contains(s, key) {
 				t.Fatalf("%s missing %q", filepath.Base(w), key)
 			}
+		}
+		if strings.HasPrefix(filepath.Base(w), "threatdefence-sigma--") {
+			// Imported rules keep their upstream detection, never an empty selection.
+			if strings.Contains(s, "detection:\n  condition:") {
+				t.Fatalf("%s has an empty detection", filepath.Base(w))
+			}
+			continue
+		}
+		if !strings.Contains(s, "  selection:") || !strings.Contains(s, "  condition: selection") {
+			t.Fatalf("%s missing its selection", filepath.Base(w))
 		}
 		if !strings.Contains(s, "|contains:") && !strings.Contains(s, "|re: ") {
 			t.Fatalf("%s has no selection modifier", filepath.Base(w))
@@ -265,5 +280,24 @@ func TestSigmaExport(t *testing.T) {
 	}
 	if !strings.Contains(y, "level: low") {
 		t.Fatalf("level:\n%s", y)
+	}
+	// A fields rule re-emits its upstream id, logsource and detection.
+	fr := rulepack.Rule{ID: "TD_X", Title: "x", Severity: "HIGH", References: []string{"sigma-id:11111111-2222-3333-4444-555555555555"},
+		Match: rulepack.Match{Type: "fields", Logsource: &rulepack.Logsource{Product: "azure", Service: "signinlogs"}, Condition: "selection and not filter",
+			Selections: map[string][][]rulepack.FieldCond{
+				"selection": {{{Field: "ResultType", Mods: []string{"num"}, Values: []string{"50126", "50053"}}}},
+				"filter":    {{{Field: "A", Mods: []string{"contains", "all"}, Values: []string{`a\b`}}}, {{Field: "B", Null: true}}},
+			}}}
+	y = SigmaYAML(rulepack.Pack{Pack: "threatdefence-sigma", Version: "1"}, fr)
+	for _, want := range []string{"id: 11111111-2222-3333-4444-555555555555", "  product: \"azure\"\n  service: \"signinlogs\"\n",
+		"  filter:\n    - \"A|contains|all\": \"a\\\\b\"\n    - \"B\": null\n", "  selection:\n    \"ResultType\":\n      - 50126\n      - 50053\n",
+		"  condition: \"selection and not filter\"\n"} {
+		if !strings.Contains(y, want) {
+			t.Fatalf("fields export missing %q:\n%s", want, y)
+		}
+	}
+	fr.Match.Correlation = &rulepack.Correlation{Type: "event_count", GroupBy: []string{"A"}, Timespan: "1m", GTE: 2}
+	if SigmaYAML(rulepack.Pack{Pack: "t"}, fr) != "" {
+		t.Fatal("correlation rule must be skipped, not exported as a plain selection")
 	}
 }

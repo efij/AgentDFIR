@@ -54,6 +54,7 @@ COLLECT — where the evidence is
       --recover-deleted · --include-vss   NTFS: also seal recoverable deleted content (RECOVERED_UNVERIFIED) · read Volume Shadow Copies
       --include-browser   any mode above, and "run": also take browser history (opt-in; only AI-service visits are parsed)
       --include-macos-host  current-user / --path: also take macOS host state (launchd, BTM, TCC.db, keychain listing; opt-in)
+  agentdfir collect --external-log <alerts.json> [--source-name wazuh] --out <pkg>   seal another system's log or alert export as received (repeatable)
   agentdfir verify <pkg>                                                       prove the package was not modified
   agentdfir verify --reproduce <pkg> [--manifest f]                            re-run the recorded analysis, compare findings fingerprints
   agentdfir compact <pkg>                                                      delete the regenerable analysis overlay (analyze rebuilds it)
@@ -64,6 +65,7 @@ ANALYZE — one command runs every stage, in order
       --endpoint <auditd.log|sysmon.xml|export.jsonl>        add OS telemetry: which tool calls the OS confirms or contradicts
       --gateway-log <gw.jsonl>                               add your MCP gateway log: which MCP calls it confirms
       --rules <dir>  --honeytokens <file>                    extra rule packs, planted canaries
+      --trust-keys <policy.json>                             issuer keys for receipts sealed with collect --external-log
   (triage = same as analyze. Single stages, for scripts: correlate · mcp audit · provenance · normalize)
 
 LOOK — same results, different views
@@ -86,6 +88,7 @@ MOVE A CASE — look at another computer's case here
 KNOWN INCIDENTS & UNTRUSTED REPOS
   agentdfir hunt [<pkg>] [--path ~/src]   was this machine hit by s1ngularity, Shai-Hulud, keyv, SANDWORM_MODE, postmark-mcp…?
       --incident id,… · --iocs <stix|misp|pack.json> · --list · --json      (exit 1 on a hit)
+  agentdfir hunt --endpoint <log> [--rules <dir>]   rule packs' field rules over an OS, network or cloud log or alert export; no case needed
   agentdfir scan-repo [dir]               before an agent opens it: committed hooks, folderOpen tasks, MCP servers, injected instructions
       --sarif out.sarif · --fail-on critical|high|medium|none · --json       (CI gate; GitHub Action: efij/AgentDFIR)
   agentdfir decode [file|-]               unwrap base64/base32/hex/gzip/zlib/bzip2/UTF-16LE payloads offline, nothing executed
@@ -97,6 +100,11 @@ PROTECT — stop it happening again (the only command that changes files outside
 
 EXPORT — hand results to other tools
   agentdfir report <pkg> --format pdf|html|json|csv|stix|otel|ocsf|sarif|timesketch|l2tcsv|all
+  agentdfir report <pkg> --format impact [--json] [--case <pkg2>]...   impact ledger: verified effects and unknown scope per resource
+  agentdfir export <pkg> --proof-capsule --finding <id>... [--redact all|none|secrets,…] [--preview | --approve <digest>]
+                       [--trust-keys f] [--sign <key>] [--out dir]   one claim plus the sealed lines behind it, signed
+  agentdfir verify <capsule> [--pubkey hex] [--seal-pubkey hex] [--case <pkg>]   check a proof capsule offline
+                                          (independent check: python3 tools/adfir-verify/adfir_verify.py <capsule>)
   agentdfir export --support <pkg>        redacted package for vendor support
   agentdfir rules list --packs rules      every detection with its MITRE ATT&CK / ATLAS mapping
   agentdfir rules export --sigma <dir>    detection rules as Sigma for your SIEM
@@ -121,6 +129,12 @@ BEFORE AN INCIDENT
   agentdfir journal verify [--anchor <head>]         check the journal, an off-host anchor and the recorder's captures
   agentdfir monitor --record [--auditd f] [--tail f]... [--retain 7d,2GB]
                                                      black-box recorder: journaled OS telemetry + MCP config changes
+                                                     add --detect to run field rules on the tailed logs as lines arrive
+  agentdfir monitor --freeze-on HIGH[,rule-id] [--freeze-pre 15m] [--freeze-post 5m] [--freeze-budget 512MiB] [--freeze-dir d]
+                                                     incident AutoFreeze: a matching finding holds the recorder window
+                                                     and seals it into a case (implies --record --detect)
+  agentdfir monitor freeze --reason <text>             ask the running monitor to freeze now
+  agentdfir monitor freeze status [--json] | monitor freeze release <incident-id> --reason <text>
   agentdfir monitor status [--json]                  recorder health: sources, gaps, retention, journal anchor
   agentdfir run --endpoint ~/.agentdfir/monitor      investigate a recording: correlate transcripts with it
   agentdfir mcp audit                                MCP servers on this machine: unpinned, plaintext, poisoned
@@ -314,11 +328,16 @@ func cmdCollect(args []string) int {
 	skipImageVerify := fs.Bool("skip-image-verify", false, "with --image: do not re-read an E01 to check its stored MD5/SHA-1")
 	recoverDeleted := fs.Bool("recover-deleted", false, "with --image: also seal recoverable deleted NTFS file content (RECOVERED_UNVERIFIED); metadata is always listed")
 	includeVSS := fs.Bool("include-vss", false, "with --image: also extract agent evidence from each NTFS Volume Shadow Copy (read-only)")
+	var externalLogs, sourceNames multiFlag
+	fs.Var(&externalLogs, "external-log", "log or alert file exported by another system (Wazuh alerts.json, SIEM/EDR export, receipts): sealed as received into a new round of --out; repeatable")
+	fs.Var(&sourceNames, "source-name", "with --external-log: name of the system the file came from (once for all files, or once per file)")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
 	base := importOpts{out: *out, caseID: *caseID, operator: *operator, authz: *authz, signKey: *signKey, noSign: *noSign, maxFileMB: *maxFileMB, args: args, includeBrowser: *includeBrowser}
 	switch {
+	case len(externalLogs) > 0:
+		return collectExternalLogs(externalLogs, sourceNames, base, *verifyPrior, !*noShare)
 	case *importTree != "":
 		base.tree = *importTree
 		return collectImport(base)
@@ -395,8 +414,8 @@ func cmdCollect(args []string) int {
 	}
 	configRoot := filepath.Join(profileRoot, prodDef.ConfigDirs[0])
 	var envOverride string
-	if *offlineRoot == "" && prodDef.ConfigEnv != "" {
-		if v := os.Getenv(prodDef.ConfigEnv); v != "" {
+	if *offlineRoot == "" {
+		if v := prodDef.ConfigEnv.Lookup(); v != "" {
 			configRoot = v
 			envOverride = v
 		}
@@ -475,6 +494,7 @@ func cmdCollect(args []string) int {
 		"product": productID, "profile_root": profileRoot, "config_root": configRoot,
 	})
 	var liveStats *live.Stats
+	var relocLines []string
 	if *liveMode {
 		// Volatile evidence first (RFC 3227): clock, users, processes,
 		// network — before slower filesystem acquisition.
@@ -503,6 +523,22 @@ func cmdCollect(args []string) int {
 		if pErr != nil {
 			fmt.Fprintln(os.Stderr, "linux persistence collection (continuing):", pErr)
 		}
+	}
+	if runErr == nil {
+		// Issue #79: the hint search of this home and its system files;
+		// a plain /etc/environment path for this product is collected.
+		relocRoot := systemRoot
+		if *offlineRoot != "" {
+			relocRoot = profileRoot
+		}
+		rst, lines, rErr := findRelocations(relocRoot, []string{profileRoot}).collect(b, opts, func(pid string) *products.CollectorManifest {
+			if pid != productID {
+				return nil
+			}
+			return man
+		}, map[string]bool{configRoot: true})
+		addStats(st, rst)
+		relocLines, runErr = lines, rErr
 	}
 	if (*includeMacHost || productID == macoshost.Product) && runErr == nil {
 		// Opt-in pass: macOS host state (or, for --product macos-host, the
@@ -536,6 +572,9 @@ func cmdCollect(args []string) int {
 	fmt.Printf("Stored:    %s added to disk this round\n", humanBytes(roundStats.StoredBytes))
 	fmt.Printf("Symlinks:  %d recorded (never followed)\n", st.Symlinks)
 	fmt.Printf("Skipped:   %d   Failed: %d\n", st.Skipped, st.Failed)
+	for _, l := range relocLines {
+		fmt.Println(l)
+	}
 	if liveStats != nil {
 		fmt.Printf("Volatile:  %d collected, %d failed (live mode)\n", liveStats.Collected, liveStats.Failed)
 	}
@@ -553,6 +592,9 @@ func cmdCollect(args []string) int {
 }
 
 func cmdVerify(args []string) int {
+	if capsuleArg(args) {
+		return cmdVerifyCapsule(args) // a proof capsule has its own flags
+	}
 	fs := flag.NewFlagSet("verify", flag.ContinueOnError)
 	pubkey := fs.String("pubkey", "", "expected signer public key (hex) to pin")
 	reproduce := fs.Bool("reproduce", false, "re-run the recorded analysis from the sealed evidence and compare findings fingerprints")

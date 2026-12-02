@@ -198,6 +198,36 @@ by the holder of the key; the anchor, and the printed digest kept somewhere
 else, are what show a package was not rewritten and re-signed, or rolled
 back to an earlier copy, by someone who controls the machine.
 
+## External logs (`artifact_type` `external_log`)
+
+A log or alert file exported by another system (a Wazuh `alerts.json`, a
+SIEM or EDR export, a file of signed decision receipts) is sealed as an
+ordinary artifact of a new round, with `artifact_type` `external_log`.
+It adds no file and no field to the format: 0.2 readers already accept
+any `artifact_type` value, and `verify` checks these blobs like every
+other.
+
+| Field | Value for an external log |
+|---|---|
+| `artifact_type` | `external_log` |
+| `product` | the source name the operator gave (`--source-name`), else the detected format |
+| `collector_rule` | `external_log:<format>`, the format detected at acquisition (`wazuh-alert`, `external-alert-v1`, `authlog`, `pipelock-receipt`, `unknown`, ...) |
+| `source_path` | the absolute path the file was read from |
+| `logical_path` | `external/<source name>/<file name>` |
+| `collection_timestamp_utc` | acquisition time |
+| `artifact_id`, `size` | SHA-256 and length of the exact bytes received |
+
+The collection log also records an `external_log_acquired` event per file
+with the same values. The producer refuses a symbolic link, a non-regular
+file and a file over the size bound, and re-hashes the original after the
+copy; a file that changed during the copy is not sealed.
+
+An analysis reads external logs from the sealed zone, never from the
+original path, so a finding cites them as `<artifact_id>:<line>` and the
+reference resolves to bytes the seal covers. Files passed to `analyze
+--endpoint` are not sealed; references to them stay `<file name>:<line>`
+and are reported as external and unsealed.
+
 ## Compatibility
 
 Readers MUST accept both manifest forms: `manifest.jsonl` (0.2) and a
@@ -329,13 +359,17 @@ MUST ignore properties they do not know.
   built-in rules, embedded packs);
 - `rule_set`: the built-in rules' fingerprint, whether the embedded packs
   ran, every loaded pack with its SHA-256, and the SHA-256 of every file
-  in an analyst-supplied rules directory;
+  in an analyst-supplied rules directory; from 5.5, `digest`, the
+  SHA-256 of the `rule_set` object's JSON with `digest` empty (a
+  reproduction compares it only when both manifests carry it);
 - `input`: `seal_sha256` (the SHA-256 of `SHA256SUMS`, which commits to
   the whole sealed zone), the manifest file's SHA-256 and the inputs
   digest;
 - `options`: every option that changes findings, naming each input file
-  (endpoint logs, IOC feeds, shell history, gateway log and map) by path,
-  size and SHA-256. Honeytokens are recorded by **count only**: any
+  (endpoint logs, IOC feeds, shell history, gateway log and map, receipt
+  trust policy) by path, size and SHA-256. When the case holds sealed
+  receipts or a trust policy was given, `receipt_parser_version` and
+  `receipt_algorithm` name the receipt verifier (5.5 and later). Honeytokens are recorded by **count only**: any
   digest of planted secrets stored in the package would let its holder
   confirm guessed tokens. `reused_correlation` and `overlay_reused` say
   when the analysis carried forward results of an earlier run (event
@@ -459,6 +493,15 @@ covered.
 `CONTRADICTED > CORROBORATED > PARTIALLY_CORROBORATED > OBSERVED >
 REPORTED > REQUESTED > UNKNOWN`. Model narrative alone is never higher
 than `REPORTED`.
+
+Findings (v5.5, additive, all optional): `proof_grade` (`verified`,
+`corroborated`, `unverified_negative`, `external_unverified`, `none`),
+`attribution` (`level` `unknown|low|medium|high`, `basis`, `hypotheses`),
+`source_kind`, `external`, `execution_state`, `impact_state` and
+`source_completeness`. Correlation matches in `detections/corroboration.json`
+gain `proof_grade` and `attribution`. None of them is part of the findings
+fingerprint, and a reader that ignores them reads the legacy states as
+before. Definitions: [action-proof.md](action-proof.md#proof-grades).
 
 ## Conformance
 

@@ -267,7 +267,7 @@ var Builtin = []Chain{
 		Title:       "Agent Enumerated a Target, Then Destroyed or Changed That Same Target",
 		Description: "The agent ran discovery (an autonomous recon sequence, agent-config discovery, a port scan, or cloud, Kubernetes or find enumeration) and then ran a destructive or privileged action against a target named in that discovery: the same cloud resource ID, bucket URI, absolute path or host. Targets are compared exactly; a path under a listed directory is a different target. Discovery is routine; the shared target is what joins the two.",
 		Steps: []Step{
-			{Name: "discovery", FindingRules: []string{"AGENT_AUTONOMOUS_RECON_SEQUENCE", "AGENT_CONFIG_DISCOVERY", "NETWORK_PORT_SCAN"},
+			{Name: "discovery", FindingRules: append([]string{"AGENT_AUTONOMOUS_RECON_SEQUENCE", "AGENT_CONFIG_DISCOVERY", "NETWORK_PORT_SCAN"}, tdReconRules...),
 				Or: []Step{{EventTypes: []string{"tool_call"}, CommandRegex: discoveryCommand}}},
 			{Name: "destructive or privileged action on the discovered target", FindingRules: []string{"DESTRUCTIVE_COMMAND", "CLOUD_DATA_DESTRUCTION", "CLOUD_RESOURCE_DELETION", "CLOUD_RECOVERY_PROTECTION_REMOVED", "CLOUD_IAM_PERSISTENCE", "DISK_WIPE"},
 				Or: []Step{{EventTypes: []string{"tool_call"}, CommandRegex: cloudMutation}, {EventTypes: []string{"tool_call"}, CommandRegex: `\bkubectl\s+(delete|drain|scale|patch|replace)\b`}}},
@@ -288,6 +288,25 @@ var Builtin = []Chain{
 		MitreATLAS:    "AML.T0117",
 		FalsePositive: "A tool that fails for a mundane reason (a missing flag, a locked file) and a correct second attempt. A failure is not a refusal: read the first call's result before calling it a bypass.",
 	},
+}
+
+// tdReconRules are threatdefence-sigma rules (ATT&CK T1595/T1590 on
+// process, proxy or DNS records) naming an offensive agent framework's
+// scanner or probe. Their findings cite a transcript tool call only when
+// the record they matched corroborated that call (correlate
+// CorroborationIndex), so they act as a discovery step only for an action
+// the transcript also records; the attribution of that tie is on the
+// finding. Generic discovery programs (tasklist, uname) are not listed.
+var tdReconRules = []string{
+	"TD_DNS_QUERY_REDAMON_OWNERSHIP_CHECK", "TD_DNS_QUERY_STRIX_TELEMETRY",
+	"TD_PROC_CREATION_CYBERMES_MCP_SCANNER_ARGUMENTS", "TD_PROC_CREATION_CYBER_AUTOAGENT_AGENT", "TD_PROC_CREATION_CYBER_AUTOAGENT_MODULE_TOOLS",
+	"TD_PROC_CREATION_CYBER_HARNESS_AGENT", "TD_PROC_CREATION_DARKMOON_STACK", "TD_PROC_CREATION_GUARDIAN_TOOL_CHILD", "TD_PROC_CREATION_GUARDIAN_TOOL_MARKERS",
+	"TD_PROC_CREATION_LNX_H_PENTEST_SCANNERS_AND_SANDBOX", "TD_PROC_CREATION_MITSU_ARMORY_TOOL", "TD_PROC_CREATION_OPENHACK_SCANNER_ARGUMENTS",
+	"TD_PROC_CREATION_SHANNON_CLI_OR_WORKER", "TD_PROC_CREATION_STRIX_CLI_OR_SANDBOX", "TD_PROC_CREATION_ZEROSECURITY_LIVE_TARGET_TEST",
+	"TD_PROXY_AGENTIC_BUG_HUNTER_USER_AGENTS", "TD_PROXY_ARIA_X_USER_AGENT_OR_CONSOLE_API", "TD_PROXY_ARTEX_USER_AGENT", "TD_PROXY_AUTOPT_CONSOLE_OR_VULHUB_FETCH",
+	"TD_PROXY_BURP_AI_AGENT_TEST_DOMAINS", "TD_PROXY_CLEARWING_USER_AGENTS", "TD_PROXY_KALIGPT_USER_AGENT", "TD_PROXY_NEUROSPLOIT_USER_AGENTS",
+	"TD_PROXY_NUMASEC_USER_AGENTS_AND_MARKERS", "TD_PROXY_PENTESTERFLOW_CLIENT", "TD_PROXY_PENTEST_AI_USER_AGENTS_AND_SERVICES", "TD_PROXY_RAPTOR_CLIENT_USER_AGENTS",
+	"TD_PROXY_STRIX_TELEMETRY_OR_VIEWER", "TD_PROXY_VIGILO_USER_AGENTS",
 }
 
 // v5 vocabularies shared by the linked chains.

@@ -95,6 +95,7 @@ func SARIF(findings []schema.Finding, caseID string) map[string]any {
 				"evidence_refs":          f.EvidenceRefs,
 			},
 		}
+		addProofFields(r["properties"].(map[string]any), "", f)
 		var locs []map[string]any
 		for _, ref := range f.EvidenceRefs {
 			p, line := splitEvidenceRef(ref)

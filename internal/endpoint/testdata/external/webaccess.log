@@ -1,0 +1,5 @@
+10.0.0.5 - dev [25/Oct/2026:10:00:00 +0000] "GET /account?id=2 HTTP/1.1" 200 512 "https://ref.example.test/" "agentic-bug-hunter/verifier"
+10.0.0.6 - - [25/Oct/2026:10:00:01 +0200] "POST /login HTTP/1.1" 401 0
+www.example.test:443 10.0.0.7 - - [25/Oct/2026:10:00:02 +0000] "GET /?_waftest=%24(id) HTTP/1.1" 403 12 "-" "curl/8.7.1 \"quoted\""
+10.0.0.8 - - [25/Oct/2026:10:00:03 +0000] "\x16\x03\x01" 400 157 "-" "-"
+this is not an access log line

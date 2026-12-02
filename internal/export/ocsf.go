@@ -269,7 +269,25 @@ func OCSFFinding(fd schema.Finding, caseID string, nowMillis int64) map[string]a
 			"agentdfir.case_id":                caseID,
 		},
 	}
+	addProofFields(obj["unmapped"].(map[string]any), "agentdfir.", fd)
 	return obj
+}
+
+// addProofFields copies the optional proof and provenance fields that are
+// set into m, so findings without them export exactly as before.
+func addProofFields(m map[string]any, prefix string, fd schema.Finding) {
+	for k, v := range map[string]string{"proof_grade": fd.ProofGrade, "source_kind": fd.SourceKind,
+		"execution_state": fd.ExecutionState, "impact_state": fd.ImpactState, "source_completeness": fd.SourceCompleteness} {
+		if v != "" {
+			m[prefix+k] = v
+		}
+	}
+	if fd.Attribution != nil {
+		m[prefix+"attribution"] = fd.Attribution
+	}
+	if fd.External != nil {
+		m[prefix+"external"] = fd.External
+	}
 }
 
 func ocsfEvidences(fd schema.Finding) []map[string]any {

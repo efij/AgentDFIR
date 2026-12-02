@@ -1,0 +1,4 @@
+mcp_tool_poisoning [agentic,mcp] /srv/agents/tools/server.py
+0x1a:$s1: <IMPORTANT>
+default:artex_payload [author="ThreatDefence",score=80] ./payloads/stage2.bin
+0x0:6:$mz: MZ\x90\x00

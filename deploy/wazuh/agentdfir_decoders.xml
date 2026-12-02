@@ -1,0 +1,14 @@
+<!--
+  AgentDFIR alert decoder for Wazuh (written for AgentDFIR, MIT).
+  Input: the line `agentdfir monitor` sends when its alert option is set to syslog://<manager>:514,
+    <PRI>1 <time> <host> agentdfir - <RULE_ID> - {"time":...,"source":"agentdfir-monitor","finding":{...}}
+  The JSON envelope (internal/realtime/alert.go, type Alert) is decoded with
+  Wazuh's JSON_Decoder, so its fields arrive as data.finding.rule_id,
+  data.finding.severity and so on.
+  The file sink (alert option set to /path/alerts.jsonl, read with log_format json)
+  needs no decoder: Wazuh's built-in json decoder takes it.
+-->
+<decoder name="agentdfir">
+  <prematch type="pcre2">agentdfir - [A-Z0-9_]+ - </prematch>
+  <plugin_decoder offset="after_prematch">JSON_Decoder</plugin_decoder>
+</decoder>

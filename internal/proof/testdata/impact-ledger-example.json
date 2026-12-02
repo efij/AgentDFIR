@@ -1,0 +1,576 @@
+{
+  "schema": "agentdfir.impact-ledger/1",
+  "tool_version": "test",
+  "case_id": "GOLD",
+  "bounds": {
+    "max_rows": 20000,
+    "max_actions": 5000,
+    "max_chain_steps": 64,
+    "chain_hops_below_tool_call": 3
+  },
+  "truncated": false,
+  "rows_omitted": 0,
+  "summary": {
+    "resources": 7,
+    "unknown_resources": 0,
+    "rows": 9,
+    "evidence_records": 10,
+    "classes": {
+      "ATTEMPT_RECORDED": {
+        "rows": 3,
+        "resources": 3
+      },
+      "NO_EFFECT_SUPPORTED": {
+        "rows": 0,
+        "resources": 0
+      },
+      "OBSERVED_EFFECT": {
+        "rows": 4,
+        "resources": 4
+      },
+      "POSSIBLE_EXPOSURE": {
+        "rows": 1,
+        "resources": 1
+      },
+      "UNKNOWN": {
+        "rows": 1,
+        "resources": 1
+      }
+    },
+    "tool_calls": 5,
+    "tool_calls_without_chain": 0
+  },
+  "rows": [
+    {
+      "resource": {
+        "id": "cloud:aws:bucket-a",
+        "kind": "cloud_resource",
+        "label": "aws bucket-a"
+      },
+      "effect": "api_call",
+      "impact_state": "ATTEMPT_RECORDED",
+      "cause": {
+        "event_id": "k1",
+        "timestamp": "2026-08-30T10:00:40Z",
+        "tool": "Bash",
+        "session_id": "s1",
+        "claim": "ran `aws s3api delete-bucket --bucket bucket-a`",
+        "evidence_state": "CONTRADICTED",
+        "source_ref": {
+          "artifact_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "logical_path": "projects/p/s1.jsonl",
+          "line": 3,
+          "event_id": "k1"
+        }
+      },
+      "time": "2026-08-30T10:00:40Z",
+      "attribution": {
+        "level": "medium",
+        "basis": [
+          "the cloud audit record names the same operation on the same resource within the window",
+          "authorization is not recorded: unknown, which is not the same as denied"
+        ],
+        "hypotheses": [
+          "human",
+          "automation",
+          "malicious"
+        ]
+      },
+      "proof_grade": "external_unverified",
+      "source_completeness": "unverified",
+      "evidence": [
+        {
+          "role": "request",
+          "artifact_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "logical_path": "projects/p/s1.jsonl",
+          "line": 3,
+          "event_id": "k1",
+          "resolution": "sealed"
+        },
+        {
+          "role": "effect",
+          "telemetry_ref": "cloudtrail trail.json:4",
+          "telemetry_file": "trail.json",
+          "telemetry_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "resolution": "external_unsealed"
+        }
+      ],
+      "rationale": "the provider's audit log records the call as accepted",
+      "limitations": [
+        "the audit record shows the API call was accepted, not the resource's resulting state"
+      ],
+      "next_evidence": "the provider's read-only view of the resource after the call, or a later audit record naming it"
+    },
+    {
+      "resource": {
+        "id": "credential_scope:h1:/home/u/.aws/credentials",
+        "kind": "credential_scope",
+        "label": "what the credential in /home/u/.aws/credentials can reach",
+        "host": "h1"
+      },
+      "effect": "credential_reach",
+      "impact_state": "POSSIBLE_EXPOSURE",
+      "cause": {
+        "event_id": "r1",
+        "timestamp": "2026-08-30T10:01:00Z",
+        "tool": "Read",
+        "session_id": "s1",
+        "claim": "read /home/u/.aws/credentials",
+        "evidence_state": "CORROBORATED",
+        "source_ref": {
+          "artifact_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "logical_path": "projects/p/s1.jsonl",
+          "line": 4,
+          "event_id": "r1"
+        }
+      },
+      "time": "2026-08-30T10:01:00Z",
+      "attribution": {
+        "level": "low",
+        "basis": [
+          "same file path within the window: the same program, destination, path or timing alone is not unique",
+          "authorization is not recorded: unknown, which is not the same as denied"
+        ],
+        "hypotheses": [
+          "human",
+          "automation",
+          "malicious"
+        ]
+      },
+      "source_completeness": "unverified",
+      "evidence": [
+        {
+          "role": "request",
+          "artifact_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "logical_path": "projects/p/s1.jsonl",
+          "line": 4,
+          "event_id": "r1",
+          "resolution": "sealed"
+        },
+        {
+          "role": "effect",
+          "telemetry_ref": "auditd audit.log:5",
+          "telemetry_file": "audit.log",
+          "telemetry_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "resolution": "external_unsealed"
+        }
+      ],
+      "rationale": "inferred: the call touched a credential location, so everything the credential authorizes is possibly exposed; no use of it is observed",
+      "limitations": [
+        "a credential reference is not its value; access to the file is not disclosure to a third party",
+        "the credential's actual scope is not in the case"
+      ],
+      "next_evidence": "the credential issuer's audit log for uses of this credential after the access"
+    },
+    {
+      "resource": {
+        "id": "file:h1:/home/u/.aws/credentials",
+        "kind": "file",
+        "label": "/home/u/.aws/credentials",
+        "host": "h1"
+      },
+      "effect": "access",
+      "impact_state": "OBSERVED_EFFECT",
+      "cause": {
+        "event_id": "r1",
+        "timestamp": "2026-08-30T10:01:00Z",
+        "tool": "Read",
+        "session_id": "s1",
+        "claim": "read /home/u/.aws/credentials",
+        "evidence_state": "CORROBORATED",
+        "source_ref": {
+          "artifact_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "logical_path": "projects/p/s1.jsonl",
+          "line": 4,
+          "event_id": "r1"
+        }
+      },
+      "time": "2026-08-30T10:01:00Z",
+      "attribution": {
+        "level": "low",
+        "basis": [
+          "same file path within the window: the same program, destination, path or timing alone is not unique",
+          "authorization is not recorded: unknown, which is not the same as denied"
+        ],
+        "hypotheses": [
+          "human",
+          "automation",
+          "malicious"
+        ]
+      },
+      "proof_grade": "external_unverified",
+      "source_completeness": "unverified",
+      "evidence": [
+        {
+          "role": "request",
+          "artifact_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "logical_path": "projects/p/s1.jsonl",
+          "line": 4,
+          "event_id": "r1",
+          "resolution": "sealed"
+        },
+        {
+          "role": "effect",
+          "telemetry_ref": "auditd audit.log:5",
+          "telemetry_file": "audit.log",
+          "telemetry_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "resolution": "external_unsealed"
+        }
+      ],
+      "rationale": "a telemetry record shows the file was opened or operated on",
+      "limitations": [
+        "an open or access record does not show the content was read or sent anywhere"
+      ]
+    },
+    {
+      "resource": {
+        "id": "file:h1:/home/u/.aws/credentials",
+        "kind": "file",
+        "label": "/home/u/.aws/credentials",
+        "host": "h1"
+      },
+      "effect": "read",
+      "impact_state": "ATTEMPT_RECORDED",
+      "cause": {
+        "event_id": "r1",
+        "timestamp": "2026-08-30T10:01:00Z",
+        "tool": "Read",
+        "session_id": "s1",
+        "claim": "read /home/u/.aws/credentials",
+        "evidence_state": "CORROBORATED",
+        "source_ref": {
+          "artifact_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "logical_path": "projects/p/s1.jsonl",
+          "line": 4,
+          "event_id": "r1"
+        }
+      },
+      "time": "2026-08-30T10:01:00Z",
+      "attribution": {
+        "level": "low",
+        "basis": [
+          "same file path within the window: the same program, destination, path or timing alone is not unique",
+          "authorization is not recorded: unknown, which is not the same as denied"
+        ],
+        "hypotheses": [
+          "human",
+          "automation",
+          "malicious"
+        ]
+      },
+      "source_completeness": "unverified",
+      "evidence": [
+        {
+          "role": "request",
+          "artifact_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "logical_path": "projects/p/s1.jsonl",
+          "line": 4,
+          "event_id": "r1",
+          "resolution": "sealed"
+        }
+      ],
+      "rationale": "the tool call says it read the file: the agent's record of the call, with no record of the outcome",
+      "limitations": [],
+      "next_evidence": "file open telemetry for this host and time; content read is shown only by the program's own logs"
+    },
+    {
+      "resource": {
+        "id": "file:h1:/w/a.txt",
+        "kind": "file",
+        "label": "/w/a.txt",
+        "host": "h1"
+      },
+      "effect": "write",
+      "impact_state": "OBSERVED_EFFECT",
+      "cause": {
+        "event_id": "w1",
+        "timestamp": "2026-08-30T10:00:05Z",
+        "tool": "Write",
+        "session_id": "s1",
+        "claim": "wrote /w/a.txt",
+        "evidence_state": "CORROBORATED",
+        "source_ref": {
+          "artifact_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "logical_path": "projects/p/s1.jsonl",
+          "line": 1,
+          "event_id": "w1"
+        }
+      },
+      "time": "2026-08-30T10:00:05Z",
+      "attribution": {
+        "level": "low",
+        "basis": [
+          "same file path within the window: the same program, destination, path or timing alone is not unique",
+          "authorization is not recorded: unknown, which is not the same as denied"
+        ],
+        "hypotheses": [
+          "human",
+          "automation",
+          "malicious"
+        ]
+      },
+      "proof_grade": "external_unverified",
+      "source_completeness": "unverified",
+      "evidence": [
+        {
+          "role": "request",
+          "artifact_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "logical_path": "projects/p/s1.jsonl",
+          "line": 1,
+          "event_id": "w1",
+          "resolution": "sealed"
+        },
+        {
+          "role": "effect",
+          "telemetry_ref": "auditd audit.log:1",
+          "telemetry_file": "audit.log",
+          "telemetry_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "resolution": "external_unsealed"
+        }
+      ],
+      "rationale": "a telemetry record of the effect shows the file written",
+      "limitations": [
+        "the record shows the operation, not the content written",
+        "the tool call says it wrote the file: the agent's record of the call, with no record of the outcome"
+      ]
+    },
+    {
+      "resource": {
+        "id": "file:h1:/w/denied.txt",
+        "kind": "file",
+        "label": "/w/denied.txt",
+        "host": "h1"
+      },
+      "effect": "write",
+      "impact_state": "ATTEMPT_RECORDED",
+      "cause": {
+        "event_id": "d1",
+        "timestamp": "2026-08-30T10:01:20Z",
+        "tool": "Write",
+        "session_id": "s1",
+        "claim": "wrote /w/denied.txt",
+        "evidence_state": "OBSERVED",
+        "source_ref": {
+          "artifact_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "logical_path": "projects/p/s1.jsonl",
+          "line": 5,
+          "event_id": "d1"
+        }
+      },
+      "time": "2026-08-30T10:01:20Z",
+      "attribution": {
+        "level": "unknown",
+        "basis": [
+          "no independent record was paired with the tool call: only the agent's own record names it"
+        ],
+        "hypotheses": [
+          "human",
+          "automation",
+          "malicious"
+        ]
+      },
+      "source_completeness": "outside_window",
+      "evidence": [
+        {
+          "role": "request",
+          "artifact_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "logical_path": "projects/p/s1.jsonl",
+          "line": 5,
+          "event_id": "d1",
+          "resolution": "sealed"
+        }
+      ],
+      "rationale": "the tool call says it wrote the file: the call is recorded as denied; a recorded denial is the agent side's statement, not a record of the resource",
+      "limitations": [],
+      "next_evidence": "file telemetry (auditd PATH, Sysmon 11/23, eslogger) covering this host and time, or a before/after copy of the file"
+    },
+    {
+      "resource": {
+        "id": "network:upload.example",
+        "kind": "network_destination",
+        "label": "upload.example"
+      },
+      "effect": "connect",
+      "impact_state": "OBSERVED_EFFECT",
+      "cause": {
+        "event_id": "c1",
+        "timestamp": "2026-08-30T10:00:20Z",
+        "tool": "Bash",
+        "session_id": "s1",
+        "claim": "ran `curl -s https://upload.example/x`",
+        "evidence_state": "CORROBORATED",
+        "source_ref": {
+          "artifact_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "logical_path": "projects/p/s1.jsonl",
+          "line": 2,
+          "event_id": "c1"
+        }
+      },
+      "time": "2026-08-30T10:00:20Z",
+      "attribution": {
+        "level": "medium",
+        "basis": [
+          "same command line (same command line) within the window; the process is not tied to the agent's process tree",
+          "authorization is not recorded: unknown, which is not the same as denied"
+        ],
+        "hypotheses": [
+          "human",
+          "automation",
+          "malicious"
+        ]
+      },
+      "proof_grade": "external_unverified",
+      "source_completeness": "unverified",
+      "evidence": [
+        {
+          "role": "request",
+          "artifact_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "logical_path": "projects/p/s1.jsonl",
+          "line": 2,
+          "event_id": "c1",
+          "resolution": "sealed"
+        },
+        {
+          "role": "effect",
+          "telemetry_ref": "auditd audit.log:3",
+          "telemetry_file": "audit.log",
+          "telemetry_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "resolution": "external_unsealed"
+        }
+      ],
+      "rationale": "a connection record shows the connection was made",
+      "limitations": [
+        "a connection record shows the connection was made, not what was sent or received",
+        "the command names the destination: the agent's record of the call, with no record of the outcome"
+      ]
+    },
+    {
+      "resource": {
+        "id": "network:upload.example",
+        "kind": "network_destination",
+        "label": "upload.example"
+      },
+      "effect": "transfer",
+      "impact_state": "UNKNOWN",
+      "cause": {
+        "event_id": "c1",
+        "timestamp": "2026-08-30T10:00:20Z",
+        "tool": "Bash",
+        "session_id": "s1",
+        "claim": "ran `curl -s https://upload.example/x`",
+        "evidence_state": "CORROBORATED",
+        "source_ref": {
+          "artifact_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "logical_path": "projects/p/s1.jsonl",
+          "line": 2,
+          "event_id": "c1"
+        }
+      },
+      "time": "2026-08-30T10:00:20Z",
+      "attribution": {
+        "level": "medium",
+        "basis": [
+          "same command line (same command line) within the window; the process is not tied to the agent's process tree",
+          "authorization is not recorded: unknown, which is not the same as denied"
+        ],
+        "hypotheses": [
+          "human",
+          "automation",
+          "malicious"
+        ]
+      },
+      "proof_grade": "external_unverified",
+      "source_completeness": "unverified",
+      "evidence": [
+        {
+          "role": "request",
+          "artifact_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "logical_path": "projects/p/s1.jsonl",
+          "line": 2,
+          "event_id": "c1",
+          "resolution": "sealed"
+        },
+        {
+          "role": "effect",
+          "telemetry_ref": "auditd audit.log:3",
+          "telemetry_file": "audit.log",
+          "telemetry_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "resolution": "external_unsealed"
+        }
+      ],
+      "rationale": "no record shows what was sent or received over the connection",
+      "limitations": [
+        "a connection is not disclosure: no byte-level witness, so no amount is stated"
+      ],
+      "next_evidence": "proxy or egress logs with byte counts, or the destination's own access log"
+    },
+    {
+      "resource": {
+        "id": "process:h1:600@2026-08-30T10:00:20Z",
+        "kind": "process",
+        "label": "curl (pid 600)",
+        "host": "h1"
+      },
+      "effect": "execute",
+      "impact_state": "OBSERVED_EFFECT",
+      "cause": {
+        "event_id": "c1",
+        "timestamp": "2026-08-30T10:00:20Z",
+        "tool": "Bash",
+        "session_id": "s1",
+        "claim": "ran `curl -s https://upload.example/x`",
+        "evidence_state": "CORROBORATED",
+        "source_ref": {
+          "artifact_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "logical_path": "projects/p/s1.jsonl",
+          "line": 2,
+          "event_id": "c1"
+        }
+      },
+      "time": "2026-08-30T10:00:20Z",
+      "attribution": {
+        "level": "medium",
+        "basis": [
+          "same command line (same command line) within the window; the process is not tied to the agent's process tree",
+          "authorization is not recorded: unknown, which is not the same as denied"
+        ],
+        "hypotheses": [
+          "human",
+          "automation",
+          "malicious"
+        ]
+      },
+      "proof_grade": "external_unverified",
+      "source_completeness": "unverified",
+      "evidence": [
+        {
+          "role": "request",
+          "artifact_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "logical_path": "projects/p/s1.jsonl",
+          "line": 2,
+          "event_id": "c1",
+          "resolution": "sealed"
+        },
+        {
+          "role": "effect",
+          "telemetry_ref": "auditd audit.log:2",
+          "telemetry_file": "audit.log",
+          "telemetry_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "resolution": "external_unsealed"
+        }
+      ],
+      "rationale": "a process record shows the program ran (executed_as)",
+      "limitations": [
+        "a process record shows execution, not what the program changed"
+      ]
+    }
+  ],
+  "finding_impacts": [],
+  "derived_from": [],
+  "notes": [],
+  "verification": {
+    "evidence": "Each evidence entry is a proof source_ref. resolution sealed: the artifact (or the telemetry artifact) is in manifest.jsonl; hash raw/\u003cartifact_id\u003e and compare. external_unsealed: telemetry_file and telemetry_sha256 name a file outside the case; hash your copy and find telemetry_ref in it. unresolved: no bytes can be named.",
+    "impact_states": "OBSERVED_EFFECT needs an effect record that resolves. ATTEMPT_RECORDED is a call the agent recorded, denied or accepted, with no outcome record. POSSIBLE_EXPOSURE is inferred scope (what a credential could reach). NO_EFFECT_SUPPORTED needs a refusal recorded by the resource side, scoped to that call. UNKNOWN is contradictory, unresolvable or missing evidence. Absence of a record never yields NO_EFFECT_SUPPORTED.",
+    "rows": "One row per (resource id, effect, tool call). Rows are sorted by resource id, effect, time and event id; building twice gives the same document."
+  }
+}

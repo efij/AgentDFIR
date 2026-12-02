@@ -35,6 +35,7 @@ type rec struct {
 	Now        int64  `json:"now"`
 	At         string `json:"monitor_utc"`
 	PrevBroken string `json:"previous_chain_broken"`
+	Store      string `json:"store"` // store_snapshot records
 	// prune records (monitor --retain)
 	Reason        string `json:"reason"`
 	JournaledSize *int64 `json:"journaled_size"`

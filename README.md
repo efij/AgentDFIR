@@ -2,16 +2,16 @@
 
 # 🔍 AgentDFIR
 
-**Open-source digital forensics and incident response for AI agents.**
+**Detect agentic threats. Preserve the incident. Prove what happened. Show the impact.**
 
-*Collect, preserve, reconstruct and investigate activity from Claude Code, Claude Cowork, Codex (CLI and desktop app), Cursor, Gemini CLI, Copilot and other AI agents — from a live machine, a Windows, macOS or Linux disk image, an AI-service account export or a forensic suite's export.*
+*Open-source digital forensics and incident response for AI agents. Collect, preserve, reconstruct and investigate activity from Claude Code, Claude Cowork, Codex (CLI and desktop app), Cursor, Gemini CLI, Copilot and other AI agents, from a live machine, a Windows, macOS or Linux disk image, an AI-service account export or a forensic suite's export.*
 
 [![CI](https://github.com/efij/AgentDFIR/actions/workflows/ci.yml/badge.svg)](https://github.com/efij/AgentDFIR/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Go](https://img.shields.io/badge/Go-%E2%89%A51.22-00ADD8?logo=go&logoColor=white)](go.mod)
+[![Go](https://img.shields.io/badge/Go-%E2%89%A51.27.0-00ADD8?logo=go&logoColor=white)](go.mod)
 [![Zero deps](https://img.shields.io/badge/runtime%20deps-zero-brightgreen)](go.mod)
 
-[Website](https://efij.github.io/AgentDFIR/) · [Install](docs/install.md) · [Quick start](#-quick-start) · [Evidence format](#-the-adfir-evidence-package) · [Contributing](CONTRIBUTING.md)
+[Website](https://efij.github.io/AgentDFIR/) · [Install](docs/install.md) · [Quick start](#-quick-start--one-command) · [SOC workflow](#-v55-from-an-alert-to-a-proof-someone-else-can-check) · [Evidence format](#-the-adfir-evidence-package) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
@@ -126,6 +126,43 @@ HIGH — Unexpected Agent Activity [ORPHAN_AGENT]
 ```
 
 No auto-escalation to "compromise" or "exfiltration" — findings state exactly what the evidence shows, with clickable references to the raw artifact behind every claim.
+
+## 🚨 v5.5: from an alert to a proof someone else can check
+
+v5.5 reads the telemetry a SOC already has, with or without an agent transcript, keeps the evidence when a detection fires, and hands a narrow, signed proof to whoever has to check it.
+
+```sh
+# 1. An alert or a Sigma rule fires
+agentdfir collect --out case.adfir --external-log alerts.json --source-name wazuh   # seal a SIEM alert and its log
+agentdfir hunt --endpoint proxy.json                                                 # ThreatDefence Sigma field rules, no case needed
+# 2. AutoFreeze keeps the evidence (opt-in; implies --record and --detect)
+agentdfir monitor --record --tail /var/log/falco.json --freeze-on HIGH
+# 3. Attribution and impact
+agentdfir analyze ~/.agentdfir/incidents/<id>
+agentdfir report  ~/.agentdfir/incidents/<id> --format impact
+# 4. A proof capsule for one finding (redacted by default, signed)
+agentdfir export ~/.agentdfir/incidents/<id> --proof-capsule --finding 3 --out finding3.capsule
+# 5. Verify offline, with AgentDFIR or the standard-library Python verifier
+agentdfir verify finding3.capsule
+python3 -I tools/adfir-verify/adfir_verify.py finding3.capsule
+```
+
+Walkthroughs: [the full incident demo](docs/walkthroughs/incident-demo.md), [a Wazuh alert to a sealed case](docs/walkthroughs/soc-alert-to-sealed-case.md), [monitoring quickstart](docs/quickstart-monitor.md). Every row below, with its tests and commits, is in the [v5.5 ledger](docs/detection-v55.md); gate results are in [`release-evidence.json`](release-evidence.json).
+
+| Feature | Status |
+|---|---|
+| [ThreatDefence Sigma pack](tools/sigma-import/README.md): 344 rules in a new `fields` match type, offline (`analyze --endpoint`, `hunt --endpoint`) and live (`monitor --record --tail --detect`) | Shipped. 232 rules supported, 6 partial, 106 without an upstream test event. All 1,355 upstream test events for rules in the pack give upstream's expected verdict |
+| New log adapters: web access, proxy and WAF JSON, Suricata EVE, Okta, Wazuh alerts, YARA matches, OTLP JSON ([docs](docs/endpoint-corroboration.md#web-access-logs-proxy-and-waf-json-suricata-okta-wazuh-yara-otlp)) | Shipped. OTLP spans are parsed but not yet joined to tool calls |
+| SIEM alert to sealed case (`collect --external-log`), Wazuh decoder and rules ([deploy/wazuh](deploy/wazuh/README.md)) | Shipped. Wazuh rules tested with `wazuh-logtest` for MEDIUM and HIGH lines; dashboard import BLOCKED (no dashboard stack to test on) |
+| [Proof grades and attribution](docs/action-proof.md#proof-grades) on findings | Shipped. An external alert is a lead, never a second witness |
+| [Pipelock ActionReceipt v1](docs/receipts.md) verification | Shipped. Receipt v3 (DSSE) UNSUPPORTED: not released upstream |
+| [Incident AutoFreeze](docs/incident-autofreeze.md) (`monitor --freeze-on`) | Shipped, off by default. Tested on macOS only; Windows and Linux lab runs BLOCKED |
+| [Proof capsule](docs/proof-capsule.md) (`export --proof-capsule`) | Shipped. Offline verification checked on one host; clean machines on three OSs BLOCKED |
+| [Impact ledger](docs/impact-ledger.md) (`report --format impact`) | Shipped. Measured on synthetic held-out cases only; independent ground truth BLOCKED |
+| Explorer: Preserved incidents, Impact, Export proof ([docs](docs/serve.md#views)) | Shipped |
+| [Sentinel, Splunk and Elastic examples](docs/integrations/sentinel.md) | Output format checked locally; live SIEM ingestion BLOCKED |
+
+**Limits.** AgentDFIR does not block, quarantine or roll back anything, and it does not replace a SIEM or an inline control such as Wazuh or Pipelock. Absence of a record is never read as proof that nothing happened: it stays `unverified_negative` or `UNKNOWN`. A finding from a log with no transcript carries attribution `unknown`, and a match on the same destination, program, identity or timing alone stays `low`. AutoFreeze preserves only what `monitor --record` was already capturing, on this machine. A capsule is a copy: whoever receives it can pass it on, and it cannot be revoked. The impact ledger does not compare resource state before and after an incident. Older AgentDFIR binaries refuse `--rules rules/` with `invalid match.type "fields"` once this pack is in the directory. BLOCKED means the check could not run here, not that it passed.
 
 ## 🧬 v5 — MITRE coverage you can check, evidence-aware detections, a cross-case graph
 
@@ -413,7 +450,7 @@ Ships with wrappers for tools IR teams already run:
 |---|---|
 | ✅ | Sealed `.adfir` packages, hash-chained custody, `verify` |
 | ✅ | Claude Code: detect, collect, normalize, timeline, triage |
-| ✅ | [236 deterministic detections](docs/detection-coverage.md) (151 built-in incl. 20 attack chains and 2 cross-case findings + 85 pack rules; 170 HIGH/CRITICAL, all but two mapped to MITRE ATLAS 2026.09 / ATT&CK Enterprise v20.0 — 37 ATLAS and 82 ATT&CK techniques; [all 208 ATLAS techniques classified](docs/atlas-coverage.md)): rogue/orphan agents, exfiltration via tool invocation, context/memory/tool/MCP poisoning, agent credential-store theft, agent config modification, jailbreak & system-prompt extraction, secret & sensitive-file access, persistence (rc files, services, run keys, git hooks), credential dumping, bulk encryption, self-modification, log deletion, timestomping, session tampering… `agentdfir rules list` prints the matrix |
+| ✅ | [583 deterministic detections](docs/detection-coverage.md) (154 built-in incl. 20 attack chains and 2 cross-case findings + 429 pack rules, 344 of them from the ThreatDefence Sigma pack; 278 HIGH/CRITICAL, all but three mapped to MITRE ATLAS 2026.09 / ATT&CK Enterprise v20.0 — 37 ATLAS and 125 ATT&CK techniques; [all 208 ATLAS techniques classified](docs/atlas-coverage.md)): rogue/orphan agents, exfiltration via tool invocation, context/memory/tool/MCP poisoning, agent credential-store theft, agent config modification, jailbreak & system-prompt extraction, secret & sensitive-file access, persistence (rc files, services, run keys, git hooks), credential dumping, bulk encryption, self-modification, log deletion, timestomping, session tampering… `agentdfir rules list` prints the matrix |
 | ✅ | `simulate` — synthetic incident generation (adversary emulation for AI agents): `orphan-agent`, `toxic-chain`, and reproductions of real incidents — `keyv-hook`, `sandworm-mcp`, `s1ngularity`, `mcpoison-rugpull`, `pocketos-wipe`, `swarm-antiforensics` (v3.0) |
 | ✅ | [Attack chains](docs/attack-chains.md), session cards, investigation tree, whole-case search and the hash-chained analyst case file in the [explorer](docs/serve.md) (v1.0) |
 | ✅ | Full parsers for 14 products: Claude Code, Claude Cowork (desktop-app agent mode: HMAC audit log, in-VM transcripts, shared folders and egress allowlist per session), Codex CLI + Codex desktop app (rollout JSONL and the SQLite thread store, read with a stdlib-only reader that applies the write-ahead log), Gemini CLI, Cursor, Copilot CLI, Copilot Chat (VS Code), Cline, Roo, OpenClaw, OpenCode, Aider, Warp, Continue (v4.0) — plus Windsurf (rules, memories, workflows, MCP; Cascade stores sealed, content UNSUPPORTED) and Kiro (steering, specs, MCP, powers, skills and extension state; no transcript store to parse) — [Continue and Windsurf](docs/ai-ide-products.md) |
@@ -451,6 +488,7 @@ Ships with wrappers for tools IR teams already run:
 | ✅ | [MITRE coverage engine](docs/atlas-coverage.md) — pinned ATLAS 2026.09 and ATT&CK v20.0, 208-technique relevance inventory, OWASP LLM 2025 / Agentic 2026, `rules coverage` (v5.0) |
 | ✅ | [Structured tool-call evidence](docs/mcp-forensics.md) (digests, argument names, redacted allowlisted values, recorded outcome and approval) and [ten v5 detections](docs/detection-v5.md); seven linked [attack chains](docs/attack-chains.md) with `link_reason` (v5.0) |
 | ✅ | [`correlate-cases --graph`](docs/investigation-graph.md) — graded cross-case joins with evidence on both sides, cross-host findings (v5.0) |
+| ✅ | [External telemetry and Sigma field rules](docs/detection-v55.md), [Incident AutoFreeze](docs/incident-autofreeze.md), [proof capsules](docs/proof-capsule.md), [impact ledger](docs/impact-ledger.md), [Pipelock receipts](docs/receipts.md) (v5.5) |
 | 🔜 | APFS encrypted volumes, LZVN/LZFSE decompression, ReFS, VSS block range lists, binary plist and BTM parsing, live raw-volume read for locked files, npm cache/log parsing for `hunt` |
 
 ## 🤝 Contributing

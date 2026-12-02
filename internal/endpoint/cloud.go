@@ -54,6 +54,7 @@ func loadCloud(path string) (*LoadResult, error) {
 		}
 		if r, ok := cloudRecord(doc); ok {
 			r.Ref = fmt.Sprintf("%s record %d", base, n)
+			cloudRaw(&r, doc)
 			res.Records = append(res.Records, r)
 		} else {
 			res.Skipped++
@@ -182,6 +183,24 @@ func gcpAudit(doc map[string]any) (Record, bool) {
 		r.Failed = fmt.Sprintf("status %d", int(c))
 	}
 	return r, method != ""
+}
+
+// cloudRaw fills Raw with the event under its own dotted names
+// (CloudTrail eventName, userIdentity.arn, requestParameters.*; GCP
+// protoPayload.*; Azure operationName, properties.*). Azure aliases for
+// the Sigma names, only where the source holds the value: operationName
+// from operationName.value when the CLI/REST shape nests it, and for
+// Entra sign-in records (category *SignInLogs) ResultType from
+// resultType and userAgent from properties.userAgent.
+func cloudRaw(r *Record, doc map[string]any) {
+	if r.Provider == "azure" {
+		alias(r, "operationName", str(doc, "operationName.value"))
+		if strings.HasSuffix(strings.ToLower(str(doc, "category")), "signinlogs") {
+			alias(r, "ResultType", leaf(doc, "resultType"))
+			alias(r, "userAgent", str(doc, "properties.userAgent"))
+		}
+	}
+	rawJSON(r, "", doc)
 }
 
 // resourceNames pulls resource identifiers out of CloudTrail

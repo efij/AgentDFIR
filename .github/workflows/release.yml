@@ -42,8 +42,8 @@ jobs:
     if: github.event_name == 'push' || inputs.build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
           go-version: "1.24"
 
@@ -54,7 +54,7 @@ jobs:
         run: scripts/release-build.sh "${RELEASE_TAG}" dist
 
       - name: Install cosign
-        uses: sigstore/cosign-installer@v3
+        uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3.9.1
 
       - name: Sign assets (Sigstore keyless, GitHub OIDC)
         # One .sigstore.json bundle per asset. Bundles embed the certificate and
@@ -106,11 +106,11 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Install cosign
         if: runner.os != 'Windows'
-        uses: sigstore/cosign-installer@v3
+        uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3.9.1
 
       - name: Portable binary path (macOS / Linux)
         if: runner.os != 'Windows'
@@ -214,7 +214,7 @@ jobs:
     runs-on: ubuntu-latest
     if: ${{ (github.event_name == 'push' || inputs.build) && needs.verify.result == 'success' && !contains(github.ref_name, '-') }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Update tap formula
         env:
           TAP_SSH_KEY: ${{ secrets.HOMEBREW_TAP_SSH_KEY }}
@@ -246,7 +246,7 @@ jobs:
     runs-on: ubuntu-latest
     if: ${{ (github.event_name == 'push' || inputs.build) && needs.verify.result == 'success' && !contains(github.ref_name, '-') }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Update bucket manifest
         env:
           BUCKET_SSH_KEY: ${{ secrets.SCOOP_BUCKET_SSH_KEY }}
@@ -288,7 +288,7 @@ jobs:
     # probe without it was skipped even with verify green.
     if: ${{ !cancelled() && (github.event_name == 'push' || inputs.build || inputs.chocolatey) && (needs.verify.result == 'success' || needs.verify.result == 'skipped') && !contains(github.ref_name, '-') }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Render package source
         shell: bash
         run: scripts/update-choco.sh "$RELEASE_TAG" --render-only pkg
@@ -333,7 +333,7 @@ jobs:
     runs-on: ubuntu-latest
     if: ${{ !cancelled() && needs.chocolatey.result == 'success' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Commit rendered package source
         env:
           CHOCO_REPO_SSH_KEY: ${{ secrets.CHOCO_REPO_SSH_KEY }}

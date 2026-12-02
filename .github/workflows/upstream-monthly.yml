@@ -1,0 +1,37 @@
+name: Upstream monthly conformance
+
+# Once a month, rebuild from main and rerun the rule-pack tests and the quick
+# synthetic benchmark (which includes the upstream conformance suite), then keep
+# the benchmark JSON as a run artifact. This catches a Go toolchain or
+# dependency change that breaks the imported rules between releases.
+# Report only: no pull request, no issue, no commit.
+
+on:
+  schedule:
+    - cron: "11 5 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: go.mod
+      - name: build
+        run: go build -trimpath ./cmd/agentdfir
+      - name: rule-pack tests
+        run: go test ./internal/rulepack/...
+      - name: benchmark (quick, no performance)
+        run: go run ./cmd/agentdfir benchmark --quick --no-perf --json > benchmark-upstream.json
+      - name: keep the benchmark report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: benchmark-upstream
+          path: benchmark-upstream.json
+          if-no-files-found: warn

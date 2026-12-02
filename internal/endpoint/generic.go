@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -52,11 +53,11 @@ func loadJSONL(path string) (*LoadResult, error) {
 			return nil, fmt.Errorf("json array: %w", err)
 		}
 		for i, doc := range arr {
-			res.add(flatten(doc), fmt.Sprintf("%s[%d]", baseName(path), i))
+			res.add(flatten(doc), doc, fmt.Sprintf("%s[%d]", baseName(path), i))
 		}
 		return res, nil
 	}
-	err := scanLines(path, func(line string, n int) {
+	err := scanLines(path, res, func(line string, n int) {
 		line = strings.TrimSpace(line)
 		if line == "" {
 			return
@@ -66,7 +67,7 @@ func loadJSONL(path string) (*LoadResult, error) {
 			res.problem(fmt.Sprintf("line %d: %v", n, err))
 			return
 		}
-		res.add(flatten(doc), fmt.Sprintf("%s:%d", baseName(path), n))
+		res.add(flatten(doc), doc, fmt.Sprintf("%s:%d", baseName(path), n))
 	})
 	return res, err
 }
@@ -105,13 +106,15 @@ func loadCSV(path string) (*LoadResult, error) {
 				flat[header[i]] = v
 			}
 		}
-		res.add(flat, fmt.Sprintf("%s:%d", baseName(path), n))
+		res.add(flat, nil, fmt.Sprintf("%s:%d", baseName(path), n))
 	}
 	return res, nil
 }
 
 // add builds a Record from a flat field map, if it has a time and a kind.
-func (res *LoadResult) add(flat map[string]string, ref string) {
+// doc is the decoded JSON document the map came from (nil for CSV); it
+// fills Raw with arrays as multiple values.
+func (res *LoadResult) add(flat map[string]string, doc map[string]any, ref string) {
 	get := func(key string) string {
 		for _, a := range aliases[key] {
 			if v, ok := flat[a]; ok && v != "" {
@@ -123,8 +126,12 @@ func (res *LoadResult) add(flat map[string]string, ref string) {
 	// evtx_dump (and Velociraptor's parsed-evtx) output of a Windows
 	// context event goes through the shared event-log mapping; everything
 	// else keeps the alias mapping below.
-	if ev := flatWinEvent(flat); ev != nil && res.addWinContext(ev, ref) {
-		return
+	if ev := flatWinEvent(flat); ev != nil {
+		n := len(res.Records)
+		if res.addWinContext(ev, ref) {
+			res.winRaw(n, ev.System, ev.Data)
+			return
+		}
 	}
 	ts, ok := parseTime(get("time"))
 	if !ok {
@@ -194,6 +201,25 @@ func (res *LoadResult) add(flat map[string]string, ref string) {
 		res.problem(ref + ": not a process/network/file event")
 		return
 	}
+	// evtx_dump / Velociraptor Windows events: the EventData fields under
+	// their own names (Image, CommandLine …), as in the XML export.
+	keys := make([]string, 0, 16)
+	for k := range flat {
+		if strings.HasPrefix(k, "Event.EventData.") || strings.HasPrefix(k, "EventData.") {
+			keys = append(keys, k)
+		}
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		if name := k[strings.LastIndexByte(k, '.')+1:]; !strings.HasPrefix(name, "#") {
+			alias(&rec, name, flat[k])
+		}
+	}
+	if doc != nil {
+		rawJSON(&rec, "", doc)
+	} else {
+		rawMap(&rec, flat)
+	}
 	res.Records = append(res.Records, rec)
 }
 
@@ -211,7 +237,8 @@ func flatWinEvent(flat map[string]string) *evtx.Event {
 			TimeCreated:   flat[root+"System.TimeCreated.#attributes.SystemTime"],
 			EventRecordID: flat[root+"System.EventRecordID"],
 			ProcessID:     flat[root+"System.Execution.#attributes.ProcessID"],
-			Channel:       flat[root+"System.Channel"]}
+			Channel:       flat[root+"System.Channel"],
+			Computer:      flat[root+"System.Computer"]}
 		if !isContextEvent(s.Provider, s.EventID) {
 			return nil
 		}

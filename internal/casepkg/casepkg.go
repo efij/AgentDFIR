@@ -78,6 +78,11 @@ const (
 	MethodAppended = "file_copy_appended"
 )
 
+// TypeExternalLog is the ArtifactRecord.ArtifactType of a log or alert file
+// exported by another system (SIEM, EDR, proxy) and sealed into a case as
+// received.
+const TypeExternalLog = "external_log"
+
 // File names inside a package.
 const (
 	manifestJSONL = "manifest.jsonl"

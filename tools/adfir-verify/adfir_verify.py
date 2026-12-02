@@ -32,7 +32,12 @@ timestamps, references). Given a production set (production-manifest.json
 and no SHA256SUMS) it checks every listed file and the manifest's ed25519
 signature.
 
-Usage: adfir_verify.py [--json] [--pubkey HEX] [--stix FILE] PACKAGE_OR_PRODUCTION_DIR
+Given a proof capsule (capsule.json) it checks the capsule's signature,
+members, the seal binding of disclosed artifacts (--seal-pubkey), signed
+receipts in exact excerpts and that every claim rests on what the capsule
+carries (docs/proof-capsule.md); it does not run detectors.
+
+Usage: adfir_verify.py [--json] [--pubkey HEX] [--seal-pubkey HEX] [--stix FILE] PACKAGE_PRODUCTION_OR_CAPSULE_DIR
 Exit status: 0 verified, 1 problems found, 2 usage or unreadable package.
 """
 
@@ -932,17 +937,390 @@ def verify_production(d, pubkey=""):
     return res
 
 
+# --------------------------------------------------------------- proof capsules
+
+CAPSULE_SCHEMA = "agentdfir.proof-capsule/1"
+CAPSULE_PATH = re.compile(r"^(excerpts/e[1-9][0-9]*\.txt|artifacts/[0-9a-f]{64}|seal/(SHA256SUMS|SEAL\.sig|manifest\.jsonl))$")
+CAPSULE_FAIL_ORDER = ["UNSUPPORTED_SCHEMA", "MANIFEST_SUBSTITUTED", "SIGNATURE_INVALID", "SIGNER_NOT_PINNED_KEY",
+                      "PATH_UNSAFE", "UNLISTED_FILE", "ARTIFACT_MISSING", "ARTIFACT_ALTERED", "EXCERPT_ALTERED",
+                      "ORIGINAL_BINDING_FAILED", "RECEIPT_FORGED", "ASSERTION_UNSUPPORTED"]
+MAX_CAPSULE_FILE = 512 << 20
+_REF_TAIL = re.compile(r"^(.*?) \((.*)\)$")
+
+
+def _sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def _read_regular(path, limit):
+    st = os.lstat(path)
+    if not os.path.isfile(path) or os.path.islink(path):
+        raise ValueError("not a regular file")
+    if st.st_size > limit:
+        raise ValueError("larger than %d bytes" % limit)
+    with open(path, "rb") as f:
+        return f.read()
+
+
+def _int(s):
+    return int(s) if s.isdigit() else 0
+
+
+def parse_ref(ref):
+    """Evidence reference forms: 'path:line (artifact ID12, offset N)',
+    'path (artifact ID12, byte offset N)' and '<artifact_id>:<line>'."""
+    head, tail = ref, ""
+    m = _REF_TAIL.match(ref)
+    if m:
+        head, tail = m.group(1), m.group(2)
+    r = {"path": head, "line": 0, "art": "", "offset": 0, "byte": False}
+    for part in tail.split(", ") if tail else []:
+        if part.startswith("artifact "):
+            r["art"] = part[len("artifact "):]
+        elif part.startswith("byte offset "):
+            r["offset"], r["byte"] = _int(part[len("byte offset "):]), True
+        elif part.startswith("offset "):
+            r["offset"] = _int(part[len("offset "):])
+    if not r["byte"]:
+        p, sep, n = head.rpartition(":")
+        if sep and n.isdigit():
+            r["path"], r["line"] = p, int(n)
+    if not r["art"] and is_hex64(r["path"]) and r["line"] > 0:
+        r["art"] = r["path"]
+    return r
+
+
+def ref_matches(ref, e):
+    r = parse_ref(ref)
+    if not r["art"]:
+        return "the reference names no sealed artifact"
+    if not e.get("artifact_id", "").startswith(r["art"]):
+        return "different artifact"
+    if r["line"] > 0 and r["line"] != e.get("line"):
+        return "reference line %d, excerpt line %s" % (r["line"], e.get("line"))
+    if r["line"] == 0 and r["byte"] and not (e["offset"] <= r["offset"] <= e["offset"] + e["length"]):
+        return "reference offset outside the excerpt"
+    if r["line"] == 0 and not r["byte"]:
+        return "the reference has no line or offset"
+    return ""
+
+
+def excerpt_in_artifact(art, e):
+    off, ln = e.get("offset", -1), e.get("length", -1)
+    end = off + ln
+    if off < 0 or ln < 0 or end > len(art):
+        return False
+    if art.count(b"\n", 0, off) != e.get("line", 0) - 1 or (off > 0 and art[off - 1:off] != b"\n"):
+        return False
+    if end < len(art) and art[end:end + 1] != b"\n":
+        return False
+    return _sha(art[off:end]) == e.get("source_sha256")
+
+
+def _zero(v):
+    return v in (None, "", 0, False, [], {})
+
+
+def _same_record(signed, shown):
+    """The signed payload and the excerpt's action_record carry the same
+    values; keys the canonical form omits must be zero in the excerpt."""
+    if not isinstance(signed, dict) or not isinstance(shown, dict):
+        return False
+    for k, v in signed.items():
+        if shown.get(k) != v:
+            return False
+    return all(k in signed or _zero(v) for k, v in shown.items())
+
+
+def check_receipt(text, rp):
+    """Returns '' when the receipt in an exact excerpt is signed as the
+    capsule says, else the reason it is forged."""
+    try:
+        obj = json.loads(text.decode("utf-8"))
+        if "action_record" not in obj and obj.get("type") == "action_receipt":
+            obj = obj.get("detail") or {}
+        payload = rp.get("signed_payload", "")
+        if not payload:
+            return "no signed payload to check"
+        pub = bytes.fromhex(obj.get("signer_key", ""))
+        sig = bytes.fromhex(obj.get("signature", "").replace("ed25519:", "", 1))
+    except (ValueError, AttributeError, UnicodeDecodeError) as e:
+        return "malformed receipt: %s" % e
+    if obj.get("signer_key", "").lower() != rp.get("signer_key", "").lower():
+        return "signer differs from the capsule's record"
+    if len(pub) != 32 or len(sig) != 64 or not ed25519_verify(pub, hashlib.sha256(payload.encode("utf-8")).digest(), sig):
+        return "invalid_signature"
+    try:
+        if not _same_record(json.loads(payload), obj.get("action_record")):
+            return "the excerpt's action_record is not the signed payload"
+    except ValueError:
+        return "signed payload is not JSON"
+    return ""
+
+
+def verify_capsule(d, pubkey="", seal_pubkey=""):
+    """A proof capsule (docs/proof-capsule.md): signature, members, seal
+    binding of disclosed artifacts, receipts and claim support. It does
+    not run detectors or compare with the original case."""
+    probs, notes = [], []
+    out = {"status": "", "integrity": "FAILED", "issuer": "", "signer": "", "binding": "ORIGINAL_BINDING_NOT_VERIFIED",
+           "reproducibility": "REPRODUCTION_NOT_POSSIBLE", "claims": [], "problems": probs, "notes": notes}
+
+    def fail(code, msg):
+        probs.append({"code": code, "detail": msg})
+
+    def finish():
+        if not probs:
+            out["integrity"] = "INTACT"
+            out["status"] = "ORIGINAL_BOUND_VERIFIED" if out["binding"] == "ORIGINAL_BOUND_VERIFIED" else "DERIVATIVE_AUTHENTIC"
+            if out["status"] != "ORIGINAL_BOUND_VERIFIED":
+                notes.append("ORIGINAL_BINDING_NOT_VERIFIED: excerpts verify as the exporter's signed derivative, not as original bytes")
+        else:
+            probs.sort(key=lambda p: CAPSULE_FAIL_ORDER.index(p["code"]))
+            out["status"] = probs[0]["code"]
+        return out
+
+    mp, sp = os.path.join(d, "capsule.json"), os.path.join(d, "capsule.json.sig")
+    try:
+        data = _read_regular(mp, 64 << 20)
+    except (OSError, ValueError) as e:
+        raise SystemExit("cannot read capsule.json: %s" % e)
+    try:
+        f = parse_sig(_read_regular(sp, 64 << 10))
+        sig, pub = bytes.fromhex(f.get("signature", "")), bytes.fromhex(f.get("public_key", ""))
+        if f.get("file_sha256") and f["file_sha256"] != _sha(data):
+            fail("MANIFEST_SUBSTITUTED", "capsule.json does not match the manifest its signature covers")
+        elif f.get("algorithm", "ed25519") != "ed25519" or len(sig) != 64 or len(pub) != 32 or \
+                not ed25519_verify(pub, hashlib.sha256(data).digest(), sig):
+            fail("SIGNATURE_INVALID", "capsule.json.sig: signature does not match the manifest")
+        else:
+            out["signer"] = pub.hex()
+            if pubkey and pubkey.lower() != pub.hex():
+                fail("SIGNER_NOT_PINNED_KEY", "signed by %s, not the pinned exporter key" % pub.hex())
+            elif pubkey:
+                out["issuer"] = "ISSUER_PINNED"
+            else:
+                out["issuer"] = "SIGNATURE_VALID_ISSUER_UNTRUSTED"
+                notes.append("signature valid for key %s; pin the exporter's key (--pubkey) to trust the issuer" % pub.hex())
+    except (OSError, ValueError) as e:
+        fail("SIGNATURE_INVALID", "capsule.json.sig: %s" % e)
+    try:
+        m = json.loads(data.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError) as e:
+        fail("MANIFEST_SUBSTITUTED", "capsule.json: %s" % e)
+        return finish()
+    if not isinstance(m, dict) or m.get("schema") != CAPSULE_SCHEMA:
+        fail("UNSUPPORTED_SCHEMA", "schema %r, this verifier supports %r" % (m.get("schema") if isinstance(m, dict) else None, CAPSULE_SCHEMA))
+        return finish()
+
+    files, listed = {}, {"capsule.json", "capsule.json.sig"}
+    for fe in m.get("files") or []:
+        rel = fe.get("path", "")
+        if not CAPSULE_PATH.match(rel) or rel in listed:
+            fail("PATH_UNSAFE", "%r: not an allowed capsule member (or listed twice)" % rel)
+            continue
+        listed.add(rel)
+        p = os.path.join(d, *rel.split("/"))
+        if not os.path.lexists(p):
+            fail("ARTIFACT_MISSING", "%s: listed but missing" % rel)
+            continue
+        try:
+            b = _read_regular(p, MAX_CAPSULE_FILE)
+        except (OSError, ValueError) as e:
+            fail("PATH_UNSAFE", "%s: %s" % (rel, e))
+            continue
+        if _sha(b) != fe.get("sha256") or len(b) != fe.get("size"):
+            fail("EXCERPT_ALTERED" if rel.startswith("excerpts/") else "ARTIFACT_ALTERED", "%s: does not match the manifest" % rel)
+            continue
+        files[rel] = b
+    for root, dirs, names in os.walk(d):
+        for name in sorted(dirs):
+            rel = os.path.relpath(os.path.join(root, name), d).replace(os.sep, "/")
+            if os.path.islink(os.path.join(root, name)):
+                fail("PATH_UNSAFE", "%s: symbolic link" % rel)
+                dirs.remove(name)
+            elif rel not in ("excerpts", "artifacts", "seal"):
+                fail("UNLISTED_FILE", "%s/: unexpected directory" % rel)
+                dirs.remove(name)
+        for name in sorted(names):
+            rel = os.path.relpath(os.path.join(root, name), d).replace(os.sep, "/")
+            if rel not in listed:
+                fail("UNLISTED_FILE", "%s: present but not listed in the manifest" % rel)
+
+    excerpts, bound = {}, set()
+    for e in m.get("excerpts") or []:
+        if e.get("id") in excerpts or e.get("file") not in listed:
+            fail("ASSERTION_UNSUPPORTED", "excerpt %r: duplicate id or file not listed" % e.get("id"))
+            continue
+        excerpts[e["id"]] = e
+        if e.get("disclosure") not in ("exact_excerpt", "redacted_excerpt"):
+            fail("ASSERTION_UNSUPPORTED", "excerpt %r: unknown disclosure %r" % (e.get("id"), e.get("disclosure")))
+            continue
+        t = files.get(e["file"])
+        if t is not None and e.get("disclosure") == "exact_excerpt" and (_sha(t) != e.get("source_sha256") or len(t) != e.get("length")):
+            fail("EXCERPT_ALTERED", "%s: exact excerpt does not hash to its source_sha256" % e["file"])
+
+    arts = m.get("disclosed_artifacts") or []
+    if arts:
+        seal_ok = False
+        sums, man = files.get("seal/SHA256SUMS"), files.get("seal/manifest.jsonl")
+        if sums is None or man is None:
+            fail("ORIGINAL_BINDING_FAILED", "disclosed artifacts without seal/SHA256SUMS and seal/manifest.jsonl")
+        elif _sha(sums) != (m.get("case") or {}).get("seal_digest"):
+            fail("ORIGINAL_BINDING_FAILED", "seal/SHA256SUMS is not the case seal the capsule names")
+        elif parse_sums(sums, "seal/SHA256SUMS", []).get("manifest.jsonl") != _sha(man):
+            fail("ORIGINAL_BINDING_FAILED", "seal/manifest.jsonl is not the manifest SHA256SUMS covers")
+        elif "seal/SEAL.sig" not in files:
+            notes.append("the case is unsigned: disclosed artifacts match the capsule's seal digest, but no pinned key binds them")
+        elif not seal_pubkey:
+            notes.append("pin the case seal key (--seal-pubkey) to bind disclosed artifacts to the original seal")
+        else:
+            present, valid, _, reason = check_sig(os.path.join(d, "seal", "SEAL.sig"), os.path.join(d, "seal", "SHA256SUMS"), seal_pubkey)
+            if valid:
+                seal_ok = True
+            else:
+                fail("ORIGINAL_BINDING_FAILED", "seal/SEAL.sig: %s" % reason)
+        sizes = {}
+        for line in (man or b"").split(b"\n"):
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(r, dict) and r.get("artifact_id") and r.get("status") == "OK":
+                sizes[r["artifact_id"]] = r.get("size")
+        for a in arts:
+            b = files.get(a.get("file"))
+            if b is None:
+                continue
+            aid = a.get("artifact_id", "")
+            if a.get("file") != "artifacts/" + aid or _sha(b) != aid or len(b) != a.get("size"):
+                fail("ORIGINAL_BINDING_FAILED", "%s: bytes do not hash to artifact id %s" % (a.get("file"), aid[:12]))
+                continue
+            is_bound = False
+            if seal_ok:
+                if sizes.get(aid) != len(b):
+                    fail("ORIGINAL_BINDING_FAILED", "artifact %s is not in the sealed manifest with this size" % aid[:12])
+                else:
+                    is_bound = True
+            for e in excerpts.values():
+                if e.get("artifact_id") != aid:
+                    continue
+                if not excerpt_in_artifact(b, e):
+                    fail("EXCERPT_ALTERED", "%s: excerpt does not match line %s of artifact %s" % (e["file"], e.get("line"), aid[:12]))
+                elif is_bound and e.get("disclosure") == "exact_excerpt" and e.get("file") in files:
+                    # only an exact excerpt's text is checked here; redaction
+                    # is not reproduced, so a redacted excerpt stays unbound
+                    bound.add(e["id"])
+        notes.append("redacted excerpts: their source bytes are checked, but the redaction is reproduced only by agentdfir verify, so this verifier does not count them as original-bound")
+
+    receipts = {}
+    for e in excerpts.values():
+        rp, t = e.get("receipt"), files.get(e.get("file"))
+        if not rp or t is None:
+            continue
+        if e.get("disclosure") != "exact_excerpt":
+            receipts[e["id"]] = "not_rechecked_redacted (exporter asserted %s)" % rp.get("status_at_export")
+            continue
+        why = check_receipt(t, rp)
+        if why:
+            fail("RECEIPT_FORGED", "%s: %s" % (e["file"], why))
+        else:
+            receipts[e["id"]] = "signature_valid (issuer trust not evaluated; exporter asserted %s)" % rp.get("status_at_export")
+
+    strong = {"verified", "corroborated"}
+    all_bound, any_bound = bool(m.get("claims")), False
+    for cl in m.get("claims") or []:
+        f = cl.get("finding") or {}
+        refs, links, cid = f.get("evidence_refs") or [], cl.get("evidence") or [], cl.get("id", "")
+        cc = {"id": cid, "rule_id": f.get("rule_id", ""),
+              "evidence_disclosed": 0, "evidence_original_bound": 0, "evidence_withheld": 0, "receipts": []}
+        if f.get("proof_grade"):  # absent on findings that predate proof grades, as in the Go verifier
+            cc["proof_grade_asserted"] = f["proof_grade"]
+        if not cid.startswith("finding:%s|" % f.get("rule_id", "")):
+            fail("ASSERTION_UNSUPPORTED", "%s: claim id does not name its rule" % cid)
+        if len(links) != len(refs):
+            fail("ASSERTION_UNSUPPORTED", "%s: %d evidence links for %d evidence references" % (cid, len(links), len(refs)))
+        for i, l in enumerate(links):
+            if i < len(refs) and l.get("ref") != refs[i]:
+                fail("ASSERTION_UNSUPPORTED", "%s: evidence link %d does not match the finding's reference" % (cid, i))
+            if bool(l.get("excerpt")) == bool(l.get("withheld")):
+                fail("ASSERTION_UNSUPPORTED", "%s: evidence %r must be either disclosed or withheld with a reason" % (cid, l.get("ref")))
+                continue
+            if l.get("withheld"):
+                cc["evidence_withheld"] += 1
+                all_bound = False
+                continue
+            e = excerpts.get(l["excerpt"])
+            if e is None:
+                fail("ASSERTION_UNSUPPORTED", "%s: cites excerpt %r, which the capsule does not carry" % (cid, l["excerpt"]))
+                continue
+            why = ref_matches(l.get("ref", ""), e)
+            if why:
+                fail("ASSERTION_UNSUPPORTED", "%s: reference %r is not supported by excerpt %s: %s" % (cid, l.get("ref"), e["id"], why))
+                continue
+            cc["evidence_disclosed"] += 1
+            if e["id"] in bound:
+                cc["evidence_original_bound"] += 1
+                any_bound = True
+            else:
+                all_bound = False
+            if e["id"] in receipts:
+                cc["receipts"].append("%s: %s" % (e["id"], receipts[e["id"]]))
+        if cc["evidence_disclosed"] == 0 and (f.get("proof_grade") in strong or f.get("execution_state") == "observed"
+                                              or f.get("impact_state") == "OBSERVED_EFFECT"):
+            fail("ASSERTION_UNSUPPORTED", "%s: asserts %s/%s/%s with no disclosed evidence" % (
+                cid, f.get("proof_grade"), f.get("execution_state"), f.get("impact_state")))
+        out["claims"].append(cc)
+    if all_bound:
+        out["binding"] = "ORIGINAL_BOUND_VERIFIED"
+    elif any_bound:
+        out["binding"] = "PARTIALLY_BOUND"
+    notes.append("claim reproduction is not possible here: this verifier does not run detectors (agentdfir verify <capsule> --case <case>)")
+    return finish()
+
+
+def main_capsule(args):
+    try:
+        res = verify_capsule(args.package, args.pubkey, args.seal_pubkey)
+    except SystemExit as e:
+        print(str(e), file=sys.stderr)
+        return 2
+    if args.json:
+        res["verifier"] = "adfir-verify %s" % __version__
+        res["kind"] = "proof_capsule"
+        json.dump(res, sys.stdout, indent=2, sort_keys=True)
+        sys.stdout.write("\n")
+    else:
+        print("adfir-verify %s: proof capsule %s" % (__version__, args.package))
+        for k in ("integrity", "issuer", "signer", "binding", "reproducibility"):
+            print("  %-18s %s" % (k, res[k]))
+        for c in res["claims"]:
+            print("  claim %s: %d disclosed, %d original-bound, %d withheld" % (
+                c["id"], c["evidence_disclosed"], c["evidence_original_bound"], c["evidence_withheld"]))
+            for r in c["receipts"]:
+                print("    receipt %s" % r)
+        for n in res["notes"]:
+            print("  note: %s" % n)
+        for p in res["problems"]:
+            print("  - %s: %s" % (p["code"], p["detail"]))
+        print("status: %s" % res["status"])
+    return 1 if res["problems"] else 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Independent verifier for .adfir evidence packages (spec %s)." % SPEC_VERSION)
     ap.add_argument("package", help="package directory")
     ap.add_argument("--json", action="store_true", help="print a JSON result")
     ap.add_argument("--pubkey", default="", help="require SEAL.sig (or a production's signature) to be by this hex ed25519 public key")
+    ap.add_argument("--seal-pubkey", default="", help="proof capsule: pin the case seal key that binds disclosed artifacts")
     ap.add_argument("--stix", default="", help="also check this STIX 2.1 bundle (spec 0.2.2 shape)")
     ap.add_argument("--version", action="version", version="adfir-verify %s (spec %s)" % (__version__, SPEC_VERSION))
     args = ap.parse_args(argv)
     if not os.path.isdir(args.package):
         print("not a package directory: %s" % args.package, file=sys.stderr)
         return 2
+    if os.path.isfile(os.path.join(args.package, "capsule.json")):
+        return main_capsule(args)
     production = os.path.exists(os.path.join(args.package, "production-manifest.json")) and \
         not os.path.exists(os.path.join(args.package, "SHA256SUMS"))
     try:

@@ -6,6 +6,7 @@ import (
 
 	"github.com/efij/AgentDFIR/v5/internal/casepkg"
 	"github.com/efij/AgentDFIR/v5/internal/fingerprint"
+	"github.com/efij/AgentDFIR/v5/internal/receipt"
 	"github.com/efij/AgentDFIR/v5/internal/repro"
 	"github.com/efij/AgentDFIR/v5/internal/rulepack"
 	"github.com/efij/AgentDFIR/v5/internal/schema"
@@ -36,11 +37,17 @@ func BuildManifest(pkg string, o Options, packs []rulepack.PackSource, findings 
 	for _, p := range packs {
 		m.RuleSet.Packs = append(m.RuleSet.Packs, repro.Pack{Pack: p.Pack, Version: p.Version, Rules: p.Rules, Origin: p.Origin, SHA256: p.SHA256})
 	}
+	m.RuleSet.Digest = repro.RuleSetDigest(m.RuleSet)
 	m.Input.InputsDigest = inputsDigest
+	m.Options = ManifestOptions(o)
 	if man, err := casepkg.ReadManifest(pkg); err == nil {
 		m.Input.CaseID, m.Input.ADFIRVersion, m.Input.Artifacts = man.CaseID, man.ADFIRVersion, len(man.Current())
+		for _, a := range man.Current() {
+			if a.ArtifactType == casepkg.TypeExternalLog && a.CollectorRule == ExternalLogRule(ReceiptFormat) {
+				m.Options.ReceiptParser, m.Options.ReceiptAlgorithm = receipt.ParserVersion, receipt.Algorithm
+			}
+		}
 	}
-	m.Options = ManifestOptions(o)
 	if reused >= 0 {
 		m.Options.ReusedCorrelation, m.Options.ReusedCorrelationFindings = true, reused
 		m.Notes = append(m.Notes, "endpoint-correlation results (findings and event states) were carried forward from an earlier analysis; a reproduction from the sealed evidence cannot include them")
@@ -65,5 +72,9 @@ func ManifestOptions(o Options) repro.Options {
 		KnownDests: o.KnownDests, IOCFiles: repro.HashFiles(o.IOCFiles), RetireExcluded: o.RetireExcluded,
 	}
 	ro.Honeytokens = repro.HoneytokenCount(o.Honeytokens)
+	if o.TrustKeys != "" {
+		ro.TrustKeys = repro.HashOptional(o.TrustKeys)
+		ro.ReceiptParser, ro.ReceiptAlgorithm = receipt.ParserVersion, receipt.Algorithm
+	}
 	return ro
 }

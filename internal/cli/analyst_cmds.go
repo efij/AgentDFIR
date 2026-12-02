@@ -156,6 +156,9 @@ func cmdMonitor(args []string) int {
 	if len(args) > 0 && args[0] == "status" {
 		return cmdMonitorStatus(args[1:])
 	}
+	if len(args) > 0 && args[0] == "freeze" {
+		return cmdMonitorFreeze(args[1:])
+	}
 	fs := flag.NewFlagSet("monitor", flag.ContinueOnError)
 	interval := fs.Duration("interval", 2*time.Second, "poll interval")
 	cycles := fs.Int("cycles", 0, "number of poll cycles (0 = run until interrupted)")
@@ -179,7 +182,7 @@ func cmdMonitor(args []string) int {
 		rest = rest[1:]
 	}
 	if err := fs.Parse(rest); err != nil {
-		fmt.Fprintln(os.Stderr, "usage: agentdfir monitor [dirs...] [--detect] [--alert <target>]... [--honeytokens f] [--min-severity S] [--quiet] [--journal] [--es [--es-events a,b]] [--record [--auditd f] [--tail f]... [--retain 7d,2GB]] | monitor status [--json]")
+		fmt.Fprintln(os.Stderr, "usage: agentdfir monitor [dirs...] [--detect] [--alert <target>]... [--honeytokens f] [--min-severity S] [--quiet] [--journal] [--es [--es-events a,b]] [--record [--auditd f] [--tail f]... [--retain 7d,2GB]] [--freeze-on HIGH [--freeze-pre 15m] [--freeze-post 5m] [--freeze-budget 512MiB] [--freeze-dir d]] | monitor status [--json] | monitor freeze [status|release]")
 		return 2
 	}
 	if err := rec.validate(); err != nil {
@@ -187,8 +190,8 @@ func cmdMonitor(args []string) int {
 		return 2
 	}
 	paths := append(positional, fs.Args()...)
-	if len(alerts) > 0 && !*detectLive {
-		*detectLive = true // --alert implies --detect
+	if (len(alerts) > 0 || *rec.freezeOn != "") && !*detectLive {
+		*detectLive = true // --alert and --freeze-on imply --detect
 	}
 
 	var roots []realtime.Root
@@ -212,7 +215,7 @@ func cmdMonitor(args []string) int {
 				}
 			}
 		}
-		if len(paths) == 0 {
+		if len(paths) == 0 && len(rec.tails) == 0 && *rec.auditd == "" {
 			fmt.Fprintln(os.Stderr, "no AI tooling detected; pass directories to watch explicitly")
 			return 1
 		}
@@ -250,10 +253,12 @@ func cmdMonitor(args []string) int {
 		}
 		defer eng.Close()
 		w.OnLine = eng.OnLine
+		w.OnCycle = eng.PollStores // whole-file JSON and SQLite stores
 	}
 	es := &esHandle{}
 	var jnl *journal.Journal
 	var rcd *recorder.Recorder
+	var live *liveEndpoint // field rules on tailed endpoint logs (--detect with --tail/--auditd)
 	if *useJournal || *anchorFile != "" || rec.enabled() {
 		home, err := monitorHome() // effective user's home; a root monitor refuses a state dir it does not own
 		if err != nil {
@@ -285,11 +290,15 @@ func cmdMonitor(args []string) int {
 			<-sig
 			es.Stop()
 			rcd.Stop()
+			live.flush()
 			_ = jn.Close()
 			os.Exit(130)
 		}()
 		jnl = jn
 		w.OnBaseline, w.OnGrow, w.OnShrink, w.OnGone = jn.Baseline, jn.Grow, jn.Shrink, jn.Gone
+		if eng != nil {
+			eng.OnStore = jn.Store
+		}
 		fmt.Printf("journal: %s (verify later: agentdfir journal verify --anchor <head>)\n", jp)
 	}
 	if rec.enabled() {
@@ -305,6 +314,29 @@ func cmdMonitor(args []string) int {
 		}
 		wireTranscripts(w, r, paths)
 		es.rec = r
+		if eng != nil && (len(rec.tails) > 0 || *rec.auditd != "") {
+			if live, err = startLiveEndpoint(r, eng); err != nil {
+				fmt.Fprintln(os.Stderr, "monitor:", err)
+				return 1
+			}
+			defer live.flush() // after r.Stop below: the last poll's records are in
+		}
+		if fcfg, _ := rec.freezeConfig(); fcfg != nil {
+			fz, err := startFreeze(fcfg, r, jnl, eng, home, *rec.freezeDir, paths)
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "monitor:", err)
+				return 2
+			}
+			defer func() { // before the journal closes: drains the queue, waits for a build
+				fz.Stop()
+				for _, inc := range fz.Holds.Incidents() {
+					if inc.State == recorder.FreezePending && inc.Phase == recorder.PhasePostWindow {
+						fmt.Printf("autofreeze: %s stopped in its post-window: it stays PENDING and held, nothing is lost. %s\n",
+							sanitize.Terminal(inc.ID), freezeResumeHint)
+					}
+				}
+			}()
+		}
 		r.Start()
 		defer r.Stop()
 		rcd = r
@@ -341,6 +373,9 @@ func cmdMonitor(args []string) int {
 	if eng != nil {
 		st := eng.Snapshot()
 		fmt.Printf("live detection: %d lines, %d events, %d findings, %d alerts delivered, %d dropped\n", st.Lines, st.Events, st.Findings, st.Alerts, st.Dropped)
+		if st.StoreSnapshots > 0 {
+			fmt.Printf("agent stores: %d snapshots, %d partial, %d unparsed (counted loss), %d events no longer in the store\n", st.StoreSnapshots, st.StorePartial, st.StoreGaps, st.StoreRemoved)
+		}
 	}
 	return 0
 }

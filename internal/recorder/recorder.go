@@ -148,6 +148,7 @@ type Status struct {
 	Retention   *RetentionState `json:"retention,omitempty"`
 	Journal     string          `json:"journal,omitempty"`
 	AnchorFile  string          `json:"anchor_file,omitempty"`
+	Freeze      *FreezeSummary  `json:"freeze,omitempty"` // monitor --freeze-on
 }
 
 // Live reports whether the monitor that wrote s is still updating it.
@@ -196,6 +197,13 @@ type Recorder struct {
 	Retention  *Retention
 	JournalLog string // journal path, for status
 	AnchorFile string
+	// OnTick runs at the end of every Tick, after the sources were read.
+	OnTick func(now time.Time)
+	// Holds is the AutoFreeze hold registry retention honours (set it
+	// whenever retention is on, freeze or not: holds outlive a run).
+	Holds *Holds
+	// Freezer, when set, reports its state in status.json.
+	Freezer *Freezer
 
 	mu        sync.Mutex
 	sources   []*Source
@@ -217,6 +225,7 @@ type tailEntry struct {
 	t    *Tailer
 	cap  *Capture
 	kind string
+	tap  *RecordTap
 }
 
 // New makes a recorder for a state directory.
@@ -297,6 +306,20 @@ func (r *Recorder) AddTail(path, kind string, fromStart bool) *Source {
 	return src
 }
 
+// DetectTails attaches live detection to every tailed source added so
+// far: each poll's new lines are parsed and passed to on, and a
+// checkpoint per source lets a restart resume where it stopped. Call it
+// before Start.
+func (r *Recorder) DetectTails(on func(recs []endpoint.Record, recv time.Time) int) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for _, te := range r.tails {
+		tap := NewRecordTap(r.Dir, te.t.Src, te.t.Path, on)
+		tap.now = r.now
+		te.t.Tap, te.t.Resume, te.tap = tap, tap.ResumeFunc(), tap
+	}
+}
+
 // sniffTail names the format of a tailed file and picks the capture
 // extension and sequence parser to match.
 func sniffTail(p, kind string, src *Source, c *Capture) {
@@ -359,6 +382,9 @@ func (r *Recorder) Tick() {
 	}
 	r.flush()
 	now := r.now()
+	if r.OnTick != nil {
+		r.OnTick(now)
+	}
 	if r.Retention != nil && now.Sub(r.lastPrune) >= PruneEvery {
 		r.Prune()
 	}
@@ -375,6 +401,9 @@ func (r *Recorder) flush() {
 		c.Flush()
 	}
 }
+
+// FlushCaptures journals every capture's unflushed bytes now.
+func (r *Recorder) FlushCaptures() { r.flush() }
 
 // Prune applies the retention policy now.
 func (r *Recorder) Prune() []Pruned {
@@ -393,6 +422,7 @@ func (r *Recorder) Prune() []Pruned {
 		}
 	}
 	ret := *r.Retention
+	ret.Held = r.Holds
 	r.mu.Unlock()
 	r.flush() // journal everything up to now before deleting anything
 	now := r.now()
@@ -474,6 +504,9 @@ func (r *Recorder) Status() Status {
 	}
 	if r.stopped {
 		st.StoppedUTC = st.UpdatedUTC
+	}
+	if r.Freezer != nil {
+		st.Freeze = r.Freezer.Summary()
 	}
 	return st
 }
@@ -594,6 +627,9 @@ func (r *Recorder) Stop() {
 	for _, te := range tails {
 		te.t.Poll()
 		te.t.Close()
+		if te.tap != nil {
+			te.tap.Close()
+		}
 	}
 	if mcp != nil {
 		mcp.Poll()

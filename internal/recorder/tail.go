@@ -20,6 +20,12 @@ type Tailer struct {
 	MaxPoll   int64 // bytes copied per poll (default 32 MiB): a burst never stalls the loop
 	// OnOpen runs after each successful open (format sniffing).
 	OnOpen func(path string)
+	// Tap, when set, sees every copied byte with the input offset it was
+	// read from (live detection, live.go).
+	Tap Tap
+	// Resume, when set, picks the offset of the first open (a restart
+	// checkpoint); ok=false falls back to FromStart / the end of the file.
+	Resume func(f *os.File, fi os.FileInfo) (off int64, ok bool)
 	// Open and Stat are injectable for tests.
 	Open func(string) (*os.File, error)
 	Stat func(string) (os.FileInfo, error)
@@ -46,10 +52,25 @@ func (t *Tailer) stat(name string) (os.FileInfo, error) {
 	return os.Stat(name)
 }
 
+// Tap receives what a Tailer copies.
+type Tap interface {
+	// Data is p, copied from input offset off.
+	Data(p []byte, off int64)
+	// Restart: the input was rotated or truncated; offsets restart at 0.
+	// lost is true when bytes may have been missed (copytruncate).
+	Restart(why string, lost bool)
+	// Polled ends one poll: fi is the input last opened and off the next
+	// offset to read from it.
+	Polled(fi os.FileInfo, off int64)
+}
+
 // Poll copies whatever is new since the last poll.
 func (t *Tailer) Poll() {
 	if t.f == nil && !t.openFile() {
 		return
+	}
+	if t.Tap != nil {
+		defer func() { t.Tap.Polled(t.fi, t.off) }()
 	}
 	eof := t.drain()
 	cur, err := t.stat(t.Path)
@@ -62,6 +83,9 @@ func (t *Tailer) Poll() {
 		t.endLine()
 		t.closeFile()
 		t.Src.Rotated()
+		if t.Tap != nil {
+			t.Tap.Restart("input rotated", false)
+		}
 		if t.openFile() {
 			t.drain()
 		}
@@ -71,6 +95,9 @@ func (t *Tailer) Poll() {
 		t.Src.Rotated()
 		t.Src.Note("input truncated in place (copytruncate rotation); bytes written between the last poll and the truncation are not captured")
 		t.endLine()
+		if t.Tap != nil {
+			t.Tap.Restart("input truncated in place (copytruncate)", true)
+		}
 		t.off = 0
 		t.fi = cur
 		t.drain()
@@ -119,6 +146,11 @@ func (t *Tailer) openFile() bool {
 	if !t.opened && !t.FromStart {
 		t.off = fi.Size() // existing content is history: collect it with --endpoint
 	}
+	if !t.opened && t.Resume != nil {
+		if off, ok := t.Resume(f, fi); ok {
+			t.off = off
+		}
+	}
 	t.opened = true
 	t.Src.SetState("running")
 	if t.OnOpen != nil {
@@ -149,6 +181,9 @@ func (t *Tailer) drain() bool {
 			if _, werr := t.Out.Write(buf[:n]); werr != nil {
 				t.Src.Problem("capture write: " + werr.Error())
 				return true
+			}
+			if t.Tap != nil {
+				t.Tap.Data(buf[:n], t.off)
 			}
 			t.off += int64(n)
 			done += int64(n)

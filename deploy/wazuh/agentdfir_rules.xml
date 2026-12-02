@@ -1,0 +1,48 @@
+<!--
+  AgentDFIR alert rules for Wazuh (written for AgentDFIR, MIT).
+  IDs 100500-100509 sit in the Wazuh custom range; renumber if they clash
+  with your local rules. Levels follow AgentDFIR severity:
+  INFO/LOW 3, MEDIUM 7, HIGH 10, CRITICAL 12.
+-->
+<group name="agentdfir,">
+
+  <!-- syslog sink (decoder agentdfir) -->
+  <rule id="100500" level="0">
+    <decoded_as>agentdfir</decoded_as>
+    <field name="source">^agentdfir-monitor$</field>
+    <description>AgentDFIR: finding received over syslog</description>
+  </rule>
+
+  <!-- file sink read with log_format json (built-in json decoder) -->
+  <rule id="100501" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="source">^agentdfir-monitor$</field>
+    <field name="producer">^agentdfir </field>
+    <description>AgentDFIR: finding received from the JSON file sink</description>
+  </rule>
+
+  <rule id="100502" level="3">
+    <if_sid>100500, 100501</if_sid>
+    <field name="finding.severity">^INFO$|^LOW$</field>
+    <description>AgentDFIR $(finding.severity) $(finding.rule_id): $(finding.title)</description>
+  </rule>
+
+  <rule id="100503" level="7">
+    <if_sid>100500, 100501</if_sid>
+    <field name="finding.severity">^MEDIUM$</field>
+    <description>AgentDFIR $(finding.severity) $(finding.rule_id): $(finding.title)</description>
+  </rule>
+
+  <rule id="100504" level="10">
+    <if_sid>100500, 100501</if_sid>
+    <field name="finding.severity">^HIGH$</field>
+    <description>AgentDFIR $(finding.severity) $(finding.rule_id): $(finding.title)</description>
+  </rule>
+
+  <rule id="100505" level="12">
+    <if_sid>100500, 100501</if_sid>
+    <field name="finding.severity">^CRITICAL$</field>
+    <description>AgentDFIR $(finding.severity) $(finding.rule_id): $(finding.title)</description>
+  </rule>
+
+</group>

@@ -37,7 +37,7 @@ func loadAuditd(path string) (*LoadResult, error) {
 	res := &LoadResult{}
 	events := map[string]*auditEvent{}
 	var order []string
-	err := scanLines(path, func(line string, n int) {
+	err := scanLines(path, res, func(line string, n int) {
 		m := auditHdrRe.FindStringSubmatch(line)
 		if m == nil {
 			if strings.TrimSpace(line) != "" {
@@ -144,6 +144,9 @@ func loadAuditd(path string) (*LoadResult, error) {
 					Cmdline: unq(ev.syscall["comm"]), FilePath: name, FileOp: op, User: user, ContainerID: ev.contid, Source: "auditd", Ref: ref})
 			}
 		}
+		for i := n0; i < len(res.Records); i++ {
+			auditRaw(&res.Records[i], ev)
+		}
 		if sn, err := strconv.ParseUint(ev.serial, 10, 64); err == nil && sn > 0 {
 			for i := n0; i < len(res.Records); i++ {
 				res.Records[i].Seq, res.Records[i].SeqDomain = sn, domain
@@ -153,6 +156,45 @@ func loadAuditd(path string) (*LoadResult, error) {
 	}
 	sort.SliceStable(res.Records, func(i, j int) bool { return res.Records[i].Time.Before(res.Records[j].Time) })
 	return res, nil
+}
+
+// auditRaw fills Raw from the event's records as <TYPE>.<field>
+// (SYSCALL.exe, EXECVE.a1, CWD.cwd, PATH.name once per PATH record,
+// SOCKADDR.saddr), quotes removed and EXECVE arguments hex-decoded. The
+// Sigma names come only from fields that hold that value: Image (exe),
+// CommandLine (the EXECVE arguments joined), CurrentDirectory (cwd),
+// TargetFilename (the PATH name, made absolute with cwd). auditd records
+// no parent image, so ParentImage is never set.
+func auditRaw(r *Record, ev *auditEvent) {
+	alias(r, "Image", r.Exe)
+	switch r.Kind {
+	case "process":
+		alias(r, "CommandLine", r.Cmdline)
+		alias(r, "CurrentDirectory", ev.cwd)
+	case "file":
+		alias(r, "TargetFilename", r.FilePath)
+	}
+	put := func(typ string, m map[string]string, dec bool) {
+		keys := make([]string, 0, len(m))
+		for k := range m {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		for _, k := range keys {
+			v := unq(m[k])
+			if dec && len(k) > 1 && k[0] == 'a' && k[1] >= '0' && k[1] <= '9' {
+				v = decodeAuditArg(m[k])
+			}
+			r.SetRaw(typ+"."+k, v)
+		}
+	}
+	put("SYSCALL", ev.syscall, false)
+	put("EXECVE", ev.execve, true)
+	alias(r, "CWD.cwd", ev.cwd)
+	for _, p := range ev.paths {
+		put("PATH", p, false)
+	}
+	alias(r, "SOCKADDR.saddr", ev.saddr)
 }
 
 // auditDropSignal notes records in which auditd or the kernel says

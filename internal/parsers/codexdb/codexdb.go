@@ -158,10 +158,30 @@ func (p *parser) parseDB(store *casepkg.Store, art casepkg.ArtifactRecord, walAr
 			wal = nil
 		}
 	}
+	p.parseImage(art, data, wal, rule)
+	return nil
+}
+
+// ParseImage parses one database image and its WAL, already in memory, with
+// the same code ParsePackage runs on a collected artifact. monitor feeds it
+// read-only live snapshots. rollouts are transcript paths whose threads the
+// transcript tail already covers, so their items are not emitted twice.
+func ParseImage(rule, logicalPath, host string, data, wal []byte, rollouts []string, sink func(schema.Event)) *Result {
+	p := &parser{res: &Result{}, sink: sink, caseID: "live", host: host,
+		entities: map[string]schema.Entity{}, rollouts: map[string]bool{}}
+	for _, r := range rollouts {
+		p.rollouts[r] = true
+	}
+	p.parseImage(casepkg.ArtifactRecord{ArtifactID: "live", LogicalPath: logicalPath}, data, wal, rule)
+	p.finishEntities()
+	return p.res
+}
+
+func (p *parser) parseImage(art casepkg.ArtifactRecord, data, wal []byte, rule string) {
 	db, err := sqlitero.Open(data, wal)
 	if err != nil {
 		p.gap(art, "malformed_database", "database not parseable: "+err.Error())
-		return nil
+		return
 	}
 	switch rule {
 	case RuleState:
@@ -170,7 +190,14 @@ func (p *parser) parseDB(store *casepkg.Store, art casepkg.ArtifactRecord, walAr
 	case RuleHistory:
 		p.items(db, art)
 	}
-	return nil
+}
+
+// walked turns a B-tree walk that stopped early into a trace gap: the rows
+// after the bad page were not read, and that loss must show.
+func (p *parser) walked(art casepkg.ArtifactRecord, table string, err error) {
+	if err != nil {
+		p.gap(art, "incomplete_table", table+" walk stopped early, later rows not read: "+err.Error())
+	}
 }
 
 func (p *parser) gap(art casepkg.ArtifactRecord, result, summary string) {
@@ -197,7 +224,7 @@ func (p *parser) threads(db *sqlitero.DB, art casepkg.ArtifactRecord) {
 		}
 		return 0
 	}
-	_ = db.Each(t, func(rowid int64, row []any) error {
+	err = db.Each(t, func(rowid int64, row []any) error {
 		id := col(row, "id")
 		if id == "" {
 			return nil
@@ -243,6 +270,7 @@ func (p *parser) threads(db *sqlitero.DB, art casepkg.ArtifactRecord) {
 		p.touchSession(id, "main:"+id, attrs)
 		return nil
 	})
+	p.walked(art, "threads", err)
 }
 
 // spawnEdges emits an agent_spawn per parent→child thread edge, the way
@@ -257,7 +285,7 @@ func (p *parser) spawnEdges(db *sqlitero.DB, art casepkg.ArtifactRecord) {
 	if pi < 0 || ci < 0 {
 		return
 	}
-	_ = db.Each(t, func(rowid int64, row []any) error {
+	err = db.Each(t, func(rowid int64, row []any) error {
 		parent, child := sqlitero.Str(row[pi]), sqlitero.Str(row[ci])
 		if parent == "" || child == "" {
 			return nil
@@ -282,6 +310,7 @@ func (p *parser) spawnEdges(db *sqlitero.DB, art casepkg.ArtifactRecord) {
 			Type: "spawned", DerivedFrom: []string{ev.EventID}, Corroboration: schema.StateObserved})
 		return nil
 	})
+	p.walked(art, "thread_spawn_edges", err)
 }
 
 // item is the tolerant shape of a thread_items.item_json row.
@@ -341,7 +370,7 @@ func (p *parser) items(db *sqlitero.DB, art casepkg.ArtifactRecord) {
 	}
 	var rows []row
 	skip := map[string]bool{}
-	_ = db.Each(t, func(rowid int64, v []any) error {
+	err = db.Each(t, func(rowid int64, v []any) error {
 		thread := sqlitero.Str(v[ti])
 		if thread == "" {
 			return nil
@@ -367,6 +396,7 @@ func (p *parser) items(db *sqlitero.DB, art casepkg.ArtifactRecord) {
 		rows = append(rows, r)
 		return nil
 	})
+	p.walked(art, "thread_items", err)
 	// B-tree order is (thread, turn, item) by primary key; the transcript
 	// order an analyst expects is thread, then rollout ordinal.
 	sort.SliceStable(rows, func(i, j int) bool {

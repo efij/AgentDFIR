@@ -139,22 +139,28 @@ func sniffTelemetry(head []byte) Format {
 	case isGitHubCSVHeader(first):
 		return FormatGitAud
 	}
-	dns, squid, auth := 0, 0, 0
+	dns, squid, web, auth := 0, 0, 0, 0
 	for _, l := range lines {
 		switch {
 		case dnsLineKind(l) != "":
 			dns++
 		case squidNativeRe.MatchString(l) || isSquidCommon(l):
 			squid++
+		case webAccessRe.MatchString(l):
+			web++
 		case isAuthLine(l):
 			auth++
 		}
 	}
+	// A web server also logs the odd absolute-URL or CONNECT probe, so a
+	// proxy log needs the majority of the access-log lines.
 	switch {
 	case dns > 0 && dns >= squid:
 		return FormatDNSLog
-	case squid > 0:
+	case squid > 0 && squid >= web:
 		return FormatSquid
+	case web > 0:
+		return FormatWebAccess
 	case auth > 0:
 		return FormatAuthLog
 	}
@@ -256,31 +262,9 @@ var syslogProgRe = regexp.MustCompile(`^(?:(\S+) )?([A-Za-z0-9_.()/-]+?)(?:\[(\d
 // one record, not the rest of the file.
 func forEachJSONDoc(path string, res *LoadResult, wrapKeys []string, fn func(doc map[string]any, ref string)) error {
 	base := baseName(path)
-	lineMode := false
-	if f, err := os.Open(path); err == nil {
-		br := bufio.NewReader(f)
-		first, _ := br.ReadBytes('\n')
-		for len(bytes.TrimSpace(first)) == 0 {
-			next, err := br.ReadBytes('\n')
-			first = next
-			if err != nil {
-				break
-			}
-		}
-		first = bytes.TrimSpace(bytes.TrimPrefix(first, []byte("\xef\xbb\xbf")))
-		var probe map[string]json.RawMessage
-		lineMode = len(first) > 0 && first[0] == '{' && json.Unmarshal(first, &probe) == nil
-		if lineMode {
-			for _, k := range wrapKeys { // {"items":[...]} on one line is a wrapper, not a record
-				if v, ok := probe[k]; ok && len(bytes.TrimSpace(v)) > 0 && bytes.TrimSpace(v)[0] == '[' {
-					lineMode = false
-				}
-			}
-		}
-		f.Close()
-	}
+	lineMode := jsonLinesProbe(path, wrapKeys)
 	if lineMode {
-		return scanLines(path, func(line string, n int) {
+		return scanLines(path, res, func(line string, n int) {
 			line = strings.TrimSpace(strings.TrimPrefix(line, "\xef\xbb\xbf"))
 			if line == "" {
 				return
@@ -289,6 +273,9 @@ func forEachJSONDoc(path string, res *LoadResult, wrapKeys []string, fn func(doc
 			if err := json.Unmarshal([]byte(line), &doc); err != nil {
 				res.problem(fmt.Sprintf("line %d: %v", n, err))
 				return
+			}
+			if res.hashDocs {
+				res.docSHA = sha256Hex([]byte(line))
 			}
 			fn(doc, fmt.Sprintf("%s:%d", base, n))
 		})
@@ -333,6 +320,9 @@ func forEachJSONDoc(path string, res *LoadResult, wrapKeys []string, fn func(doc
 			res.problem(fmt.Sprintf("record %d: %v", n, err))
 			return
 		}
+		if res.hashDocs {
+			res.docSHA = sha256Hex(raw)
+		}
 		fn(doc, fmt.Sprintf("%s record %d", base, n))
 	}
 	dec := json.NewDecoder(bufio.NewReader(f))
@@ -346,6 +336,50 @@ func forEachJSONDoc(path string, res *LoadResult, wrapKeys []string, fn func(doc
 		}
 		visit(raw, 0)
 	}
+}
+
+// jsonLinesProbe decides whether a JSON file is JSON Lines: its first
+// line starts with '{' but is not a lone "{" (a pretty-printed
+// document), and one of its first five non-empty lines (each read
+// bounded) is a whole JSON object that is not a wrapper of an array under
+// one of wrapKeys. One oversized or broken first line no longer turns a
+// JSON Lines file into a single unreadable document.
+func jsonLinesProbe(path string, wrapKeys []string) bool {
+	f, err := os.Open(path)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	br := bufio.NewReaderSize(f, 64<<10)
+	for seen := 0; seen < 5; {
+		line, over, err := readLine(br, maxLineBytes)
+		line = bytes.TrimSpace(bytes.TrimPrefix(line, []byte("\xef\xbb\xbf")))
+		if over || len(line) > 0 {
+			if seen == 0 && !over && (line[0] != '{' || len(line) == 1) {
+				return false
+			}
+			if seen == 0 && over {
+				peek, _ := br.Peek(1) // an oversized first line: JSON Lines only if the next line is an object
+				if len(peek) == 0 || peek[0] != '{' {
+					return false
+				}
+			}
+			seen++
+			var probe map[string]json.RawMessage
+			if !over && json.Unmarshal(line, &probe) == nil && len(probe) > 0 {
+				for _, k := range wrapKeys { // {"items":[...]} on one line is a wrapper, not a record
+					if v := bytes.TrimSpace(probe[k]); len(v) > 0 && v[0] == '[' {
+						return false
+					}
+				}
+				return true
+			}
+		}
+		if err != nil {
+			return false
+		}
+	}
+	return false
 }
 
 // anyStr renders a JSON leaf as text (numbers without exponent).

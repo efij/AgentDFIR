@@ -233,8 +233,6 @@ func TestAntigravityIsAKnownProductWithACollector(t *testing.T) {
 		"antigravity.app_summaries":            "agent_session",
 		"antigravity.app_brain":                "agent_session",
 		"antigravity.app_plugin_credentials":   "credentials",
-		"antigravity.app_cookies_macos":        "credentials",
-		"antigravity.app_cookies_windows":      "credentials",
 		"antigravity.app_state_linux":          "product_state",
 		"antigravity.app_logs_macos":           "debug_logs",
 		"antigravity.cli_conversations":        "agent_session",
@@ -286,7 +284,6 @@ func TestAntigravityIsAKnownProductWithACollector(t *testing.T) {
 	// exact set is pinned so that moving one rule out is a test failure.
 	wantCredentials := []string{
 		"antigravity.app_plugin_credentials",
-		"antigravity.app_cookies_macos", "antigravity.app_cookies_linux", "antigravity.app_cookies_windows",
 		"antigravity.cli_oauth_token", "antigravity.cli_plugin_credentials",
 		"antigravity.cli_plugin_secrets_macos", "antigravity.cli_plugin_secrets_linux", "antigravity.cli_plugin_secrets_windows",
 	}

@@ -110,6 +110,8 @@ type Report struct {
 	IntegritySet *EvidenceIntegrity `json:"evidence_integrity,omitempty"`
 	// V5 holds the checks of the v5 suites (v5.go).
 	V5 *V5 `json:"v5,omitempty"`
+	// V55 holds the checks of the v5.5 suites (v55.go, kf.go).
+	V55 *V55 `json:"v55,omitempty"`
 	// Failures are hard checks that did not hold. Empty means the run
 	// passed. Warnings never fail a run.
 	Failures []string `json:"failures"`

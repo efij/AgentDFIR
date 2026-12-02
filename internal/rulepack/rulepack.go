@@ -22,6 +22,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/efij/AgentDFIR/v5/internal/artmemo"
 	"github.com/efij/AgentDFIR/v5/internal/casepkg"
@@ -47,6 +48,8 @@ type Rule struct {
 	// need is the regex's literal prefilter (see prefilter.go): nil when
 	// no set of required literals could be proven.
 	need []string
+	// fprog is the compiled fields match (fields.go).
+	fprog *fieldsProg
 }
 
 // Match declares what a rule inspects.
@@ -55,6 +58,7 @@ type Rule struct {
 //	      "summary"    — event summaries
 //	      "config"     — raw config-category artifact content
 //	      "transcript" — raw agent_session / prompt_history content
+//	      "fields"     — named source fields of endpoint records (Sigma subset)
 type Match struct {
 	Type     string   `json:"type"`
 	Contains []string `json:"contains,omitempty"` // any-of, case-insensitive
@@ -73,13 +77,76 @@ type Match struct {
 	// benign forms such as Apple's debug malloc in DYLD_INSERT_LIBRARIES).
 	ExcludeRegex      string `json:"exclude_regex,omitempty"`
 	SkipScratchTarget bool   `json:"skip_scratch_target,omitempty"`
+	// Type "fields" only: the source a rule applies to, named selections
+	// of field conditions, the boolean condition over them, and an
+	// optional windowed count.
+	Logsource   *Logsource               `json:"logsource,omitempty"`
+	Selections  map[string][][]FieldCond `json:"selections,omitempty"` // outer list OR, inner list AND
+	Condition   string                   `json:"condition,omitempty"`
+	Correlation *Correlation             `json:"correlation,omitempty"`
+}
+
+// Logsource names the telemetry a fields rule applies to.
+type Logsource struct {
+	Product  string `json:"product,omitempty"`
+	Category string `json:"category,omitempty"`
+	Service  string `json:"service,omitempty"`
+}
+
+// FieldCond tests one source field. Values are alternatives unless Mods
+// holds "all". Null matches only when the field is absent.
+type FieldCond struct {
+	Field  string   `json:"field,omitempty"`
+	Mods   []string `json:"mods,omitempty"`
+	Values []string `json:"values,omitempty"`
+	Null   bool     `json:"null,omitempty"`
+}
+
+// Correlation counts matches per GroupBy key within Timespan.
+type Correlation struct {
+	Type     string   `json:"type,omitempty"` // event_count | value_count
+	GroupBy  []string `json:"group_by,omitempty"`
+	Timespan string   `json:"timespan,omitempty"`
+	Field    string   `json:"field,omitempty"` // value_count: the field whose distinct values are counted
+	GTE      int      `json:"gte,omitempty"`
 }
 
 // Pack is a versioned collection of rules.
 type Pack struct {
-	Pack    string `json:"pack"`
-	Version string `json:"version"`
-	Rules   []Rule `json:"rules"`
+	Pack        string       `json:"pack"`
+	Version     string       `json:"version"`
+	Attribution *Attribution `json:"attribution,omitempty"`
+	Rules       []Rule       `json:"rules"`
+}
+
+// Attribution names the upstream a generated pack was converted from. It
+// travels inside the pack so the notice follows the JSON wherever it is
+// mirrored.
+type Attribution struct {
+	Name         string `json:"name"`
+	Repository   string `json:"repository"`
+	Commit       string `json:"commit"`
+	SnapshotDate string `json:"snapshot_date"` // upstream commit date, YYYY-MM-DD
+	License      string `json:"license"`
+	Copyright    string `json:"copyright,omitempty"`
+	Notice       string `json:"notice,omitempty"`
+}
+
+// StaleAfterDays is how old an upstream snapshot may get before `rules
+// list` marks its pack stale.
+const StaleAfterDays = 30
+
+// SnapshotAge reports the age in whole days of the upstream snapshot a
+// pack was generated from; ok is false for hand-written packs.
+func (p Pack) SnapshotAge(now time.Time) (days int, ok bool) {
+	if p.Attribution == nil {
+		return 0, false
+	}
+	t, err := time.Parse("2006-01-02", p.Attribution.SnapshotDate)
+	if err != nil {
+		return 0, false
+	}
+	return int(now.Sub(t).Hours() / 24), true
 }
 
 const maxRegexLen = 2048 // hostile-pack guard
@@ -95,7 +162,9 @@ var validSev = map[string]bool{"INFO": true, "LOW": true, "MEDIUM": true, "HIGH"
 //
 // `config` used to include agent_definitions too, so a plugin's README that
 // documented `"hooks": "curl … | sh"` was reported as a hook that runs it.
-var validType = map[string]bool{"command": true, "summary": true, "config": true, "instructions": true, "transcript": true}
+//
+//	fields             endpoint.Record source fields, via Rule.MatchRecord
+var validType = map[string]bool{"command": true, "summary": true, "config": true, "instructions": true, "transcript": true, "fields": true}
 
 // LoadDir loads and validates every *.json pack in dir.
 func LoadDir(dir string) ([]Pack, error) {
@@ -130,10 +199,20 @@ func LoadFile(path string) (*Pack, error) {
 // by the filesystem and embedded loaders so a pack cannot pass one and fail
 // the other.
 func validatePack(p *Pack) error {
+	seen := map[string]bool{}
 	for i := range p.Rules {
 		r := &p.Rules[i]
 		if r.ID == "" || r.Title == "" {
 			return fmt.Errorf("rule %d: id and title are required", i)
+		}
+		if seen[r.ID] {
+			return fmt.Errorf("rule %s: duplicate id in pack %s", r.ID, p.Pack)
+		}
+		seen[r.ID] = true
+		for _, ref := range r.References {
+			if badReference(ref) {
+				return fmt.Errorf("rule %s: reference %q looks like a filesystem path or traversal", r.ID, ref)
+			}
 		}
 		if !validSev[r.Severity] {
 			return fmt.Errorf("rule %s: invalid severity %q", r.ID, r.Severity)
@@ -144,7 +223,13 @@ func validatePack(p *Pack) error {
 		if r.FalsePositive == "" {
 			return fmt.Errorf("rule %s: false_positive_notes is mandatory", r.ID)
 		}
-		if len(r.Match.Contains) == 0 && r.Match.Regex == "" {
+		if r.Match.Type == "fields" {
+			fp, err := compileFields(r.Match)
+			if err != nil {
+				return fmt.Errorf("rule %s: %w", r.ID, err)
+			}
+			r.fprog = fp
+		} else if len(r.Match.Contains) == 0 && r.Match.Regex == "" {
 			return fmt.Errorf("rule %s: match needs contains or regex", r.ID)
 		}
 		if r.Match.Regex != "" {
@@ -177,6 +262,50 @@ func validatePack(p *Pack) error {
 		}
 		if r.Match.Scope != "" && r.Match.Scope != "shell" && r.Match.Scope != "no_heredoc" {
 			return fmt.Errorf("rule %s: invalid match.scope %q", r.ID, r.Match.Scope)
+		}
+	}
+	return nil
+}
+
+// badReference flags references that read as local paths: absolute,
+// home-relative, or with a ".." segment. References are links and IDs.
+func badReference(ref string) bool {
+	if strings.HasPrefix(ref, "/") || strings.HasPrefix(ref, "\\") || strings.HasPrefix(ref, "~") {
+		return true
+	}
+	for _, seg := range strings.FieldsFunc(ref, func(r rune) bool { return r == '/' || r == '\\' }) {
+		if seg == ".." {
+			return true
+		}
+	}
+	return false
+}
+
+// CheckIDCollisions rejects pack rule IDs that reuse a built-in rule ID,
+// and fields rules (imported content) whose ID appears in another pack.
+// Hand-written packs may still carry the same rule twice (a rule promoted
+// from starter to community); Dedupe keeps the first.
+func CheckIDCollisions(packs []Pack, builtin []string) error {
+	bi := map[string]bool{}
+	for _, id := range builtin {
+		bi[id] = true
+	}
+	owner := map[string]Pack{}
+	for _, p := range packs {
+		for _, r := range p.Rules {
+			if bi[r.ID] {
+				return fmt.Errorf("pack %s: rule %s reuses a built-in rule ID", p.Pack, r.ID)
+			}
+			if o, ok := owner[r.ID]; ok && o.Pack != p.Pack {
+				for _, q := range o.Rules {
+					if q.ID == r.ID && (q.Match.Type == "fields" || r.Match.Type == "fields") {
+						return fmt.Errorf("rule %s is in both %s and %s", r.ID, o.Pack, p.Pack)
+					}
+				}
+			}
+			if _, ok := owner[r.ID]; !ok {
+				owner[r.ID] = p
+			}
 		}
 	}
 	return nil

@@ -161,8 +161,10 @@ func burstFinding(records []endpoint.Record, win []int, u string, matchedBy map[
 	}
 	first, last := records[win[0]].Time, records[win[len(win)-1]].Time
 	link := "None of them match a command in the collected transcripts: they came from a script, another tool or another machine."
+	attr := newAttribution(AttrLow, "the same cloud identity and timing only; no transcript command matches these deletions")
 	if agentMatched > 0 {
 		link = fmt.Sprintf("%d of them match commands in the collected agent transcripts.", agentMatched)
+		attr = newAttribution(AttrMedium, fmt.Sprintf("%d deletion(s) match transcript commands by operation and resource; the cloud identity may be shared with people or other automation", agentMatched))
 	}
 	return schema.Finding{
 		RuleID: "CLOUD_DESTRUCTIVE_BURST", Severity: "HIGH", Title: "Many Cloud Resources Deleted by One Identity in Minutes",
@@ -171,6 +173,10 @@ func burstFinding(records []endpoint.Record, win []int, u string, matchedBy map[
 		SessionID: sessionID, AgentID: agentID,
 		Related: lines, EvidenceRefs: refs,
 		Status: schema.StateObserved, Endpoint: schema.StateObserved,
+		// The audit log records the delete calls as accepted (failed calls
+		// are not counted). An accepted API call is not the resource state,
+		// so the effect is an attempt recorded, not an observed effect.
+		ExecutionState: schema.ExecObserved, ImpactState: schema.ImpactAttemptRecorded, Attribution: attr,
 		MitreATTACK: "T1485", MitreATLAS: "AML.T0101",
 		FalsePositive: "Planned teardown of a test environment, or infrastructure-as-code destroying a stack. Check the identity and whether the teardown was scheduled.",
 	}

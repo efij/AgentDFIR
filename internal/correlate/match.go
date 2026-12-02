@@ -34,6 +34,12 @@ type Match struct {
 	// SourceFile is the telemetry file the record came from (its base
 	// name; collection_health lists it with its SHA-256).
 	SourceFile string `json:"source_file,omitempty"`
+	// ProofGrade says whether the witness record is sealed in the case
+	// (corroborated) or was read from outside it (external_unverified);
+	// empty when sealing is not known. Attribution rates the tie between
+	// the tool call and the record, apart from Confidence.
+	ProofGrade  string              `json:"proof_grade,omitempty"`
+	Attribution *schema.Attribution `json:"attribution,omitempty"`
 }
 
 // RelatedRecord is one record tied to a matched process by pid or ppid.
@@ -185,8 +191,26 @@ func (ix *pidIndex) relatedOf(records []endpoint.Record, j int) []RelatedRecord 
 	if p.Kind != "process" || p.PID == 0 {
 		return nil
 	}
+	// reused: another process took the pid on the same machine after p
+	// started and before r. A later exec under the same parent is the
+	// same process replacing its image (execve keeps the pid), not reuse.
+	// shortcut: the parent pid tells exec from reuse; sources with
+	// exec_id could tell them apart exactly.
+	reuseAt := map[string]time.Time{} // machine → first reuse after p
+	for _, k := range ix.byPID[p.PID] {
+		q := records[k]
+		if sc := recScope(q); k != j && sc != "" && q.Kind == "process" && q.PPID != p.PPID && q.Time.After(p.Time) {
+			if t, ok := reuseAt[sc]; !ok || q.Time.Before(t) {
+				reuseAt[sc] = q.Time
+			}
+		}
+	}
+	reused := func(r endpoint.Record) bool {
+		t, ok := reuseAt[recScope(r)]
+		return ok && !t.After(r.Time)
+	}
 	in := func(r endpoint.Record) bool {
-		return !r.Time.Before(p.Time) && r.Time.Sub(p.Time) <= relatedHorizon
+		return sameMachine(r, p) && !r.Time.Before(p.Time) && r.Time.Sub(p.Time) <= relatedHorizon && !reused(r)
 	}
 	var out []RelatedRecord
 	for _, k := range ix.byPID[p.PID] {

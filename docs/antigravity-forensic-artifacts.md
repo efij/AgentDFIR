@@ -107,7 +107,6 @@ manifests use for them.
 | Rule | Path | Category |
 |---|---|---|
 | `antigravity.app_state_macos` | `~/Library/Application Support/Antigravity/Local State`<br>`~/Library/Application Support/Antigravity/Preferences`<br>`~/Library/Application Support/Antigravity/Network Persistent State`<br>`~/Library/Application Support/Antigravity/app_storage.json`<br>`~/Library/Application Support/Antigravity/window_state.json`<br>`~/Library/Application Support/Antigravity/Local Storage/**`<br>`~/Library/Application Support/Antigravity/Session Storage/**`<br>`~/Library/Application Support/Antigravity/Partitions/*/Local Storage/**`<br>`~/Library/Application Support/Antigravity/Partitions/*/Session Storage/**`<br>`~/Library/Application Support/Antigravity/Partitions/*/Preferences`<br>`~/Library/Application Support/Antigravity/Partitions/*/Network Persistent State` | product_state |
-| `antigravity.app_cookies_macos` | `~/Library/Application Support/Antigravity/Cookies`<br>`~/Library/Application Support/Antigravity/Cookies-journal`<br>`~/Library/Application Support/Antigravity/Partitions/*/Cookies`<br>`~/Library/Application Support/Antigravity/Partitions/*/Cookies-journal` | credentials |
 | `antigravity.app_chromium_state_macos` | `~/Library/Application Support/Antigravity/.updaterId`<br>`~/Library/Application Support/Antigravity/DIPS`<br>`~/Library/Application Support/Antigravity/DIPS-wal`<br>`~/Library/Application Support/Antigravity/TransportSecurity`<br>`~/Library/Application Support/Antigravity/Trust Tokens`<br>`~/Library/Application Support/Antigravity/Trust Tokens-journal`<br>`~/Library/Application Support/Antigravity/Partitions/*/DIPS`<br>`~/Library/Application Support/Antigravity/Partitions/*/DIPS-wal`<br>`~/Library/Application Support/Antigravity/Partitions/*/TransportSecurity`<br>`~/Library/Application Support/Antigravity/Partitions/*/Trust Tokens`<br>`~/Library/Application Support/Antigravity/Partitions/*/Trust Tokens-journal` | product_state |
 | `antigravity.app_credential_scope_macos` | `~/Library/Application Support/[Aa]ntigravity/credential-user-scope` | product_state |
 | `antigravity.app_logs_macos` | `~/Library/Logs/Antigravity/**` | debug_logs |
@@ -116,8 +115,7 @@ manifests use for them.
 
 | Rule | Path | Category |
 |---|---|---|
-| `antigravity.app_state_linux` | `~/.config/Antigravity/Local State`<br>`~/.config/Antigravity/Preferences`<br>`~/.config/Antigravity/Network Persistent State`<br>`~/.config/Antigravity/app_storage.json`<br>`~/.config/Antigravity/window_state.json`<br>`~/.config/Antigravity/Local Storage/**`<br>`~/.config/Antigravity/Session Storage/**`<br>`~/.config/Antigravity/Partitions/*/Local Storage/**`<br>`~/.config/Antigravity/Partitions/*/Session Storage/**`<br>`~/.config/Antigravity/Partitions/*/Preferences`<br>`~/.config/Antigravity/Partitions/*/Network Persistent State` | product_state |
-| `antigravity.app_cookies_linux` | `~/.config/Antigravity/Cookies`<br>`~/.config/Antigravity/Cookies-journal`<br>`~/.config/Antigravity/Partitions/*/Cookies`<br>`~/.config/Antigravity/Partitions/*/Cookies-journal` | credentials |
+| `antigravity.app_state_linux` | `~/.config/Antigravity/Preferences`<br>`~/.config/Antigravity/Network Persistent State`<br>`~/.config/Antigravity/app_storage.json`<br>`~/.config/Antigravity/window_state.json`<br>`~/.config/Antigravity/Local Storage/**`<br>`~/.config/Antigravity/Session Storage/**`<br>`~/.config/Antigravity/Partitions/*/Local Storage/**`<br>`~/.config/Antigravity/Partitions/*/Session Storage/**`<br>`~/.config/Antigravity/Partitions/*/Preferences`<br>`~/.config/Antigravity/Partitions/*/Network Persistent State` | product_state |
 | `antigravity.app_chromium_state_linux` | `~/.config/Antigravity/.updaterId`<br>`~/.config/Antigravity/DIPS`<br>`~/.config/Antigravity/DIPS-wal`<br>`~/.config/Antigravity/TransportSecurity`<br>`~/.config/Antigravity/Trust Tokens`<br>`~/.config/Antigravity/Trust Tokens-journal`<br>`~/.config/Antigravity/Partitions/*/DIPS`<br>`~/.config/Antigravity/Partitions/*/DIPS-wal`<br>`~/.config/Antigravity/Partitions/*/TransportSecurity`<br>`~/.config/Antigravity/Partitions/*/Trust Tokens`<br>`~/.config/Antigravity/Partitions/*/Trust Tokens-journal` | product_state |
 | `antigravity.app_credential_scope_linux` | `~/.config/antigravity/credential-user-scope` | product_state |
 | `antigravity.app_logs_linux` | `~/.config/Antigravity/logs/**` | debug_logs |
@@ -126,13 +124,31 @@ manifests use for them.
 
 | Rule | Path | Category |
 |---|---|---|
-| `antigravity.app_state_windows` | `~/AppData/Roaming/Antigravity/Local State`<br>`~/AppData/Roaming/Antigravity/Preferences`<br>`~/AppData/Roaming/Antigravity/Network Persistent State`<br>`~/AppData/Roaming/Antigravity/Network/Network Persistent State`<br>`~/AppData/Roaming/Antigravity/app_storage.json`<br>`~/AppData/Roaming/Antigravity/window_state.json`<br>`~/AppData/Roaming/Antigravity/Local Storage/**`<br>`~/AppData/Roaming/Antigravity/Session Storage/**`<br>`~/AppData/Roaming/Antigravity/Partitions/*/Local Storage/**`<br>`~/AppData/Roaming/Antigravity/Partitions/*/Session Storage/**`<br>`~/AppData/Roaming/Antigravity/Partitions/*/Preferences`<br>`~/AppData/Roaming/Antigravity/Partitions/*/Network Persistent State`<br>`~/AppData/Roaming/Antigravity/Partitions/*/Network/Network Persistent State` | product_state |
-| `antigravity.app_cookies_windows` | `~/AppData/Roaming/Antigravity/Cookies`<br>`~/AppData/Roaming/Antigravity/Cookies-journal`<br>`~/AppData/Roaming/Antigravity/Network/Cookies`<br>`~/AppData/Roaming/Antigravity/Network/Cookies-journal`<br>`~/AppData/Roaming/Antigravity/Partitions/*/Cookies`<br>`~/AppData/Roaming/Antigravity/Partitions/*/Cookies-journal` | credentials |
+| `antigravity.app_state_windows` | `~/AppData/Roaming/Antigravity/Preferences`<br>`~/AppData/Roaming/Antigravity/Network Persistent State`<br>`~/AppData/Roaming/Antigravity/Network/Network Persistent State`<br>`~/AppData/Roaming/Antigravity/app_storage.json`<br>`~/AppData/Roaming/Antigravity/window_state.json`<br>`~/AppData/Roaming/Antigravity/Local Storage/**`<br>`~/AppData/Roaming/Antigravity/Session Storage/**`<br>`~/AppData/Roaming/Antigravity/Partitions/*/Local Storage/**`<br>`~/AppData/Roaming/Antigravity/Partitions/*/Session Storage/**`<br>`~/AppData/Roaming/Antigravity/Partitions/*/Preferences`<br>`~/AppData/Roaming/Antigravity/Partitions/*/Network Persistent State`<br>`~/AppData/Roaming/Antigravity/Partitions/*/Network/Network Persistent State` | product_state |
 | `antigravity.app_chromium_state_windows` | `~/AppData/Roaming/Antigravity/.updaterId`<br>`~/AppData/Roaming/Antigravity/DIPS`<br>`~/AppData/Roaming/Antigravity/DIPS-wal`<br>`~/AppData/Roaming/Antigravity/TransportSecurity`<br>`~/AppData/Roaming/Antigravity/Network/TransportSecurity`<br>`~/AppData/Roaming/Antigravity/Network/Trust Tokens`<br>`~/AppData/Roaming/Antigravity/Network/Trust Tokens-journal`<br>`~/AppData/Roaming/Antigravity/Partitions/*/DIPS`<br>`~/AppData/Roaming/Antigravity/Partitions/*/DIPS-wal`<br>`~/AppData/Roaming/Antigravity/Partitions/*/TransportSecurity`<br>`~/AppData/Roaming/Antigravity/Partitions/*/Trust Tokens`<br>`~/AppData/Roaming/Antigravity/Partitions/*/Trust Tokens-journal`<br>`~/AppData/Roaming/Antigravity/Partitions/*/Network/Trust Tokens`<br>`~/AppData/Roaming/Antigravity/Partitions/*/Network/Trust Tokens-journal` | product_state |
 | `antigravity.app_credential_scope_windows` | `~/AppData/Roaming/[Aa]ntigravity/credential-user-scope` | product_state |
 | `antigravity.app_logs_windows` | `~/AppData/Roaming/Antigravity/logs/**` | debug_logs |
 
-On Windows the cookie rule also lists `Network/Cookies`, where the real
+### Browser cookies (opt-in, `--include-browser`)
+
+The app's Chromium cookie database is collected only when the operator asks
+for browser data with `--include-browser` (`collect`, `run`, `--import`,
+`--image`) or `collect --product browser`, the same opt-in that browser
+history uses. A default `collect --product antigravity` does not take it.
+On Linux and Windows the profile's `Local State` moves behind the same
+opt-in: on the Windows install it held the key the cookie values are
+encrypted with, so a default package does not carry the key beside the
+cookies. On macOS Chromium keeps that key in the Keychain rather than in
+`Local State`, so there `Local State` stays in
+`antigravity.app_state_macos`.
+
+| Rule | Path | Category |
+|---|---|---|
+| `browser.antigravity_cookies_macos` | `~/Library/Application Support/Antigravity/Cookies`<br>`~/Library/Application Support/Antigravity/Cookies-journal`<br>`~/Library/Application Support/Antigravity/Partitions/*/Cookies`<br>`~/Library/Application Support/Antigravity/Partitions/*/Cookies-journal` | credentials |
+| `browser.antigravity_cookies_linux` | `~/.config/Antigravity/Cookies`<br>`~/.config/Antigravity/Cookies-journal`<br>`~/.config/Antigravity/Partitions/*/Cookies`<br>`~/.config/Antigravity/Partitions/*/Cookies-journal`<br>`~/.config/Antigravity/Local State` | credentials |
+| `browser.antigravity_cookies_windows` | `~/AppData/Roaming/Antigravity/Cookies`<br>`~/AppData/Roaming/Antigravity/Cookies-journal`<br>`~/AppData/Roaming/Antigravity/Network/Cookies`<br>`~/AppData/Roaming/Antigravity/Network/Cookies-journal`<br>`~/AppData/Roaming/Antigravity/Partitions/*/Cookies`<br>`~/AppData/Roaming/Antigravity/Partitions/*/Cookies-journal`<br>`~/AppData/Roaming/Antigravity/Local State` | credentials |
+
+On Windows the cookie rule `browser.antigravity_cookies_windows` also lists `Network/Cookies`, where the real
 install keeps the database; on macOS and Linux the install kept it in the
 profile directory itself. On the Windows install of 2.36.0, `Cookies`,
 `Trust Tokens` and `Network Persistent State` (each with a journal where it
@@ -363,6 +379,11 @@ So on Windows the cookie database is not collected while the app runs; the
 failure is recorded in the package, and a collection made with the app closed
 was not tried.
 
+These runs predate the cookie opt-in: the `antigravity.app_cookies_<os>`
+counts below are from the build that took cookies by default. The same files
+are now taken by `browser.antigravity_cookies_<os>`, only with
+`--include-browser`.
+
 Files acquired under each rule that acquired any, counted from the package's
 `manifest.jsonl` (records with status `OK`):
 
@@ -492,18 +513,20 @@ Rules in the `credentials` category, all `critical`:
   `antigravity.cli_plugin_credentials`: a plugin's OAuth token
   (`plugin_data/<plugin>/token.json`).
 - `antigravity.cli_plugin_secrets_<os>`: the plugin secret file above.
-- `antigravity.app_cookies_<os>`: the app's Chromium cookie database and its
-  journal.
+- `browser.antigravity_cookies_<os>`: the app's Chromium cookie database and
+  its journal, and on Linux and Windows `Local State`. Collected only with
+  `--include-browser`; see
+  [Browser cookies](#browser-cookies-opt-in---include-browser).
 
 `antigravity.app_credential_scope_<os>` is `product_state`, not `credentials`:
 the file's content was not read, so it is not known to hold a secret.
 
 Where Antigravity uses the operating system's store (the macOS Keychain, the
 Linux Secret Service, the Windows Credential Manager), the secret is in that
-store and not in any file these rules take. The app's `Local State` file is
-collected as `product_state`; on the Windows install it held a key that
-Chromium wraps with the user's Windows data-protection key, so treat it as
-sensitive in a shared package.
+store and not in any file these rules take. On the Windows install the app's
+`Local State` file held a key that Chromium wraps with the user's Windows
+data-protection key. On Linux and Windows it is collected only with
+`--include-browser`, beside the cookies; on macOS it is `product_state`.
 
 ## Limitations
 

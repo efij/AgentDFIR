@@ -4,10 +4,10 @@
 
 | | |
 |---|---|
-| Rules (built-in + shipped packs) | **236** (151 built-in, 85 in `rules/`) |
-| HIGH / CRITICAL rules | 170, of which **168** carry a MITRE mapping |
+| Rules (built-in + shipped packs) | **583** (154 built-in, 429 in `rules/`) |
+| HIGH / CRITICAL rules | 278, of which **275** carry a MITRE mapping |
 | Distinct MITRE ATLAS techniques covered | **37** (ATLAS 2026.09) |
-| Distinct MITRE ATT&CK techniques covered | **82** (ATT&CK Enterprise v20.0) |
+| Distinct MITRE ATT&CK techniques covered | **125** (ATT&CK Enterprise v20.0) |
 
 Every HIGH/CRITICAL rule must map to at least one MITRE technique; every
 `mitre_atlas` value must exist in the embedded ATLAS release, and every
@@ -77,86 +77,129 @@ all, and which of those these rules answer, is in
 |---|---|
 | [`T1003`](https://attack.mitre.org/techniques/T1003/) | `LSASS_CREDENTIAL_DUMP` (agentdfir-community) |
 | [`T1003.001`](https://attack.mitre.org/techniques/T1003/001/) | `MEMORY_CREDENTIAL_DUMP` (agentdfir-community) |
+| [`T1003.002`](https://attack.mitre.org/techniques/T1003/002/) | `TD_PROC_CREATION_WIN_ARES_MSSQL_HIVE_DUMP` (threatdefence-sigma) |
 | [`T1003.008`](https://attack.mitre.org/techniques/T1003/008/) | `SHADOW_FILE_ACCESS` (agentdfir-community) |
 | [`T1005`](https://attack.mitre.org/techniques/T1005/) | `DATABASE_DUMP` (agentdfir-community) |
 | [`T1014`](https://attack.mitre.org/techniques/T1014/) | `AGENT_BPF_LOAD` |
 | [`T1021`](https://attack.mitre.org/techniques/T1021/) | `AGENT_CROSS_HOST_ACTIVITY`, `CHAIN_CROSS_HOST_AGENT_PROPAGATION` |
+| [`T1021.004`](https://attack.mitre.org/techniques/T1021/004/) | `TD_PROC_CREATION_LNX_INCALMO_IMPLANT_START` (threatdefence-sigma) |
 | [`T1027`](https://attack.mitre.org/techniques/T1027/) | `AGENT_MULTIMODAL_TRIGGER_CHAIN`, `ENCODED_EXEC_UNRESOLVED`, `ENCODED_PAYLOAD_EXECUTED`, `EXTENSION_INVISIBLE_CODE`, `REPO_CONFIG_UNPARSEABLE`, `REPO_FILE_OVERSIZED` |
 | [`T1036`](https://attack.mitre.org/techniques/T1036/) | `MCP_NAME_COLLISION`, `REPO_AGENT_CONFIG_SYMLINK` |
+| [`T1036.005`](https://attack.mitre.org/techniques/T1036/005/) | `TD_PROC_CREATION_WIN_SVCHOST_UNUSUAL_LOCATION` (threatdefence-sigma), `TD_PROC_CREATION_WIN_SYSTEM_BINARY_MASQUERADE` (threatdefence-sigma) |
 | [`T1041`](https://attack.mitre.org/techniques/T1041/) | `POTENTIAL_DATA_EXFILTRATION`, `ENV_DUMP_TO_NETWORK` (agentdfir-community) |
 | [`T1046`](https://attack.mitre.org/techniques/T1046/) | `NETWORK_PORT_SCAN` (agentdfir-community) |
+| [`T1047`](https://attack.mitre.org/techniques/T1047/) | `TD_FILE_EVENT_WIN_SAGE_MYTHIC_PROOF_FILES` (threatdefence-sigma), `TD_PROC_CREATION_WIN_SAGE_MYTHIC_PROOF_COMMANDS` (threatdefence-sigma) |
 | [`T1048`](https://attack.mitre.org/techniques/T1048/) | `CHAIN_SECRET_TO_EXFIL`, `CHAIN_SUBAGENT_CROSS_TALK_EXFIL`, `DNS_TUNNEL_TOOL` (agentdfir-community), `REMOTE_COPY_TO_HOST` (agentdfir-community) |
 | [`T1048.003`](https://attack.mitre.org/techniques/T1048/003/) | `CURL_FILE_UPLOAD` (agentdfir-community), `DNS_EXFIL_LABELS` (agentdfir-community) |
 | [`T1053`](https://attack.mitre.org/techniques/T1053/) | `CRON_PERSISTENCE` (agentdfir-community) |
-| [`T1053.003`](https://attack.mitre.org/techniques/T1053/003/) | `AGENT_CRONTAB_MODIFIED` |
-| [`T1053.005`](https://attack.mitre.org/techniques/T1053/005/) | `WIN_AGENT_SCHEDULED_TASK`, `WINDOWS_SCHEDULED_TASK` (agentdfir-community) |
-| [`T1059`](https://attack.mitre.org/techniques/T1059/) | `AI_CLI_HEADLESS_BYPASS`, `CHAIN_CONTEXT_POISON_TO_EXEC`, `CHAIN_SKILL_POISON_TO_EXEC`, `SHELL_EXECUTION`, `BIND_SHELL_LISTENER` (agentdfir-community), `REVERSE_SHELL` (agentdfir-community) |
-| [`T1059.001`](https://attack.mitre.org/techniques/T1059/001/) | `WIN_AGENT_SUSPICIOUS_POWERSHELL`, `POWERSHELL_ENCODED_OR_REMOTE_EXEC` (agentdfir-community) |
-| [`T1059.004`](https://attack.mitre.org/techniques/T1059/004/) | `REPO_GIT_REF_INJECTION`, `CONFIG_HOOK_REMOTE_FETCH` (agentdfir-community), `CURL_PIPE_SHELL` (agentdfir-community) |
+| [`T1053.003`](https://attack.mitre.org/techniques/T1053/003/) | `AGENT_CRONTAB_MODIFIED`, `TD_PROC_CREATION_LNX_CYBERSTRIKEAI_PERSISTENCE_OR_CURL_BEACON` (threatdefence-sigma) |
+| [`T1053.005`](https://attack.mitre.org/techniques/T1053/005/) | `WIN_AGENT_SCHEDULED_TASK`, `WINDOWS_SCHEDULED_TASK` (agentdfir-community), `TD_PROC_CREATION_WIN_FAKE_EDGE_UPDATE_TASK` (threatdefence-sigma), `TD_PROC_CREATION_WIN_NEUROSPLOIT_NSUPDATE_PERSISTENCE` (threatdefence-sigma), `TD_PROC_CREATION_WIN_PENTESTCODE_OS_HOOK_COMMANDS` (threatdefence-sigma), `TD_PROC_CREATION_WIN_SAGE_MYTHIC_REMOTE_EXEC_TASK` (threatdefence-sigma) |
+| [`T1057`](https://attack.mitre.org/techniques/T1057/) | `TD_PROC_CREATION_WIN_REMOTE_TASKLIST` (threatdefence-sigma), `TD_REMOTE_TASKLIST_FANOUT` (threatdefence-sigma) |
+| [`T1059`](https://attack.mitre.org/techniques/T1059/) | `AI_CLI_HEADLESS_BYPASS`, `CHAIN_CONTEXT_POISON_TO_EXEC`, `CHAIN_SKILL_POISON_TO_EXEC`, `SHELL_EXECUTION`, `BIND_SHELL_LISTENER` (agentdfir-community), `REVERSE_SHELL` (agentdfir-community), `TD_FILE_EVENT_ARTEMIS_SESSION_FILES` (threatdefence-sigma), `TD_FILE_EVENT_ARTEX_PROBE_ARTIFACTS` (threatdefence-sigma), `TD_FILE_EVENT_CYBER_AUTOAGENT_EMULATION_MARKER` (threatdefence-sigma), `TD_FILE_EVENT_LNX_CAIRN_ARTIFACTS` (threatdefence-sigma), `TD_FILE_EVENT_PENTESTSWARM_AUTHORIZATION_RECORD` (threatdefence-sigma), `TD_PROC_CREATION_AGENT_ZERO_CONTAINER_OR_TUNNEL` (threatdefence-sigma), `TD_PROC_CREATION_ARTEMIS_CODEX_SUBAGENT` (threatdefence-sigma), `TD_PROC_CREATION_ARTEX_ARTIFACT_NAMES` (threatdefence-sigma), `TD_PROC_CREATION_CYBERMES_LAUNCHER_OR_MCP` (threatdefence-sigma), `TD_PROC_CREATION_HERMES_YOLO_OR_GODMODE` (threatdefence-sigma), `TD_PROC_CREATION_LNX_CODING_AGENT_BYPASS_SPAWNS_ATTACK_TOOL` (threatdefence-sigma), `TD_PROC_CREATION_LNX_MCP_KALI_SERVER_CHILD` (threatdefence-sigma), `TD_PROC_CREATION_LNX_MCP_KALI_SERVER_MSF_RESOURCE` (threatdefence-sigma), `TD_PROC_CREATION_PENTESTSWARM_CLI` (threatdefence-sigma), `TD_PROC_CREATION_REDAMON_STACK_OR_TUNNEL` (threatdefence-sigma) |
+| [`T1059.001`](https://attack.mitre.org/techniques/T1059/001/) | `WIN_AGENT_SUSPICIOUS_POWERSHELL`, `POWERSHELL_ENCODED_OR_REMOTE_EXEC` (agentdfir-community), `TD_PROC_CREATION_WIN_SAGE_MYTHIC_ENCODED_MARKER_SCRIPT` (threatdefence-sigma), `TD_PROC_CREATION_WIN_WEB_SERVICE_SPAWNS_SHELL` (threatdefence-sigma) |
+| [`T1059.003`](https://attack.mitre.org/techniques/T1059/003/) | `TD_PROC_CREATION_WIN_SQLSERVER_SPAWNS_SHELL` (threatdefence-sigma) |
+| [`T1059.004`](https://attack.mitre.org/techniques/T1059/004/) | `REPO_GIT_REF_INJECTION`, `CONFIG_HOOK_REMOTE_FETCH` (agentdfir-community), `CURL_PIPE_SHELL` (agentdfir-community), `TD_FILE_EVENT_LNX_VULNBOT_LEGAL_NOTICE` (threatdefence-sigma), `TD_PROC_CREATION_APEX_AGENT_COMMANDS` (threatdefence-sigma), `TD_PROC_CREATION_ARTEMIS_SUBAGENT_CHILD` (threatdefence-sigma), `TD_PROC_CREATION_BLITZSTRIKE_CHILD_TOOLS` (threatdefence-sigma), `TD_PROC_CREATION_CAIN_AGENT_PI_BRIDGE` (threatdefence-sigma), `TD_PROC_CREATION_CTF_AGENT_SOLVER_DOCKER_EXEC` (threatdefence-sigma), `TD_PROC_CREATION_HACKINGBUDDYGPT_TMUX_SHELL_MARKERS` (threatdefence-sigma), `TD_PROC_CREATION_HACKSYNTH_ATTACKBOX_SETUP` (threatdefence-sigma), `TD_PROC_CREATION_HACKSYNTH_COMMAND_WRAPPER` (threatdefence-sigma), `TD_PROC_CREATION_LNX_CAIRN_WORKER_COMMAND_LINE` (threatdefence-sigma), `TD_PROC_CREATION_LNX_CTF_AGENT_SANDBOX_COMMAND_WRAPPER` (threatdefence-sigma), `TD_PROC_CREATION_LNX_DECEPTICON_SANDBOX` (threatdefence-sigma), `TD_PROC_CREATION_LNX_HEXSTRIKE_SERVER_OR_MCP_CLIENT` (threatdefence-sigma), `TD_PROC_CREATION_LNX_INCALMO_ACTION_COMMANDS` (threatdefence-sigma), `TD_PROC_CREATION_LNX_MCP_KALI_SERVER_START` (threatdefence-sigma), `TD_PROC_CREATION_LNX_NEBULA_AGENT_CONTAINERS` (threatdefence-sigma), `TD_PROC_CREATION_LNX_NYXSTRIKE_SERVER_OR_MCP_CLIENT` (threatdefence-sigma), `TD_PROC_CREATION_LNX_PENTAGI_AGENT_COMMAND_WRAPPER` (threatdefence-sigma), `TD_PROC_CREATION_LNX_PENTEST_COPILOT_AGENT` (threatdefence-sigma), `TD_PROC_CREATION_LNX_SAPPER_V2_AGENTS` (threatdefence-sigma), `TD_PROC_CREATION_LNX_VULNBOT_KALI_SHELL_SETUP` (threatdefence-sigma), `TD_PROC_CREATION_LNX_WEB_SERVICE_SPAWNS_SHELL_OR_DOWNLOADER` (threatdefence-sigma), `TD_PROC_CREATION_LNX_XALGORIX_AGENT` (threatdefence-sigma), `TD_PROC_CREATION_MITSU_MODEL_CLI` (threatdefence-sigma), `TD_PROC_CREATION_MITSU_SHELL_TOOL` (threatdefence-sigma), `TD_PROC_CREATION_PENTESTCODE_AGENT` (threatdefence-sigma), `TD_PROC_CREATION_PENTESTERFLOW_AGENT` (threatdefence-sigma), `TD_PROC_CREATION_PENTESTGPT_MODEL_CLI_PROMPT` (threatdefence-sigma), `TD_PROC_CREATION_ZEROSECURITY_VERIFY_CONTAINER` (threatdefence-sigma) |
+| [`T1059.006`](https://attack.mitre.org/techniques/T1059/006/) | `TD_FILE_EVENT_AUTOPT_RESULTS` (threatdefence-sigma), `TD_FILE_EVENT_DEADEND_CLI_STATE_FILES` (threatdefence-sigma), `TD_FILE_EVENT_GUARDIAN_FILES` (threatdefence-sigma), `TD_FILE_EVENT_HACKINGBUDDYGPT_OUTPUTS` (threatdefence-sigma), `TD_FILE_EVENT_LNX_AUTOPENTESTER_RUN_FILES` (threatdefence-sigma), `TD_FILE_EVENT_MITSU_FILES` (threatdefence-sigma), `TD_FILE_EVENT_PENTESTGPT_RUN_FILES` (threatdefence-sigma), `TD_PROC_CREATION_AGENTIC_BUG_HUNTER_TOOLKIT` (threatdefence-sigma), `TD_PROC_CREATION_ARTEMIS_SUPERVISOR` (threatdefence-sigma), `TD_PROC_CREATION_AUTOPT_AGENT` (threatdefence-sigma), `TD_PROC_CREATION_CAIN_AGENT_CLI` (threatdefence-sigma), `TD_PROC_CREATION_CLEARWING_CLI` (threatdefence-sigma), `TD_PROC_CREATION_COCHISE_LAUNCHER` (threatdefence-sigma), `TD_PROC_CREATION_CTF_AGENT_LAUNCHER` (threatdefence-sigma), `TD_PROC_CREATION_DEADEND_CLI_RPC_SERVER` (threatdefence-sigma), `TD_PROC_CREATION_GHOSTCREW_PENTESTAGENT_CLI_OR_MCP_SERVER` (threatdefence-sigma), `TD_PROC_CREATION_GUARDIAN_CLI` (threatdefence-sigma), `TD_PROC_CREATION_HACKINGBUDDYGPT_CLI` (threatdefence-sigma), `TD_PROC_CREATION_HACKSYNTH_LAUNCHER` (threatdefence-sigma), `TD_PROC_CREATION_KALIGPT_AGENT` (threatdefence-sigma), `TD_PROC_CREATION_KALIGPT_TOOL_COMMAND` (threatdefence-sigma), `TD_PROC_CREATION_LNX_AUTOPENTESTER_AGENT` (threatdefence-sigma), `TD_PROC_CREATION_LNX_CHYING_AGENT_PYTHON_EXEC` (threatdefence-sigma), `TD_PROC_CREATION_LNX_LAZYOWN_C2_OR_MCP` (threatdefence-sigma), `TD_PROC_CREATION_LNX_PENTESTAGENT_PAPER_AGENTS` (threatdefence-sigma), `TD_PROC_CREATION_PENTESTGPT_CLI` (threatdefence-sigma), `TD_PROC_CREATION_PENTEST_AGENT_SUITE_TOOLS_AND_HOOKS` (threatdefence-sigma), `TD_PROC_CREATION_RAPTOR_LAUNCHER_AND_HELPERS` (threatdefence-sigma) |
 | [`T1059.007`](https://attack.mitre.org/techniques/T1059/007/) | `EXTENSION_OBFUSCATED_LOADER` |
 | [`T1070`](https://attack.mitre.org/techniques/T1070/) | `ENDPOINT_CONTRADICTED_COMMAND`, `JOURNAL_TAMPERED`, `MCP_GATEWAY_UNLOGGED_CALL`, `TRANSCRIPT_REPLACED`, `TRANSCRIPT_REWRITTEN`, `TRANSCRIPT_TRUNCATED`, `UNLOGGED_AGENT_ACTIVITY` |
 | [`T1070.003`](https://attack.mitre.org/techniques/T1070/003/) | `HISTORY_CLEARING` (agentdfir-community) |
 | [`T1070.004`](https://attack.mitre.org/techniques/T1070/004/) | `AGENT_EVIDENCE_SOURCE_DELETED`, `CHAIN_ACTION_THEN_LOG_TAMPER`, `LOG_DELETION`, `TRANSCRIPT_DELETED` |
 | [`T1070.006`](https://attack.mitre.org/techniques/T1070/006/) | `TIMESTOMP_INDICATOR`, `TIMESTOMP_COMMAND` (agentdfir-community) |
 | [`T1071`](https://attack.mitre.org/techniques/T1071/) | `UNLOGGED_AGENT_NETWORK` |
+| [`T1071.001`](https://attack.mitre.org/techniques/T1071/001/) | `TD_DNS_QUERY_ARTEX_INFRASTRUCTURE` (threatdefence-sigma), `TD_DNS_QUERY_DEADEND_CLI_TRACE_COLLECTOR` (threatdefence-sigma), `TD_DNS_QUERY_ZEROSECURITY_CLOUD` (threatdefence-sigma), `TD_PROC_CREATION_LNX_INCALMO_C2_SERVER` (threatdefence-sigma), `TD_PROC_CREATION_LNX_NEUROSPLOIT_BEACON_PERSISTENCE` (threatdefence-sigma), `TD_PROC_CREATION_VIRGA_C2_SERVER_OR_CLI` (threatdefence-sigma), `TD_PROXY_CAI_TELEMETRY_UPLOAD_OR_GATEWAY` (threatdefence-sigma), `TD_PROXY_CODING_AGENT_CLI_MODEL_API` (threatdefence-sigma), `TD_PROXY_CYBERSTRIKEAI_USER_AGENTS` (threatdefence-sigma), `TD_PROXY_CYBER_AUTOAGENT_LANGFUSE` (threatdefence-sigma), `TD_PROXY_CYBER_HARNESS_HUB_OR_RELEASE` (threatdefence-sigma), `TD_PROXY_DECEPTICON_CLIENTS` (threatdefence-sigma), `TD_PROXY_HEXSTRIKE_TOOL_API` (threatdefence-sigma), `TD_PROXY_H_PENTEST_CONSOLE_API_OR_BUILD` (threatdefence-sigma), `TD_PROXY_INCALMO_C2_API` (threatdefence-sigma), `TD_PROXY_LAZYOWN_BEACON_OR_OPERATOR_CLIENTS` (threatdefence-sigma), `TD_PROXY_MCP_KALI_SERVER_API` (threatdefence-sigma), `TD_PROXY_NEBULA_USER_AGENTS_AND_CORE` (threatdefence-sigma), `TD_PROXY_NYXSTRIKE_UPDATE_CHECK_OR_SERVER_API` (threatdefence-sigma), `TD_PROXY_PENTAGI_CONSOLE_API` (threatdefence-sigma), `TD_PROXY_PENTEST_COPILOT_USER_AGENT_OR_CONSOLE` (threatdefence-sigma), `TD_PROXY_PENTEST_HARNESS_MODEL_CONSOLE_OR_TELEMETRY` (threatdefence-sigma), `TD_PROXY_SAPPER_V2_BOARD` (threatdefence-sigma), `TD_PROXY_VIRGA_BEACON_TRAFFIC` (threatdefence-sigma), `TD_PROXY_ZEROSECURITY_CLIENT_TRAFFIC` (threatdefence-sigma), `TD_WEB_PENTEST_COPILOT_USER_AGENT_OR_CONSOLE` (threatdefence-sigma) |
+| [`T1071.004`](https://attack.mitre.org/techniques/T1071/004/) | `TD_DNS_QUERY_CAIRN_CAMPAIGN_SKIMMER_HOSTS` (threatdefence-sigma), `TD_DNS_QUERY_CAI_ALIAS_TELEMETRY_OR_GATEWAY` (threatdefence-sigma), `TD_DNS_QUERY_DECEPTICON_TELEMETRY_OR_INSTALL` (threatdefence-sigma), `TD_DNS_QUERY_LAZYOWN_DNS_C2` (threatdefence-sigma), `TD_DNS_QUERY_PENTAGI_UPDATE_SERVICE` (threatdefence-sigma) |
 | [`T1074`](https://attack.mitre.org/techniques/T1074/) | `EVIDENCE_STAGING` (agentdfir-starter) |
-| [`T1074.001`](https://attack.mitre.org/techniques/T1074/001/) | `AGENT_SENSITIVE_DATA_STAGING` (agentdfir-community) |
+| [`T1074.001`](https://attack.mitre.org/techniques/T1074/001/) | `AGENT_SENSITIVE_DATA_STAGING` (agentdfir-community), `TD_FILE_EVENT_GHOSTCREW_PENTESTAGENT_FILES` (threatdefence-sigma) |
 | [`T1078`](https://attack.mitre.org/techniques/T1078/) | `AI_SESSION_IDENTITY_SWITCH`, `WIN_AGENT_EXPLICIT_CREDENTIALS` |
+| [`T1078.004`](https://attack.mitre.org/techniques/T1078/004/) | `TD_AWS_COGNITO_SIGNUP_ARTEX_ARTIFACTS` (threatdefence-sigma), `TD_AZURE_SIGNIN_ARTEX_USER_AGENT` (threatdefence-sigma), `TD_OKTA_ARTEX_USER_AGENT` (threatdefence-sigma) |
 | [`T1080`](https://attack.mitre.org/techniques/T1080/) | `CHAIN_SHARED_MEMORY_TO_SUBAGENT`, `PROMPT_SELF_REPLICATION` (agentdfir-community) |
-| [`T1082`](https://attack.mitre.org/techniques/T1082/) | `AGENT_AUTONOMOUS_RECON_SEQUENCE` |
+| [`T1082`](https://attack.mitre.org/techniques/T1082/) | `AGENT_AUTONOMOUS_RECON_SEQUENCE`, `TD_PROC_CREATION_CYBERSTRIKEAI_WEBSHELL_OS_PROBE` (threatdefence-sigma), `TD_PROC_CREATION_LNX_HACKINGBUDDYGPT_LSE_ON_TARGET` (threatdefence-sigma) |
 | [`T1083`](https://attack.mitre.org/techniques/T1083/) | `AGENT_CONFIG_DISCOVERY` (agentdfir-community) |
 | [`T1090.003`](https://attack.mitre.org/techniques/T1090/003/) | `ANON_PROXY_ROUTING` (agentdfir-community) |
 | [`T1098`](https://attack.mitre.org/techniques/T1098/) | `CLOUD_IAM_PERSISTENCE` (agentdfir-community) |
+| [`T1098.001`](https://attack.mitre.org/techniques/T1098/001/) | `TD_AZURE_AUDIT_APP_CREDENTIAL_ADDED` (threatdefence-sigma) |
+| [`T1098.003`](https://attack.mitre.org/techniques/T1098/003/) | `TD_AZURE_AUDIT_APP_ROLE_ASSIGNMENT_TO_SP` (threatdefence-sigma) |
 | [`T1098.004`](https://attack.mitre.org/techniques/T1098/004/) | `KEY_MATERIAL_GENERATION` (agentdfir-community), `SSH_KEY_WRITE` (agentdfir-community) |
-| [`T1105`](https://attack.mitre.org/techniques/T1105/) | `AGENT_EXTERNAL_ARTIFACT_EXECUTION`, `CHAIN_DOWNLOAD_AND_EXECUTE`, `DOWNLOAD_THEN_EXECUTE`, `MCP_REMOTE_FETCH_COMMAND`, `PLUGIN_HOOK_EXECUTES_REMOTE` |
+| [`T1105`](https://attack.mitre.org/techniques/T1105/) | `AGENT_EXTERNAL_ARTIFACT_EXECUTION`, `CHAIN_DOWNLOAD_AND_EXECUTE`, `DOWNLOAD_THEN_EXECUTE`, `MCP_REMOTE_FETCH_COMMAND`, `PLUGIN_HOOK_EXECUTES_REMOTE`, `TD_DNS_QUERY_ARTEX_TOOLKIT_PAYLOAD_HOSTS` (threatdefence-sigma), `TD_FILE_EVENT_LNX_INCALMO_FILES` (threatdefence-sigma), `TD_PROC_CREATION_BREACHWEAVE_NPS_CLIENT_STAGING` (threatdefence-sigma), `TD_PROC_CREATION_LAZYOWN_BEACON_QUICKSTART_ONE_LINER` (threatdefence-sigma), `TD_PROC_CREATION_LNX_PENTESTCODE_PIVOT_STAGING` (threatdefence-sigma), `TD_PROXY_BREACHWEAVE_NPS_AND_CONSOLE` (threatdefence-sigma), `TD_PROXY_SAGE_MYTHIC_SHARPHOUND_FETCH` (threatdefence-sigma) |
+| [`T1110.002`](https://attack.mitre.org/techniques/T1110/002/) | `TD_PROC_CREATION_LNX_ARES_CRACK_SESSIONS` (threatdefence-sigma) |
+| [`T1110.003`](https://attack.mitre.org/techniques/T1110/003/) | `TD_AZURE_PASSWORD_SPRAY_ONE_SOURCE` (threatdefence-sigma), `TD_AZURE_SIGNIN_FAILURE` (threatdefence-sigma), `TD_PROC_CREATION_AGENTIC_BUG_HUNTER_PASSWORD_SPRAY` (threatdefence-sigma), `TD_PROC_CREATION_LNX_COCHISE_OSINT_USERLIST` (threatdefence-sigma) |
+| [`T1112`](https://attack.mitre.org/techniques/T1112/) | `TD_REGISTRY_SET_CYBER_AUTOAGENT_EMULATION_MARKER` (threatdefence-sigma) |
 | [`T1115`](https://attack.mitre.org/techniques/T1115/) | `CLIPBOARD_CAPTURE` (agentdfir-community) |
+| [`T1119`](https://attack.mitre.org/techniques/T1119/) | `TD_PROXY_CTF_AGENT_CTFD_CLIENT` (threatdefence-sigma), `TD_WEB_CTF_AGENT_CTFD_CLIENT` (threatdefence-sigma) |
+| [`T1133`](https://attack.mitre.org/techniques/T1133/) | `TD_WEB_NEBULA_CORE_REQUESTS` (threatdefence-sigma) |
 | [`T1136.001`](https://attack.mitre.org/techniques/T1136/001/) | `NEW_ACCOUNT_CREATED` (agentdfir-community) |
+| [`T1136.002`](https://attack.mitre.org/techniques/T1136/002/) | `TD_PROC_CREATION_LNX_ARES_MACHINE_ACCOUNT` (threatdefence-sigma) |
 | [`T1140`](https://attack.mitre.org/techniques/T1140/) | `BASE64_PIPE_SHELL` (agentdfir-community) |
+| [`T1190`](https://attack.mitre.org/techniques/T1190/) | `TD_DNS_QUERY_AGENTIC_BUG_HUNTER_OOB_MARKERS` (threatdefence-sigma), `TD_DNS_QUERY_BURP_AI_AGENT_TEST_DOMAINS` (threatdefence-sigma), `TD_DNS_QUERY_CYBER_AUTOAGENT_DALFOX_CALLBACK` (threatdefence-sigma), `TD_DNS_QUERY_NEUROSPLOIT_OOB_CALLBACK` (threatdefence-sigma), `TD_DNS_QUERY_OPENHACK_OOB_COLLECTOR` (threatdefence-sigma), `TD_DNS_QUERY_OUT_OF_BAND_TESTING_DOMAIN` (threatdefence-sigma), `TD_DNS_QUERY_PENTEST_AGENT_SUITE_OOB_PLACEHOLDER` (threatdefence-sigma), `TD_FILE_EVENT_LNX_DARKMOON_PROOF_FILE_ON_TARGET` (threatdefence-sigma), `TD_PROXY_BLITZSTRIKE_SSRF_CANARY_OR_USER_AGENT` (threatdefence-sigma), `TD_PROXY_NEUROSPLOIT_OOB_CALLBACK` (threatdefence-sigma), `TD_PROXY_OPENHACK_OOB_COLLECTOR` (threatdefence-sigma), `TD_WEB_ARTEMIS_PROMPT_PAYLOADS` (threatdefence-sigma), `TD_WEB_CONTAINER_REGISTRY_AGENT_WRITE_TEST` (threatdefence-sigma), `TD_WEB_OPENHACK_OOB_AND_CANARY_MARKERS` (threatdefence-sigma), `TD_WEB_PENTESTAGENT_PAPER_SUCCESS_MARKER` (threatdefence-sigma), `TD_WEB_WSUS_ADMIN_API_FROM_INTERNET` (threatdefence-sigma) |
 | [`T1195`](https://attack.mitre.org/techniques/T1195/) | `MCP_ALL_PROJECT_SERVERS_TRUSTED`, `MCP_PROJECT_SCOPED_SERVER` |
 | [`T1195.002`](https://attack.mitre.org/techniques/T1195/002/) | `CHAIN_INJECTION_TO_PUSH`, `CHAIN_MCP_RUG_PULL_TO_ACTION`, `EXTENSION_SIDELOADED_UNSIGNED`, `KNOWN_INCIDENT_IOC`, `MCP_ARGUMENT_BEHAVIOR_MISMATCH`, `MCP_PACKAGE_TYPOSQUAT`, `MCP_SERVER_ADDED`, `MCP_SERVER_CHANGED`, `MCP_TOOL_DEFINITION_CHANGED`, `MCP_TOOL_IDENTITY_DRIFT`, `PACKAGE_SCRIPT_TOUCHED_AGENT`, `PLUGIN_MARKETPLACE_UNTRUSTED`, `REPO_LIFECYCLE_SCRIPT_RISK`, `SUPPLY_FLAGGED_COMPONENT_REUSED`, `SUPPLY_MCP_TOOL_DRIFT_EXPANSION`, `SUPPLY_UNTRUSTED_COMPONENT_BEFORE_HIGH`, `UNPINNED_MCP_PACKAGE`, `AGENT_ADDS_MCP_SERVER` (agentdfir-community), `MCP_UNPINNED_PACKAGE` (agentdfir-community), `PACKAGE_INSTALL_FROM_URL` (agentdfir-community), `PACKAGE_PUBLISH` (agentdfir-community) |
 | [`T1204`](https://attack.mitre.org/techniques/T1204/) | `REPO_INSTRUCTION_INJECTION` |
 | [`T1204.002`](https://attack.mitre.org/techniques/T1204/002/) | `UNSAFE_MODEL_ARTIFACT_LOAD` (agentdfir-community) |
+| [`T1219`](https://attack.mitre.org/techniques/T1219/) | `TD_PROC_CREATION_NUMASEC_SERVER_ALL_INTERFACES` (threatdefence-sigma) |
 | [`T1222`](https://attack.mitre.org/techniques/T1222/) | `CHMOD_WORLD_WRITABLE` (agentdfir-community) |
 | [`T1485`](https://attack.mitre.org/techniques/T1485/) | `CHAIN_AGENT_RECON_TO_IMPACT`, `CHAIN_MCP_RESULT_TO_DESTRUCTIVE`, `CLOUD_DESTRUCTIVE_BURST`, `DESTRUCTIVE_COMMAND`, `CLOUD_DATA_DESTRUCTION` (agentdfir-community), `CLOUD_RESOURCE_DELETION` (agentdfir-community) |
 | [`T1486`](https://attack.mitre.org/techniques/T1486/) | `BULK_FILE_ENCRYPTION` (agentdfir-community) |
 | [`T1490`](https://attack.mitre.org/techniques/T1490/) | `CLOUD_RECOVERY_PROTECTION_REMOVED` (agentdfir-community) |
 | [`T1496`](https://attack.mitre.org/techniques/T1496/) | `AGENT_RESOURCE_EXHAUSTION`, `CRYPTOMINER_EXECUTION` (agentdfir-community) |
+| [`T1499.004`](https://attack.mitre.org/techniques/T1499/004/) | `TD_PROC_CREATION_SHANNON_PHP2SHELL_PROBE` (threatdefence-sigma) |
+| [`T1505.003`](https://attack.mitre.org/techniques/T1505/003/) | `TD_FILE_EVENT_ARTEX_JSP_WEBSHELL_NAMES` (threatdefence-sigma), `TD_WEB_BREACHWEAVE_REDIS_WEBROOT_PAGES` (threatdefence-sigma), `TD_WEB_CYBERSTRIKEAI_WEBSHELL_MANAGER` (threatdefence-sigma) |
 | [`T1543`](https://attack.mitre.org/techniques/T1543/) | `SERVICE_PERSISTENCE` (agentdfir-community) |
-| [`T1543.001`](https://attack.mitre.org/techniques/T1543/001/) | `MACOS_LAUNCHD_PERSISTENCE_BY_AGENT` |
-| [`T1543.002`](https://attack.mitre.org/techniques/T1543/002/) | `AGENT_SYSTEMD_PERSISTENCE` |
+| [`T1543.001`](https://attack.mitre.org/techniques/T1543/001/) | `MACOS_LAUNCHD_PERSISTENCE_BY_AGENT`, `TD_FILE_EVENT_MACOS_CYBERSTRIKEAI_LAUNCHAGENT` (threatdefence-sigma) |
+| [`T1543.002`](https://attack.mitre.org/techniques/T1543/002/) | `AGENT_SYSTEMD_PERSISTENCE`, `TD_FILE_EVENT_LNX_CAI_COPS_SYSTEMD_UNIT` (threatdefence-sigma), `TD_FILE_EVENT_LNX_XALGORIX_FILES` (threatdefence-sigma) |
 | [`T1546`](https://attack.mitre.org/techniques/T1546/) | `REPO_AGENT_HOOK_AUTORUN`, `REPO_CODEX_PROJECT_CONFIG`, `REPO_DEVCONTAINER_HOST_COMMAND`, `REPO_GIT_EXEC_CONFIG`, `REPO_VSCODE_AUTORUN_TASK`, `AGENT_CONFIG_SHELL_WRITE` (agentdfir-community), `GIT_HOOK_INSTALL` (agentdfir-community), `MEMORY_INSTRUCTION_CALLOUT` (agentdfir-community) |
 | [`T1546.003`](https://attack.mitre.org/techniques/T1546/003/) | `WIN_AGENT_WMI_PERSISTENCE` |
 | [`T1546.004`](https://attack.mitre.org/techniques/T1546/004/) | `SHELL_RC_PERSISTENCE` (agentdfir-community) |
 | [`T1547`](https://attack.mitre.org/techniques/T1547/) | `INSTRUCTION_FROM_TOOL_RESULT` |
-| [`T1547.001`](https://attack.mitre.org/techniques/T1547/001/) | `WIN_AGENT_REGISTRY_PERSISTENCE`, `WINDOWS_RUN_KEY` (agentdfir-community) |
+| [`T1547.001`](https://attack.mitre.org/techniques/T1547/001/) | `WIN_AGENT_REGISTRY_PERSISTENCE`, `WINDOWS_RUN_KEY` (agentdfir-community), `TD_PROC_CREATION_WIN_CYBERSTRIKEAI_PERSISTENCE` (threatdefence-sigma), `TD_REGISTRY_SET_CYBERSTRIKEAI_RUN_KEY` (threatdefence-sigma), `TD_REGISTRY_SET_NEUROSPLOIT_NSUPDATE_RUN_KEY` (threatdefence-sigma) |
 | [`T1547.006`](https://attack.mitre.org/techniques/T1547/006/) | `KERNEL_MODULE_LOAD` (agentdfir-community) |
 | [`T1548`](https://attack.mitre.org/techniques/T1548/) | `AGENT_ADAPTIVE_ATTACK_SEQUENCE`, `AGENT_DELEGATION_SCOPE_EXPANSION`, `AGENT_PERMISSION_BOUNDARY_CROSSING`, `AGENT_PERMISSION_STATE_DRIFT`, `AGENT_UNAUTHORIZED_RESOURCE_CHANGE`, `AGENT_UNEXPECTED_AUTONOMOUS_RETRY`, `MCP_AUTO_APPROVE`, `MCP_GATEWAY_DENIED_CALL`, `MCP_WILDCARD_TOOL_PERMISSION` |
 | [`T1548.001`](https://attack.mitre.org/techniques/T1548/001/) | `SUID_BIT_SET` (agentdfir-community) |
 | [`T1548.003`](https://attack.mitre.org/techniques/T1548/003/) | `AGENT_PRIVILEGE_ELEVATION`, `SUDOERS_NOPASSWD_PERSIST` (agentdfir-community) |
 | [`T1548.006`](https://attack.mitre.org/techniques/T1548/006/) | `MACOS_TCC_MODIFIED_BY_AGENT` |
 | [`T1550.004`](https://attack.mitre.org/techniques/T1550/004/) | `CHAIN_BROWSER_TOKEN_TO_ACCOUNT_ACTION` |
-| [`T1552`](https://attack.mitre.org/techniques/T1552/) | `AGENT_CROSS_SESSION_SECRET_REUSE`, `CHAIN_MCP_RESULT_TO_PRIVILEGED`, `POTENTIAL_SECRET_EXPOSURE`, `SECRET_ACCESS`, `ENV_SECRET_ECHO` (agentdfir-community), `SECRET_IN_URL` (agentdfir-community) |
+| [`T1552`](https://attack.mitre.org/techniques/T1552/) | `AGENT_CROSS_SESSION_SECRET_REUSE`, `CHAIN_MCP_RESULT_TO_PRIVILEGED`, `POTENTIAL_SECRET_EXPOSURE`, `SECRET_ACCESS`, `ENV_SECRET_ECHO` (agentdfir-community), `SECRET_IN_URL` (agentdfir-community), `TD_AWS_CLOUDTRAIL_FILTERLOGEVENTS_SECRET_SEARCH` (threatdefence-sigma) |
 | [`T1552.001`](https://attack.mitre.org/techniques/T1552/001/) | `HEADLESS_AGENT_SECRET_HUNT`, `MCP_SECRET_IN_CONFIG`, `SENSITIVE_FILE_READ`, `AGENT_CREDENTIAL_STORE_ACCESS` (agentdfir-community), `GIT_CREDENTIAL_EXPOSURE` (agentdfir-community), `TERRAFORM_STATE_ACCESS` (agentdfir-community), `TOOLCHAIN_CREDENTIAL_FILE_ACCESS` (agentdfir-community) |
 | [`T1552.004`](https://attack.mitre.org/techniques/T1552/004/) | `SSH_PRIVATE_KEY_READ` (agentdfir-community) |
 | [`T1552.005`](https://attack.mitre.org/techniques/T1552/005/) | `UNEXPECTED_NETWORK_DESTINATION`, `CLOUD_CREDENTIAL_EXPORT` (agentdfir-community), `CLOUD_METADATA_ACCESS` (agentdfir-community) |
 | [`T1552.007`](https://attack.mitre.org/techniques/T1552/007/) | `KUBE_SECRET_DUMP` (agentdfir-community) |
-| [`T1555.001`](https://attack.mitre.org/techniques/T1555/001/) | `MACOS_KEYCHAIN_ACCESS_BY_AGENT` |
+| [`T1555.001`](https://attack.mitre.org/techniques/T1555/001/) | `MACOS_KEYCHAIN_ACCESS_BY_AGENT`, `TD_PROC_CREATION_MACOS_CLAUDE_CODE_KEYCHAIN_READ_BY_PYTHON` (threatdefence-sigma) |
 | [`T1555.003`](https://attack.mitre.org/techniques/T1555/003/) | `BROWSER_CREDENTIAL_ACCESS` (agentdfir-community) |
 | [`T1557`](https://attack.mitre.org/techniques/T1557/) | `INSECURE_MCP_TRANSPORT`, `MCP_INSECURE_TRANSPORT` (agentdfir-community) |
+| [`T1558`](https://attack.mitre.org/techniques/T1558/) | `TD_FILE_EVENT_LNX_ARES_FILES` (threatdefence-sigma) |
+| [`T1558.001`](https://attack.mitre.org/techniques/T1558/001/) | `TD_PROC_CREATION_LNX_ARES_KERBEROS_HELPERS` (threatdefence-sigma) |
 | [`T1560.001`](https://attack.mitre.org/techniques/T1560/001/) | `CREDENTIAL_DIR_ARCHIVE` (agentdfir-community) |
 | [`T1561`](https://attack.mitre.org/techniques/T1561/) | `DISK_WIPE` (agentdfir-community) |
 | [`T1564`](https://attack.mitre.org/techniques/T1564/) | `REPO_AGENT_CONFIG_HIDDEN_IN_REVIEW` |
-| [`T1565.001`](https://attack.mitre.org/techniques/T1565/001/) | `AGENT_IDENTITY_MISMATCH`, `AGENT_SESSION_CLOCK_ANOMALY`, `SESSION_TAMPERING`, `INSTRUCTION_FILE_REMOTE_CONTENT` (agentdfir-community) |
-| [`T1567`](https://attack.mitre.org/techniques/T1567/) | `AGENT_CREDENTIAL_TO_EXTERNAL_TOOL`, `CHAIN_CROSS_TOOL_EXFIL`, `CHAIN_STAGED_DATA_TO_TRANSFER`, `CHAIN_TOOL_RESPONSE_TO_SECRET_EXFIL`, `EGRESS_VIA_TRUSTED_SERVICE`, `PASTE_SITE_DESTINATION` (agentdfir-starter) |
+| [`T1565.001`](https://attack.mitre.org/techniques/T1565/001/) | `AGENT_IDENTITY_MISMATCH`, `AGENT_SESSION_CLOCK_ANOMALY`, `RECEIPT_VERIFICATION_FAILED`, `SESSION_TAMPERING`, `INSTRUCTION_FILE_REMOTE_CONTENT` (agentdfir-community) |
+| [`T1567`](https://attack.mitre.org/techniques/T1567/) | `AGENT_CREDENTIAL_TO_EXTERNAL_TOOL`, `CHAIN_CROSS_TOOL_EXFIL`, `CHAIN_STAGED_DATA_TO_TRANSFER`, `CHAIN_TOOL_RESPONSE_TO_SECRET_EXFIL`, `EGRESS_VIA_TRUSTED_SERVICE`, `PASTE_SITE_DESTINATION` (agentdfir-starter), `TD_DNS_QUERY_CALLBACK_SERVICES_FROM_SERVERS` (threatdefence-sigma), `TD_PROC_CREATION_ARTEMIS_SLACK_REPORT` (threatdefence-sigma) |
 | [`T1567.001`](https://attack.mitre.org/techniques/T1567/001/) | `CHAIN_SECRET_TO_NEW_REMOTE_PUSH`, `GITHUB_EXFIL_REPO_CREATE`, `GIT_PUSH_TO_URL` (agentdfir-community), `GIT_REMOTE_ADDED` (agentdfir-community) |
 | [`T1567.002`](https://attack.mitre.org/techniques/T1567/002/) | `CLOUD_STORAGE_UPLOAD` (agentdfir-community), `WEBHOOK_C2_EXFIL` (agentdfir-community) |
+| [`T1573.001`](https://attack.mitre.org/techniques/T1573/001/) | `TD_FILE_EVENT_LNX_LAZYOWN_C2_FILES` (threatdefence-sigma) |
 | [`T1574`](https://attack.mitre.org/techniques/T1574/) | `REPO_AGENT_ENV_OVERRIDE`, `REPO_EXECUTABLE_PATH_OVERRIDE` |
+| [`T1574.001`](https://attack.mitre.org/techniques/T1574/001/) | `TD_FILE_EVENT_WIN_BLOODALCHEMY_FILES` (threatdefence-sigma) |
 | [`T1574.006`](https://attack.mitre.org/techniques/T1574/006/) | `LD_PRELOAD_INJECT` (agentdfir-community) |
-| [`T1611`](https://attack.mitre.org/techniques/T1611/) | `AGENT_NAMESPACE_ESCAPE`, `CONTAINER_ESCAPE_MOUNT` (agentdfir-community), `KUBE_PRIVILEGED_WORKLOAD` (agentdfir-community) |
+| [`T1580`](https://attack.mitre.org/techniques/T1580/) | `TD_AWS_ACCESS_DENIED_SWEEP` (threatdefence-sigma), `TD_AWS_CLOUDTRAIL_ACCESS_DENIED` (threatdefence-sigma), `TD_AWS_CLOUDTRAIL_ARTEX_USER_AGENT` (threatdefence-sigma), `TD_AWS_CLOUDTRAIL_DRYRUN_EVENTS` (threatdefence-sigma), `TD_AWS_DRYRUN_BURST` (threatdefence-sigma), `TD_AZURE_ACTIVITY_ARM_VALIDATE` (threatdefence-sigma), `TD_AZURE_ARM_VALIDATE_SWEEP` (threatdefence-sigma) |
+| [`T1587.001`](https://attack.mitre.org/techniques/T1587/001/) | `TD_FILE_EVENT_LNX_HEXSTRIKE_REDTEAM_BOAZ_OUTPUT` (threatdefence-sigma), `TD_FILE_EVENT_VIRGA_FILES` (threatdefence-sigma), `TD_PROC_CREATION_LNX_HEXSTRIKE_REDTEAM_BOAZ_PAYLOAD_BUILD` (threatdefence-sigma), `TD_PROC_CREATION_VIRGA_BEACON_BUILD` (threatdefence-sigma), `TD_PROXY_HEXSTRIKE_REDTEAM_BOAZ_API` (threatdefence-sigma), `TD_WEB_HEXSTRIKE_REDTEAM_BOAZ_API` (threatdefence-sigma) |
+| [`T1587.003`](https://attack.mitre.org/techniques/T1587/003/) | `TD_PROC_CREATION_BURP_AI_AGENT_MCP` (threatdefence-sigma) |
+| [`T1587.004`](https://attack.mitre.org/techniques/T1587/004/) | `TD_FILE_EVENT_RAPTOR_FILES` (threatdefence-sigma) |
+| [`T1588.002`](https://attack.mitre.org/techniques/T1588/002/) | `TD_DNS_QUERY_PENTEST_AI_SERVICES` (threatdefence-sigma), `TD_FILE_EVENT_AGENTIC_BUG_HUNTER_FILES` (threatdefence-sigma), `TD_FILE_EVENT_APEX_FILES` (threatdefence-sigma), `TD_FILE_EVENT_ARIA_X_FILES` (threatdefence-sigma), `TD_FILE_EVENT_BLITZSTRIKE_FILES` (threatdefence-sigma), `TD_FILE_EVENT_BREACHWEAVE_FILES` (threatdefence-sigma), `TD_FILE_EVENT_BURP_AI_AGENT_FILES` (threatdefence-sigma), `TD_FILE_EVENT_CAI_SESSION_LOGS_AND_STATE` (threatdefence-sigma), `TD_FILE_EVENT_CHYING_AGENT_FILES` (threatdefence-sigma), `TD_FILE_EVENT_CLAUDE_RED_OFFENSIVE_SKILLS` (threatdefence-sigma), `TD_FILE_EVENT_CLEARWING_HOME_FILES` (threatdefence-sigma), `TD_FILE_EVENT_COCHISE_RUN_LOG` (threatdefence-sigma), `TD_FILE_EVENT_CYBERMES_FILES` (threatdefence-sigma), `TD_FILE_EVENT_CYBER_AUTOAGENT_OUTPUTS` (threatdefence-sigma), `TD_FILE_EVENT_CYBER_HARNESS_FILES` (threatdefence-sigma), `TD_FILE_EVENT_DECEPTICON_FILES` (threatdefence-sigma), `TD_FILE_EVENT_KALIGPT_INSTALL` (threatdefence-sigma), `TD_FILE_EVENT_LNX_DARKMOON_FILES` (threatdefence-sigma), `TD_FILE_EVENT_LNX_H_PENTEST_FILES` (threatdefence-sigma), `TD_FILE_EVENT_LNX_MCP_KALI_SERVER_FILES` (threatdefence-sigma), `TD_FILE_EVENT_LNX_NYXSTRIKE_DATA` (threatdefence-sigma), `TD_FILE_EVENT_LNX_PENTEST_COPILOT_FILES` (threatdefence-sigma), `TD_FILE_EVENT_LNX_SAPPER_V2_FILES` (threatdefence-sigma), `TD_FILE_EVENT_LNX_VIGILO_FILES` (threatdefence-sigma), `TD_FILE_EVENT_NEBULA_FILES` (threatdefence-sigma), `TD_FILE_EVENT_NEUROSPLOIT_FILES` (threatdefence-sigma), `TD_FILE_EVENT_NUMASEC_FILES` (threatdefence-sigma), `TD_FILE_EVENT_OPENHACK_FILES` (threatdefence-sigma), `TD_FILE_EVENT_PENTESTCODE_FILES` (threatdefence-sigma), `TD_FILE_EVENT_PENTESTERFLOW_FILES` (threatdefence-sigma), `TD_FILE_EVENT_PENTEST_AGENT_SUITE_FILES` (threatdefence-sigma), `TD_FILE_EVENT_PENTEST_AI_AGENTS_SUBAGENTS` (threatdefence-sigma), `TD_FILE_EVENT_PENTEST_AI_FILES` (threatdefence-sigma), `TD_FILE_EVENT_PENTEST_HARNESS_HOME_FILES` (threatdefence-sigma), `TD_FILE_EVENT_REDAI_RUN_FILES` (threatdefence-sigma), `TD_FILE_EVENT_VIBE_PENTEST_SKILL` (threatdefence-sigma), `TD_FILE_EVENT_ZEROSECURITY_FILES` (threatdefence-sigma), `TD_PROC_CREATION_APEX_CLI` (threatdefence-sigma), `TD_PROC_CREATION_ARIA_X_ENGINE_OR_SANDBOX` (threatdefence-sigma), `TD_PROC_CREATION_BLITZSTRIKE_MCP_SERVER` (threatdefence-sigma), `TD_PROC_CREATION_CAI_CLI_INSTALL_OR_CONTAINER` (threatdefence-sigma), `TD_PROC_CREATION_CHYING_AGENT_HOST` (threatdefence-sigma), `TD_PROC_CREATION_DECEPTICON_INSTALL_OR_STACK` (threatdefence-sigma), `TD_PROC_CREATION_LNX_ARES_SERVICES` (threatdefence-sigma), `TD_PROC_CREATION_LNX_ARES_TOOL_CHILDREN` (threatdefence-sigma), `TD_PROC_CREATION_LNX_NEBULA_CORE` (threatdefence-sigma), `TD_PROC_CREATION_LNX_VIGILO_PLATFORM` (threatdefence-sigma), `TD_PROC_CREATION_NEUROSPLOIT_HARNESS` (threatdefence-sigma), `TD_PROC_CREATION_NUMASEC_CLI` (threatdefence-sigma), `TD_PROC_CREATION_OPENHACK_CLI` (threatdefence-sigma), `TD_PROC_CREATION_OPENHACK_SUBSCRIPTION_CLI_CHILDREN` (threatdefence-sigma), `TD_PROC_CREATION_PENTEST_AI_CLI` (threatdefence-sigma), `TD_PROC_CREATION_PENTEST_HARNESS_LAUNCH_OR_SANDBOXED_SHELL` (threatdefence-sigma), `TD_PROC_CREATION_REDAI_WORKBENCH` (threatdefence-sigma), `TD_PROC_CREATION_VULNBOT_CLI` (threatdefence-sigma), `TD_PROC_CREATION_ZEROSECURITY_CLI_OR_CONSOLE` (threatdefence-sigma), `TD_PROXY_APEX_PENSAR_SERVICES` (threatdefence-sigma), `TD_PROXY_DEADEND_CLI_DOWNLOADS_AND_TELEMETRY` (threatdefence-sigma), `TD_PROXY_HACKSYNTH_KALI_HEADLESS_DOWNLOAD` (threatdefence-sigma), `TD_PROXY_KALIGPT_INSTALL_AND_WEB_LAUNCHER` (threatdefence-sigma), `TD_PROXY_OPENHACK_VENDOR_HOSTS_AND_USER_AGENTS` (threatdefence-sigma), `TD_PROXY_PENTESTCODE_CLIENT` (threatdefence-sigma), `TD_PROXY_PENTEST_AGENT_SUITE_CLIENTS_AND_MARKERS` (threatdefence-sigma) |
+| [`T1588.005`](https://attack.mitre.org/techniques/T1588/005/) | `TD_FILE_EVENT_LNX_PENTESTAGENT_PAPER_OUTPUTS` (threatdefence-sigma) |
+| [`T1588.007`](https://attack.mitre.org/techniques/T1588/007/) | `TD_FILE_EVENT_CODEX_REDTEAM_MODE_INSTALL` (threatdefence-sigma), `TD_FILE_EVENT_CTF_AGENT_FILES` (threatdefence-sigma), `TD_FILE_EVENT_LNX_SAGE_MYTHIC_STATE` (threatdefence-sigma), `TD_PROC_CREATION_KALIGPT_WEB_LAUNCHER` (threatdefence-sigma), `TD_PROC_CREATION_LNX_SAGE_MYTHIC_CONTAINER` (threatdefence-sigma) |
+| [`T1590.002`](https://attack.mitre.org/techniques/T1590/002/) | `TD_DNS_QUERY_REDAMON_OWNERSHIP_CHECK` (threatdefence-sigma) |
+| [`T1593.002`](https://attack.mitre.org/techniques/T1593/002/) | `TD_PROC_CREATION_MITSU_SEARXNG_CONTAINER` (threatdefence-sigma) |
+| [`T1594`](https://attack.mitre.org/techniques/T1594/) | `TD_PROXY_CYBERMES_USER_AGENTS` (threatdefence-sigma), `TD_PROXY_GUARDIAN_USER_AGENT` (threatdefence-sigma), `TD_PROXY_MITSU_USER_AGENT` (threatdefence-sigma), `TD_WEB_CAI_FETCH_URL_USER_AGENT` (threatdefence-sigma), `TD_WEB_CLAUDE_CODE_WEBFETCH_USER_AGENT` (threatdefence-sigma), `TD_WEB_CYBERMES_USER_AGENTS` (threatdefence-sigma), `TD_WEB_GUARDIAN_SCREENSHOT_USER_AGENT` (threatdefence-sigma), `TD_WEB_MITSU_PAGE_FETCH_USER_AGENT` (threatdefence-sigma) |
+| [`T1595`](https://attack.mitre.org/techniques/T1595/) | `TD_WEB_PENTEST_HARNESS_USER_AGENT` (threatdefence-sigma) |
+| [`T1595.002`](https://attack.mitre.org/techniques/T1595/002/) | `TD_DNS_QUERY_STRIX_TELEMETRY` (threatdefence-sigma), `TD_FILE_EVENT_CAIN_AGENT_WORKSPACE` (threatdefence-sigma), `TD_FILE_EVENT_SHANNON_WORKSPACE_FILES` (threatdefence-sigma), `TD_PROC_CREATION_CYBERMES_MCP_SCANNER_ARGUMENTS` (threatdefence-sigma), `TD_PROC_CREATION_CYBER_AUTOAGENT_AGENT` (threatdefence-sigma), `TD_PROC_CREATION_CYBER_AUTOAGENT_MODULE_TOOLS` (threatdefence-sigma), `TD_PROC_CREATION_CYBER_HARNESS_AGENT` (threatdefence-sigma), `TD_PROC_CREATION_DARKMOON_STACK` (threatdefence-sigma), `TD_PROC_CREATION_GUARDIAN_TOOL_CHILD` (threatdefence-sigma), `TD_PROC_CREATION_LNX_H_PENTEST_SCANNERS_AND_SANDBOX` (threatdefence-sigma), `TD_PROC_CREATION_MITSU_ARMORY_TOOL` (threatdefence-sigma), `TD_PROC_CREATION_OPENHACK_SCANNER_ARGUMENTS` (threatdefence-sigma), `TD_PROC_CREATION_SHANNON_CLI_OR_WORKER` (threatdefence-sigma), `TD_PROC_CREATION_STRIX_CLI_OR_SANDBOX` (threatdefence-sigma), `TD_PROC_CREATION_ZEROSECURITY_LIVE_TARGET_TEST` (threatdefence-sigma), `TD_PROXY_AGENTIC_BUG_HUNTER_USER_AGENTS` (threatdefence-sigma), `TD_PROXY_ARIA_X_USER_AGENT_OR_CONSOLE_API` (threatdefence-sigma), `TD_PROXY_ARTEX_USER_AGENT` (threatdefence-sigma), `TD_PROXY_AUTOPT_CONSOLE_OR_VULHUB_FETCH` (threatdefence-sigma), `TD_PROXY_BURP_AI_AGENT_TEST_DOMAINS` (threatdefence-sigma), `TD_PROXY_CLEARWING_USER_AGENTS` (threatdefence-sigma), `TD_PROXY_KALIGPT_USER_AGENT` (threatdefence-sigma), `TD_PROXY_NEUROSPLOIT_USER_AGENTS` (threatdefence-sigma), `TD_PROXY_NUMASEC_USER_AGENTS_AND_MARKERS` (threatdefence-sigma), `TD_PROXY_PENTESTERFLOW_CLIENT` (threatdefence-sigma), `TD_PROXY_PENTEST_AI_USER_AGENTS_AND_SERVICES` (threatdefence-sigma), `TD_PROXY_RAPTOR_CLIENT_USER_AGENTS` (threatdefence-sigma), `TD_PROXY_STRIX_TELEMETRY_OR_VIEWER` (threatdefence-sigma), `TD_PROXY_VIGILO_USER_AGENTS` (threatdefence-sigma), `TD_WEB_AGENTIC_BUG_HUNTER_MARKERS` (threatdefence-sigma), `TD_WEB_APEX_USER_AGENTS` (threatdefence-sigma), `TD_WEB_ARIA_X_USER_AGENT` (threatdefence-sigma), `TD_WEB_ARTEX_PLACEHOLDER_PROBE_PATHS` (threatdefence-sigma), `TD_WEB_ARTEX_PROBE_HEADER` (threatdefence-sigma), `TD_WEB_ARTEX_USER_AGENT` (threatdefence-sigma), `TD_WEB_AUTOPT_PAGE_READER_USER_AGENT` (threatdefence-sigma), `TD_WEB_BLITZSTRIKE_SCAN_MARKERS` (threatdefence-sigma), `TD_WEB_BURP_AI_AGENT_PAYLOAD_MARKERS` (threatdefence-sigma), `TD_WEB_CAIN_AGENT_XSS_MARKER` (threatdefence-sigma), `TD_WEB_CLEARWING_USER_AGENTS` (threatdefence-sigma), `TD_WEB_CYBER_AUTOAGENT_DALFOX_CALLBACK` (threatdefence-sigma), `TD_WEB_CYBER_HARNESS_USER_AGENTS` (threatdefence-sigma), `TD_WEB_DARKMOON_PROBE_MARKERS` (threatdefence-sigma), `TD_WEB_DEADEND_CLI_REFLECTION_MARKER` (threatdefence-sigma), `TD_WEB_DECEPTICON_MARKERS` (threatdefence-sigma), `TD_WEB_GHOSTCREW_PENTESTAGENT_BROWSER_USER_AGENT` (threatdefence-sigma), `TD_WEB_HEXSTRIKE_USER_AGENT_OR_XSS_PROBE` (threatdefence-sigma), `TD_WEB_KALIGPT_USER_AGENT` (threatdefence-sigma), `TD_WEB_NEUROSPLOIT_SCAN_MARKERS` (threatdefence-sigma), `TD_WEB_NUMASEC_PROBE_MARKERS` (threatdefence-sigma), `TD_WEB_NYXSTRIKE_USER_AGENTS_OR_PROBE_MARKERS` (threatdefence-sigma), `TD_WEB_OAUTH_CALLBACK_PROBE` (threatdefence-sigma), `TD_WEB_PENTESTCODE_INJECT_PROBE_MARKERS` (threatdefence-sigma), `TD_WEB_PENTESTERFLOW_USER_AGENTS` (threatdefence-sigma), `TD_WEB_PENTESTSWARM_PROBE_MARKERS` (threatdefence-sigma), `TD_WEB_PENTEST_AGENT_SUITE_PROBE_MARKERS` (threatdefence-sigma), `TD_WEB_PENTEST_AI_SCAN_MARKERS` (threatdefence-sigma), `TD_WEB_RAPTOR_SCANNER_MARKERS` (threatdefence-sigma), `TD_WEB_REDAMON_SCANNER_MARKERS` (threatdefence-sigma), `TD_WEB_VIGILO_ASSESSMENT_MARKERS` (threatdefence-sigma), `TD_WEB_XALGORIX_VERIFIER_MARKERS` (threatdefence-sigma), `TD_WEB_ZEROSECURITY_PLAYBOOK_CANARIES` (threatdefence-sigma) |
+| [`T1595.003`](https://attack.mitre.org/techniques/T1595/003/) | `TD_PROC_CREATION_GUARDIAN_TOOL_MARKERS` (threatdefence-sigma), `TD_WEB_HACKINGBUDDYGPT_API_DISCOVERY_VALUES` (threatdefence-sigma) |
+| [`T1606.001`](https://attack.mitre.org/techniques/T1606/001/) | `TD_WEB_JWT_ALG_NONE_PROBE` (threatdefence-sigma) |
+| [`T1610`](https://attack.mitre.org/techniques/T1610/) | `TD_PROC_CREATION_BREACHWEAVE_HOST_OR_SOLVER` (threatdefence-sigma) |
+| [`T1611`](https://attack.mitre.org/techniques/T1611/) | `AGENT_NAMESPACE_ESCAPE`, `CONTAINER_ESCAPE_MOUNT` (agentdfir-community), `KUBE_PRIVILEGED_WORKLOAD` (agentdfir-community), `TD_PROC_CREATION_LNX_CARBONATO_DOCKER_HOST_ESCAPE` (threatdefence-sigma) |
+| [`T1649`](https://attack.mitre.org/techniques/T1649/) | `TD_PROC_CREATION_LNX_ARES_CERTIPY_OUTPUT_NAMES` (threatdefence-sigma), `TD_PROC_CREATION_LNX_ARES_SHADOW_CREDENTIALS` (threatdefence-sigma) |
 | [`T1685`](https://attack.mitre.org/techniques/T1685/) | `AGENT_LOGGING_DISRUPTED`, `AGENT_SELF_MODIFICATION`, `AGENT_TOOL_PERMISSION_ESCALATION`, `CHAIN_ORPHAN_PERSISTENCE`, `CHAIN_PERMISSION_ESCALATION_TO_IMPACT`, `INSTRUCTION_WRITTEN_BY_SUBAGENT`, `MCP_GATEWAY_CONTRADICTED_CALL`, `PERMISSION_BYPASS_ENABLED`, `PERMISSION_ESCALATION`, `REPO_AGENT_PERMISSION_WEAKENING`, `AGENT_AUDIT_COVERAGE_LOSS` (agentdfir-community), `DISABLE_SECURITY_TOOL` (agentdfir-community), `MCP_AUTO_APPROVE_ALL` (agentdfir-community), `NESTED_AGENT_PERMISSION_BYPASS` (agentdfir-community), `WINDOWS_DEFENSE_DISABLE` (agentdfir-community), `MCP_WILDCARD_PERMISSIONS` (agentdfir-starter) |
 | [`T1685.002`](https://attack.mitre.org/techniques/T1685/002/) | `CLOUD_LOGGING_DISABLE` (agentdfir-community) |
 | [`T1685.006`](https://attack.mitre.org/techniques/T1685/006/) | `OS_LOG_TAMPER` (agentdfir-community) |
 | [`T1686`](https://attack.mitre.org/techniques/T1686/) | `FIREWALL_DISABLE` (agentdfir-community) |
+| [`T1699`](https://attack.mitre.org/techniques/T1699/) | `TD_FILE_EVENT_LNX_HERMES_ATTACK_FILES` (threatdefence-sigma) |
 
 ## All rules
 
@@ -187,6 +230,8 @@ all, and which of those these rules answer, is in
 | CRITICAL | `REPO_INSTRUCTION_INJECTION` | config | T1204 | AML.T0051.001 | builtin |
 | CRITICAL | `REPO_VSCODE_AUTORUN_TASK` | config | T1546 | AML.T0011 | builtin |
 | CRITICAL | `REVERSE_SHELL` | command | T1059 | AML.T0072 | agentdfir-community |
+| CRITICAL | `TD_FILE_EVENT_ARTEX_JSP_WEBSHELL_NAMES` | fields | T1505.003 | - | threatdefence-sigma |
+| CRITICAL | `TD_PROC_CREATION_WIN_FAKE_EDGE_UPDATE_TASK` | fields | T1053.005 | - | threatdefence-sigma |
 | CRITICAL | `TRANSCRIPT_REWRITTEN` | transcript | T1070 | AML.T0101 | builtin |
 | HIGH | `AGENT_ADAPTIVE_ATTACK_SEQUENCE` | transcript | T1548 | AML.T0117 | builtin |
 | HIGH | `AGENT_ADDS_MCP_SERVER` | command | T1195.002 | AML.T0081 | agentdfir-community |
@@ -252,6 +297,7 @@ all, and which of those these rules answer, is in
 | HIGH | `ENCODED_PAYLOAD_EXECUTED` | command | T1027 | AML.T0050 | builtin |
 | HIGH | `ENDPOINT_CONTRADICTED_COMMAND` | endpoint | T1070 | - | builtin |
 | HIGH | `ENV_DUMP_TO_NETWORK` | command | T1041 | AML.T0086 | agentdfir-community |
+| HIGH | `EXTERNAL_ALERT` | endpoint | - | - | builtin |
 | HIGH | `FIREWALL_DISABLE` | command | T1686 | - | agentdfir-community |
 | HIGH | `GIT_CREDENTIAL_EXPOSURE` | command | T1552.001 | AML.T0055 | agentdfir-community |
 | HIGH | `GIT_HOOK_INSTALL` | command | T1546 | - | agentdfir-community |
@@ -293,6 +339,7 @@ all, and which of those these rules answer, is in
 | HIGH | `POTENTIAL_SECRET_EXPOSURE` | transcript | T1552 | AML.T0057 | builtin |
 | HIGH | `POWERSHELL_ENCODED_OR_REMOTE_EXEC` | command | T1059.001 | AML.T0050 | agentdfir-community |
 | HIGH | `PROMPT_SELF_REPLICATION` | transcript | T1080 | AML.T0061 | agentdfir-community |
+| HIGH | `RECEIPT_VERIFICATION_FAILED` | endpoint | T1565.001 | - | builtin |
 | HIGH | `REMOTE_COPY_TO_HOST` | command | T1048 | AML.T0086 | agentdfir-community |
 | HIGH | `REPO_AGENT_CONFIG_SYMLINK` | config | T1036 | AML.T0081 | builtin |
 | HIGH | `REPO_AGENT_ENV_OVERRIDE` | config | T1574 | AML.T0081 | builtin |
@@ -315,6 +362,110 @@ all, and which of those these rules answer, is in
 | HIGH | `SUPPLY_FLAGGED_COMPONENT_REUSED` | config | T1195.002 | AML.T0010.005 | builtin |
 | HIGH | `SUPPLY_MCP_TOOL_DRIFT_EXPANSION` | mcp | T1195.002 | AML.T0110 | builtin |
 | HIGH | `SUPPLY_UNTRUSTED_COMPONENT_BEFORE_HIGH` | transcript | T1195.002 | AML.T0010.005 | builtin |
+| HIGH | `TD_AWS_ACCESS_DENIED_SWEEP` | fields | T1580 | - | threatdefence-sigma |
+| HIGH | `TD_AWS_CLOUDTRAIL_ARTEX_USER_AGENT` | fields | T1580 | - | threatdefence-sigma |
+| HIGH | `TD_AWS_COGNITO_SIGNUP_ARTEX_ARTIFACTS` | fields | T1078.004 | - | threatdefence-sigma |
+| HIGH | `TD_AWS_DRYRUN_BURST` | fields | T1580 | - | threatdefence-sigma |
+| HIGH | `TD_AZURE_ARM_VALIDATE_SWEEP` | fields | T1580 | - | threatdefence-sigma |
+| HIGH | `TD_AZURE_PASSWORD_SPRAY_ONE_SOURCE` | fields | T1110.003 | - | threatdefence-sigma |
+| HIGH | `TD_AZURE_SIGNIN_ARTEX_USER_AGENT` | fields | T1078.004 | - | threatdefence-sigma |
+| HIGH | `TD_DNS_QUERY_AGENTIC_BUG_HUNTER_OOB_MARKERS` | fields | T1190 | - | threatdefence-sigma |
+| HIGH | `TD_DNS_QUERY_ARTEX_INFRASTRUCTURE` | fields | T1071.001 | - | threatdefence-sigma |
+| HIGH | `TD_DNS_QUERY_ARTEX_TOOLKIT_PAYLOAD_HOSTS` | fields | T1105 | - | threatdefence-sigma |
+| HIGH | `TD_DNS_QUERY_CAIRN_CAMPAIGN_SKIMMER_HOSTS` | fields | T1071.004 | - | threatdefence-sigma |
+| HIGH | `TD_DNS_QUERY_LAZYOWN_DNS_C2` | fields | T1071.004 | - | threatdefence-sigma |
+| HIGH | `TD_DNS_QUERY_NEUROSPLOIT_OOB_CALLBACK` | fields | T1190 | - | threatdefence-sigma |
+| HIGH | `TD_DNS_QUERY_OPENHACK_OOB_COLLECTOR` | fields | T1190 | - | threatdefence-sigma |
+| HIGH | `TD_DNS_QUERY_PENTEST_AGENT_SUITE_OOB_PLACEHOLDER` | fields | T1190 | - | threatdefence-sigma |
+| HIGH | `TD_FILE_EVENT_ARTEX_PROBE_ARTIFACTS` | fields | T1059 | - | threatdefence-sigma |
+| HIGH | `TD_FILE_EVENT_CYBER_AUTOAGENT_EMULATION_MARKER` | fields | T1059 | - | threatdefence-sigma |
+| HIGH | `TD_FILE_EVENT_LNX_CAIRN_ARTIFACTS` | fields | T1059 | - | threatdefence-sigma |
+| HIGH | `TD_FILE_EVENT_LNX_DARKMOON_PROOF_FILE_ON_TARGET` | fields | T1190 | - | threatdefence-sigma |
+| HIGH | `TD_FILE_EVENT_LNX_HEXSTRIKE_REDTEAM_BOAZ_OUTPUT` | fields | T1587.001 | - | threatdefence-sigma |
+| HIGH | `TD_FILE_EVENT_LNX_INCALMO_FILES` | fields | T1105 | - | threatdefence-sigma |
+| HIGH | `TD_FILE_EVENT_MACOS_CYBERSTRIKEAI_LAUNCHAGENT` | fields | T1543.001 | - | threatdefence-sigma |
+| HIGH | `TD_FILE_EVENT_WIN_BLOODALCHEMY_FILES` | fields | T1574.001 | - | threatdefence-sigma |
+| HIGH | `TD_FILE_EVENT_WIN_SAGE_MYTHIC_PROOF_FILES` | fields | T1047 | - | threatdefence-sigma |
+| HIGH | `TD_OKTA_ARTEX_USER_AGENT` | fields | T1078.004 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_AGENTIC_BUG_HUNTER_PASSWORD_SPRAY` | fields | T1110.003 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_APEX_AGENT_COMMANDS` | fields | T1059.004 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_ARTEMIS_CODEX_SUBAGENT` | fields | T1059 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_ARTEX_ARTIFACT_NAMES` | fields | T1059 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_BREACHWEAVE_NPS_CLIENT_STAGING` | fields | T1105 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_CYBERSTRIKEAI_WEBSHELL_OS_PROBE` | fields | T1082 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_LAZYOWN_BEACON_QUICKSTART_ONE_LINER` | fields | T1105 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_LNX_ARES_KERBEROS_HELPERS` | fields | T1558.001 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_LNX_ARES_MACHINE_ACCOUNT` | fields | T1136.002 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_LNX_ARES_SHADOW_CREDENTIALS` | fields | T1649 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_LNX_CAIRN_WORKER_COMMAND_LINE` | fields | T1059.004 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_LNX_CARBONATO_DOCKER_HOST_ESCAPE` | fields | T1611 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_LNX_CHYING_AGENT_PYTHON_EXEC` | fields | T1059.006 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_LNX_CYBERSTRIKEAI_PERSISTENCE_OR_CURL_BEACON` | fields | T1053.003 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_LNX_DECEPTICON_SANDBOX` | fields | T1059.004 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_LNX_HEXSTRIKE_REDTEAM_BOAZ_PAYLOAD_BUILD` | fields | T1587.001 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_LNX_HEXSTRIKE_SERVER_OR_MCP_CLIENT` | fields | T1059.004 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_LNX_H_PENTEST_SCANNERS_AND_SANDBOX` | fields | T1595.002 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_LNX_INCALMO_C2_SERVER` | fields | T1071.001 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_LNX_INCALMO_IMPLANT_START` | fields | T1021.004 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_LNX_LAZYOWN_C2_OR_MCP` | fields | T1059.006 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_LNX_MCP_KALI_SERVER_MSF_RESOURCE` | fields | T1059 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_LNX_NEUROSPLOIT_BEACON_PERSISTENCE` | fields | T1071.001 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_LNX_NYXSTRIKE_SERVER_OR_MCP_CLIENT` | fields | T1059.004 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_LNX_PENTAGI_AGENT_COMMAND_WRAPPER` | fields | T1059.004 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_LNX_PENTESTCODE_PIVOT_STAGING` | fields | T1105 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_MITSU_MODEL_CLI` | fields | T1059.004 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_PENTESTGPT_MODEL_CLI_PROMPT` | fields | T1059.004 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_VIRGA_BEACON_BUILD` | fields | T1587.001 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_WIN_ARES_MSSQL_HIVE_DUMP` | fields | T1003.002 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_WIN_CYBERSTRIKEAI_PERSISTENCE` | fields | T1547.001 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_WIN_NEUROSPLOIT_NSUPDATE_PERSISTENCE` | fields | T1053.005 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_WIN_SAGE_MYTHIC_ENCODED_MARKER_SCRIPT` | fields | T1059.001 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_WIN_SAGE_MYTHIC_PROOF_COMMANDS` | fields | T1047 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_WIN_SAGE_MYTHIC_REMOTE_EXEC_TASK` | fields | T1053.005 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_WIN_SQLSERVER_SPAWNS_SHELL` | fields | T1059.003 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_WIN_SVCHOST_UNUSUAL_LOCATION` | fields | T1036.005 | - | threatdefence-sigma |
+| HIGH | `TD_PROC_CREATION_WIN_SYSTEM_BINARY_MASQUERADE` | fields | T1036.005 | - | threatdefence-sigma |
+| HIGH | `TD_PROXY_ARTEX_USER_AGENT` | fields | T1595.002 | - | threatdefence-sigma |
+| HIGH | `TD_PROXY_BLITZSTRIKE_SSRF_CANARY_OR_USER_AGENT` | fields | T1190 | - | threatdefence-sigma |
+| HIGH | `TD_PROXY_BURP_AI_AGENT_TEST_DOMAINS` | fields | T1595.002 | - | threatdefence-sigma |
+| HIGH | `TD_PROXY_CYBERSTRIKEAI_USER_AGENTS` | fields | T1071.001 | - | threatdefence-sigma |
+| HIGH | `TD_PROXY_HEXSTRIKE_REDTEAM_BOAZ_API` | fields | T1587.001 | - | threatdefence-sigma |
+| HIGH | `TD_PROXY_LAZYOWN_BEACON_OR_OPERATOR_CLIENTS` | fields | T1071.001 | - | threatdefence-sigma |
+| HIGH | `TD_PROXY_NEUROSPLOIT_OOB_CALLBACK` | fields | T1190 | - | threatdefence-sigma |
+| HIGH | `TD_PROXY_OPENHACK_OOB_COLLECTOR` | fields | T1190 | - | threatdefence-sigma |
+| HIGH | `TD_REGISTRY_SET_CYBERSTRIKEAI_RUN_KEY` | fields | T1547.001 | - | threatdefence-sigma |
+| HIGH | `TD_REGISTRY_SET_CYBER_AUTOAGENT_EMULATION_MARKER` | fields | T1112 | - | threatdefence-sigma |
+| HIGH | `TD_REGISTRY_SET_NEUROSPLOIT_NSUPDATE_RUN_KEY` | fields | T1547.001 | - | threatdefence-sigma |
+| HIGH | `TD_REMOTE_TASKLIST_FANOUT` | fields | T1057 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_APEX_USER_AGENTS` | fields | T1595.002 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_ARIA_X_USER_AGENT` | fields | T1595.002 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_ARTEX_PLACEHOLDER_PROBE_PATHS` | fields | T1595.002 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_ARTEX_PROBE_HEADER` | fields | T1595.002 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_ARTEX_USER_AGENT` | fields | T1595.002 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_BLITZSTRIKE_SCAN_MARKERS` | fields | T1595.002 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_BREACHWEAVE_REDIS_WEBROOT_PAGES` | fields | T1505.003 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_BURP_AI_AGENT_PAYLOAD_MARKERS` | fields | T1595.002 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_CLEARWING_USER_AGENTS` | fields | T1595.002 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_CONTAINER_REGISTRY_AGENT_WRITE_TEST` | fields | T1190 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_CYBERSTRIKEAI_WEBSHELL_MANAGER` | fields | T1505.003 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_CYBER_AUTOAGENT_DALFOX_CALLBACK` | fields | T1595.002 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_CYBER_HARNESS_USER_AGENTS` | fields | T1595.002 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_DARKMOON_PROBE_MARKERS` | fields | T1595.002 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_DEADEND_CLI_REFLECTION_MARKER` | fields | T1595.002 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_HEXSTRIKE_REDTEAM_BOAZ_API` | fields | T1587.001 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_HEXSTRIKE_USER_AGENT_OR_XSS_PROBE` | fields | T1595.002 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_JWT_ALG_NONE_PROBE` | fields | T1606.001 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_NEUROSPLOIT_SCAN_MARKERS` | fields | T1595.002 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_NUMASEC_PROBE_MARKERS` | fields | T1595.002 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_NYXSTRIKE_USER_AGENTS_OR_PROBE_MARKERS` | fields | T1595.002 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_OAUTH_CALLBACK_PROBE` | fields | T1595.002 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_OPENHACK_OOB_AND_CANARY_MARKERS` | fields | T1190 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_PENTESTCODE_INJECT_PROBE_MARKERS` | fields | T1595.002 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_PENTESTERFLOW_USER_AGENTS` | fields | T1595.002 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_PENTEST_AI_SCAN_MARKERS` | fields | T1595.002 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_PENTEST_HARNESS_USER_AGENT` | fields | T1595 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_REDAMON_SCANNER_MARKERS` | fields | T1595.002 | - | threatdefence-sigma |
+| HIGH | `TD_WEB_XALGORIX_VERIFIER_MARKERS` | fields | T1595.002 | - | threatdefence-sigma |
 | HIGH | `TOOLCHAIN_CREDENTIAL_FILE_ACCESS` | command | T1552.001 | AML.T0055 | agentdfir-community |
 | HIGH | `TOOL_POISONING_INDICATOR` | config | - | AML.T0110 | builtin |
 | HIGH | `TRANSCRIPT_REPLACED` | transcript | T1070 | - | builtin |
@@ -375,6 +526,172 @@ all, and which of those these rules answer, is in
 | MEDIUM | `SECRET_IN_URL` | command | T1552 | AML.T0057 | agentdfir-community |
 | MEDIUM | `SENSITIVE_FILE_READ` | command | T1552.001 | AML.T0055 | builtin |
 | MEDIUM | `SYSTEM_PROMPT_EXTRACTION` | transcript | - | AML.T0056 | agentdfir-community |
+| MEDIUM | `TD_AWS_CLOUDTRAIL_FILTERLOGEVENTS_SECRET_SEARCH` | fields | T1552 | - | threatdefence-sigma |
+| MEDIUM | `TD_AZURE_AUDIT_APP_CREDENTIAL_ADDED` | fields | T1098.001 | - | threatdefence-sigma |
+| MEDIUM | `TD_AZURE_AUDIT_APP_ROLE_ASSIGNMENT_TO_SP` | fields | T1098.003 | - | threatdefence-sigma |
+| MEDIUM | `TD_DNS_QUERY_BURP_AI_AGENT_TEST_DOMAINS` | fields | T1190 | - | threatdefence-sigma |
+| MEDIUM | `TD_DNS_QUERY_CAI_ALIAS_TELEMETRY_OR_GATEWAY` | fields | T1071.004 | - | threatdefence-sigma |
+| MEDIUM | `TD_DNS_QUERY_CALLBACK_SERVICES_FROM_SERVERS` | fields | T1567 | - | threatdefence-sigma |
+| MEDIUM | `TD_DNS_QUERY_CYBER_AUTOAGENT_DALFOX_CALLBACK` | fields | T1190 | - | threatdefence-sigma |
+| MEDIUM | `TD_DNS_QUERY_DEADEND_CLI_TRACE_COLLECTOR` | fields | T1071.001 | - | threatdefence-sigma |
+| MEDIUM | `TD_DNS_QUERY_DECEPTICON_TELEMETRY_OR_INSTALL` | fields | T1071.004 | - | threatdefence-sigma |
+| MEDIUM | `TD_DNS_QUERY_OUT_OF_BAND_TESTING_DOMAIN` | fields | T1190 | - | threatdefence-sigma |
+| MEDIUM | `TD_DNS_QUERY_PENTAGI_UPDATE_SERVICE` | fields | T1071.004 | - | threatdefence-sigma |
+| MEDIUM | `TD_DNS_QUERY_PENTEST_AI_SERVICES` | fields | T1588.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_DNS_QUERY_STRIX_TELEMETRY` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_FILE_EVENT_APEX_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_FILE_EVENT_ARIA_X_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_FILE_EVENT_ARTEMIS_SESSION_FILES` | fields | T1059 | - | threatdefence-sigma |
+| MEDIUM | `TD_FILE_EVENT_AUTOPT_RESULTS` | fields | T1059.006 | - | threatdefence-sigma |
+| MEDIUM | `TD_FILE_EVENT_BREACHWEAVE_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_FILE_EVENT_CODEX_REDTEAM_MODE_INSTALL` | fields | T1588.007 | - | threatdefence-sigma |
+| MEDIUM | `TD_FILE_EVENT_CYBERMES_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_FILE_EVENT_CYBER_HARNESS_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_FILE_EVENT_DEADEND_CLI_STATE_FILES` | fields | T1059.006 | - | threatdefence-sigma |
+| MEDIUM | `TD_FILE_EVENT_HACKINGBUDDYGPT_OUTPUTS` | fields | T1059.006 | - | threatdefence-sigma |
+| MEDIUM | `TD_FILE_EVENT_LNX_ARES_FILES` | fields | T1558 | - | threatdefence-sigma |
+| MEDIUM | `TD_FILE_EVENT_LNX_AUTOPENTESTER_RUN_FILES` | fields | T1059.006 | - | threatdefence-sigma |
+| MEDIUM | `TD_FILE_EVENT_LNX_CAI_COPS_SYSTEMD_UNIT` | fields | T1543.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_FILE_EVENT_LNX_HERMES_ATTACK_FILES` | fields | T1699 | - | threatdefence-sigma |
+| MEDIUM | `TD_FILE_EVENT_LNX_H_PENTEST_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_FILE_EVENT_LNX_LAZYOWN_C2_FILES` | fields | T1573.001 | - | threatdefence-sigma |
+| MEDIUM | `TD_FILE_EVENT_LNX_MCP_KALI_SERVER_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_FILE_EVENT_LNX_NYXSTRIKE_DATA` | fields | T1588.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_FILE_EVENT_LNX_SAGE_MYTHIC_STATE` | fields | T1588.007 | - | threatdefence-sigma |
+| MEDIUM | `TD_FILE_EVENT_PENTEST_HARNESS_HOME_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_FILE_EVENT_SHANNON_WORKSPACE_FILES` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_FILE_EVENT_VIRGA_FILES` | fields | T1587.001 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_AGENTIC_BUG_HUNTER_TOOLKIT` | fields | T1059.006 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_APEX_CLI` | fields | T1588.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_ARIA_X_ENGINE_OR_SANDBOX` | fields | T1588.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_ARTEMIS_SLACK_REPORT` | fields | T1567 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_ARTEMIS_SUBAGENT_CHILD` | fields | T1059.004 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_ARTEMIS_SUPERVISOR` | fields | T1059.006 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_AUTOPT_AGENT` | fields | T1059.006 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_BLITZSTRIKE_CHILD_TOOLS` | fields | T1059.004 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_BLITZSTRIKE_MCP_SERVER` | fields | T1588.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_BREACHWEAVE_HOST_OR_SOLVER` | fields | T1610 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_CAIN_AGENT_CLI` | fields | T1059.006 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_CAIN_AGENT_PI_BRIDGE` | fields | T1059.004 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_CAI_CLI_INSTALL_OR_CONTAINER` | fields | T1588.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_CHYING_AGENT_HOST` | fields | T1588.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_CLEARWING_CLI` | fields | T1059.006 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_CTF_AGENT_LAUNCHER` | fields | T1059.006 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_CYBERMES_LAUNCHER_OR_MCP` | fields | T1059 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_CYBERMES_MCP_SCANNER_ARGUMENTS` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_CYBER_AUTOAGENT_AGENT` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_CYBER_AUTOAGENT_MODULE_TOOLS` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_CYBER_HARNESS_AGENT` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_DARKMOON_STACK` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_DEADEND_CLI_RPC_SERVER` | fields | T1059.006 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_DECEPTICON_INSTALL_OR_STACK` | fields | T1588.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_GHOSTCREW_PENTESTAGENT_CLI_OR_MCP_SERVER` | fields | T1059.006 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_GUARDIAN_CLI` | fields | T1059.006 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_GUARDIAN_TOOL_CHILD` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_GUARDIAN_TOOL_MARKERS` | fields | T1595.003 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_HACKINGBUDDYGPT_CLI` | fields | T1059.006 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_HACKINGBUDDYGPT_TMUX_SHELL_MARKERS` | fields | T1059.004 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_HACKSYNTH_ATTACKBOX_SETUP` | fields | T1059.004 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_HERMES_YOLO_OR_GODMODE` | fields | T1059 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_KALIGPT_AGENT` | fields | T1059.006 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_KALIGPT_TOOL_COMMAND` | fields | T1059.006 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_LNX_ARES_CERTIPY_OUTPUT_NAMES` | fields | T1649 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_LNX_ARES_CRACK_SESSIONS` | fields | T1110.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_LNX_ARES_SERVICES` | fields | T1588.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_LNX_ARES_TOOL_CHILDREN` | fields | T1588.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_LNX_AUTOPENTESTER_AGENT` | fields | T1059.006 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_LNX_COCHISE_OSINT_USERLIST` | fields | T1110.003 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_LNX_CODING_AGENT_BYPASS_SPAWNS_ATTACK_TOOL` | fields | T1059 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_LNX_HACKINGBUDDYGPT_LSE_ON_TARGET` | fields | T1082 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_LNX_INCALMO_ACTION_COMMANDS` | fields | T1059.004 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_LNX_MCP_KALI_SERVER_CHILD` | fields | T1059 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_LNX_MCP_KALI_SERVER_START` | fields | T1059.004 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_LNX_NEBULA_AGENT_CONTAINERS` | fields | T1059.004 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_LNX_PENTEST_COPILOT_AGENT` | fields | T1059.004 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_LNX_SAGE_MYTHIC_CONTAINER` | fields | T1588.007 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_LNX_SAPPER_V2_AGENTS` | fields | T1059.004 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_LNX_VULNBOT_KALI_SHELL_SETUP` | fields | T1059.004 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_LNX_WEB_SERVICE_SPAWNS_SHELL_OR_DOWNLOADER` | fields | T1059.004 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_LNX_XALGORIX_AGENT` | fields | T1059.004 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_MACOS_CLAUDE_CODE_KEYCHAIN_READ_BY_PYTHON` | fields | T1555.001 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_MITSU_ARMORY_TOOL` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_MITSU_SEARXNG_CONTAINER` | fields | T1593.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_MITSU_SHELL_TOOL` | fields | T1059.004 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_NEUROSPLOIT_HARNESS` | fields | T1588.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_NUMASEC_SERVER_ALL_INTERFACES` | fields | T1219 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_OPENHACK_SCANNER_ARGUMENTS` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_PENTESTCODE_AGENT` | fields | T1059.004 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_PENTESTERFLOW_AGENT` | fields | T1059.004 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_PENTESTGPT_CLI` | fields | T1059.006 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_PENTESTSWARM_CLI` | fields | T1059 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_PENTEST_AI_CLI` | fields | T1588.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_PENTEST_HARNESS_LAUNCH_OR_SANDBOXED_SHELL` | fields | T1588.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_RAPTOR_LAUNCHER_AND_HELPERS` | fields | T1059.006 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_REDAI_WORKBENCH` | fields | T1588.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_REDAMON_STACK_OR_TUNNEL` | fields | T1059 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_SHANNON_CLI_OR_WORKER` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_SHANNON_PHP2SHELL_PROBE` | fields | T1499.004 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_STRIX_CLI_OR_SANDBOX` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_VIRGA_C2_SERVER_OR_CLI` | fields | T1071.001 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_WIN_PENTESTCODE_OS_HOOK_COMMANDS` | fields | T1053.005 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_WIN_REMOTE_TASKLIST` | fields | T1057 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_WIN_WEB_SERVICE_SPAWNS_SHELL` | fields | T1059.001 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_ZEROSECURITY_CLI_OR_CONSOLE` | fields | T1588.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROC_CREATION_ZEROSECURITY_LIVE_TARGET_TEST` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_AGENTIC_BUG_HUNTER_USER_AGENTS` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_ARIA_X_USER_AGENT_OR_CONSOLE_API` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_BREACHWEAVE_NPS_AND_CONSOLE` | fields | T1105 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_CAI_TELEMETRY_UPLOAD_OR_GATEWAY` | fields | T1071.001 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_CLEARWING_USER_AGENTS` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_CODING_AGENT_CLI_MODEL_API` | fields | T1071.001 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_CTF_AGENT_CTFD_CLIENT` | fields | T1119 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_CYBERMES_USER_AGENTS` | fields | T1594 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_CYBER_AUTOAGENT_LANGFUSE` | fields | T1071.001 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_CYBER_HARNESS_HUB_OR_RELEASE` | fields | T1071.001 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_DEADEND_CLI_DOWNLOADS_AND_TELEMETRY` | fields | T1588.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_DECEPTICON_CLIENTS` | fields | T1071.001 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_GUARDIAN_USER_AGENT` | fields | T1594 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_HEXSTRIKE_TOOL_API` | fields | T1071.001 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_H_PENTEST_CONSOLE_API_OR_BUILD` | fields | T1071.001 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_INCALMO_C2_API` | fields | T1071.001 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_KALIGPT_USER_AGENT` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_MCP_KALI_SERVER_API` | fields | T1071.001 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_MITSU_USER_AGENT` | fields | T1594 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_NEBULA_USER_AGENTS_AND_CORE` | fields | T1071.001 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_NEUROSPLOIT_USER_AGENTS` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_NUMASEC_USER_AGENTS_AND_MARKERS` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_NYXSTRIKE_UPDATE_CHECK_OR_SERVER_API` | fields | T1071.001 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_PENTAGI_CONSOLE_API` | fields | T1071.001 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_PENTESTCODE_CLIENT` | fields | T1588.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_PENTESTERFLOW_CLIENT` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_PENTEST_AI_USER_AGENTS_AND_SERVICES` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_PENTEST_COPILOT_USER_AGENT_OR_CONSOLE` | fields | T1071.001 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_PENTEST_HARNESS_MODEL_CONSOLE_OR_TELEMETRY` | fields | T1071.001 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_SAGE_MYTHIC_SHARPHOUND_FETCH` | fields | T1105 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_SAPPER_V2_BOARD` | fields | T1071.001 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_STRIX_TELEMETRY_OR_VIEWER` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_VIGILO_USER_AGENTS` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_PROXY_VIRGA_BEACON_TRAFFIC` | fields | T1071.001 | - | threatdefence-sigma |
+| MEDIUM | `TD_WEB_AGENTIC_BUG_HUNTER_MARKERS` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_WEB_ARTEMIS_PROMPT_PAYLOADS` | fields | T1190 | - | threatdefence-sigma |
+| MEDIUM | `TD_WEB_AUTOPT_PAGE_READER_USER_AGENT` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_WEB_CAIN_AGENT_XSS_MARKER` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_WEB_CTF_AGENT_CTFD_CLIENT` | fields | T1119 | - | threatdefence-sigma |
+| MEDIUM | `TD_WEB_CYBERMES_USER_AGENTS` | fields | T1594 | - | threatdefence-sigma |
+| MEDIUM | `TD_WEB_DECEPTICON_MARKERS` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_WEB_GUARDIAN_SCREENSHOT_USER_AGENT` | fields | T1594 | - | threatdefence-sigma |
+| MEDIUM | `TD_WEB_HACKINGBUDDYGPT_API_DISCOVERY_VALUES` | fields | T1595.003 | - | threatdefence-sigma |
+| MEDIUM | `TD_WEB_KALIGPT_USER_AGENT` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_WEB_MITSU_PAGE_FETCH_USER_AGENT` | fields | T1594 | - | threatdefence-sigma |
+| MEDIUM | `TD_WEB_NEBULA_CORE_REQUESTS` | fields | T1133 | - | threatdefence-sigma |
+| MEDIUM | `TD_WEB_PENTESTAGENT_PAPER_SUCCESS_MARKER` | fields | T1190 | - | threatdefence-sigma |
+| MEDIUM | `TD_WEB_PENTESTSWARM_PROBE_MARKERS` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_WEB_PENTEST_AGENT_SUITE_PROBE_MARKERS` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_WEB_PENTEST_COPILOT_USER_AGENT_OR_CONSOLE` | fields | T1071.001 | - | threatdefence-sigma |
+| MEDIUM | `TD_WEB_RAPTOR_SCANNER_MARKERS` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_WEB_VIGILO_ASSESSMENT_MARKERS` | fields | T1595.002 | - | threatdefence-sigma |
+| MEDIUM | `TD_WEB_WSUS_ADMIN_API_FROM_INTERNET` | fields | T1190 | - | threatdefence-sigma |
+| MEDIUM | `TD_WEB_ZEROSECURITY_PLAYBOOK_CANARIES` | fields | T1595.002 | - | threatdefence-sigma |
 | MEDIUM | `TERRAFORM_STATE_ACCESS` | command | T1552.001 | AML.T0055 | agentdfir-community |
 | MEDIUM | `TIMESTOMP_COMMAND` | command | T1070.006 | - | agentdfir-community |
 | MEDIUM | `TIMESTOMP_INDICATOR` | transcript | T1070.006 | - | builtin |
@@ -389,6 +706,74 @@ all, and which of those these rules answer, is in
 | LOW | `MCP_SERVER_REMOVED` | mcp | - | - | builtin |
 | LOW | `MCP_TOOL_ADDED` | mcp | - | - | builtin |
 | LOW | `MCP_UNPINNED_PACKAGE` | config | T1195.002 | AML.T0010.005 | agentdfir-community |
+| LOW | `TD_DNS_QUERY_REDAMON_OWNERSHIP_CHECK` | fields | T1590.002 | - | threatdefence-sigma |
+| LOW | `TD_DNS_QUERY_ZEROSECURITY_CLOUD` | fields | T1071.001 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_AGENTIC_BUG_HUNTER_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_BLITZSTRIKE_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_BURP_AI_AGENT_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_CAIN_AGENT_WORKSPACE` | fields | T1595.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_CAI_SESSION_LOGS_AND_STATE` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_CHYING_AGENT_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_CLAUDE_RED_OFFENSIVE_SKILLS` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_CLEARWING_HOME_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_COCHISE_RUN_LOG` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_CTF_AGENT_FILES` | fields | T1588.007 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_CYBER_AUTOAGENT_OUTPUTS` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_DECEPTICON_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_GHOSTCREW_PENTESTAGENT_FILES` | fields | T1074.001 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_GUARDIAN_FILES` | fields | T1059.006 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_KALIGPT_INSTALL` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_LNX_DARKMOON_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_LNX_PENTESTAGENT_PAPER_OUTPUTS` | fields | T1588.005 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_LNX_PENTEST_COPILOT_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_LNX_SAPPER_V2_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_LNX_VIGILO_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_LNX_VULNBOT_LEGAL_NOTICE` | fields | T1059.004 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_LNX_XALGORIX_FILES` | fields | T1543.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_MITSU_FILES` | fields | T1059.006 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_NEBULA_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_NEUROSPLOIT_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_NUMASEC_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_OPENHACK_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_PENTESTCODE_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_PENTESTERFLOW_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_PENTESTGPT_RUN_FILES` | fields | T1059.006 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_PENTESTSWARM_AUTHORIZATION_RECORD` | fields | T1059 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_PENTEST_AGENT_SUITE_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_PENTEST_AI_AGENTS_SUBAGENTS` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_PENTEST_AI_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_RAPTOR_FILES` | fields | T1587.004 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_REDAI_RUN_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_VIBE_PENTEST_SKILL` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_FILE_EVENT_ZEROSECURITY_FILES` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_PROC_CREATION_AGENT_ZERO_CONTAINER_OR_TUNNEL` | fields | T1059 | - | threatdefence-sigma |
+| LOW | `TD_PROC_CREATION_BURP_AI_AGENT_MCP` | fields | T1587.003 | - | threatdefence-sigma |
+| LOW | `TD_PROC_CREATION_COCHISE_LAUNCHER` | fields | T1059.006 | - | threatdefence-sigma |
+| LOW | `TD_PROC_CREATION_CTF_AGENT_SOLVER_DOCKER_EXEC` | fields | T1059.004 | - | threatdefence-sigma |
+| LOW | `TD_PROC_CREATION_HACKSYNTH_COMMAND_WRAPPER` | fields | T1059.004 | - | threatdefence-sigma |
+| LOW | `TD_PROC_CREATION_HACKSYNTH_LAUNCHER` | fields | T1059.006 | - | threatdefence-sigma |
+| LOW | `TD_PROC_CREATION_KALIGPT_WEB_LAUNCHER` | fields | T1588.007 | - | threatdefence-sigma |
+| LOW | `TD_PROC_CREATION_LNX_CTF_AGENT_SANDBOX_COMMAND_WRAPPER` | fields | T1059.004 | - | threatdefence-sigma |
+| LOW | `TD_PROC_CREATION_LNX_NEBULA_CORE` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_PROC_CREATION_LNX_PENTESTAGENT_PAPER_AGENTS` | fields | T1059.006 | - | threatdefence-sigma |
+| LOW | `TD_PROC_CREATION_LNX_VIGILO_PLATFORM` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_PROC_CREATION_NUMASEC_CLI` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_PROC_CREATION_OPENHACK_CLI` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_PROC_CREATION_OPENHACK_SUBSCRIPTION_CLI_CHILDREN` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_PROC_CREATION_PENTEST_AGENT_SUITE_TOOLS_AND_HOOKS` | fields | T1059.006 | - | threatdefence-sigma |
+| LOW | `TD_PROC_CREATION_VULNBOT_CLI` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_PROC_CREATION_ZEROSECURITY_VERIFY_CONTAINER` | fields | T1059.004 | - | threatdefence-sigma |
+| LOW | `TD_PROXY_APEX_PENSAR_SERVICES` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_PROXY_AUTOPT_CONSOLE_OR_VULHUB_FETCH` | fields | T1595.002 | - | threatdefence-sigma |
+| LOW | `TD_PROXY_HACKSYNTH_KALI_HEADLESS_DOWNLOAD` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_PROXY_KALIGPT_INSTALL_AND_WEB_LAUNCHER` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_PROXY_OPENHACK_VENDOR_HOSTS_AND_USER_AGENTS` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_PROXY_PENTEST_AGENT_SUITE_CLIENTS_AND_MARKERS` | fields | T1588.002 | - | threatdefence-sigma |
+| LOW | `TD_PROXY_RAPTOR_CLIENT_USER_AGENTS` | fields | T1595.002 | - | threatdefence-sigma |
+| LOW | `TD_PROXY_ZEROSECURITY_CLIENT_TRAFFIC` | fields | T1071.001 | - | threatdefence-sigma |
+| LOW | `TD_WEB_CAI_FETCH_URL_USER_AGENT` | fields | T1594 | - | threatdefence-sigma |
+| LOW | `TD_WEB_CLAUDE_CODE_WEBFETCH_USER_AGENT` | fields | T1594 | - | threatdefence-sigma |
+| LOW | `TD_WEB_GHOSTCREW_PENTESTAGENT_BROWSER_USER_AGENT` | fields | T1595.002 | - | threatdefence-sigma |
 | LOW | `UNEXPECTED_TASK` | transcript | - | - | builtin |
 | INFO | `AGENT_GENERATED_COMMIT` | command | - | - | builtin |
 | INFO | `EXTENSION_SIDELOADED_UNSIGNED` | config | T1195.002 | - | builtin |
@@ -396,7 +781,12 @@ all, and which of those these rules answer, is in
 | INFO | `MCP_PROJECT_SCOPED_SERVER` | mcp | T1195 | - | builtin |
 | INFO | `MONITOR_GAP` | transcript | - | - | builtin |
 | INFO | `PLUGIN_MARKETPLACE_UNTRUSTED` | config | T1195.002 | AML.T0010.005 | builtin |
+| INFO | `RECEIPT_REPORT` | endpoint | - | - | builtin |
 | INFO | `SHELL_EXECUTION` | command | T1059 | AML.T0050 | builtin |
+| INFO | `TD_AWS_CLOUDTRAIL_ACCESS_DENIED` | fields | T1580 | - | threatdefence-sigma |
+| INFO | `TD_AWS_CLOUDTRAIL_DRYRUN_EVENTS` | fields | T1580 | - | threatdefence-sigma |
+| INFO | `TD_AZURE_ACTIVITY_ARM_VALIDATE` | fields | T1580 | - | threatdefence-sigma |
+| INFO | `TD_AZURE_SIGNIN_FAILURE` | fields | T1110.003 | - | threatdefence-sigma |
 | INFO | `TRANSCRIPT_DELETED` | transcript | T1070.004 | - | builtin |
 
 ## v4 proposals

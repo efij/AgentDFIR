@@ -21,7 +21,7 @@ agentdfir analyze   CASE-42.adfir --endpoint audit.log                 # same, i
 agentdfir analyze   CASE-42.adfir --endpoint cloudtrail.json           # cloud audit export: the agent's az / aws / gcloud commands
 ```
 
-Format is sniffed per file (`--format auditd|sysmon-xml|evtx|jsonl|csv|cloud-audit` to override). `--window 3s` sets the match window. Results are written back to `normalized/events.jsonl` (states + an evidence note naming the confirming record) and to `detections/corroboration.json`; `triage` merges the findings so every downstream report, OCSF/SARIF export and PDF carries the upgraded states.
+Format is sniffed per file (`--format auditd|sysmon-xml|evtx|jsonl|csv|cloud-audit` or any format named below to override). `--window 3s` sets the match window. Results are written back to `normalized/events.jsonl` (states + an evidence note naming the confirming record) and to `detections/corroboration.json`; `triage` merges the findings so every downstream report, OCSF/SARIF export and PDF carries the upgraded states.
 
 ## Supported telemetry
 
@@ -241,3 +241,121 @@ Matched commands: `aws s3 rm|rb|mb|ls|cp|mv|sync`, `aws s3api delete-object|put-
 ### What these adapters never do
 
 None of the DNS, proxy, auth-log, journal, Kubernetes, Git-hosting or storage adapters can produce **CONTRADICTED** or `ENDPOINT_CONTRADICTED_COMMAND`: their coverage of what an agent did is unknown, so the absence of a record is not evidence of anything. All test fixtures for these formats are synthetic.
+
+## Raw field view
+
+Every adapter keeps a second view of each record next to the normalized fields: `Raw`, the source's own field names and values. Field rules (the Sigma-subset `fields` match type) read it. The rules:
+
+- Names are the source's own. Nested JSON objects join with `.` (`userIdentity.arn`, `alert.signature_id`). An array, including an array of objects, gives one value per element under one name (`rule.groups`, `target.alternateId`, `event.exec.args`).
+- Raw is in memory only. It is never written to `corroboration.json`, reports or exports, because it can hold raw command arguments that must stay in the sealed zone.
+- Per record, at most 256 names, 64 KiB of names plus values, and 32 levels of nesting. Values past a cap are dropped and counted (`RawTruncated`); the record itself is kept.
+- Sigma names (`Image`, `CommandLine`, `ParentImage`, `TargetFilename`, `QueryName` …) are added only where the source holds exactly that value. A source that does not record a value never gets the name. The tables below say which source field each comes from.
+- Over-long lines (more than 4 MiB) are skipped and counted in every line-based adapter, not just the new ones. Before v5.5 one such line failed the whole file.
+
+### Sigma names per adapter
+
+| Adapter | Image | CommandLine | ParentImage | ParentCommandLine | CurrentDirectory | TargetFilename | QueryName | Not set, and why |
+|---|---|---|---|---|---|---|---|---|
+| `sysmon-xml`, `evtx` (Sysmon) | EventData `Image` | EventData `CommandLine` | EventData `ParentImage` | EventData `ParentCommandLine` | EventData `CurrentDirectory` | EventData `TargetFilename` | EventData `QueryName` | every EventData/UserData field is copied under its own name (`OriginalFileName`, `User`, `TargetObject`, `Details` …), plus `EventID`, `Channel`, `Provider_Name`, `Computer` from System when the export has them |
+| `evtx` (Security 4688) | `NewProcessName` | `CommandLine` | `ParentProcessName` | | | | | the 4688 fields also stay under their own names |
+| `jsonl` (evtx_dump, Velociraptor) | `Event.EventData.*` fields under their bare names | same | same | same | same | same | same | the whole document stays under its dotted names; a `csv` export keeps its header names |
+| `auditd` | SYSCALL `exe` | EXECVE `a0..aN` joined (hex decoded) | | | CWD `cwd` | PATH `name`, made absolute with `cwd` | | auditd records no parent image; `comm` is not a command line, so network and file records get no CommandLine. Source fields: `SYSCALL.<field>`, `EXECVE.<field>`, `CWD.cwd`, `PATH.<field>` (once per PATH record), `SOCKADDR.saddr` |
+| `eslogger` | exec target `executable.path`; for file events the acting process | `event.exec.args` joined | | | `event.exec.cwd.path` | the file event's path | | the ES exec message does not carry the parent's image; the adapter's `parent_exe` is inferred from earlier lines, so it is not exposed as ParentImage |
+| `tetragon` | `process.binary` | `process.binary` + `process.arguments` | `parent.binary` | `parent.binary` + `parent.arguments` | `process.cwd` | the hook's file path | | Tetragon keeps argv[1:] apart from the binary and drops argv[0], so the command lines are rebuilt from those two fields |
+| `falco` | `proc.exepath` | `proc.cmdline` (Falco's process name plus arguments) | `proc.pexepath` | | `proc.cwd` | `fd.name` (file events) | | `proc.exe` and `proc.pname` are not paths, so they are never used as images |
+| `zeek` (dns.log) | | | | | | | `query`, lower case, trailing dot removed | http.log and ssl.log fields keep their Zeek names only |
+| `dns-log` | | | | | | | the query name, lower case, trailing dot removed | these logs have no field names; Raw also gets `query`, `record_type`, `src_ip`, `answer` |
+| `suricata-eve` (dns) | | | | | | | `dns.rrname` or `dns.queries[].rrname`, lower case, trailing dot removed | |
+
+### Cloud and identity names
+
+| Adapter | Raw |
+|---|---|
+| `cloud-audit`, CloudTrail | the event under its own names: `eventName`, `eventSource`, `userIdentity.*`, `requestParameters.*`, `userAgent`, `sourceIPAddress`, `errorCode`, `errorMessage` |
+| `cloud-audit`, Azure Activity | the event under its own names; `operationName` also gets the value of `operationName.value` when the CLI or REST shape nests it |
+| `cloud-audit`, Entra sign-in (`category` ending in `SignInLogs`) | the event under its own names, plus `ResultType` from `resultType` and `userAgent` from `properties.userAgent`. Entra audit logs keep `properties.*` as written |
+| `cloud-audit`, GCP | the entry under its own names: `protoPayload.methodName`, `protoPayload.authenticationInfo.principalEmail` … |
+| `okta` | the event under its own names: `eventType`, `actor.*`, `client.*` (`client.userAgent.rawUserAgent`), `outcome.*`, `target.*` |
+
+### Proxy and web server names
+
+| Adapter | Raw |
+|---|---|
+| `squid` | `c-ip` and `src_ip` (client), `cs-method`, `c-uri` (the URL as logged; `host:port` for CONNECT), `cs-host` (host of that URL), `cs-username`, `sc-status`, `sc-bytes`, `timestamp`, `x-squid-result`, native format `x-squid-hierarchy`; the combined format adds `cs-referrer` and `c-useragent`. Squid logs no separate resolved name, so `r-dns` is not set |
+| `webaccess` | see the next section |
+| `proxy-json` | see the next section |
+
+## Web access logs, proxy and WAF JSON, Suricata, Okta, Wazuh, YARA, OTLP
+
+Each of these formats is sniffed, or forced with `--format`. All of them are partial witnesses: their records can corroborate a tool call and never contradict one or count as telemetry coverage. Records keep the source's own timestamp text in Raw and a UTC `time`, `ref` as `file:line` (or `file record N` for a JSON array), and the adapter name as `source`. Malformed lines are counted and listed, never fatal. Every test fixture is synthetic.
+
+Three of them carry another engine's verdict instead of an observation: a Wazuh alert, a Suricata `alert` event and a YARA match. Their records have kind `external-alert`, and `detection` names the engine and rule with the words "third-party detection" or "scanner claim". AgentDFIR does not re-raise them as its own findings, and they carry no process, file or network fields that could corroborate a tool call by themselves.
+
+### `--format webaccess`: Apache and Nginx access logs
+
+Common, combined and vhost combined (`host[:port]` in front, Apache `vhost_combined`).
+
+| Raw name | From |
+|---|---|
+| `c-ip` | remote address |
+| `cs-username` | remote user, unless `-` |
+| `cs-method`, `cs-uri`, `cs-uri-stem`, `cs-uri-query`, `cs-version` | the request line; `cs-uri-query` only when the target has a `?`. A request line that is not `METHOD target protocol` (TLS bytes on a plain port, a probe) is kept as `request` |
+| `sc-status`, `sc-bytes` | status and size (`-` is no value) |
+| `cs-referer`, `cs-user-agent` | combined format only, unless `-`. Apache `\"` and Nginx `\xHH` escapes are undone |
+| `cs-host`, `s-port` | vhost combined only |
+| `timestamp` | the `[25/Oct/2026:10:00:00 +0000]` text |
+
+Normalized: kind `network`, client in `source_ip`, the vhost (when logged) in `dest_host`, target in `url`, status 400 and up in `failed`. A combined log carries no request headers, so rules on `cs-headers` cannot match these records. A file where most lines look like a proxy log (absolute URLs, `CONNECT`, Squid result codes) is still read as `squid`.
+
+### `--format proxy-json`: structured proxy and WAF records
+
+JSON lines or a JSON array. Sniffed when the first record uses a W3C name (`c-uri`, `cs-host`, `c-useragent`). The record is kept under its own dotted names; when it does not use the Sigma proxy name itself, the first of these keys fills it:
+
+| Sigma name | Accepted keys, in order |
+|---|---|
+| `c-uri` | `url`, `url.full`, `url.original`, `request.url`, `request_url`, `http.url` |
+| `cs-host` | `host`, `hostname`, `url.domain`, `http.host`, `request.host`, `destination.domain`; otherwise the host of `c-uri` |
+| `cs-method` | `method`, `http.method`, `http.request.method`, `request.method` |
+| `c-useragent` | `user_agent`, `useragent`, `user_agent.original`, `http.user_agent`, `http_user_agent` |
+| `sc-status` | `status`, `status_code`, `http.status_code`, `http.response.status_code`, `response.status` |
+| `c-ip` | `client_ip`, `clientip`, `src_ip`, `source.ip`, `client.ip` |
+| `cs-referrer` | `referer`, `referrer`, `http.referer`, `http.request.referrer` |
+| `cs-username` | `username`, `user`, `user.name` |
+
+Time comes from `@timestamp`, `timestamp`, `time`, `datetime`, `event_time` or `ts`. A record with neither a host nor a URL is counted and skipped. `action` (or `waf.action`) of `block`, `deny`, `drop` or `reject`, and status 400 and up, go to `failed`. Normalized: kind `network`, source `proxy-json`. A proxy or WAF sees request metadata only; an HTTPS body it did not log is not visible here.
+
+### `--format suricata-eve`: Suricata EVE JSON
+
+| `event_type` | Record |
+|---|---|
+| `alert` | `external-alert`: `alert.signature_id` in `operation`, signature and severity in `detection`, with the flow's addresses |
+| `dns` | `dns` for a query (`dns.type` `query` or `request`; `dns.rrname`, or `dns.queries[].rrname` in the version 3 format). Answers are counted, not kept |
+| `http` | `network`: `http.hostname`, `http.url`, `http.http_method`, status 400 and up as `failed` |
+| `tls` | `network`: `tls.sni` (an event without SNI is counted, not kept) |
+| `flow` | `network`: `dest_ip`, `dest_port`, `proto` |
+
+Other event types are counted as UNSUPPORTED. Raw keeps every EVE field under its own name: `event_type`, `src_ip`, `src_port`, `dest_ip`, `dest_port`, `proto`, `alert.*`, `http.hostname`, `http.url`, `http.http_user_agent`, `dns.*`, `tls.*`, `flow.*`.
+
+### `--format okta`: Okta System Log
+
+The `/api/v1/logs` JSON array or one event per line. Record kind `identity`: `eventType` in `operation`, `actor.alternateId` (or `actor.id`) as user, `client.ipAddress` as source IP, `target[].alternateId` in `resource`, and an `outcome.result` other than `SUCCESS`/`ALLOW` (with `outcome.reason`) in `failed`. An event without `published` time is counted and skipped. Raw names are listed under Cloud and identity names above.
+
+### `--format wazuh-alert`: Wazuh alerts
+
+The manager's `alerts.json`, one alert per line. Record kind `external-alert`, source `wazuh-alert`: `rule.id` in `operation`, `agent.name` (or `manager.name`) as host, and `detection` of the form `wazuh rule 100200 level 12 "description" (third-party detection)`. Raw keeps the alert under its own names: `rule.id`, `rule.level`, `rule.description`, `rule.groups`, `rule.mitre.*`, `decoder.name`, `full_log`, `data.*`, `agent.*`, `manager.name`, `location`, `timestamp`, `id`. An alert without `rule.id` is counted and skipped. Sniffing checks for Wazuh before the cloud formats, since an alert can embed a CloudTrail or Kubernetes event under `data.*`.
+
+### `--format yara-match`: YARA and YARA-X output
+
+AgentDFIR never runs a scanner; it imports what one wrote.
+
+| Output | Read as |
+|---|---|
+| `yara` / `yr scan` text: `[ns:]RULE [tags] [meta] PATH`, then `-s` lines `0xOFF:$id: data` or `0xOFF:LEN:$id: data` | one record per rule line; string lines join the rule above them |
+| `yr scan -o json`: `{"version","matches":[{"rule","file","meta","tags","strings"}]}` | one record per match |
+| `yr scan -o ndjson`: `{"path","rules":[{"identifier","namespace","meta","tags","strings"}]}` | one record per rule |
+
+Record kind `external-alert`, source `yara`, rule in `operation`, scanned path in `file_path`. Raw: `rule`, `namespace`, `file`, `tags`, `meta.<key>`, `strings` (text) or `strings.identifier`/`strings.offset`/`strings.match` (JSON), and `version` for `-o json`. Metadata, tags and version are what the scanner printed: a claim, not proof. YARA output has no timestamps, so every record carries the output file's modification time and a load note says so. Text is sniffed only when every line is a match line naming an absolute or `./` path, or a string line; otherwise pass `--format yara-match`. Count-only output (`-c`) names no rules and is skipped.
+
+### `--format otlp-json`: OpenTelemetry traces
+
+OTLP/JSON `ExportTraceServiceRequest` documents, one per file or one per line (the Collector file exporter). Each span under `resourceSpans[].scopeSpans[].spans[]` (or the older `instrumentationLibrarySpans`) is a record of kind `span`: span `name` in `operation`, `startTimeUnixNano` as time, resource `host.name` as host, `enduser.id` as user. Raw: `traceId`, `spanId`, `parentSpanId`, `name`, `kind`, `startTimeUnixNano`, `endTimeUnixNano`, `status.code`, `status.message`, `scope.name`, `scope.version`, span attributes under their own keys (`arrayValue` as several values, `kvlistValue` as `key.subkey`), resource attributes as `resource.<key>`, and two names for scoping trace joins: `issuer` (resource `service.name`) and `tenant` (the first of resource `tenant.id`, `cloud.account.id`, `service.namespace`). Span events and links are not read. A span without `startTimeUnixNano`, `traceId` or `spanId` is counted and skipped. MCP and A2A gateway audit records stay on the `mcpaudit` reader.

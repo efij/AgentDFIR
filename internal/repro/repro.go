@@ -111,6 +111,18 @@ type RuleSet struct {
 	// are both read from there).
 	RulesDir      string    `json:"rules_dir,omitempty"`
 	RulesDirFiles []FileRef `json:"rules_dir_files,omitempty"`
+	// Digest is the SHA-256 of the fields above (RuleSetDigest): one value
+	// naming the whole rule set. Absent in manifests before 5.5.
+	Digest string `json:"digest,omitempty"`
+}
+
+// RuleSetDigest is "sha256:" and the SHA-256 of the rule set's JSON with
+// Digest empty.
+func RuleSetDigest(rs RuleSet) string {
+	rs.Digest = ""
+	data, _ := json.Marshal(rs)
+	h := sha256.Sum256(data)
+	return "sha256:" + hex.EncodeToString(h[:])
 }
 
 // Pack is one loaded rule pack.
@@ -178,6 +190,12 @@ type Options struct {
 	// earlier run had built (and annotated with evidence states, e.g. from
 	// --shell-history) instead of rebuilding them from the sealed zone.
 	OverlayReused bool `json:"overlay_reused,omitempty"`
+	// TrustKeys is the receipt trust policy (analyze --trust-keys), and
+	// ReceiptParser/ReceiptAlgorithm the receipt verifier that ran; set
+	// only when the case holds sealed receipts or a policy was given.
+	TrustKeys        *FileRef `json:"trust_keys,omitempty"`
+	ReceiptParser    string   `json:"receipt_parser_version,omitempty"`
+	ReceiptAlgorithm string   `json:"receipt_algorithm,omitempty"`
 }
 
 // FindingsSummary describes the fingerprinted findings.

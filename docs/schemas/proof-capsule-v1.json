@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://efij.github.io/AgentDFIR/schemas/proof-capsule-v1.json",
+  "title": "AgentDFIR proof capsule manifest, version 1 (capsule.json)",
+  "description": "The signed manifest of a proof capsule written by `agentdfir export <case> --proof-capsule`. capsule.json.sig is a detached ed25519 signature in the `agentdfir sign --file` format (algorithm, file_sha256, signature, public_key) over the SHA-256 of capsule.json. Every other member of the capsule directory is listed in `files`. Verification rules and statuses: docs/proof-capsule.md.",
+  "type": "object",
+  "required": ["schema", "produced_at", "tool", "statement", "case", "analysis", "redaction", "claims", "excerpts", "disclosed_artifacts", "limitations", "files"],
+  "properties": {
+    "schema": {"const": "agentdfir.proof-capsule/1"},
+    "produced_at": {"type": "string", "description": "RFC 3339 UTC; from --produced-at, SOURCE_DATE_EPOCH or the clock."},
+    "tool": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": {"name": {"type": "string"}, "version": {"type": "string"}, "binary_sha256": {"type": "string"}}
+    },
+    "statement": {"type": "string", "description": "What the capsule does and does not establish."},
+    "case": {
+      "type": "object",
+      "required": ["case_id", "seal_digest", "integrity"],
+      "properties": {
+        "case_id": {"type": "string"},
+        "adfir_version": {"type": "string"},
+        "seal_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 of the case's SHA256SUMS at export."},
+        "seal_signer": {"type": "string", "description": "Hex ed25519 key of the case's SEAL.sig, when the case is signed. Exporter-reported; a verifier pins its own."},
+        "integrity": {"const": "VERIFIED", "description": "A capsule is cut only from a case that verifies."}
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "properties": {
+        "tool_version": {"type": "string"},
+        "analysis_fingerprint": {"type": "string"},
+        "rule_set_digest": {"type": "string"},
+        "findings_fingerprint": {"type": "string"}
+      }
+    },
+    "redaction": {
+      "type": "object",
+      "required": ["policy", "exact_excerpts", "log"],
+      "properties": {
+        "policy": {
+          "type": "object",
+          "required": ["categories"],
+          "properties": {
+            "categories": {"type": "array", "items": {"enum": ["secret", "email", "path", "ip", "custom"]}},
+            "custom_file": {"type": "string"},
+            "custom_file_sha256": {"type": "string"}
+          }
+        },
+        "exact_excerpts": {"type": "boolean", "description": "true when exported with --redact none."},
+        "log": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["category", "location", "count"],
+            "properties": {"category": {"type": "string"}, "kind": {"type": "string"}, "location": {"type": "string"}, "count": {"type": "integer"}}
+          }
+        }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "finding", "evidence"],
+        "properties": {
+          "id": {"type": "string", "description": "finding:<rule_id>|<first evidence reference>, redacted like the finding."},
+          "finding": {"type": "object", "description": "The finding as recorded by the case's analysis (schema.Finding JSON), redacted. Proof grade, attribution, execution, impact and completeness fields are the exporter's assertions.", "required": ["rule_id", "evidence_refs"]},
+          "evidence": {
+            "type": "array",
+            "description": "One entry per finding.evidence_refs element, same order.",
+            "items": {
+              "type": "object",
+              "required": ["ref"],
+              "properties": {
+                "ref": {"type": "string"},
+                "excerpt": {"type": "string", "description": "Id of the excerpt that discloses the referenced line."},
+                "withheld": {"type": "string", "description": "Why the referenced bytes are not in the capsule."}
+              },
+              "oneOf": [{"required": ["excerpt"]}, {"required": ["withheld"]}]
+            }
+          }
+        }
+      }
+    },
+    "excerpts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "file", "artifact_id", "line", "offset", "length", "source_sha256", "disclosure"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^e[1-9][0-9]*$"},
+          "file": {"type": "string", "pattern": "^excerpts/e[1-9][0-9]*\\.txt$"},
+          "artifact_id": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 of the sealed artifact's plaintext."},
+          "line": {"type": "integer", "minimum": 1},
+          "offset": {"type": "integer", "minimum": 0, "description": "Byte offset of the line in the artifact."},
+          "length": {"type": "integer", "minimum": 0, "description": "Length of the original line in bytes, without the newline."},
+          "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 of the original line bytes."},
+          "disclosure": {"enum": ["redacted_excerpt", "exact_excerpt"]},
+          "receipt": {
+            "type": "object",
+            "required": ["status_at_export", "signer_key"],
+            "properties": {
+              "status_at_export": {"enum": ["trusted", "valid_unknown_issuer", "key_revoked", "key_expired", "invalid_signature", "malformed"]},
+              "signer_key": {"type": "string"},
+              "signed_payload": {"type": "string", "description": "Canonical action_record bytes the receipt signature covers. Present for exact excerpts only."}
+            }
+          }
+        }
+      }
+    },
+    "disclosed_artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["artifact_id", "size", "file"],
+        "properties": {
+          "artifact_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "size": {"type": "integer", "minimum": 0},
+          "file": {"type": "string", "pattern": "^artifacts/[0-9a-f]{64}$"}
+        }
+      }
+    },
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "files": {
+      "type": "array",
+      "description": "Every member besides capsule.json and capsule.json.sig, sorted by path. Anything else in the directory fails verification.",
+      "items": {
+        "type": "object",
+        "required": ["path", "sha256", "size"],
+        "properties": {
+          "path": {"type": "string", "pattern": "^(excerpts/e[1-9][0-9]*\\.txt|artifacts/[0-9a-f]{64}|seal/(SHA256SUMS|SEAL\\.sig|manifest\\.jsonl))$"},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "size": {"type": "integer", "minimum": 0}
+        }
+      }
+    }
+  }
+}

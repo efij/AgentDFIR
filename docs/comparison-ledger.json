@@ -1,0 +1,140 @@
+{
+  "schema": "agentdfir-comparison-ledger/1",
+  "reviewed": "2026-12-01",
+  "agentdfir_ref": "feat/agentic-threat-detection @ 1389478",
+  "method": "Each entry was read from a shallow clone at the listed commit. Counts come from git ls-files or grep over that clone; the command for each count is in measured_with. Entries describe scope and how AgentDFIR uses the project. They do not rank projects.",
+  "vocabulary": {
+    "category": {
+      "direct": "Covers the same problem as AgentDFIR: detecting agentic attack activity in collected telemetry.",
+      "complementary": "Solves a different problem whose output AgentDFIR can read, or which can read AgentDFIR output.",
+      "out_of_scope": "Different problem and no stable interface to exchange data through."
+    },
+    "integration_status": {
+      "native": "AgentDFIR evaluates the content itself, with its own engine.",
+      "external_engine": "Content runs in the other project's engine; AgentDFIR imports the results.",
+      "integration_only": "No content is shared; the two exchange alerts or files through an existing export.",
+      "not_supported": "No exchange is possible today."
+    }
+  },
+  "entries": [
+    {
+      "name": "ThreatDefence agentic-attack-detections",
+      "url": "https://github.com/ThreatDefence/agentic-attack-detections",
+      "commit": "4fe185e671b52d94acdb1007372f72862d1df5c3",
+      "tag": "v2.12.0",
+      "license": "MIT",
+      "license_evidence": "LICENSE at the commit starts with 'MIT License' and 'Copyright (c) 2026 ThreatDefence Pty Ltd and contributors'.",
+      "category": "direct",
+      "capability_boundaries": [
+        "Ships detection content (Sigma, KQL, Splunk, Elastic, Suricata, Zeek, YARA, WAF) and an indicator CSV. It is not an engine: each format runs in its own SIEM, IDS or scanner.",
+        "Targets attacker-operated agent frameworks seen in host, network and cloud telemetry. It does not read coding-agent transcripts or seal evidence.",
+        "exposure/ is a dated list of internet-facing consoles. Its README calls it a record of what is exposed, not a detection feed."
+      ],
+      "agentdfir_consumes": [
+        "Sigma rules, evaluated natively on endpoint records through the v5.5 fields rule type (subset and dispositions in rules/upstream/inventory.json).",
+        "Sigma test fixtures, as conformance cases for that evaluator.",
+        "iocs/indicators.csv, converted to the hunt --iocs format with review_by and confidence kept; exposure/ is skipped."
+      ],
+      "integration_status": "native",
+      "integration_status_note": "Shipped in v5.5.0: the Sigma import (rules/threatdefence-sigma.json) and the IOC conversion are merged on feat/agentic-threat-detection.",
+      "test_maturity_observed": {
+        "sigma_files": 349,
+        "sigma_active_detection_rules": 339,
+        "sigma_correlation_rules": 5,
+        "sigma_retired": 5,
+        "sigma_fixture_files": 237,
+        "kql_fixture_files": 4,
+        "files_under_sentinel_dirs": 406,
+        "files_under_splunk_dirs": 361,
+        "files_under_elastic_dirs": 10,
+        "indicator_rows": 1808,
+        "ci_workflows": 2,
+        "ci_test_steps": "validate.yml runs the Sigma fixture runner, KQL against a local Kusto emulator container, Suricata, WAF and feed-policy tests.",
+        "measured_with": "git ls-files | grep -E '/sigma/.*\\.ya?ml$' (excluding tests/); grep -l '^detection:' / '^correlation:' on those files; git ls-files tests/sigma/fixtures tests/kql/fixtures | wc -l; files with a path segment named sentinel, splunk or elastic outside tests/; python3 csv.DictReader row count of iocs/indicators.csv; git ls-files .github/workflows."
+      },
+      "reviewed": "2026-12-01"
+    },
+    {
+      "name": "SOCFortress Wazuh-Rules: Agentic AI Attacks",
+      "url": "https://github.com/socfortress/Wazuh-Rules/tree/main/Agentic%20AI%20Attacks",
+      "commit": "5b752c7110a1952f6dcd9f1c9a89b489c1b94c08",
+      "tag": null,
+      "license": "unclear",
+      "license_evidence": "No LICENSE file anywhere in the tree (git ls-files shows none). The folder README shows a badge with alt text 'MIT License' whose image reads 'Help Desk' and whose link goes to socfortress.supportbench.net, not to a license text.",
+      "category": "complementary",
+      "capability_boundaries": [
+        "Wazuh rule XML converted from ThreatDefence Sigma rules. Its README says the generated files were built from upstream commit 12e37af (26 Nov 2026), so it can lag the ThreatDefence HEAD.",
+        "Fires only on telemetry a Wazuh manager already decodes: Sysmon for Windows and Linux, Apache and Nginx access logs, AWS CloudTrail, Suricata eve.json, the SOCFortress YARA scan. IIS W3C logs are not covered, per its README.",
+        "Wazuh rule precedence can let a higher-level stock rule keep an event; its test harness reports these as 'higher_stock' rather than failures."
+      ],
+      "agentdfir_consumes": [
+        "Nothing is imported or redistributed. The rules run only in a local Wazuh container as a comparator during conformance testing.",
+        "AgentDFIR monitor alerts can reach a Wazuh manager through the existing syslog and JSON-lines sinks."
+      ],
+      "integration_status": "integration_only",
+      "test_maturity_observed": {
+        "wazuh_rule_xml_files": 6,
+        "wazuh_rule_definitions": 678,
+        "decoders_in_folder": 0,
+        "ci_workflows_in_repo": 0,
+        "test_harness": "tests/run_tests.sh and tests/cases.py replay the ThreatDefence Sigma fixtures plus handwritten cases through a live wazuh-analysisd in a container. Not run in CI in this repository.",
+        "measured_with": "grep -c '<rule id=' over 'Agentic AI Attacks/*.xml' (3+8+2+235+344+86, matching the folder README table); grep -c '<decoder' on the same files; git ls-files | grep '^\\.github/'."
+      },
+      "reviewed": "2026-12-01"
+    },
+    {
+      "name": "Pipelock",
+      "url": "https://github.com/pipelab-org/pipelock",
+      "commit": "170610f6f1f40b68a4cbb0985c740a748ed0fc33",
+      "tag": null,
+      "repin_note": "Re-pinned 2026-12-02 from d14af975 through 6cad8771 to remote HEAD 170610f6. git diff d14af975..170610f6 touches no file under internal/receipt, sdk/conformance, sdk/verifiers, docs/specs, LICENSE or NOTICE. The frozen ActionReceipt v1 vectors are byte-identical (sha256 c7475b5c...5b75 single, f17357e9...b8e2 chain). Receipt v3 (DSSE) is still under [Unreleased] in CHANGELOG.md; the latest release tag is v3.8.0 (2026-11-09). The vendored layout keeps d14af975 as its source commit.",
+      "license": "Apache-2.0 (core); Elastic-2.0 (enterprise/)",
+      "license_evidence": "LICENSE is the Apache License 2.0. enterprise/LICENSE is the Elastic License 2.0. NOTICE states that enterprise/ is not covered by the Apache License.",
+      "category": "complementary",
+      "capability_boundaries": [
+        "An egress firewall and proxy for AI agents: it allows or blocks agent traffic at run time. AgentDFIR does not block anything.",
+        "Emits signed ActionReceipts recording each allow or deny decision. A receipt records the decision, not whether the action ran or what it changed.",
+        "The enterprise/ directory is under a different, non-OSI license; AgentDFIR uses only Apache-2.0 material."
+      ],
+      "agentdfir_consumes": [
+        "ActionReceipt v1 records and chains, verified offline against frozen test vectors (vendored with the Apache-2.0 notice). A receipt's allow or deny is never treated as proof of outcome."
+      ],
+      "integration_status": "native",
+      "integration_status_note": "ActionReceipt v1 verification is in internal/receipt (docs/receipts.md). Receipt v3 (DSSE) is not verified because it has no release.",
+      "test_maturity_observed": {
+        "go_test_files": 3603,
+        "go_test_files_in_enterprise": 209,
+        "top_level_test_and_fuzz_funcs": 30960,
+        "receipt_testdata_paths": 540,
+        "ci_workflows": 19,
+        "measured_with": "git ls-files | grep -c '_test\\.go$'; same under enterprise/; grep -h -E '^func (Test|Fuzz)' over the test files | wc -l; git ls-files | grep -i testdata | grep -ic receipt; git ls-files .github/workflows | wc -l. Recounted at 170610f6 with git ls-tree and git grep; the same commands at d14af975 still give 3602 and 30952."
+      },
+      "reviewed": "2026-12-02"
+    },
+    {
+      "name": "Adrian-OSS",
+      "url": "https://github.com/secureagentics/Adrian-OSS",
+      "commit": "c2037aa1617796d47160f54f12532aa96d5c4827",
+      "tag": null,
+      "license": "Apache-2.0",
+      "license_evidence": "LICENSE at the repository root is the Apache License 2.0; the README licence badge links to it.",
+      "category": "out_of_scope",
+      "capability_boundaries": [
+        "A run-time monitor that watches an agent through an SDK and can step in before it acts. AgentDFIR does not intervene in agents.",
+        "Verdicts are stored in SQLite (docs/ARCHITECTURE.md:29) and served through an authenticated dashboard REST API (docs/ARCHITECTURE.md:38-40). The Python SDK writes events.jsonl locally (sdk/python/README.md:61).",
+        "No versioned decision export format is documented, so there is nothing stable to import."
+      ],
+      "agentdfir_consumes": [],
+      "integration_status": "not_supported",
+      "integration_status_note": "No adapter, mitigation hand-off or SOAR hand-off is built: NOT_APPLICABLE until a documented decision export exists. Rechecked 2026-12-02: git fetch shows remote HEAD still c2037aa1 (README blob 8f98dad5 unchanged). git grep -i export over *.md finds only an environment-variable line (integrations/claude-code/README.md:133) and a TypeScript subpath export (sdk/typescript/README.md:80), no decision or trace export format.",
+      "test_maturity_observed": {
+        "test_files": 45,
+        "test_files_by_top_dir": {"backend": 12, "integrations": 6, "sdk": 27},
+        "ci_workflows": 4,
+        "ci_scope": "The four workflows cover SDK lint, the TypeScript SDK CI and SDK releases; none is named for the backend.",
+        "measured_with": "git ls-files | grep -cE '(_test\\.go|test_.*\\.py|_test\\.py|\\.test\\.(ts|tsx|js)|\\.spec\\.(ts|tsx|js))$'; git ls-files .github/workflows."
+      },
+      "reviewed": "2026-12-02"
+    }
+  ]
+}

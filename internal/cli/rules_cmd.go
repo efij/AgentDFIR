@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"sort"
+	"time"
 
 	"github.com/efij/AgentDFIR/v5/internal/catalog"
 	"github.com/efij/AgentDFIR/v5/internal/chain"
@@ -35,8 +36,18 @@ type listedRule struct {
 	ATLASName   string `json:"mitre_atlas_name,omitempty"`
 }
 
-func listRules(packDir string) ([]listedRule, error) {
+// packFreshness is the age of the upstream snapshot behind a generated pack.
+type packFreshness struct {
+	Pack         string `json:"pack"`
+	Version      string `json:"version"`
+	SnapshotDate string `json:"snapshot_date"`
+	AgeDays      int    `json:"age_days"`
+	Stale        bool   `json:"stale"`
+}
+
+func listRules(packDir string) ([]listedRule, []packFreshness, error) {
 	var out []listedRule
+	var fresh []packFreshness
 	for _, r := range catalog.Builtin {
 		out = append(out, listedRule{ID: r.ID, Source: "builtin", Surface: r.Surface, Severity: r.MaxSeverity,
 			Title: r.Title, MitreATTACK: r.MitreATTACK, MitreATLAS: r.MitreATLAS, ATLASName: rulepack.ATLASName(r.MitreATLAS)})
@@ -45,17 +56,22 @@ func listRules(packDir string) ([]listedRule, error) {
 	// default, so what `rules list` reports is what an analysis runs.
 	packs, _, err := rulepack.Embedded()
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if packDir != "" {
 		extra, err := rulepack.LoadDir(packDir)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		packs = append(packs, extra...)
 	}
 	packs, _ = rulepack.Dedupe(packs)
+	now := time.Now()
 	for _, p := range packs {
+		if age, ok := p.SnapshotAge(now); ok {
+			fresh = append(fresh, packFreshness{Pack: p.Pack, Version: p.Version, SnapshotDate: p.Attribution.SnapshotDate,
+				AgeDays: age, Stale: age > rulepack.StaleAfterDays})
+		}
 		for _, r := range p.Rules {
 			out = append(out, listedRule{ID: r.ID, Source: p.Pack, Surface: r.Match.Type, Severity: r.Severity,
 				Title: r.Title, MitreATTACK: r.MitreATTACK, MitreATLAS: r.MitreATLAS, ATLASName: rulepack.ATLASName(r.MitreATLAS)})
@@ -67,7 +83,7 @@ func listRules(packDir string) ([]listedRule, error) {
 		}
 		return out[i].ID < out[j].ID
 	})
-	return out, nil
+	return out, fresh, nil
 }
 
 // cmdRules validates declarative rule packs with the real loader — the
@@ -87,7 +103,7 @@ func cmdRules(args []string) int {
 			fmt.Fprint(os.Stderr, rulesUsage)
 			return 2
 		}
-		rows, err := listRules(*packs)
+		rows, fresh, err := listRules(*packs)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "INVALID:", err)
 			return 1
@@ -95,7 +111,7 @@ func cmdRules(args []string) int {
 		if *asJSON {
 			enc := json.NewEncoder(os.Stdout)
 			enc.SetIndent("", "  ")
-			if err := enc.Encode(map[string]any{"atlas_version": rulepack.ATLASVersion, "attack_version": mitre.ATTACKVersion, "rules": rows}); err != nil {
+			if err := enc.Encode(map[string]any{"atlas_version": rulepack.ATLASVersion, "attack_version": mitre.ATTACKVersion, "rules": rows, "upstream_packs": fresh}); err != nil {
 				fmt.Fprintln(os.Stderr, "error:", err)
 				return 1
 			}
@@ -110,6 +126,13 @@ func cmdRules(args []string) int {
 			fmt.Printf("%-9s %-34s %-11s %-11s %-14s %s\n", r.Severity, r.ID, r.Surface, dash(r.MitreATTACK), dash(r.MitreATLAS), r.Source)
 		}
 		fmt.Printf("\n%d rules, %d with a MITRE ATT&CK or ATLAS mapping (ATLAS %s).\n", len(rows), mapped, rulepack.ATLASVersion)
+		for _, f := range fresh {
+			state := "current"
+			if f.Stale {
+				state = fmt.Sprintf("STALE, older than %d days: review upstream changes and regenerate (tools/sigma-import)", rulepack.StaleAfterDays)
+			}
+			fmt.Printf("Pack %s v%s: upstream snapshot %s, %d days old, %s.\n", f.Pack, f.Version, f.SnapshotDate, f.AgeDays, state)
+		}
 		return 0
 	case "validate":
 		if len(args) != 2 {
@@ -118,6 +141,14 @@ func cmdRules(args []string) int {
 		}
 		packs, err := rulepack.LoadDir(args[1])
 		if err != nil {
+			fmt.Fprintln(os.Stderr, "INVALID:", err)
+			return 1
+		}
+		builtin := make([]string, 0, len(catalog.Builtin))
+		for _, r := range catalog.Builtin {
+			builtin = append(builtin, r.ID)
+		}
+		if err := rulepack.CheckIDCollisions(packs, builtin); err != nil {
 			fmt.Fprintln(os.Stderr, "INVALID:", err)
 			return 1
 		}
@@ -149,12 +180,15 @@ func cmdRules(args []string) int {
 			fmt.Fprintln(os.Stderr, "INVALID:", err)
 			return 1
 		}
-		written, err := export.WriteSigmaDir(packs, *out)
+		written, skipped, err := export.WriteSigmaDir(packs, *out)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "error:", err)
 			return 1
 		}
 		fmt.Printf("Wrote %d Sigma rule(s) to %s\n", len(written), *out)
+		if skipped > 0 {
+			fmt.Printf("Skipped %d correlation rule(s): a Sigma correlation is a separate document over its base rule, not a selection.\n", skipped)
+		}
 		fmt.Println("Note: command rules target process_creation/CommandLine (portable to EDR telemetry); summary/config/transcript rules need the AgentDFIR OCSF or OTel feed. Built-in stateful rules are not expressible in Sigma.")
 		return 0
 	case "coverage":

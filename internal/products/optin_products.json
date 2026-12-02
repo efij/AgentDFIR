@@ -29,7 +29,10 @@
         "Library/Safari",
         "Library/Application Support/Firefox",
         ".mozilla/firefox",
-        "AppData/Roaming/Mozilla/Firefox"
+        "AppData/Roaming/Mozilla/Firefox",
+        "Library/Application Support/Antigravity",
+        ".config/Antigravity",
+        "AppData/Roaming/Antigravity"
       ],
       "config_files": [],
       "binaries": []
@@ -427,6 +430,52 @@
           ],
           "category": "browser_history",
           "sensitivity": "high"
+        },
+        {
+          "id": "browser.antigravity_cookies_macos",
+          "platforms": [
+            "darwin"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Cookies",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Cookies-journal",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Partitions/*/Cookies",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Partitions/*/Cookies-journal"
+          ],
+          "category": "credentials",
+          "sensitivity": "critical"
+        },
+        {
+          "id": "browser.antigravity_cookies_linux",
+          "platforms": [
+            "linux"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/.config/Antigravity/Cookies",
+            "${PROFILE_ROOT}/.config/Antigravity/Cookies-journal",
+            "${PROFILE_ROOT}/.config/Antigravity/Partitions/*/Cookies",
+            "${PROFILE_ROOT}/.config/Antigravity/Partitions/*/Cookies-journal",
+            "${PROFILE_ROOT}/.config/Antigravity/Local State"
+          ],
+          "category": "credentials",
+          "sensitivity": "critical"
+        },
+        {
+          "id": "browser.antigravity_cookies_windows",
+          "platforms": [
+            "windows"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Cookies",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Cookies-journal",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Network/Cookies",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Network/Cookies-journal",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Partitions/*/Cookies",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Partitions/*/Cookies-journal",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Local State"
+          ],
+          "category": "credentials",
+          "sensitivity": "critical"
         }
       ]
     },
