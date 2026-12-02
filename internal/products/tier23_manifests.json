@@ -1534,6 +1534,808 @@
           "sensitivity": "medium"
         }
       ]
+    },
+    {
+      "product": "antigravity",
+      "entries": [
+        {
+          "id": "antigravity.app_conversations",
+          "paths": [
+            "${CONFIG_ROOT}/conversations/*.db",
+            "${CONFIG_ROOT}/conversations/*.db-wal",
+            "${CONFIG_ROOT}/conversations/*.db-shm"
+          ],
+          "category": "agent_session",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.app_summaries",
+          "paths": [
+            "${CONFIG_ROOT}/conversation_summaries.db",
+            "${CONFIG_ROOT}/conversation_summaries.db-wal",
+            "${CONFIG_ROOT}/conversation_summaries.db-shm"
+          ],
+          "category": "agent_session",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.app_brain",
+          "paths": [
+            "${CONFIG_ROOT}/brain/**"
+          ],
+          "category": "agent_session",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.app_annotations",
+          "paths": [
+            "${CONFIG_ROOT}/annotations/**"
+          ],
+          "category": "agent_session",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.app_state",
+          "paths": [
+            "${CONFIG_ROOT}/antigravity_state.pbtxt",
+            "${CONFIG_ROOT}/agyhub_summaries_proto.pb",
+            "${CONFIG_ROOT}/installation_id"
+          ],
+          "category": "product_state",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.app_daemon",
+          "paths": [
+            "${CONFIG_ROOT}/daemon/**",
+            "${CONFIG_ROOT}/presence/**"
+          ],
+          "category": "product_state",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.app_sidecar_data",
+          "paths": [
+            "${CONFIG_ROOT}/sidecar_data/**"
+          ],
+          "category": "product_state",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.app_scratch",
+          "paths": [
+            "${CONFIG_ROOT}/scratch/**"
+          ],
+          "category": "product_state",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.app_builtin",
+          "paths": [
+            "${CONFIG_ROOT}/builtin/**"
+          ],
+          "category": "agent_definitions",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.app_crashes",
+          "paths": [
+            "${CONFIG_ROOT}/crashes/**"
+          ],
+          "category": "debug_logs",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.app_plugin_credentials",
+          "paths": [
+            "${CONFIG_ROOT}/plugin_data/*/token.json"
+          ],
+          "category": "credentials",
+          "sensitivity": "critical"
+        },
+        {
+          "id": "antigravity.cli_conversations",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/conversations/*.db",
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/conversations/*.db-wal",
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/conversations/*.db-shm"
+          ],
+          "category": "agent_session",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.cli_summaries",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/conversation_summaries.db",
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/conversation_summaries.db-wal",
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/conversation_summaries.db-shm"
+          ],
+          "category": "agent_session",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.cli_brain",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/brain/**"
+          ],
+          "category": "agent_session",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.cli_annotations",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/annotations/**"
+          ],
+          "category": "agent_session",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.cli_history",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/history.jsonl"
+          ],
+          "category": "prompt_history",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.cli_settings",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/settings.json"
+          ],
+          "category": "product_config",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.cli_hooks",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/hooks.json"
+          ],
+          "category": "agent_definitions",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.cli_state",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/jetski_state.pbtxt",
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/jetbox_summaries_proto.pb",
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/installation_id"
+          ],
+          "category": "product_state",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.cli_implicit",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/implicit/**"
+          ],
+          "category": "product_state",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.cli_cache",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/cache/last_conversations.json",
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/cache/default_project_id.txt",
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/cache/onboarding.json",
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/cache/conversation_metadata.json",
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/cache/projects.json"
+          ],
+          "category": "product_state",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.cli_updater",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/updater/**",
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/last_check.timestamp"
+          ],
+          "category": "product_state",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.cli_daemon",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/daemon/**",
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/presence/**"
+          ],
+          "category": "product_state",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.cli_builtin",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/builtin/**"
+          ],
+          "category": "agent_definitions",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.cli_logs",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/log/**",
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/cli.log"
+          ],
+          "category": "debug_logs",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.cli_crashes",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/crashes/**"
+          ],
+          "category": "debug_logs",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.cli_oauth_token",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/antigravity-oauth-token"
+          ],
+          "category": "credentials",
+          "sensitivity": "critical"
+        },
+        {
+          "id": "antigravity.cli_plugin_credentials",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/antigravity-cli/plugin_data/*/token.json"
+          ],
+          "category": "credentials",
+          "sensitivity": "critical"
+        },
+        {
+          "id": "antigravity.cli_plugin_secrets_macos",
+          "platforms": [
+            "darwin"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/Library/Application Support/[Aa]ntigravity/plugin-secrets.json"
+          ],
+          "category": "credentials",
+          "sensitivity": "critical"
+        },
+        {
+          "id": "antigravity.cli_plugin_secrets_linux",
+          "platforms": [
+            "linux"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/.config/antigravity/plugin-secrets.json"
+          ],
+          "category": "credentials",
+          "sensitivity": "critical"
+        },
+        {
+          "id": "antigravity.cli_plugin_secrets_windows",
+          "platforms": [
+            "windows"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/AppData/Roaming/[Aa]ntigravity/plugin-secrets.json"
+          ],
+          "category": "credentials",
+          "sensitivity": "critical"
+        },
+        {
+          "id": "antigravity.config_settings",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/config/config.json"
+          ],
+          "category": "product_config",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.config_mcp",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/config/mcp_config.json"
+          ],
+          "category": "product_config",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.config_hooks",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/config/hooks.json"
+          ],
+          "category": "agent_definitions",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.config_projects",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/config/projects/**"
+          ],
+          "category": "product_config",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.config_instructions",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/config/GEMINI.md",
+            "${PROFILE_ROOT}/.gemini/config/AGENTS.md",
+            "${PROFILE_ROOT}/.gemini/config/rules/**",
+            "${PROFILE_ROOT}/.gemini/config/workflows/**",
+            "${PROFILE_ROOT}/.gemini/config/global_workflows/**",
+            "${PROFILE_ROOT}/.gemini/config/rules.json",
+            "${PROFILE_ROOT}/.gemini/config/workflows.json"
+          ],
+          "category": "agent_instructions",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.config_skills",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/config/skills/**",
+            "${PROFILE_ROOT}/.gemini/config/skills.json"
+          ],
+          "category": "agent_definitions",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.config_agents",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/config/agents.json"
+          ],
+          "category": "agent_definitions",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.config_plugins",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/config/plugins/**",
+            "${PROFILE_ROOT}/.gemini/config/plugins.json"
+          ],
+          "category": "agent_definitions",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.config_sidecars",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/config/sidecars/**"
+          ],
+          "category": "agent_definitions",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.config_state",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/config/.migrated"
+          ],
+          "category": "product_state",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.ide_conversations",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/antigravity-ide/conversations/*.db",
+            "${PROFILE_ROOT}/.gemini/antigravity-ide/conversations/*.db-wal",
+            "${PROFILE_ROOT}/.gemini/antigravity-ide/conversations/*.db-shm",
+            "${PROFILE_ROOT}/.gemini/antigravity-ide/conversation_summaries.db",
+            "${PROFILE_ROOT}/.gemini/antigravity-ide/conversation_summaries.db-wal",
+            "${PROFILE_ROOT}/.gemini/antigravity-ide/conversation_summaries.db-shm"
+          ],
+          "category": "agent_session",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.ide_annotations",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/antigravity-ide/annotations/**"
+          ],
+          "category": "agent_session",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.ide_brain",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/antigravity-ide/brain/**"
+          ],
+          "category": "agent_session",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.ide_knowledge",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/antigravity-ide/knowledge/**",
+            "${PROFILE_ROOT}/.gemini/antigravity-ide/knowledge.lock"
+          ],
+          "category": "agent_session",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.ide_backup",
+          "paths": [
+            "${PROFILE_ROOT}/.gemini/antigravity-backup/conversations/*.db",
+            "${PROFILE_ROOT}/.gemini/antigravity-backup/conversations/*.db-wal",
+            "${PROFILE_ROOT}/.gemini/antigravity-backup/conversations/*.db-shm",
+            "${PROFILE_ROOT}/.gemini/antigravity-backup/conversation_summaries.db",
+            "${PROFILE_ROOT}/.gemini/antigravity-backup/conversation_summaries.db-wal",
+            "${PROFILE_ROOT}/.gemini/antigravity-backup/conversation_summaries.db-shm",
+            "${PROFILE_ROOT}/.gemini/antigravity-backup/brain/**",
+            "${PROFILE_ROOT}/.gemini/antigravity-backup/annotations/**"
+          ],
+          "category": "agent_session",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.app_state_macos",
+          "platforms": [
+            "darwin"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Local State",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Preferences",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Network Persistent State",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/app_storage.json",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/window_state.json",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Local Storage/**",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Session Storage/**",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Partitions/*/Local Storage/**",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Partitions/*/Session Storage/**",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Partitions/*/Preferences",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Partitions/*/Network Persistent State"
+          ],
+          "category": "product_state",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.app_cookies_macos",
+          "platforms": [
+            "darwin"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Cookies",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Cookies-journal",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Partitions/*/Cookies",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Partitions/*/Cookies-journal"
+          ],
+          "category": "credentials",
+          "sensitivity": "critical"
+        },
+        {
+          "id": "antigravity.app_chromium_state_macos",
+          "platforms": [
+            "darwin"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/.updaterId",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/DIPS",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/DIPS-wal",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/TransportSecurity",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Trust Tokens",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Trust Tokens-journal",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Partitions/*/DIPS",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Partitions/*/DIPS-wal",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Partitions/*/TransportSecurity",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Partitions/*/Trust Tokens",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity/Partitions/*/Trust Tokens-journal"
+          ],
+          "category": "product_state",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.app_credential_scope_macos",
+          "platforms": [
+            "darwin"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/Library/Application Support/[Aa]ntigravity/credential-user-scope"
+          ],
+          "category": "product_state",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.app_logs_macos",
+          "platforms": [
+            "darwin"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/Library/Logs/Antigravity/**"
+          ],
+          "category": "debug_logs",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.ide_state_macos",
+          "platforms": [
+            "darwin"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity IDE/User/globalStorage/state.vscdb",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity IDE/User/globalStorage/state.vscdb-*",
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity IDE/User/workspaceStorage/*/state.vscdb"
+          ],
+          "category": "product_state",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.ide_settings_macos",
+          "platforms": [
+            "darwin"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity IDE/User/settings.json"
+          ],
+          "category": "product_config",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.ide_logs_macos",
+          "platforms": [
+            "darwin"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity IDE/logs/**"
+          ],
+          "category": "debug_logs",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.ide_history_macos",
+          "platforms": [
+            "darwin"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/Library/Application Support/Antigravity IDE/User/History/**"
+          ],
+          "category": "file_checkpoints",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.app_state_linux",
+          "platforms": [
+            "linux"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/.config/Antigravity/Local State",
+            "${PROFILE_ROOT}/.config/Antigravity/Preferences",
+            "${PROFILE_ROOT}/.config/Antigravity/Network Persistent State",
+            "${PROFILE_ROOT}/.config/Antigravity/app_storage.json",
+            "${PROFILE_ROOT}/.config/Antigravity/window_state.json",
+            "${PROFILE_ROOT}/.config/Antigravity/Local Storage/**",
+            "${PROFILE_ROOT}/.config/Antigravity/Session Storage/**",
+            "${PROFILE_ROOT}/.config/Antigravity/Partitions/*/Local Storage/**",
+            "${PROFILE_ROOT}/.config/Antigravity/Partitions/*/Session Storage/**",
+            "${PROFILE_ROOT}/.config/Antigravity/Partitions/*/Preferences",
+            "${PROFILE_ROOT}/.config/Antigravity/Partitions/*/Network Persistent State"
+          ],
+          "category": "product_state",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.app_cookies_linux",
+          "platforms": [
+            "linux"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/.config/Antigravity/Cookies",
+            "${PROFILE_ROOT}/.config/Antigravity/Cookies-journal",
+            "${PROFILE_ROOT}/.config/Antigravity/Partitions/*/Cookies",
+            "${PROFILE_ROOT}/.config/Antigravity/Partitions/*/Cookies-journal"
+          ],
+          "category": "credentials",
+          "sensitivity": "critical"
+        },
+        {
+          "id": "antigravity.app_chromium_state_linux",
+          "platforms": [
+            "linux"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/.config/Antigravity/.updaterId",
+            "${PROFILE_ROOT}/.config/Antigravity/DIPS",
+            "${PROFILE_ROOT}/.config/Antigravity/DIPS-wal",
+            "${PROFILE_ROOT}/.config/Antigravity/TransportSecurity",
+            "${PROFILE_ROOT}/.config/Antigravity/Trust Tokens",
+            "${PROFILE_ROOT}/.config/Antigravity/Trust Tokens-journal",
+            "${PROFILE_ROOT}/.config/Antigravity/Partitions/*/DIPS",
+            "${PROFILE_ROOT}/.config/Antigravity/Partitions/*/DIPS-wal",
+            "${PROFILE_ROOT}/.config/Antigravity/Partitions/*/TransportSecurity",
+            "${PROFILE_ROOT}/.config/Antigravity/Partitions/*/Trust Tokens",
+            "${PROFILE_ROOT}/.config/Antigravity/Partitions/*/Trust Tokens-journal"
+          ],
+          "category": "product_state",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.app_credential_scope_linux",
+          "platforms": [
+            "linux"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/.config/antigravity/credential-user-scope"
+          ],
+          "category": "product_state",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.app_logs_linux",
+          "platforms": [
+            "linux"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/.config/Antigravity/logs/**"
+          ],
+          "category": "debug_logs",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.ide_state_linux",
+          "platforms": [
+            "linux"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/.config/Antigravity IDE/User/globalStorage/state.vscdb",
+            "${PROFILE_ROOT}/.config/Antigravity IDE/User/globalStorage/state.vscdb-*",
+            "${PROFILE_ROOT}/.config/Antigravity IDE/User/workspaceStorage/*/state.vscdb"
+          ],
+          "category": "product_state",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.ide_settings_linux",
+          "platforms": [
+            "linux"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/.config/Antigravity IDE/User/settings.json"
+          ],
+          "category": "product_config",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.ide_logs_linux",
+          "platforms": [
+            "linux"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/.config/Antigravity IDE/logs/**"
+          ],
+          "category": "debug_logs",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.ide_history_linux",
+          "platforms": [
+            "linux"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/.config/Antigravity IDE/User/History/**"
+          ],
+          "category": "file_checkpoints",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.app_state_windows",
+          "platforms": [
+            "windows"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Local State",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Preferences",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Network Persistent State",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Network/Network Persistent State",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/app_storage.json",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/window_state.json",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Local Storage/**",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Session Storage/**",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Partitions/*/Local Storage/**",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Partitions/*/Session Storage/**",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Partitions/*/Preferences",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Partitions/*/Network Persistent State",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Partitions/*/Network/Network Persistent State"
+          ],
+          "category": "product_state",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.app_cookies_windows",
+          "platforms": [
+            "windows"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Cookies",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Cookies-journal",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Network/Cookies",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Network/Cookies-journal",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Partitions/*/Cookies",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Partitions/*/Cookies-journal"
+          ],
+          "category": "credentials",
+          "sensitivity": "critical"
+        },
+        {
+          "id": "antigravity.app_chromium_state_windows",
+          "platforms": [
+            "windows"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/.updaterId",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/DIPS",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/DIPS-wal",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/TransportSecurity",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Network/TransportSecurity",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Network/Trust Tokens",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Network/Trust Tokens-journal",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Partitions/*/DIPS",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Partitions/*/DIPS-wal",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Partitions/*/TransportSecurity",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Partitions/*/Trust Tokens",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Partitions/*/Trust Tokens-journal",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Partitions/*/Network/Trust Tokens",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/Partitions/*/Network/Trust Tokens-journal"
+          ],
+          "category": "product_state",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.app_credential_scope_windows",
+          "platforms": [
+            "windows"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/AppData/Roaming/[Aa]ntigravity/credential-user-scope"
+          ],
+          "category": "product_state",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.app_logs_windows",
+          "platforms": [
+            "windows"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity/logs/**"
+          ],
+          "category": "debug_logs",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.ide_state_windows",
+          "platforms": [
+            "windows"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity IDE/User/globalStorage/state.vscdb",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity IDE/User/globalStorage/state.vscdb-*",
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity IDE/User/workspaceStorage/*/state.vscdb"
+          ],
+          "category": "product_state",
+          "sensitivity": "high"
+        },
+        {
+          "id": "antigravity.ide_settings_windows",
+          "platforms": [
+            "windows"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity IDE/User/settings.json"
+          ],
+          "category": "product_config",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.ide_logs_windows",
+          "platforms": [
+            "windows"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity IDE/logs/**"
+          ],
+          "category": "debug_logs",
+          "sensitivity": "medium"
+        },
+        {
+          "id": "antigravity.ide_history_windows",
+          "platforms": [
+            "windows"
+          ],
+          "paths": [
+            "${PROFILE_ROOT}/AppData/Roaming/Antigravity IDE/User/History/**"
+          ],
+          "category": "file_checkpoints",
+          "sensitivity": "high"
+        }
+      ]
     }
   ]
 }
