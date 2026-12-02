@@ -22,6 +22,10 @@ func TestShellArg(t *testing.T) {
 		"/home/u/my case.adfir":         `'/home/u/my case.adfir'`,
 		"x'; rm -rf ~; echo '":          `'x'\''; rm -rf ~; echo '\'''`,
 		"$(id)":                         `'$(id)'`,
+		// a leading - stays a path, never a flag; a leading ~ is not expanded
+		"--flag=x": "./--flag=x",
+		"-x y":     `'./-x y'`,
+		"~user/x":  `'~user/x'`,
 	} {
 		if got, ok := shellArg(in); !ok || got != want {
 			t.Errorf("shellArg(%q) = %q, %v; want %q", in, got, ok, want)
