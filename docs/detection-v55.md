@@ -33,6 +33,8 @@ the check could not run here, not that it passed.
 - Outcome: the badge is wrong as a minimum version. README changes belong to
   the docs task of this release, which updates the badge to 1.27. CI needs no
   change.
+- Resolved: `README.md:11` now shows `Go ≥1.27.0` (release-evidence
+  `V1-GO-VERSION-BADGE`, PASS row of WP9).
 
 ## Upstream sources
 
@@ -151,7 +153,7 @@ once this pack is in the directory.
 | Wazuh alert import | spec P0.4 | wazuh-alert adapter (Task 2) | `EvaluateExternal` external-alert path (Task 4) extended | partial → extended | engine, version (`manager.version` when present), rule, severity from `rule.level` capped at HIGH, alert-text SHA-256; one finding per alert digest | Tasks 4, 5 | TestExternalAlertsIdempotentLeadAndUnsealed, TestExternalAlertIsNeverAnIndependentWitness | DONE | [siem-interop.md](siem-interop.md#wazuh) |
 | Alert and its own source line are one record (Review Focus 3) | spec P0.4 | lineage keys | `correlate.Endpoint` record routing; sighting pass ignores alerts (sightings.go:90-113) | new | lineage key = SHA-256 of the source line; cross-file copies dropped before correlation (`duplicate_records`); an alert on a rule-matched sealed line is a lead for that finding and the finding names it | Task 5 | TestEndpointLineageCountsOnce, TestAssignLineageLinksAlertToItsSourceLine | DONE | [action-proof.md](action-proof.md#external-sources-alerts-sealed-logs-and-receipts) |
 | Generic alert contract external-alert-v1 + OCSF 2004 | plan C10 | none | none | new | adapter `external-alert-v1`; OCSF Detection Finding minimal fields only | Task 5 | TestExternalAlertV1AndOCSF, TestExternalAlertV1Schema | DONE | [schemas/external-alert-v1.json](schemas/external-alert-v1.json) |
-| Wazuh decoder, rules, dashboard | plan refinement 3, C10 | Docker | none (SOCFortress XML not copied) | new | own decoder + rules 100500-100505; dashboard saved search + table | Task 5 | wazuh-logtest in wazuh/wazuh-manager:4.14.7 (release-evidence `V2-wazuh-logtest-agentdfir`) | DONE for syslog + file sink lines (MEDIUM, HIGH); INFO/LOW and CRITICAL rules not exercised; dashboard import BLOCKED (no dashboard stack) | [deploy/wazuh/README.md](../deploy/wazuh/README.md) |
+| Wazuh decoder, rules, dashboard | plan refinement 3, C10 | Docker | none (SOCFortress XML not copied) | new | own decoder + rules 100500-100505; dashboard saved search + table | Task 5 | wazuh-logtest in wazuh/wazuh-manager:4.14.7 (release-evidence `V2-wazuh-logtest-agentdfir`) | DONE for syslog + file sink lines: 100502 LOW, 100503 MEDIUM, 100504 HIGH from real monitor output (`V2-E2E-ADFIR-TO-WAZUH`); 100505 CRITICAL matched in wazuh-logtest on a real file-sink line with its severity edited to CRITICAL (`WAZUH-100505-CRITICAL`), not on a CRITICAL that agentdfir emitted; dashboard import BLOCKED (no dashboard stack, `WP9-WAZUH-DASHBOARD-IMPORT`) | [deploy/wazuh/README.md](../deploy/wazuh/README.md) |
 | Walkthroughs and time to first verified case | plan C10 P0.9 | none | none | new | measured in a fresh temp HOME on the dev laptop; a clean real host BLOCKED | Task 5 | release-evidence `P0.9-time-to-first-verified-case` | DONE (laptop), BLOCKED (fresh host) | [walkthroughs/soc-alert-to-sealed-case.md](walkthroughs/soc-alert-to-sealed-case.md) |
 
 ### P0.5 Attribution, execution and confidence
@@ -280,6 +282,36 @@ Agent stores (P0.7 "Agent stores", `monitor --detect`, `internal/realtime/stores
 | Before/after resource state comparison | spec P0.13 design | a supported inventory or snapshot format in the case | none | not built | no supported source in a case carries before/after resource observations; not compared | none | none | NOT_APPLICABLE | [impact-ledger.md](impact-ledger.md#what-it-does-not-do) |
 | HTML view and explorer Impact tab | spec P0.13 UX | this JSON | `agentdfir serve` | other WP | WP5 renders the JSON; this package outputs JSON and Markdown | WP5 | none | NOT_APPLICABLE here | [impact-ledger.md](impact-ledger.md#for-the-explorer-impact-tab) |
 | Explorer Impact tab | spec P0.13 UX | this JSON | `proof.LoadImpact` (internal/proof/load.go:33) | extended (serve) | More › Impact: `/api/impact` serves the ledger (bounded at 5,000 rows, cached); class chips with words, filter by class, resource, effect, cause with Show proof, attribution, evidence labelled Sealed / External, unsealed / Unresolved, limitations, next source; truncation notice with the full-ledger command | WP5 | `TestImpactRoute`, `TestFlagshipViewsReachable` | DONE | [serve.md](serve.md#views) |
+
+## Release gates (WP9)
+
+Run on a macOS development laptop against `f355e5c`. Rows and logs are in
+`release-evidence.json` under gates `WP9-*`. Self-run by the implementer, not
+an independent review.
+
+| Gate | Status | Evidence |
+|---|---|---|
+| gofmt, go vet, go build -trimpath | PASS | `WP9-GOFMT`, `WP9-VET`, `WP9-BUILD-TRIMPATH` |
+| go test -race ./... | BLOCKED | stopped on a hold before it finished (6 packages ok, 0 FAIL so far); rerun needed. `GO-TEST-RACE-CHANGED` (FAIL) is still open. `WP9-TEST-RACE` |
+| benchmark --quick | PASS | verdict PASS, 0 FAIL. `WP9-BENCH-QUICK` |
+| benchmark --no-perf --python-verifier | PASS | verdict PASS, Python verifier 32/32 VERIFIED. `WP9-BENCH-FULL-PYVERIFIER` |
+| selfcheck --offline (macOS sandbox-exec) | PASS | `WP9-SELFCHECK-OFFLINE`; the Linux job was not run here |
+| release-smoke (macOS) | PASS | `WP9-RELEASE-SMOKE-MACOS` |
+| release-smoke Windows and Linux, selfcheck Linux | BLOCKED | no runners here. `WP9-RELEASE-SMOKE-WINDOWS-LINUX` |
+| actionlint | PASS | 0 findings on 7 workflows, shellcheck not installed. `WP9-ACTIONLINT` (supersedes `P09-WF-ACTIONLINT`) |
+| OSS/Pro boundary | PASS | no new dependency, no outbound client, no Pro code, keys, endpoints or telemetry. `WP9-OSS-PRO-BOUNDARY` |
+| Relative link check | PASS | 336 links, 2 old anchors fixed. `WP9-LINKCHECK` |
+| Windows and Linux lab gates | BLOCKED | `WP9-LAB-WINDOWS-LINUX`, `KF01-D-lab` |
+| Independent human reviewers | BLOCKED | `WP9-INDEPENDENT-REVIEWERS` |
+| Section 4.3 research, V2 comparative KF endpoints | BLOCKED | `WP9-RESEARCH-4.3-V2-KF`; no superiority claim is made |
+| Fresh host, clean machine | BLOCKED | `WP9-FRESH-HOST`, `P012-OFFLINE-CLEAN-MACHINE-3OS` |
+| Live Sentinel, Splunk, Elastic | BLOCKED | `WP9-SIEM-LIVE`, `P09-SIEM-LIVE` |
+| Wazuh dashboard import | BLOCKED | `WP9-WAZUH-DASHBOARD-IMPORT` |
+| Wazuh rule 100505 (CRITICAL) | PASS, edited input | `WAZUH-100505-CRITICAL` |
+
+Each BLOCKED row in `release-evidence.json` names what would unblock it. A
+BLOCKED gate is not a pass, and the release is not complete while any P0 gate
+is BLOCKED or FAIL without an owner-approved scope reduction.
 
 ## Reconciliation notes
 

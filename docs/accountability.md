@@ -86,5 +86,5 @@ Gap — beyond the instruction?
 ```
 
 See also [evidence authentication](evidence-authentication.md) and the
-[chain-of-custody package](evidence-authentication.md#chain-of-custody-package).
+[chain-of-custody package](evidence-authentication.md#chain-of-custody-package--agentdfir-export-custody).
 Not legal advice.
