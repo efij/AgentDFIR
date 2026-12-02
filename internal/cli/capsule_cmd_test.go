@@ -134,17 +134,6 @@ func approveDigest(t *testing.T, args ...string) string {
 	return m[1]
 }
 
-func dirSize(t *testing.T, dir string) int64 {
-	var n int64
-	_ = filepath.Walk(dir, func(_ string, fi os.FileInfo, err error) error {
-		if err == nil && !fi.IsDir() {
-			n += fi.Size()
-		}
-		return nil
-	})
-	return n
-}
-
 func capsuleBytes(t *testing.T, dir string) string {
 	var b strings.Builder
 	_ = filepath.Walk(dir, func(p string, fi os.FileInfo, err error) error {
@@ -375,8 +364,8 @@ func TestProofCapsule(t *testing.T) {
 
 	// Size relative to the full case.
 	for _, p := range [][2]string{{tc, red}, {soc, socRed}, {rc, rcap}, {tc, exact}} {
-		t.Logf("size: %s %d bytes, %s %d bytes (%.1f%% smaller)", filepath.Base(p[0]), dirSize(t, p[0]),
-			filepath.Base(p[1]), dirSize(t, p[1]), 100*(1-float64(dirSize(t, p[1]))/float64(dirSize(t, p[0]))))
+		t.Logf("size: %s %d bytes, %s %d bytes (%.1f%% smaller)", filepath.Base(p[0]), dirSize(p[0]),
+			filepath.Base(p[1]), dirSize(p[1]), 100*(1-float64(dirSize(p[1]))/float64(dirSize(p[0]))))
 	}
 }
 
@@ -428,7 +417,7 @@ func TestProofCapsuleSize(t *testing.T) {
 		if code, out := capture(t, "export", pkg, "--proof-capsule", "--sign", issuer, "--out", one, "--finding", "0"); code != 0 {
 			t.Fatalf("%s: export exit %d: %s", sc, code, out)
 		}
-		cs, all, single := dirSize(t, pkg), dirSize(t, filepath.Join(dir, sc+".capsule")), dirSize(t, one)
+		cs, all, single := dirSize(pkg), dirSize(filepath.Join(dir, sc+".capsule")), dirSize(one)
 		var m export.Capsule
 		b, _ := os.ReadFile(filepath.Join(dir, sc+".capsule", export.CapsuleManifest))
 		_ = json.Unmarshal(b, &m)

@@ -156,6 +156,9 @@ func cmdMonitor(args []string) int {
 	if len(args) > 0 && args[0] == "status" {
 		return cmdMonitorStatus(args[1:])
 	}
+	if len(args) > 0 && args[0] == "freeze" {
+		return cmdMonitorFreeze(args[1:])
+	}
 	fs := flag.NewFlagSet("monitor", flag.ContinueOnError)
 	interval := fs.Duration("interval", 2*time.Second, "poll interval")
 	cycles := fs.Int("cycles", 0, "number of poll cycles (0 = run until interrupted)")
@@ -179,7 +182,7 @@ func cmdMonitor(args []string) int {
 		rest = rest[1:]
 	}
 	if err := fs.Parse(rest); err != nil {
-		fmt.Fprintln(os.Stderr, "usage: agentdfir monitor [dirs...] [--detect] [--alert <target>]... [--honeytokens f] [--min-severity S] [--quiet] [--journal] [--es [--es-events a,b]] [--record [--auditd f] [--tail f]... [--retain 7d,2GB]] | monitor status [--json]")
+		fmt.Fprintln(os.Stderr, "usage: agentdfir monitor [dirs...] [--detect] [--alert <target>]... [--honeytokens f] [--min-severity S] [--quiet] [--journal] [--es [--es-events a,b]] [--record [--auditd f] [--tail f]... [--retain 7d,2GB]] [--freeze-on HIGH [--freeze-pre 15m] [--freeze-post 5m] [--freeze-budget 512MiB] [--freeze-dir d]] | monitor status [--json] | monitor freeze [status|release]")
 		return 2
 	}
 	if err := rec.validate(); err != nil {
@@ -187,8 +190,8 @@ func cmdMonitor(args []string) int {
 		return 2
 	}
 	paths := append(positional, fs.Args()...)
-	if len(alerts) > 0 && !*detectLive {
-		*detectLive = true // --alert implies --detect
+	if (len(alerts) > 0 || *rec.freezeOn != "") && !*detectLive {
+		*detectLive = true // --alert and --freeze-on imply --detect
 	}
 
 	var roots []realtime.Root
@@ -317,6 +320,14 @@ func cmdMonitor(args []string) int {
 				return 1
 			}
 			defer live.flush() // after r.Stop below: the last poll's records are in
+		}
+		if fcfg, _ := rec.freezeConfig(); fcfg != nil {
+			fz, err := startFreeze(fcfg, r, jnl, eng, home, *rec.freezeDir, paths)
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "monitor:", err)
+				return 2
+			}
+			defer fz.Stop() // before the journal closes: drains the queue, waits for a build
 		}
 		r.Start()
 		defer r.Stop()
