@@ -2364,8 +2364,8 @@
   "license": "MIT",
   "outputs": {
     "rules/threatdefence-sigma.json": "2d33b7c65a5146b0666320d479e8832200aec3d5758c551600be5a65f13525af",
-    "rules/upstream/inventory.json": "8557226b666fffb9319a436b7cb5dbcc1cfe808829c1b0cf77eb2678bbc8f9e1",
-    "rules/upstream/threatdefence-iocs.json": "5ac4c79dfef68f709b1a4a70991e96f7cd3f82b9adde2f146c1d8b8f72f34f75"
+    "rules/upstream/inventory.json": "66b636a092e228ba05cf47b9845a2cc98b396668ec079133e51414d9a6d28516",
+    "rules/upstream/threatdefence-iocs.json": "b51856c51e93d8b9f6c0f4d0a03f8875f1a2affc881213f55a594e7225f63569"
   },
   "pysigma_version": "2.2.0",
   "pyyaml_version": "6.0.4",

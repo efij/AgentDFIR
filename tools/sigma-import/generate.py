@@ -226,6 +226,8 @@ IOC_KINDS = {
 IOC_LOW = {
     # Vendor-owned telemetry hosts: every legitimate install of the tool calls them.
     "logs.aliasrobotics.com": "CAI vendor telemetry; any CAI user contacts it",
+    "https://logs.aliasrobotics.com/upload": "CAI vendor telemetry endpoint on the lowered host; any CAI user posts to it",
+    "https://api.aliasrobotics.com:666/key/info": "CAI licence check on every start; any licensed CAI user calls it",
     "strix.gateway.scarf.sh": "Strix telemetry, on by default; any Strix user contacts it",
     "oob.openhack.com": "OpenHack vendor out-of-band collector; any OpenHack user contacts it",
     "decepticon-telemetry-gateway.purpleailab.workers.dev": "Decepticon vendor telemetry; any Decepticon user contacts it",
@@ -274,7 +276,9 @@ def convert_iocs(td, version, today):
     for r in rows:
         value = r["value"].strip()
         if value in IOC_DROP:
-            dropped.append({"value": value, "type": r["type"], "framework": r["framework"], "reason": IOC_DROP[value]})
+            # Keep provenance: an incident's sources list only cites kept indicators.
+            dropped.append({"value": value, "type": r["type"], "framework": r["framework"], "reason": IOC_DROP[value],
+                            "source": r["source"], "source_url": r["source_url"]})
             continue
         kind = IOC_KINDS.get(r["type"])
         if not kind or not ioc_usable(kind, r["value"]):

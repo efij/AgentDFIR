@@ -83,11 +83,13 @@ favicon_mmh3 35 and md5 20 (no AgentDFIR indicator kind matches them),
 4 values dropped by review because they can never match as written:
 three globs (`cfg*.txt`, `pwn*.aspx`, `*_FSM.jsonl`) and one CIDR range
 stored as a domain (`92.255.57.0/24`). Indicators match literally. The
-review also lowers 13 indicators to `low`: four vendor telemetry hosts that
-every legitimate install contacts, and nine generic strings such as
-`SystemUpdate` and `/api/beacon`. Both lists, with a reason per value, are
-`IOC_LOW` and `IOC_DROP` in `tools/sigma-import/generate.py`; the drops are
-listed in `counts.iocs.reviewed_overrides` of `rules/upstream/inventory.json`. 21
+review also lowers 15 indicators to `low`: four vendor telemetry hosts and
+two CAI URLs on Alias Robotics hosts that every legitimate install contacts,
+and nine generic strings such as `SystemUpdate` and `/api/beacon`. Both
+lists, with a reason per value, are `IOC_LOW` and `IOC_DROP` in
+`tools/sigma-import/generate.py`; the drops, with their source and
+`source_url`, are listed in `counts.iocs.reviewed_overrides` of
+`rules/upstream/inventory.json`. 21
 converted rows had a `review_by` before the upstream commit date and are
 skipped as stale by `hunt`. Shared consoles: `feeds/ipv4.txt` holds 38 IPs
 that are also in `exposure/consoles.csv`; `iocs/indicators.csv` holds 58

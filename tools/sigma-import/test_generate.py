@@ -52,7 +52,8 @@ class IOCOverrides(unittest.TestCase):
         hdr = "type,value,confidence,context,actor,source,source_url,reported,review_by,framework\n"
         rows = ["domain,strix.gateway.scarf.sh,high,telemetry,,,,,,strix",
                 "string,NSUpdate,medium,task name,,,,,,neurosploit",
-                "string,cfg*.txt,medium,glob,,,,,,artex",
+                "url,https://logs.aliasrobotics.com/upload,high,telemetry,,,,,,cai",
+                "string,cfg*.txt,medium,glob,,,https://example.test/antifox,,,artex",
                 "ipv4,92.255.57.0/24,medium,range,,,,,,artex",
                 "string,{{1337*73}},low,literal probe,,,,,,burp",
                 "string,NSUpdate-keep-me,high,not overridden,,,,,,neurosploit"]
@@ -65,11 +66,12 @@ class IOCOverrides(unittest.TestCase):
             pack, counts = generate.convert_iocs(td, "v", "2026-01-01")
         got = {i["value"]: i["confidence"] for inc in pack["incidents"] for i in inc["indicators"]}
         self.assertEqual(got, {"strix.gateway.scarf.sh": "low", "NSUpdate": "low",
+                               "https://logs.aliasrobotics.com/upload": "low",
                                "{{1337*73}}": "low", "NSUpdate-keep-me": "high"})
-        self.assertEqual(counts["converted"], 4)
-        self.assertEqual(counts["reviewed_overrides"]["lowered"], 2)
-        self.assertEqual([(x["value"], bool(x["reason"])) for x in counts["reviewed_overrides"]["dropped"]],
-                         [("92.255.57.0/24", True), ("cfg*.txt", True)])
+        self.assertEqual(counts["converted"], 5)
+        self.assertEqual(counts["reviewed_overrides"]["lowered"], 3)
+        self.assertEqual([(x["value"], bool(x["reason"]), x["source_url"]) for x in counts["reviewed_overrides"]["dropped"]],
+                         [("92.255.57.0/24", True, ""), ("cfg*.txt", True, "https://example.test/antifox")])
         json.dumps(counts)  # inventory must stay serialisable
 
 

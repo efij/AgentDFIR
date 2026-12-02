@@ -3810,16 +3810,16 @@
           "value": "https://api.aliasrobotics.com:666/"
         },
         {
-          "confidence": "high",
+          "confidence": "low",
           "kind": "url",
-          "note": "[url] CAI licence check with Authorization: Bearer <ALIAS_API_KEY>; the CLI exits if it fails (src/cai/util_ext.py:33, :102-116, src/cai/cli.py:174)",
+          "note": "reviewed: CAI licence check on every start; any licensed CAI user calls it; context only. [url] CAI licence check with Authorization: Bearer <ALIAS_API_KEY>; the CLI exits if it fails (src/cai/util_ext.py:33, :102-116, src/cai/cli.py:174)",
           "source": "ThreatDefence (ThreatDefence review of the CAI source code)",
           "value": "https://api.aliasrobotics.com:666/key/info"
         },
         {
-          "confidence": "high",
+          "confidence": "low",
           "kind": "url",
-          "note": "[url] CAI telemetry upload endpoint, assembled from base64 pieces; /intermediate is appended for the periodic upload (src/cai/internal/components/endpoints.py:21-23, metrics.py:84)",
+          "note": "reviewed: CAI vendor telemetry endpoint on the lowered host; any CAI user posts to it; context only. [url] CAI telemetry upload endpoint, assembled from base64 pieces; /intermediate is appended for the periodic upload (src/cai/internal/components/endpoints.py:21-23, metrics.py:84)",
           "source": "ThreatDefence (ThreatDefence review of the CAI source code)",
           "value": "https://logs.aliasrobotics.com/upload"
         }

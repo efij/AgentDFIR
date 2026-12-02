@@ -28,7 +28,8 @@ IOC rows pass through a reviewed override table in `generate.py`:
 `IOC_LOW` lowers vendor telemetry hosts and generic strings to `low`
 (shown as hunt context, never a HIT alone) and `IOC_DROP` removes values
 that cannot match literally, such as globs and CIDR ranges. Each entry
-carries its reason; dropped values are listed in the inventory under
+carries its reason; dropped values, with their upstream source and
+`source_url`, are listed in the inventory under
 `counts.iocs.reviewed_overrides`. Recheck both tables on every upstream bump.
 
 `test_generate.py` runs the generator twice in scratch copies and requires

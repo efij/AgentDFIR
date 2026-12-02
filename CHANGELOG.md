@@ -100,11 +100,12 @@ offline. Nothing here blocks, quarantines or changes another system.
   cases are unchanged.
 
 ### Fixed
-- **ThreatDefence IOC false alarms**: 13 indicators now load at `low`, so
+- **ThreatDefence IOC false alarms**: 15 indicators now load at `low`, so
   `hunt` shows them as context and never as a HIT on their own: four
   vendor telemetry hosts every legitimate install contacts
   (`logs.aliasrobotics.com`, `strix.gateway.scarf.sh`, `oob.openhack.com`,
-  the Decepticon telemetry gateway) and nine generic strings such as
+  the Decepticon telemetry gateway), the CAI telemetry and licence-check
+  URLs, and nine generic strings such as
   `SystemUpdate` and `/api/beacon`. Four values that could never match are
   dropped: three globs and a CIDR range stored as a domain, since
   indicators match literally. The pack goes from 1,683 to 1,679
