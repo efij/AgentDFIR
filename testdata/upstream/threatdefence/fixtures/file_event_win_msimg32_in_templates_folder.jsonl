@@ -1,0 +1,3 @@
+{"name": "msimg32.dll planted in the Templates folder", "expected": true, "event": {"TargetFilename": "C:\\Users\\user\\AppData\\Roaming\\Microsoft\\Windows\\Templates\\msimg32.dll", "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"}}
+{"name": "the real msimg32.dll in System32", "expected": false, "event": {"TargetFilename": "C:\\Windows\\System32\\msimg32.dll", "Image": "C:\\Windows\\servicing\\TrustedInstaller.exe"}}
+{"name": "an Office template in the Templates folder", "expected": false, "event": {"TargetFilename": "C:\\Users\\user\\AppData\\Roaming\\Microsoft\\Windows\\Templates\\Normal.dotm"}}

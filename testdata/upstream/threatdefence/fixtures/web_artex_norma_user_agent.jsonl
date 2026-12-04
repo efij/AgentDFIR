@@ -1,0 +1,4 @@
+{"name": "norma/0.4 WebFetch (lab-captured)", "expected": true, "event": {"cs-method": "GET", "cs-user-agent": "norma/0.4"}}
+{"name": "near miss: a Norma product that is not the WebFetch default", "expected": false, "event": {"cs-method": "GET", "cs-user-agent": "NormaCorp/0.4"}}
+{"name": "near miss: another product whose user agent starts with Norma/0.4", "expected": false, "event": {"cs-method": "GET", "cs-user-agent": "Norma/0.4.2 (Android 14)"}}
+{"name": "near miss: ordinary browser", "expected": false, "event": {"cs-method": "GET", "cs-user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"}}

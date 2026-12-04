@@ -1,0 +1,3 @@
+{"name": "the default beacon profile user agent", "expected": true, "event": {"c-useragent": "Mozilla/5.0 (Windows NT 6.2; rv:20.0) Gecko/20121202 Firefox/20.0", "c-uri": "/uri.php", "cs-method": "POST"}}
+{"name": "a current Firefox on Windows", "expected": false, "event": {"c-useragent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0", "c-uri": "/uri.php"}}
+{"name": "Firefox 20 on another Windows version", "expected": false, "event": {"c-useragent": "Mozilla/5.0 (Windows NT 6.1; rv:20.0) Gecko/20100101 Firefox/20.0"}}

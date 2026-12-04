@@ -1,0 +1,4 @@
+{"name": "norma/0.4 WebFetch outbound (lab-captured)", "expected": true, "event": {"c-useragent": "norma/0.4"}}
+{"name": "near miss: a Norma product that is not the WebFetch default", "expected": false, "event": {"c-useragent": "NormaCorp/0.4"}}
+{"name": "near miss: another product whose user agent starts with Norma/0.4", "expected": false, "event": {"c-useragent": "Norma/0.4.2 (Android 14)"}}
+{"name": "near miss: ordinary browser", "expected": false, "event": {"c-useragent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"}}
