@@ -11,7 +11,7 @@
 [![Go](https://img.shields.io/badge/Go-%E2%89%A51.27.0-00ADD8?logo=go&logoColor=white)](go.mod)
 [![Zero deps](https://img.shields.io/badge/runtime%20deps-zero-brightgreen)](go.mod)
 
-[Website](https://efij.github.io/AgentDFIR/) · [Install](docs/install.md) · [Quick start](#-quick-start--one-command) · [SOC workflow](#-v55-from-an-alert-to-a-proof-someone-else-can-check) · [Evidence format](#-the-adfir-evidence-package) · [Contributing](CONTRIBUTING.md)
+[Website](https://agentdfir.com/) · [Install](docs/install.md) · [Quick start](#-quick-start--one-command) · [SOC workflow](#-v55-from-an-alert-to-a-proof-someone-else-can-check) · [Evidence format](#-the-adfir-evidence-package) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
@@ -43,9 +43,22 @@ An agent claiming *"I executed curl example.com"* with no matching tool call sta
 
 ## ⚡ Quick start — one command
 
-Nothing installed yet? Paste the line for your OS into a terminal. It installs AgentDFIR
-(SHA256-verified), finds every AI agent on this machine, collects their evidence into one
+Install with a package manager. Each one checks a pinned SHA256 before it installs.
+
+- Homebrew (macOS / Linux): `brew install efij/agentdfir/agentdfir && agentdfir run`
+- Scoop (Windows): `scoop bucket add agentdfir https://github.com/efij/scoop-agentdfir; scoop install agentdfir`
+- Chocolatey (Windows): `choco install agentdfir`
+
+Or download the binary from the [releases page](https://github.com/efij/AgentDFIR/releases/latest),
+check it against `SHA256SUMS.txt` and verify its Sigstore signature with cosign, offline if you need to:
+[exact commands](docs/install.md#5-verify-what-you-downloaded).
+
+`agentdfir run` finds every AI agent on this machine, collects their evidence into one
 sealed package, analyzes it and opens the results in your browser. Nothing leaves your machine.
+
+**Quick option: one line, no package manager.** The script downloads the binary, checks its
+SHA256 and installs it. It is short, so read it first if you want:
+[install.sh](install.sh) (macOS / Linux), [install.ps1](install.ps1) (Windows).
 
 **macOS / Linux**
 
@@ -59,7 +72,7 @@ curl -fsSL https://raw.githubusercontent.com/efij/AgentDFIR/main/install.sh | sh
 powershell -NoProfile -ExecutionPolicy Bypass -Command "Set-Item Env:AGENTDFIR_RUN 1; irm https://raw.githubusercontent.com/efij/AgentDFIR/main/install.ps1 | iex"
 ```
 
-Already installed: `agentdfir run`. Homebrew: `brew install efij/agentdfir/agentdfir && agentdfir run`. Scoop: `scoop bucket add agentdfir https://github.com/efij/scoop-agentdfir; scoop install agentdfir`. Chocolatey: `choco install agentdfir`.
+Already installed: `agentdfir run`.
 
 <details>
 <summary><b>Other ways to install</b> — portable binary, Homebrew, Scoop, go install, from source</summary>
@@ -126,6 +139,12 @@ HIGH — Unexpected Agent Activity [ORPHAN_AGENT]
 ```
 
 No auto-escalation to "compromise" or "exfiltration" — findings state exactly what the evidence shows, with clickable references to the raw artifact behind every claim.
+
+### Contribute a detection
+
+Seen an agent do something a rule should catch? Add a rule to [`rules/community-pack.json`](rules/community-pack.json)
+and open a pull request here. The packs on `main` are mirrored to [agentdfir-rules](https://github.com/efij/agentdfir-rules)
+for reading and pinning; see its README for the rule format.
 
 ## 🚨 v5.5: from an alert to a proof someone else can check
 

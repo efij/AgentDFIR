@@ -6,7 +6,7 @@ Status: released (v5.5.0, 2026-12-02). v5.5 (see CHANGELOG and docs/detection-v5
 
 ## Docs
 
-- [Overview](https://efij.github.io/AgentDFIR/): what AI agent forensics is and what AgentDFIR does
+- [Overview](https://agentdfir.com/): what AI agent forensics is and what AgentDFIR does
 - [Claude Code Forensic Artifacts](https://efij.github.io/AgentDFIR/claude-code-forensic-artifacts): artifact locations, JSONL schema, collection
 - [Detection Coverage](https://github.com/efij/AgentDFIR/blob/main/docs/detection-coverage.md): generated matrix of every built-in and pack rule → MITRE ATLAS 2026.09 and ATT&CK Enterprise v20.0 technique; `agentdfir rules list --packs rules --json`
 - [Install](https://github.com/efij/AgentDFIR/blob/main/docs/install.md): portable raw binaries (air-gap/USB; Windows x64 and ARM64), install.sh (macOS/Linux), install.ps1 (Windows), Homebrew tap, go install; SHA256 + Sigstore verification; why macOS Gatekeeper / Windows SmartScreen prompt on unsigned downloads and the one-step fix
