@@ -1,0 +1,4 @@
+{"name": "VShell started from a memfd named a", "expected": true, "event": {"Image": "/memfd:a (deleted)", "CommandLine": "[kworker/0:2]", "ParentImage": "/tmp/dnsloger"}}
+{"name": "a program started with a kernel worker name", "expected": true, "event": {"Image": "/usr/bin/system_worker", "CommandLine": "[kworker/1:0-events]"}}
+{"name": "runc re-executing itself from its memfd", "expected": false, "event": {"Image": "/memfd:runc_cloned:/proc/self/exe (deleted)", "CommandLine": "runc init"}}
+{"name": "a normal program whose arguments mention kworker", "expected": false, "event": {"Image": "/usr/bin/pgrep", "CommandLine": "pgrep -f [kworker/"}}

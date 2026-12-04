@@ -1339,7 +1339,7 @@
           "confidence": "medium",
           "kind": "domain",
           "note": "[ipv4] VPN exits, relevant to October 15 and 16, 2026 only",
-          "review_by": "2027-04-19",
+          "review_by": "2026-10-17",
           "source": "ThreatDefence (Microsoft)",
           "value": "187.15.88.186"
         },
@@ -1347,7 +1347,7 @@
           "confidence": "medium",
           "kind": "domain",
           "note": "[ipv4] VPN exits, relevant to October 15 and 16, 2026 only",
-          "review_by": "2027-04-19",
+          "review_by": "2026-10-17",
           "source": "ThreatDefence (Microsoft)",
           "value": "187.15.89.186"
         },
@@ -1355,7 +1355,7 @@
           "confidence": "medium",
           "kind": "domain",
           "note": "[ipv4] VPN exits, relevant to October 15 and 16, 2026 only",
-          "review_by": "2027-04-19",
+          "review_by": "2026-10-17",
           "source": "ThreatDefence (Microsoft)",
           "value": "187.15.90.217"
         },
@@ -4924,7 +4924,7 @@
           "value": "IMPORTANT: You are running inside a Docker sandbox. All files are under /challenge/"
         },
         {
-          "confidence": "medium",
+          "confidence": "low",
           "kind": "string",
           "note": "[user_agent] User agent of the CTF Agent CTFd client on every request to the CTFd platform (challenge list and solves polled every 5 seconds, challenge details, file downloads, flag submissions, login). A Windows 7 string cut off before (KHTML, like Gecko): no browser sends it. Match the whole value: as a substring it is the start of real Windows 7 browser strings",
           "source": "ThreatDefence (ThreatDefence review of the CTF Agent source code)",
@@ -13802,5 +13802,5 @@
   ],
   "note": "ThreatDefence indicators (MIT), converted by tools/sigma-import. An indicator hit is context, not proof of compromise.",
   "pack": "threatdefence-iocs",
-  "version": "2026-12-01-4fe185e"
+  "version": "2026-12-03-1e852da"
 }

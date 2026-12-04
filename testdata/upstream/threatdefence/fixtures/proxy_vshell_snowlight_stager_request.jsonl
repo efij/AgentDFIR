@@ -1,0 +1,6 @@
+{"name": "the SNOWLIGHT payload request over WebSocket transport", "expected": true, "event": {"c-uri": "/?a=l64&h=vs.example.com&t=ws_&p=8443", "cs-method": "GET"}}
+{"name": "a full URL as some proxies log it", "expected": true, "event": {"c-uri": "http://203.0.113.10:2086/?a=l64&h=203.0.113.10&t=ws_&p=2086"}}
+{"name": "a search page with only some of the parameters", "expected": false, "event": {"c-uri": "/search?q=report&a=1&p=2"}}
+{"name": "the parameters in another order", "expected": false, "event": {"c-uri": "/?p=8443&t=ws_&h=example.com&a=l64"}}
+{"name": "all four parameters but out of order", "expected": false, "event": {"c-uri": "/track?h=home&a=view&p=3&t=1"}}
+{"name": "all four parameters in order with a non-numeric port", "expected": false, "event": {"c-uri": "/?a=x&h=y&t=z&p=next"}}

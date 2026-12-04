@@ -7,6 +7,18 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Changed
+- **ThreatDefence pack moved to upstream `1e852da`** (2026-12-03, was
+  `4fe185e`). 8 new Sigma rules, all with upstream test events: ARTEX
+  `norma/0.4` user agent (proxy and web), AdaptixC2 default HTTP profile
+  user agent and `Updater` Run key, msimg32.dll in the Templates folder,
+  FRP/NPS tunnel clients, Linux memfd or `[kworker/` masquerade, and the
+  SNOWLIGHT stager request. The pack has 352 rules (was 344); no rule
+  was removed or changed. IOC count is unchanged at 1,679: upstream set
+  `review_by` 2026-10-17 on three Storm-0940 VPN exit IPs, so `hunt`
+  now skips them as stale, and lowered the truncated CTF Agent user
+  agent to `low`. 8 test events files vendored.
+
 ## [5.5.0] — 2026-12-02
 
 Detect agentic threats. Preserve the incident. Prove what happened. Show

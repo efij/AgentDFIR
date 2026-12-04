@@ -1,6 +1,6 @@
 {
-  "commit": "4fe185e671b52d94acdb1007372f72862d1df5c3",
-  "commit_date": "2026-12-01",
+  "commit": "1e852dab5ef1a0c4b3969ed1140eafb0081005fb",
+  "commit_date": "2026-12-03",
   "files": [
     {
       "blob": "3007fd17c76d2923369b28d878261fec0353309e",
@@ -219,8 +219,16 @@
       "path": "frameworks/artex/sigma/process_creation/proc_creation_win_fake_edge_update_task.yml"
     },
     {
+      "blob": "a57df1dd6de1c5b87346e53ba569fb0a276988e5",
+      "path": "frameworks/artex/sigma/proxy/proxy_artex_norma_user_agent.yml"
+    },
+    {
       "blob": "0f833dcf107b07570bec1f2d9db2d21bda66d022",
       "path": "frameworks/artex/sigma/proxy/proxy_artex_user_agent.yml"
+    },
+    {
+      "blob": "6b3d10b4b1aeebb7c53789b63a8a4508281aa491",
+      "path": "frameworks/artex/sigma/web/web_artex_norma_user_agent.yml"
     },
     {
       "blob": "6ea4ff124ac11845bd87ae49af4b1c0b172a7833",
@@ -1355,6 +1363,18 @@
       "path": "general/sigma/dns_query/dns_query_out_of_band_testing_domain.yml"
     },
     {
+      "blob": "526ddb3a602022f6eb6302360d9c00ebad77418d",
+      "path": "general/sigma/file_event/file_event_win_msimg32_in_templates_folder.yml"
+    },
+    {
+      "blob": "b53e58bfed68f3c011b9752645f5fad76e2dc89c",
+      "path": "general/sigma/process_creation/proc_creation_frp_or_nps_tunnel_client.yml"
+    },
+    {
+      "blob": "78ab0c4eacab31731acc42383d836dda0ff1d107",
+      "path": "general/sigma/process_creation/proc_creation_lnx_memfd_or_kworker_masquerade.yml"
+    },
+    {
       "blob": "0792a5a172fbe076a0fe2e3f23fdcbf226492f73",
       "path": "general/sigma/process_creation/proc_creation_lnx_web_service_spawns_shell_or_downloader.yml"
     },
@@ -1379,6 +1399,18 @@
       "path": "general/sigma/process_creation/proc_creation_win_web_service_spawns_shell.yml"
     },
     {
+      "blob": "ef88538d32049d22fb5adf57b7a361e1de53b6b3",
+      "path": "general/sigma/proxy/proxy_adaptixc2_default_http_profile.yml"
+    },
+    {
+      "blob": "e9baf81e31a17ee9723d8a2ca31f02041093665e",
+      "path": "general/sigma/proxy/proxy_vshell_snowlight_stager_request.yml"
+    },
+    {
+      "blob": "639f6d1bdb28ab9faaf5473c6dd5fb4de8dd6086",
+      "path": "general/sigma/registry_set/registry_set_win_adaptixc2_updater_run_key.yml"
+    },
+    {
       "blob": "193cd4b02fb2cee5e3699235fc6727cbb39c1abd",
       "path": "general/sigma/web/web_jwt_alg_none_probe.yml"
     },
@@ -1387,7 +1419,7 @@
       "path": "general/sigma/web/web_wsus_admin_api_from_internet.yml"
     },
     {
-      "blob": "a51cabee57774ebe18696e6cedf8b9b826791fd2",
+      "blob": "a38eefd86c407aa0b16959d3d39fbc35e645c47a",
       "path": "iocs/indicators.csv"
     },
     {
@@ -1667,6 +1699,10 @@
       "path": "tests/sigma/fixtures/file_event_virga_files.jsonl"
     },
     {
+      "blob": "6a65f149c43cff825d94894eb96ee43f38628f83",
+      "path": "tests/sigma/fixtures/file_event_win_msimg32_in_templates_folder.jsonl"
+    },
+    {
       "blob": "980290f26b9e00534fa6d8d0405439e45fe22890",
       "path": "tests/sigma/fixtures/file_event_win_sage_mythic_proof_files.jsonl"
     },
@@ -1777,6 +1813,10 @@
     {
       "blob": "4f271bc055fa33b122f71bc78ace37a0edf15bd2",
       "path": "tests/sigma/fixtures/proc_creation_deadend_cli_rpc_server.jsonl"
+    },
+    {
+      "blob": "ca94ad606175d2b24f92aeb5202842998e9317db",
+      "path": "tests/sigma/fixtures/proc_creation_frp_or_nps_tunnel_client.jsonl"
     },
     {
       "blob": "761be7b5dee7f34a3540d8ab48913db2fdca4146",
@@ -1917,6 +1957,10 @@
     {
       "blob": "1a5581d0308b27793acf7b6d0b3a062298d384fa",
       "path": "tests/sigma/fixtures/proc_creation_lnx_mcp_kali_server_start.jsonl"
+    },
+    {
+      "blob": "1fa2289f12193506246c2b0b543f954795069ce2",
+      "path": "tests/sigma/fixtures/proc_creation_lnx_memfd_or_kworker_masquerade.jsonl"
     },
     {
       "blob": "b73d050b0ec429bdead4e267f60d1292e8cdde49",
@@ -2067,6 +2111,10 @@
       "path": "tests/sigma/fixtures/proc_creation_zerosecurity_verify_container.jsonl"
     },
     {
+      "blob": "2354d57caebf89bdc8b2c3c832c3508b113a7ba1",
+      "path": "tests/sigma/fixtures/proxy_adaptixc2_default_http_profile.jsonl"
+    },
+    {
       "blob": "f7c887ed2c184525566922c57d669612d6ce9bb3",
       "path": "tests/sigma/fixtures/proxy_agentic_bug_hunter_user_agents.jsonl"
     },
@@ -2077,6 +2125,10 @@
     {
       "blob": "921bd82855c4d1158ff336fca335ce4a7ef38f72",
       "path": "tests/sigma/fixtures/proxy_aria_x_user_agent_or_console_api.jsonl"
+    },
+    {
+      "blob": "87379d4bc14e0a7dfff98990c77a1347ad526216",
+      "path": "tests/sigma/fixtures/proxy_artex_norma_user_agent.jsonl"
     },
     {
       "blob": "ea6435faadbaa0f8c00fb2127108259570d0951c",
@@ -2215,8 +2267,16 @@
       "path": "tests/sigma/fixtures/proxy_virga_beacon_traffic.jsonl"
     },
     {
+      "blob": "394086997c460c8cd145ea3c8f842ec4af6b7b56",
+      "path": "tests/sigma/fixtures/proxy_vshell_snowlight_stager_request.jsonl"
+    },
+    {
       "blob": "3833fa30d8339a0aad22104486f4747fb38d0b57",
       "path": "tests/sigma/fixtures/proxy_zerosecurity_client_traffic.jsonl"
+    },
+    {
+      "blob": "ae9d805e027a54ada34085edb48884724143aa2b",
+      "path": "tests/sigma/fixtures/registry_set_win_adaptixc2_updater_run_key.jsonl"
     },
     {
       "blob": "868cfe64582e57c2c1d4ce71d8e2f78a492328d0",
@@ -2233,6 +2293,10 @@
     {
       "blob": "47463e575165d9514970e481f5a9fb772a55ee59",
       "path": "tests/sigma/fixtures/web_artemis_prompt_payloads.jsonl"
+    },
+    {
+      "blob": "55952308587442ac332bb468b684435874bd70ff",
+      "path": "tests/sigma/fixtures/web_artex_norma_user_agent.jsonl"
     },
     {
       "blob": "614b52c1b1ee14c89e597108f58224a2c15dcd4d",
@@ -2363,9 +2427,9 @@
   "generator_version": "2",
   "license": "MIT",
   "outputs": {
-    "rules/threatdefence-sigma.json": "2d33b7c65a5146b0666320d479e8832200aec3d5758c551600be5a65f13525af",
-    "rules/upstream/inventory.json": "66b636a092e228ba05cf47b9845a2cc98b396668ec079133e51414d9a6d28516",
-    "rules/upstream/threatdefence-iocs.json": "b51856c51e93d8b9f6c0f4d0a03f8875f1a2affc881213f55a594e7225f63569"
+    "rules/threatdefence-sigma.json": "3cb42a3e3884176eb264a84fa5fbe5b1d2c666332d1668f5b22abadfabe5e6ae",
+    "rules/upstream/inventory.json": "ea96af8822cf75778ad23f3c259609de0a51c85e663fb5464cc39e0fd41df99d",
+    "rules/upstream/threatdefence-iocs.json": "094e925e270cafdbc0bc4da3467b6dc8e04b6345112cfc339faa403b3945b048"
   },
   "pysigma_version": "2.2.0",
   "pyyaml_version": "6.0.4",

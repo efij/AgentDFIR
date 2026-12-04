@@ -1,0 +1,9 @@
+{"name": "frpc on Linux with a TOML file", "expected": true, "event": {"Image": "/tmp/frpc", "CommandLine": "./frpc -c ./frpc.toml"}}
+{"name": "a renamed FRP client with its INI file", "expected": true, "event": {"Image": "C:\\Windows\\Temp\\SMSvcService.exe", "CommandLine": "SMSvcService.exe -c C:\\Windows\\Temp\\frpc.ini"}}
+{"name": "frpc.exe on Windows with no arguments", "expected": true, "event": {"Image": "C:\\Users\\Public\\frpc.exe", "CommandLine": "frpc.exe"}}
+{"name": "NPS client connecting with a key", "expected": true, "event": {"Image": "/var/tmp/npc", "CommandLine": "./npc -server=198.51.100.7:8024 -vkey=a1b2c3d4 -type=tcp"}}
+{"name": "a renamed NPS client keeps its arguments", "expected": true, "event": {"Image": "/usr/local/bin/syslogd", "CommandLine": "/usr/local/bin/syslogd -server=198.51.100.7:8024 -vkey=a1b2c3d4"}}
+{"name": "NPS client installing itself as a service", "expected": true, "event": {"Image": "C:\\ProgramData\\npc.exe", "CommandLine": "npc.exe install -config=C:\\ProgramData\\npc.conf"}}
+{"name": "the FRP server, not the client", "expected": false, "event": {"Image": "/usr/bin/frps", "CommandLine": "frps -c /etc/frp/frps.toml"}}
+{"name": "another program called npc with no connection arguments", "expected": false, "event": {"Image": "/usr/bin/npc", "CommandLine": "npc --version"}}
+{"name": "a tool that takes -server= alone", "expected": false, "event": {"Image": "/usr/bin/vault", "CommandLine": "vault login -server=https://vault.example.com"}}

@@ -1,41 +1,41 @@
 {
   "counts": {
     "by_class": {
-      "behavior": 37,
-      "framework": 1267,
-      "general": 2757
+      "behavior": 55,
+      "framework": 1280,
+      "general": 2857
     },
     "by_disposition": {
-      "excluded": 3244,
+      "excluded": 3338,
       "partial": 6,
       "partial:untested": 106,
-      "supported": 470,
-      "unsupported": 235
+      "supported": 486,
+      "unsupported": 256
     },
     "by_kind": {
-      "documentation": 300,
+      "documentation": 306,
       "elastic": 12,
-      "exposure": 7,
-      "generated-query": 1394,
+      "exposure": 15,
+      "generated-query": 1424,
       "ioc": 1,
-      "ioc-feed": 569,
-      "metadata": 16,
+      "ioc-feed": 574,
+      "metadata": 24,
       "osquery": 1,
-      "pcap": 6,
+      "pcap": 9,
       "retired": 25,
-      "script": 27,
-      "sentinel": 399,
-      "sigma": 344,
+      "script": 39,
+      "sentinel": 404,
+      "sigma": 352,
       "sigma-correlation": 5,
-      "sigma-fixture": 237,
-      "splunk": 373,
-      "suricata": 148,
-      "test": 11,
+      "sigma-fixture": 245,
+      "splunk": 381,
+      "suricata": 149,
+      "test": 19,
       "test-runner": 1,
       "waf": 17,
       "yara": 67,
-      "zeek": 20,
-      "zeek-intel": 81
+      "zeek": 40,
+      "zeek-intel": 82
     },
     "iocs": {
       "converted": 1679,
@@ -49,7 +49,7 @@
         "uri_string (too short to match safely)": 2,
         "user_agent (too short to match safely)": 5
       },
-      "past_review_by": 21,
+      "past_review_by": 24,
       "reviewed_overrides": {
         "dropped": [
           {
@@ -96,15 +96,15 @@
         "excluded": 5,
         "partial": 6,
         "partial:untested": 106,
-        "supported": 232
+        "supported": 240
       },
       "correlations": 5,
-      "files": 349,
-      "pack_rules": 344,
-      "proxy_active": 50,
+      "files": 357,
+      "pack_rules": 352,
+      "proxy_active": 53,
       "retired": 5
     },
-    "upstream_files": 4061
+    "upstream_files": 4192
   },
   "dispositions": "supported | partial | partial:untested | unsupported | excluded",
   "items": [
@@ -181,7 +181,7 @@
       "reason": "repository or tooling metadata"
     },
     {
-      "blob": "49c3165b9ebc00912b81a737d9667cd712efa9de",
+      "blob": "a33229bfed835363b0e226c83e505b932c7b2cae",
       "class": "general",
       "disposition": "excluded",
       "kind": "metadata",
@@ -197,7 +197,7 @@
       "reason": "repository or tooling metadata"
     },
     {
-      "blob": "fcb652d91a26ad2960eadbba4e6f9eceec16ca03",
+      "blob": "4327ca4b2e1e0e75d66299f3dc93c517eb56351f",
       "class": "general",
       "disposition": "excluded",
       "kind": "documentation",
@@ -213,7 +213,7 @@
       "reason": "documentation"
     },
     {
-      "blob": "354af57ca081633565c974562c5f5dc299fa8aa9",
+      "blob": "9cb4b92e7c799f6d8d71f1c320d100794072eba5",
       "class": "general",
       "disposition": "excluded",
       "kind": "documentation",
@@ -229,7 +229,7 @@
       "reason": "documentation"
     },
     {
-      "blob": "2f3525eae2bc852b90666db3605a69aee58bb5ab",
+      "blob": "7ebe496b8d103420d02e5caae5a4b7279d91c255",
       "class": "general",
       "disposition": "excluded",
       "kind": "documentation",
@@ -467,7 +467,15 @@
       "reason": "Suricata signature needs Suricata; EVE alerts load through the suricata-eve adapter"
     },
     {
-      "blob": "28c18af60be62c0b4655288dbc9eb66bc1fd5feb",
+      "blob": "b3e5ad6f0eb8c621308debfc0b42db2b791eaae8",
+      "class": "behavior",
+      "disposition": "unsupported",
+      "kind": "suricata",
+      "path": "behaviors/suricata/rates-and-sequences.rules",
+      "reason": "Suricata signature needs Suricata; EVE alerts load through the suricata-eve adapter"
+    },
+    {
+      "blob": "14bd9b8291836f06419fea1190249cb84d0a4678",
       "class": "behavior",
       "disposition": "excluded",
       "kind": "documentation",
@@ -475,11 +483,19 @@
       "reason": "documentation"
     },
     {
-      "blob": "edce57d87ee854be14d70b72158d1d9f42c344e8",
+      "blob": "4907be23438d6a052ab1d6523954a838de746837",
       "class": "behavior",
       "disposition": "unsupported",
       "kind": "zeek",
       "path": "behaviors/zeek/agentic-behaviors/__load__.zeek",
+      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+    },
+    {
+      "blob": "0ae2ac7e307021c6e5b758fdaef14e86b3c778b8",
+      "class": "behavior",
+      "disposition": "unsupported",
+      "kind": "zeek",
+      "path": "behaviors/zeek/agentic-behaviors/behaviors.zeek",
       "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
     },
     {
@@ -504,6 +520,134 @@
       "disposition": "unsupported",
       "kind": "zeek",
       "path": "behaviors/zeek/agentic-behaviors/console-auth-realm.zeek",
+      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+    },
+    {
+      "blob": "5ad6bbb912fe8a1a9843711d4606aac53e330603",
+      "class": "behavior",
+      "disposition": "unsupported",
+      "kind": "zeek",
+      "path": "behaviors/zeek/agentic-behaviors/frameworks/__load__.zeek",
+      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+    },
+    {
+      "blob": "c23a2fa7c7343d6a6280c7f3e0609d6c6bb1d640",
+      "class": "behavior",
+      "disposition": "unsupported",
+      "kind": "zeek",
+      "path": "behaviors/zeek/agentic-behaviors/frameworks/artex/__load__.zeek",
+      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+    },
+    {
+      "blob": "f1ae197829576bb0825c0212c206c099840b976d",
+      "class": "behavior",
+      "disposition": "unsupported",
+      "kind": "zeek",
+      "path": "behaviors/zeek/agentic-behaviors/frameworks/artex/main.zeek",
+      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+    },
+    {
+      "blob": "85af90d1e003f0f1eb7ccbc7cc42a0614e340f76",
+      "class": "behavior",
+      "disposition": "unsupported",
+      "kind": "zeek",
+      "path": "behaviors/zeek/agentic-behaviors/frameworks/autocve/__load__.zeek",
+      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+    },
+    {
+      "blob": "44ed4c4bfff3de6e0abc9ffd986ecabac28b076f",
+      "class": "behavior",
+      "disposition": "unsupported",
+      "kind": "zeek",
+      "path": "behaviors/zeek/agentic-behaviors/frameworks/autocve/main.zeek",
+      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+    },
+    {
+      "blob": "5ed354a3ae9124d304deabf5c3f8261318134815",
+      "class": "behavior",
+      "disposition": "unsupported",
+      "kind": "zeek",
+      "path": "behaviors/zeek/agentic-behaviors/frameworks/cairn/__load__.zeek",
+      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+    },
+    {
+      "blob": "21f92a3062d1fda365c8d9caca6286be0e0e42ae",
+      "class": "behavior",
+      "disposition": "unsupported",
+      "kind": "zeek",
+      "path": "behaviors/zeek/agentic-behaviors/frameworks/cairn/main.zeek",
+      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+    },
+    {
+      "blob": "db81a84160b1fb8069a31bde012179ca08885f11",
+      "class": "behavior",
+      "disposition": "unsupported",
+      "kind": "zeek",
+      "path": "behaviors/zeek/agentic-behaviors/frameworks/cyberstrikeai/__load__.zeek",
+      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+    },
+    {
+      "blob": "027f8efefc04a3a3fe40141639b9d89418dd9f24",
+      "class": "behavior",
+      "disposition": "unsupported",
+      "kind": "zeek",
+      "path": "behaviors/zeek/agentic-behaviors/frameworks/cyberstrikeai/main.zeek",
+      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+    },
+    {
+      "blob": "cbbc7268bdeafed8dec55a031025adf7c5aff945",
+      "class": "behavior",
+      "disposition": "excluded",
+      "kind": "zeek-intel",
+      "path": "behaviors/zeek/agentic-behaviors/frameworks/cyberstrikeai/tcp-implant.sig",
+      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+    },
+    {
+      "blob": "568f5a7dade0140ea2549dc688be84add63b7e36",
+      "class": "behavior",
+      "disposition": "unsupported",
+      "kind": "zeek",
+      "path": "behaviors/zeek/agentic-behaviors/frameworks/hermes/__load__.zeek",
+      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+    },
+    {
+      "blob": "a5e4c50360ec5e607c7c42dbcf001b39c86ab7c0",
+      "class": "behavior",
+      "disposition": "unsupported",
+      "kind": "zeek",
+      "path": "behaviors/zeek/agentic-behaviors/frameworks/hermes/main.zeek",
+      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+    },
+    {
+      "blob": "f601c424c3e70207c93bdcdc1f1d7ab62e216680",
+      "class": "behavior",
+      "disposition": "unsupported",
+      "kind": "zeek",
+      "path": "behaviors/zeek/agentic-behaviors/frameworks/hexstrike/__load__.zeek",
+      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+    },
+    {
+      "blob": "9513a4dec6b0cc72e9776ca10c36954f578f2464",
+      "class": "behavior",
+      "disposition": "unsupported",
+      "kind": "zeek",
+      "path": "behaviors/zeek/agentic-behaviors/frameworks/hexstrike/main.zeek",
+      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+    },
+    {
+      "blob": "5c3208c2a1c63ed2548652e5254c783468eb96a6",
+      "class": "behavior",
+      "disposition": "unsupported",
+      "kind": "zeek",
+      "path": "behaviors/zeek/agentic-behaviors/frameworks/luan1aoagent/__load__.zeek",
+      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+    },
+    {
+      "blob": "46580f793d93e8748457b301449ee1805097a9bb",
+      "class": "behavior",
+      "disposition": "unsupported",
+      "kind": "zeek",
+      "path": "behaviors/zeek/agentic-behaviors/frameworks/luan1aoagent/main.zeek",
       "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
     },
     {
@@ -571,7 +715,7 @@
       "reason": "upstream script; never executed"
     },
     {
-      "blob": "c10ef3e4a15605f8554f9890bbcc564019b605d6",
+      "blob": "57c705070e1e6d69ba0eedec8c604b85ede85938",
       "class": "behavior",
       "disposition": "excluded",
       "kind": "script",
@@ -579,7 +723,7 @@
       "reason": "upstream script; never executed"
     },
     {
-      "blob": "6ce596aabd6aea2cdd1ae54ab139067153ba2a76",
+      "blob": "0c58d12f39fd674f9d63c21b61a6d8c32e6b8919",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -587,7 +731,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "bf49e113b8b7b9eb68cf1af2adcba3be66effb72",
+      "blob": "dac1f386d75bd07415d5e6288e50bd495cc6433c",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -595,7 +739,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "e52802217d768f0b0f2aacd10d69bfad1ff1a530",
+      "blob": "2af82d0b6cf366ef0e1ebffa8a8dc9a174a6795f",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -603,7 +747,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "7e8de503be543a94c0eacec1ebbd6ec09ee85dc3",
+      "blob": "436188daa07d6d94a8f43e045d74efa6e2713496",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -611,7 +755,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "e0e27597e3b10bfe48a1df5e57d9b0ed8b749d8a",
+      "blob": "85a7216ed58364070cf199202596d0aec55ded4f",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -619,7 +763,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "66afd86b525ce4c65c1e7549b9de14dd50ef28d3",
+      "blob": "b04e319ea748a193cee3ece6fd463851c3a321bb",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -627,7 +771,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "9c8161a23bdc306c8f35da43e36b6b7cbe364ae5",
+      "blob": "358509bb460586df179a25743060fb5510910637",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -635,7 +779,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "d81f08ba65ae0996713b154402b6bb235874d7af",
+      "blob": "043e033d74386930443f60f96defabc538aa3d3c",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -643,7 +787,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "48d543296a852c2b16a5c0a5f3d5f244dec21838",
+      "blob": "1d367795337c5469d71132f978b99da77f7912d4",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -651,7 +795,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "e72450a7e9c8b86c9f579e235907c16aad50f40e",
+      "blob": "28407b5617e82fc91f6dbe32907296791eafdecc",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -659,7 +803,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "0bf5f1ca05493e809649e7a503167b5b4c8ff987",
+      "blob": "7a508a3c3a470b189512c63ec2c27682d462ec57",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -667,7 +811,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "dc22579fab8943801e2d7e92dc0591ce001c31ae",
+      "blob": "6771da6adae75bf4028be65f1ba8b529ff4cd8c8",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -675,7 +819,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "5dc2c7c1a113010a7635788ba1dd6d6ceb4c541e",
+      "blob": "cd0fea5751f4d95d061a57930dc6492781ac17d3",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -683,7 +827,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "1fe06d326ba41c91fdb4773f84300c54d5b0cc67",
+      "blob": "72dac8cf9f6f11b940df1aab22f71e8753cd72a1",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -691,7 +835,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "571bc4841f657c22833cd809957e11c740333a5d",
+      "blob": "4d1980822f31bcad2f6e86e5526e22af5fa80f0f",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -699,7 +843,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "690719ee3be0665f7e8288bd0c4e71cfee3dd24d",
+      "blob": "1878cd53d544509fe47b9ad6ce49ed4928ffdbbf",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -707,7 +851,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "462fab733899daba1fd8c4ca77f387eb2349084e",
+      "blob": "5dbd01f11fa28a7dfdde663b5c89150c0e6d065a",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -715,7 +859,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "d1b7f47fc57d745708b82899ce6fa08ed923532f",
+      "blob": "83d22b3846cea558be1d709ae03262bb4f978489",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -723,7 +867,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "19cb3373d8c83ebee91edfc87999b5d4d5e01342",
+      "blob": "d2f85372d2fffe91a0e9a609cdaf6be61c13ad87",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -731,7 +875,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "0580642831cf3aa605f5a9c9641826b6be6d5ce6",
+      "blob": "d4b608c53aefadb49337acf124b8c6827ed90513",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -739,7 +883,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "4fcfa1752b05fa988b8ffeaa34cf746b7b8a242d",
+      "blob": "a2b6e1d173da620b6e6600aaa5836c60548a3234",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -747,7 +891,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "32df2deadfd13ce107cb7e11b0777aaa3a71640e",
+      "blob": "0a3ef2e17a92f28cb2e12c89e92a6fb75532579c",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -755,7 +899,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "89f8e66cc95c33bad6aec578a3046d9f18a25029",
+      "blob": "e5d9fdb286c60c6f8dff5f0e5f38fbfe8b3b3f37",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -763,7 +907,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "c9c26eb91efc03b67cd4936f506eb5eb008b7740",
+      "blob": "8f5e3e14b32b605904a9672cdd7d8850439e707d",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -771,7 +915,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "634b2e583e6da4784f9ef7231fab0e8b56deec3b",
+      "blob": "3496e7342f12019f50edf86bbec35b71a6fd1cf0",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -779,7 +923,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "3a92d1df9bdb5c5d5cd76f4c0cdebe84473b1450",
+      "blob": "4928d8d0d58f0ed0472c1b43d1240174d2befdeb",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -787,7 +931,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "902ee5c3dc995f7ce79b32d1a480245fb6f05190",
+      "blob": "141d6472a660ed93d9a08afadae82a9492de08d1",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -795,7 +939,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "d2d7bbd29140ace36d869f13236e41582b6a89a2",
+      "blob": "1feb50804fb1851e4aee8d15abb981e5848c7319",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -803,7 +947,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "bcc8c9e6d13feb63fa7cb070a7460621ecf6e2ef",
+      "blob": "e8bffc96471f9936705991530ab77220c1da3ecc",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -811,7 +955,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "2b5938b897211c19e74653150380143f8f8c4098",
+      "blob": "0bade5338271d429d5e1c49a6b832b31f0ef234e",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -819,7 +963,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "7ccd8b03a25586325c8be442a9f69c7131536a90",
+      "blob": "d3466a353140ab906aadfaf18b44f9976aee79eb",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -827,7 +971,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "453089fa29fcadcfc6d1ab3e5fae1c34ad866f04",
+      "blob": "f77b6d9cf807d43e3510813a7d9b7e0fb3a22416",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -835,7 +979,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "6e372b0ca1ac011757f1d2c4838fe2702c174c51",
+      "blob": "76541d3d6ad6ab595446dc775944f65231c849da",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -843,7 +987,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "459f1854e53453837d42170110cd3785768c1d1c",
+      "blob": "e4c3662ff0d478560048d4640d500794cc9359e5",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -851,7 +995,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "b1be94c5a507dd326f883ccd0ca23065238e52d4",
+      "blob": "a9f7cac6e2e8ddbb37a070f22725c269a650a22e",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -859,7 +1003,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "e3d4d38e1908cb24bd59347c2cf98e7a419f2925",
+      "blob": "fe0f8dcb726f5419bbd74f8313256c406c2b5df4",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -867,7 +1011,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "98349e96459d4ad7dc13e44863627b379a4e4601",
+      "blob": "ab94003264b58be8e1907092258f488f0d3361e0",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -875,7 +1019,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "2d2bbf6ff703df5f8b4bfda9e5dd6be815309a8d",
+      "blob": "3e8956409a2be84f4f84e7bf6a12d767640a2391",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -883,7 +1027,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "b1d3268669b0c391481a1b6d0999eef7884ae45a",
+      "blob": "955d5065853534e5cd9804e04aa91739a1b3691a",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -891,7 +1035,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "9fe4629a993d88559fb5355cef14e413c44101ba",
+      "blob": "0b61c152650abc217b714520ba02aebb64e74e6e",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -899,7 +1043,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "3fd9ade1fa141db6d3b02e4a2a8ca62bee04d36f",
+      "blob": "3e6cc92bfd8c56412640e97990959ac357774266",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -907,7 +1051,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "129293ad00d152dec040bdced7101b7a53efbbaa",
+      "blob": "ce157a899523ce41256e228879b6e0bb087f29bf",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -915,7 +1059,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "847337fdff94b460e7e08a076d770895838ab31d",
+      "blob": "99dd20587737e7e6bf6e151cdcea4cd59be2bfb2",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -923,7 +1067,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "de3f7a6c10b579d5688b2610dc9d22cec4650750",
+      "blob": "49da9e104e2c0e3ffa199745cbf0f7db523f5d56",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -931,7 +1075,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "58e6d5a7d0d61807714b8a6f34fa4056fe26a8ec",
+      "blob": "88a8ab6ffdd57e7d8ed4307dac659bcb62ce7070",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -939,7 +1083,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "60d001fe1274d6f29d921d7bdc81fd845c88665d",
+      "blob": "a7833635bf62017011758b27794399eca98ec7d2",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -947,7 +1091,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "1183ba691ac4c705d3a2b28530fcd79ebba81e38",
+      "blob": "a2c0d945901ba8f5d3d27e46361478d8d76b30f8",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -955,7 +1099,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "ca4488c5601e973654c99c4ee6ebe97c368083f9",
+      "blob": "032f14dadd17d3b7032215ba5e0553ead2c03eaa",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -963,7 +1107,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "aa740a7a389eebeb57d4040ee0f5e0b889ef2888",
+      "blob": "e926de05f50b7230de9dc4bae1ba75fcef215ef6",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -971,7 +1115,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "b4d8cd4abf46d022961ca9d73b990bac08801626",
+      "blob": "4e795480bdd6e3699d63425d2249111c755fcd4e",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -979,7 +1123,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "e68f17fe0f5b902e379bb7ee780ec955b08a83d4",
+      "blob": "eb92b43807e5b2996485154f1cb477217c359bc1",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -987,7 +1131,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "0c7ac62a48dad070e1118a31dc74e1cc5bb3d5e5",
+      "blob": "58a15a6ee7807b67e753314767f5d02cb74ab5c8",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -995,7 +1139,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "52ff8af08e05068d15d9d649204c4efb9a5fa79b",
+      "blob": "f7e4e17e83a053cfc611f02cf6bec98f782b9524",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -1003,7 +1147,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "8f17124beb7989d495100085d2e3803a07598db8",
+      "blob": "3ffc8747928c049a466de417835dbfd7d67579e5",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -1011,7 +1155,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "9e593892d0286c3277b495fb0087484e647c3018",
+      "blob": "e4433e92a86698be9cf63e43724a1a7627626585",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -1019,7 +1163,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "cd025bd980a83b293ddfd7cb32cc8e6c15c72b80",
+      "blob": "3e3452a6e7131fff333362b1fda0379eead6159a",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -1027,7 +1171,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "b0e91d6e6b0c951b816e4113dee7a2d972e8e5f3",
+      "blob": "5c4077449f844b33b24a0e309c4ac3b7e0b0b2bb",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -1035,7 +1179,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "222099c1c39776c9df9bf1b2053965254a8dc067",
+      "blob": "97f56349c11d3a9050f5c3b12a559988327775f7",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -1043,7 +1187,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "bea8e5253664e25b21fdd957532ed1e365df8cb2",
+      "blob": "3cff93f0c5e6908377502ab9ce90599e2c750e08",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -1051,7 +1195,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "ccc9111bfd4d4d4c929a4460e0e791d9eb8eb2a3",
+      "blob": "57c3ed32823a01b837bde140cc24cc72e23a799c",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -1059,7 +1203,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "8ff724c5fd342c5cc49132882ecf3edab4f0d066",
+      "blob": "3289bb7da3b929eb951a75ba0814c1cb78f7bd2e",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -1067,7 +1211,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "082e21a16f8c4925bc6b9b777e5b59b7af8b0469",
+      "blob": "6fb99a25d7bf433ee567a2314e63d3001896edf4",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -1075,7 +1219,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "18ef65a08becbaedae50a8addc501ebc8d880c68",
+      "blob": "d35ecf11e030a0aa9748d1a3e596ef43ecd17a44",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -1083,7 +1227,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "dd1267c6c9844738b5ee8b701a7810fc8eb1c728",
+      "blob": "9e41ae03e6d5c00f714780cc261c33e5e96023a1",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -1091,7 +1235,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "f85a50c3f442ed9444a0317c7ecb16ac19ba7208",
+      "blob": "b095dc7954a97cfcf0151f5140c125a46f3b736f",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -1099,7 +1243,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "71dc981062a0ea1e2133aa82ef0dc97b8a0f3351",
+      "blob": "6dc83892461833353d7f9ae6bdf7db58d2bf5bc1",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -1107,7 +1251,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "d90924f106af9fed7451781059b86a57680a95ed",
+      "blob": "c953be1b5bd21788be5eb287bda310c8f23ef6b7",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -1115,7 +1259,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "af54a7c888536b8bdcdb37e30bed001473360db9",
+      "blob": "f98b405885534d88c23f9e6c2206bf2769858d0d",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -1123,7 +1267,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "48ef713148c1ac4f55bf7e9cd22287fd33bc4fa1",
+      "blob": "e368e87d0df36421f35666df0d075a276609f438",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -1131,7 +1275,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "486f903ef2b046fc7467f915e5d369038bb07f3f",
+      "blob": "2bed21ebaefaa7280b3e8ceac59b25ce10728e4c",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -1139,7 +1283,7 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "fcee728757900b717ba6abbabb77f5be645d8c8b",
+      "blob": "d3d134b8a98548fe300930ea7fbb5544d8d64677",
       "class": "general",
       "disposition": "excluded",
       "kind": "splunk",
@@ -1147,7 +1291,7 @@
       "reason": "Splunk content for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "0f382fcc6bf64434bdd1ff781af8b7163b2c126d",
+      "blob": "8a9756ed4e211f10839d31ec37dcae35fd4cfd7e",
       "class": "general",
       "disposition": "excluded",
       "kind": "splunk",
@@ -1155,7 +1299,7 @@
       "reason": "Splunk content for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "ad0b84561ec4e66234a271b0fbbd506789977c64",
+      "blob": "64c0788272cc809a04d6d83dbf8f71ba0e29cdf5",
       "class": "general",
       "disposition": "excluded",
       "kind": "splunk",
@@ -1187,7 +1331,7 @@
       "reason": "Splunk content for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "06640f60417407739085e370636747ca10618040",
+      "blob": "a66c8b0c5d3a3a84ec7b4dd38d98d2ca107c6a66",
       "class": "general",
       "disposition": "excluded",
       "kind": "splunk",
@@ -1203,7 +1347,7 @@
       "reason": "Splunk content for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "899c73aa809433c9d41b591e6d55db48595cd614",
+      "blob": "a40f15c646b8301eeb68ae3863c89cb1989e813a",
       "class": "general",
       "disposition": "excluded",
       "kind": "splunk",
@@ -1227,7 +1371,7 @@
       "reason": "Splunk content for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "fea7fafaa2b01077fa2e89803f22dc1604f343f7",
+      "blob": "e21a992d2e52ea1fa875932e87e040b8864e90e8",
       "class": "general",
       "disposition": "excluded",
       "kind": "splunk",
@@ -1235,7 +1379,7 @@
       "reason": "Splunk content for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "60f1ec97a710ac47d2c3b846960d2cd0ea4132e2",
+      "blob": "ec3502849536987d55181cda621b9ef1460b501b",
       "class": "general",
       "disposition": "excluded",
       "kind": "splunk",
@@ -1243,7 +1387,7 @@
       "reason": "Splunk content for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "6b53e4ef8ead7ec589a47ba3801c1a3440158170",
+      "blob": "909842512fbf4045b0d8d74ebfc72f6a30725224",
       "class": "general",
       "disposition": "excluded",
       "kind": "splunk",
@@ -1251,7 +1395,7 @@
       "reason": "Splunk content for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "84b05d154d11f23a58e790c8c8b287f618a817ae",
+      "blob": "8ccbe9ed04d777b5f6dd628c89154365d7e24c94",
       "class": "general",
       "disposition": "excluded",
       "kind": "splunk",
@@ -1259,7 +1403,7 @@
       "reason": "Splunk content for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "7593054a78dbb60c6eb0da0d56e0d441f42cf2b3",
+      "blob": "b7b7df9ed656bc57a227b41ab05f02fa486eb973",
       "class": "general",
       "disposition": "excluded",
       "kind": "documentation",
@@ -1267,7 +1411,7 @@
       "reason": "documentation"
     },
     {
-      "blob": "1b513c4d4b9b63590368459a3ca532419cf0feb9",
+      "blob": "f706d3cbbab7ca56898800acab3610c1fdb91091",
       "class": "general",
       "disposition": "excluded",
       "kind": "documentation",
@@ -1283,6 +1427,22 @@
       "reason": "documentation"
     },
     {
+      "blob": "807d595926c5aa9afa3c541e7be3c541452ef9d7",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "documentation",
+      "path": "docs/images/exposure-status-2026-11-30.png",
+      "reason": "documentation"
+    },
+    {
+      "blob": "660ab1846dbfb9dde707bf0fd12ef03b29eb2545",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "documentation",
+      "path": "docs/suricata-behaviour-rules.md",
+      "reason": "documentation"
+    },
+    {
       "blob": "0c9ee78ccc1d62d095fd2c08367702e7a385dea2",
       "class": "general",
       "disposition": "excluded",
@@ -1291,7 +1451,15 @@
       "reason": "documentation"
     },
     {
-      "blob": "338fdc57a0cc77182ae603cff8dd8f185f3a6c9b",
+      "blob": "5235b4f3960e174a6140a1a79eaa78d4deaaf2a4",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "documentation",
+      "path": "docs/tls-client-fingerprints.md",
+      "reason": "documentation"
+    },
+    {
+      "blob": "092edb0a5ac4f87024b7e06f51d23e488bec112f",
       "class": "general",
       "disposition": "excluded",
       "kind": "exposure",
@@ -1320,6 +1488,70 @@
       "disposition": "excluded",
       "kind": "exposure",
       "path": "exposure/history.csv",
+      "reason": "exposed-console inventory; never imported as indicators"
+    },
+    {
+      "blob": "43bd80758c700990ea286da80d78fb6741965e8e",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "exposure",
+      "path": "exposure/nuclei/agent-zero-console.yaml",
+      "reason": "exposed-console inventory; never imported as indicators"
+    },
+    {
+      "blob": "4d5448fb41b3cc451e2a1e5022a0f326d35eb435",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "exposure",
+      "path": "exposure/nuclei/artex-console.yaml",
+      "reason": "exposed-console inventory; never imported as indicators"
+    },
+    {
+      "blob": "84748a42bfa4375543f7021c7a8263e32d509b2f",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "exposure",
+      "path": "exposure/nuclei/cairn-console.yaml",
+      "reason": "exposed-console inventory; never imported as indicators"
+    },
+    {
+      "blob": "1fc3a50a2aab5c6934583a7a69c89fae464145f4",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "exposure",
+      "path": "exposure/nuclei/cyberstrikeai-console.yaml",
+      "reason": "exposed-console inventory; never imported as indicators"
+    },
+    {
+      "blob": "0160ab962afea79d8f190d28c4269f68db235c72",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "exposure",
+      "path": "exposure/nuclei/hermes-agent-console.yaml",
+      "reason": "exposed-console inventory; never imported as indicators"
+    },
+    {
+      "blob": "2a966319d1b7d192883545f27870837f027ec7ef",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "exposure",
+      "path": "exposure/nuclei/hexstrike-server.yaml",
+      "reason": "exposed-console inventory; never imported as indicators"
+    },
+    {
+      "blob": "9885b709e73c5d03df0da80550fbee210de94dcd",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "exposure",
+      "path": "exposure/nuclei/pentagi-console.yaml",
+      "reason": "exposed-console inventory; never imported as indicators"
+    },
+    {
+      "blob": "a72e8d975b64e8f7a6c90bda8f5ebae42279ca53",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "exposure",
+      "path": "exposure/nuclei/pentestswarm-console.yaml",
       "reason": "exposed-console inventory; never imported as indicators"
     },
     {
@@ -1803,7 +2035,7 @@
       "reason": "list derived from iocs/indicators.csv, which is imported instead"
     },
     {
-      "blob": "e6da73d03c77a4d616dfd26dc42aa037a7c43904",
+      "blob": "e62f414efb639b6b86f92a237118dbe8aa0dde33",
       "class": "general",
       "disposition": "excluded",
       "kind": "ioc-feed",
@@ -2683,7 +2915,7 @@
       "reason": "list derived from iocs/indicators.csv, which is imported instead"
     },
     {
-      "blob": "18c4a60146b26e24e938bd25de0ed0072f00f479",
+      "blob": "8b137891791fe96927ad78e64b0aad7bded08bdc",
       "class": "general",
       "disposition": "excluded",
       "kind": "ioc-feed",
@@ -5835,7 +6067,7 @@
       "reason": "list derived from iocs/indicators.csv, which is imported instead"
     },
     {
-      "blob": "12f9e396ac74e0c11fd8d40727d9a5c187c47d0c",
+      "blob": "6bd16bfadf176165889ade9d070decd0688bf179",
       "class": "general",
       "disposition": "excluded",
       "kind": "ioc-feed",
@@ -5859,7 +6091,7 @@
       "reason": "list derived from iocs/indicators.csv, which is imported instead"
     },
     {
-      "blob": "45e808dc85da007b7e8d73a086595caadf2519c5",
+      "blob": "1d88c028283485e6f283ddca42a6706cb71fe0b4",
       "class": "general",
       "disposition": "excluded",
       "kind": "ioc-feed",
@@ -5875,11 +6107,51 @@
       "reason": "list derived from iocs/indicators.csv, which is imported instead"
     },
     {
-      "blob": "56ccf568c7962be88d09c956abe66074b59393fb",
+      "blob": "a5a66f5e3cbe5f439f2204e0eb2720583176ea80",
       "class": "general",
       "disposition": "excluded",
       "kind": "ioc-feed",
       "path": "feeds/stix2.1-bundle.json",
+      "reason": "list derived from iocs/indicators.csv, which is imported instead"
+    },
+    {
+      "blob": "d3351319f74befadc82d75026d4b61351ac9a3de",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "ioc-feed",
+      "path": "feeds/suricata/agentic-datasets.rules",
+      "reason": "list derived from iocs/indicators.csv, which is imported instead"
+    },
+    {
+      "blob": "6cc34404b440ac25cf3d2bcc8a0a4c8c652b63e5",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "ioc-feed",
+      "path": "feeds/suricata/td-domains.lst",
+      "reason": "list derived from iocs/indicators.csv, which is imported instead"
+    },
+    {
+      "blob": "8166bd2c83014618a3768bc6bead00514e8577bf",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "ioc-feed",
+      "path": "feeds/suricata/td-hosts.lst",
+      "reason": "list derived from iocs/indicators.csv, which is imported instead"
+    },
+    {
+      "blob": "b3485dd15efade4f7a712e94285c529313a3abe2",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "ioc-feed",
+      "path": "feeds/suricata/td-ipv4.lst",
+      "reason": "list derived from iocs/indicators.csv, which is imported instead"
+    },
+    {
+      "blob": "d573a73ed2cbcd15b887085fb552234579c3f579",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "ioc-feed",
+      "path": "feeds/suricata/td-services.lst",
       "reason": "list derived from iocs/indicators.csv, which is imported instead"
     },
     {
@@ -5891,7 +6163,7 @@
       "reason": "list derived from iocs/indicators.csv, which is imported instead"
     },
     {
-      "blob": "92b3bb7b9074db6dd2bde857b2af055861b58fcc",
+      "blob": "69929d28d3ed529cb9d1153f2953ba755c7d822f",
       "class": "general",
       "disposition": "excluded",
       "kind": "ioc-feed",
@@ -7241,6 +7513,17 @@
       "sigma_id": "001de136-fc13-5af2-8bc9-236c1ba4ef05"
     },
     {
+      "blob": "a57df1dd6de1c5b87346e53ba569fb0a276988e5",
+      "class": "framework",
+      "disposition": "supported",
+      "fixture_events": 4,
+      "kind": "sigma",
+      "path": "frameworks/artex/sigma/proxy/proxy_artex_norma_user_agent.yml",
+      "reason": "Sigma subset; 4 upstream fixture events checked against the pySigma oracle",
+      "rule_id": "TD_PROXY_ARTEX_NORMA_USER_AGENT",
+      "sigma_id": "41ea3fc5-5efa-4f0e-b3fe-531de1827243"
+    },
+    {
       "blob": "0f833dcf107b07570bec1f2d9db2d21bda66d022",
       "class": "framework",
       "disposition": "partial:untested",
@@ -7250,6 +7533,17 @@
       "reason": "Sigma subset; no upstream fixture",
       "rule_id": "TD_PROXY_ARTEX_USER_AGENT",
       "sigma_id": "22f584db-3e7c-523b-ae39-7d0c793a8603"
+    },
+    {
+      "blob": "6b3d10b4b1aeebb7c53789b63a8a4508281aa491",
+      "class": "framework",
+      "disposition": "supported",
+      "fixture_events": 4,
+      "kind": "sigma",
+      "path": "frameworks/artex/sigma/web/web_artex_norma_user_agent.yml",
+      "reason": "Sigma subset; 4 upstream fixture events checked against the pySigma oracle",
+      "rule_id": "TD_WEB_ARTEX_NORMA_USER_AGENT",
+      "sigma_id": "351508db-04ef-4ce9-bbc4-0034eac43ddb"
     },
     {
       "blob": "6ea4ff124ac11845bd87ae49af4b1c0b172a7833",
@@ -7336,7 +7630,7 @@
       "reason": "Splunk content for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "0df55951c39b68e74585652d40599ab4667fc49e",
+      "blob": "d8afe9b9a5193e2e174c19ec90831a6dc3d19595",
       "class": "framework",
       "disposition": "excluded",
       "kind": "splunk",
@@ -7360,7 +7654,7 @@
       "reason": "documentation"
     },
     {
-      "blob": "dee20dc44c72900792f7b2610e9b779fe1baf7e3",
+      "blob": "b898263f633510d042209b634d32911297ae6e5b",
       "class": "framework",
       "disposition": "unsupported",
       "kind": "suricata",
@@ -7368,7 +7662,7 @@
       "reason": "Suricata signature needs Suricata; EVE alerts load through the suricata-eve adapter"
     },
     {
-      "blob": "269b3e4be06ca4f6c932fa6be88df78e4ff241ad",
+      "blob": "bd9108baa3040512c8f6f1b6f40cd4011b09a838",
       "class": "framework",
       "disposition": "unsupported",
       "kind": "suricata",
@@ -7376,7 +7670,15 @@
       "reason": "Suricata signature needs Suricata; EVE alerts load through the suricata-eve adapter"
     },
     {
-      "blob": "c4e85e73fade0569f2b91d24bcb1809eeb4895e2",
+      "blob": "24588f0436650ded6d37ed6e88ec6044fbf32d3a",
+      "class": "framework",
+      "disposition": "excluded",
+      "kind": "pcap",
+      "path": "frameworks/artex/tests/artex-norma-lab-sample.pcap",
+      "reason": "packet capture; not redistributed"
+    },
+    {
+      "blob": "11c099e3b5f8164bee3c398f40c46d62f9e49ef9",
       "class": "framework",
       "disposition": "excluded",
       "kind": "pcap",
@@ -7384,7 +7686,7 @@
       "reason": "packet capture; not redistributed"
     },
     {
-      "blob": "a75d8dd3f2117f22a174db8ee12642527e9356eb",
+      "blob": "71188466353e431ad6273a27125de128a08d72df",
       "class": "framework",
       "disposition": "excluded",
       "kind": "script",
@@ -7392,7 +7694,7 @@
       "reason": "upstream script; never executed"
     },
     {
-      "blob": "a0cf1ad9c6f3e625e4181070a58587587910f8b6",
+      "blob": "4ecd2067835f575376ef238f496c693312723552",
       "class": "framework",
       "disposition": "excluded",
       "kind": "script",
@@ -7424,7 +7726,7 @@
       "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
     },
     {
-      "blob": "a7204f3e0bd05b01a6e2ef27e065cbcd7c3f7e07",
+      "blob": "3a2dd50a68066339f022f8b5b1148b8cb8306353",
       "class": "framework",
       "disposition": "unsupported",
       "kind": "zeek",
@@ -7432,7 +7734,7 @@
       "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
     },
     {
-      "blob": "cef188dd65d42b2201ca1875075d285786cb5cdb",
+      "blob": "6a3d632a3cd16a3bb2d7ac022fad70ec63000a47",
       "class": "framework",
       "disposition": "excluded",
       "kind": "zeek-intel",
@@ -8573,7 +8875,7 @@
       "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
     },
     {
-      "blob": "d0cbdfc0102f06369013e18e6e143d4f88130a29",
+      "blob": "cae24e4fa1f4426582a5fd69a449198bf1a19916",
       "class": "framework",
       "disposition": "excluded",
       "kind": "documentation",
@@ -8694,7 +8996,7 @@
       "sigma_id": "47a4767c-bd74-5162-82ff-286d6b159e35"
     },
     {
-      "blob": "7c7e111a60a6bfefaaa18c5be5e71a04ea63d6b8",
+      "blob": "e41b9c7d3baefc1b710a8854fe7eb140ba8b2586",
       "class": "framework",
       "disposition": "excluded",
       "kind": "documentation",
@@ -8710,12 +9012,36 @@
       "reason": "Suricata signature needs Suricata; EVE alerts load through the suricata-eve adapter"
     },
     {
-      "blob": "37fcb23d0721d547a12d5f85d0b65a25df0ff1a2",
+      "blob": "ec350d87b3781c6768f7377f4a614fb46b4aec24",
       "class": "framework",
       "disposition": "unsupported",
       "kind": "suricata",
       "path": "frameworks/cairn/suricata/cairn.rules",
       "reason": "Suricata signature needs Suricata; EVE alerts load through the suricata-eve adapter"
+    },
+    {
+      "blob": "9e2cc16febeacb4b82cf6deeaa3125c584ec0206",
+      "class": "framework",
+      "disposition": "excluded",
+      "kind": "pcap",
+      "path": "frameworks/cairn/tests/cairn-sample.pcap",
+      "reason": "packet capture; not redistributed"
+    },
+    {
+      "blob": "aef7c5a57a3a453b7a42d0be16f7d953413d4245",
+      "class": "framework",
+      "disposition": "excluded",
+      "kind": "script",
+      "path": "frameworks/cairn/tests/make_pcap.py",
+      "reason": "upstream script; never executed"
+    },
+    {
+      "blob": "c905e0c860cd4af59d107c0ea1090ade00cd5306",
+      "class": "framework",
+      "disposition": "excluded",
+      "kind": "script",
+      "path": "frameworks/cairn/tests/run_zeek_tests.sh",
+      "reason": "upstream script; never executed"
     },
     {
       "blob": "a7c49f4c2620cbcb86a1defc557df1f90b8661fe",
@@ -8724,6 +9050,22 @@
       "kind": "yara",
       "path": "frameworks/cairn/yara/cairn.yar",
       "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+    },
+    {
+      "blob": "a10fe855df952a826e2c77c2a0319ac38032cfd6",
+      "class": "framework",
+      "disposition": "unsupported",
+      "kind": "zeek",
+      "path": "frameworks/cairn/zeek/cairn/__load__.zeek",
+      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+    },
+    {
+      "blob": "461f39d78db04b2b18f8b25b6842ac2c8d7d9b49",
+      "class": "framework",
+      "disposition": "unsupported",
+      "kind": "zeek",
+      "path": "frameworks/cairn/zeek/cairn/main.zeek",
+      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
     },
     {
       "blob": "da70268a9961ce588d5553bd069b7012ae9ea32c",
@@ -9329,7 +9671,7 @@
       "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
     },
     {
-      "blob": "4a8b26131b0db558d682ee77d2d3584a811e40ac",
+      "blob": "e733f213704e413c931c3fce9abd7fb72051674d",
       "class": "framework",
       "disposition": "excluded",
       "kind": "zeek-intel",
@@ -11277,7 +11619,7 @@
       "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
     },
     {
-      "blob": "ac2e2b428a3e8aec5e0de45ee23ca64485a4fbad",
+      "blob": "621190ccadc842c33d48edd076c88c71934b004e",
       "class": "framework",
       "disposition": "excluded",
       "kind": "documentation",
@@ -11406,12 +11748,52 @@
       "reason": "Suricata signature needs Suricata; EVE alerts load through the suricata-eve adapter"
     },
     {
+      "blob": "b9248c75f28ed34f775310f33e84788c421316e8",
+      "class": "framework",
+      "disposition": "excluded",
+      "kind": "pcap",
+      "path": "frameworks/hermes/tests/hermes-sample.pcap",
+      "reason": "packet capture; not redistributed"
+    },
+    {
+      "blob": "aa9ca4f5586e413f5ea7772efe2c2541859a455e",
+      "class": "framework",
+      "disposition": "excluded",
+      "kind": "script",
+      "path": "frameworks/hermes/tests/make_pcap.py",
+      "reason": "upstream script; never executed"
+    },
+    {
+      "blob": "51eab6d74f24912b043fd68150419a3e3cd800ca",
+      "class": "framework",
+      "disposition": "excluded",
+      "kind": "script",
+      "path": "frameworks/hermes/tests/run_zeek_tests.sh",
+      "reason": "upstream script; never executed"
+    },
+    {
       "blob": "d829c1a6f7a198d6ab887a6339e0042c8a1405b7",
       "class": "framework",
       "disposition": "unsupported",
       "kind": "yara",
       "path": "frameworks/hermes/yara/hermes.yar",
       "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+    },
+    {
+      "blob": "a10fe855df952a826e2c77c2a0319ac38032cfd6",
+      "class": "framework",
+      "disposition": "unsupported",
+      "kind": "zeek",
+      "path": "frameworks/hermes/zeek/hermes/__load__.zeek",
+      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+    },
+    {
+      "blob": "f9508d886772b211bb68879fc74ea9e24baea7d2",
+      "class": "framework",
+      "disposition": "unsupported",
+      "kind": "zeek",
+      "path": "frameworks/hermes/zeek/hermes/main.zeek",
+      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
     },
     {
       "blob": "6771024348b5a4250d3bb66fdd5fc3f41daebd72",
@@ -13624,7 +14006,7 @@
       "reason": "Suricata signature needs Suricata; EVE alerts load through the suricata-eve adapter"
     },
     {
-      "blob": "f791529eb8224754d27f89882d34e4d62db453c4",
+      "blob": "27268393f835df83aacc52627d5afaa1c182f79c",
       "class": "framework",
       "disposition": "unsupported",
       "kind": "suricata",
@@ -16749,6 +17131,14 @@
       "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
     },
     {
+      "blob": "e9e4ea74bff451aa18c72fd8788bad0b8c900010",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "sentinel",
+      "path": "general/sentinel/analytics/adaptixc2-default-beacon-and-persistence.yaml",
+      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+    },
+    {
       "blob": "8bd1db7e6a6a28afce20e19563176ce1334afda2",
       "class": "general",
       "disposition": "excluded",
@@ -16765,11 +17155,27 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
+      "blob": "47314c108e45063b54fd49e07f2a22a501b0421a",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "sentinel",
+      "path": "general/sentinel/analytics/frp-or-nps-tunnel-client.yaml",
+      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+    },
+    {
       "blob": "a121dd63b0b6a6aa30103b257857926afd8c9373",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
       "path": "general/sentinel/analytics/service-principal-self-role-assignment.yaml",
+      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+    },
+    {
+      "blob": "ef593a6627323e7a9bfee44397d6878735428bad",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "sentinel",
+      "path": "general/sentinel/analytics/vshell-snowlight-fileless-stager.yaml",
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
@@ -16901,6 +17307,22 @@
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
     },
     {
+      "blob": "41b04932a55bc3b48d03041e3932281cb5fd58d8",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "sentinel",
+      "path": "general/sentinel/hunting/17-one-host-calling-one-outside-server-at-a-steady-interval.kql",
+      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+    },
+    {
+      "blob": "3eb8ef7b7d43f1703674a18ed577cea79558269a",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "sentinel",
+      "path": "general/sentinel/hunting/18-outbound-volume-far-above-a-hosts-own-baseline.kql",
+      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+    },
+    {
       "blob": "5b49bc57618a83f0791d9a2e20c2333acca2a08a",
       "class": "general",
       "disposition": "partial:untested",
@@ -16989,6 +17411,39 @@
       "sigma_id": "6990b259-a615-5702-bb24-e8a9867addf1"
     },
     {
+      "blob": "526ddb3a602022f6eb6302360d9c00ebad77418d",
+      "class": "general",
+      "disposition": "supported",
+      "fixture_events": 3,
+      "kind": "sigma",
+      "path": "general/sigma/file_event/file_event_win_msimg32_in_templates_folder.yml",
+      "reason": "Sigma subset; 3 upstream fixture events checked against the pySigma oracle",
+      "rule_id": "TD_FILE_EVENT_WIN_MSIMG32_IN_TEMPLATES_FOLDER",
+      "sigma_id": "b66678eb-a2b4-5626-b328-0504f934cdfb"
+    },
+    {
+      "blob": "b53e58bfed68f3c011b9752645f5fad76e2dc89c",
+      "class": "general",
+      "disposition": "supported",
+      "fixture_events": 9,
+      "kind": "sigma",
+      "path": "general/sigma/process_creation/proc_creation_frp_or_nps_tunnel_client.yml",
+      "reason": "Sigma subset; 9 upstream fixture events checked against the pySigma oracle",
+      "rule_id": "TD_PROC_CREATION_FRP_OR_NPS_TUNNEL_CLIENT",
+      "sigma_id": "a76ebfb4-bdf2-53c9-93db-461dccb234dc"
+    },
+    {
+      "blob": "78ab0c4eacab31731acc42383d836dda0ff1d107",
+      "class": "general",
+      "disposition": "supported",
+      "fixture_events": 4,
+      "kind": "sigma",
+      "path": "general/sigma/process_creation/proc_creation_lnx_memfd_or_kworker_masquerade.yml",
+      "reason": "Sigma subset; 4 upstream fixture events checked against the pySigma oracle",
+      "rule_id": "TD_PROC_CREATION_LNX_MEMFD_OR_KWORKER_MASQUERADE",
+      "sigma_id": "e59d0566-d157-5f49-bc88-22cc74a11dfc"
+    },
+    {
       "blob": "0792a5a172fbe076a0fe2e3f23fdcbf226492f73",
       "class": "general",
       "disposition": "partial:untested",
@@ -17055,6 +17510,39 @@
       "sigma_id": "6a64daf6-9e1b-57ab-b9fe-cf43e37123b8"
     },
     {
+      "blob": "ef88538d32049d22fb5adf57b7a361e1de53b6b3",
+      "class": "general",
+      "disposition": "supported",
+      "fixture_events": 3,
+      "kind": "sigma",
+      "path": "general/sigma/proxy/proxy_adaptixc2_default_http_profile.yml",
+      "reason": "Sigma subset; 3 upstream fixture events checked against the pySigma oracle",
+      "rule_id": "TD_PROXY_ADAPTIXC2_DEFAULT_HTTP_PROFILE",
+      "sigma_id": "81d564a8-f572-53e7-9eac-0f4e0dd3e32d"
+    },
+    {
+      "blob": "e9baf81e31a17ee9723d8a2ca31f02041093665e",
+      "class": "general",
+      "disposition": "supported",
+      "fixture_events": 6,
+      "kind": "sigma",
+      "path": "general/sigma/proxy/proxy_vshell_snowlight_stager_request.yml",
+      "reason": "Sigma subset; 6 upstream fixture events checked against the pySigma oracle",
+      "rule_id": "TD_PROXY_VSHELL_SNOWLIGHT_STAGER_REQUEST",
+      "sigma_id": "b8d16ef8-563a-5f64-aca0-9fe9bbeb6e18"
+    },
+    {
+      "blob": "639f6d1bdb28ab9faaf5473c6dd5fb4de8dd6086",
+      "class": "general",
+      "disposition": "supported",
+      "fixture_events": 5,
+      "kind": "sigma",
+      "path": "general/sigma/registry_set/registry_set_win_adaptixc2_updater_run_key.yml",
+      "reason": "Sigma subset; 5 upstream fixture events checked against the pySigma oracle",
+      "rule_id": "TD_REGISTRY_SET_WIN_ADAPTIXC2_UPDATER_RUN_KEY",
+      "sigma_id": "79abdc44-b4a8-51cf-afcd-0cc656bdcdcc"
+    },
+    {
       "blob": "193cd4b02fb2cee5e3699235fc6727cbb39c1abd",
       "class": "general",
       "disposition": "partial:untested",
@@ -17077,7 +17565,23 @@
       "sigma_id": "11edf1dc-e52b-55f2-9d08-db9c563701b6"
     },
     {
-      "blob": "42e4a5a8b61d3446fca54853febc5771a41e5777",
+      "blob": "113751b6b2fbc24fd89793e5bf143d788b74b62c",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "documentation",
+      "path": "general/suricata-eve/README.md",
+      "reason": "documentation"
+    },
+    {
+      "blob": "7a6c376154d01b58780645daad4f708fb93683d9",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "script",
+      "path": "general/suricata-eve/eve_hunts.py",
+      "reason": "upstream script; never executed"
+    },
+    {
+      "blob": "04f12b96cb5863a82bbfa9d1078041b980fa9507",
       "class": "general",
       "disposition": "excluded",
       "kind": "generated-query",
@@ -17093,7 +17597,7 @@
       "reason": "generated query for another engine; the Sigma source is imported instead"
     },
     {
-      "blob": "6adcf08f671746542a0c2331737e4f577f0c7ff1",
+      "blob": "cfe8dda81b9082d5f8f360ef40d1ee582cf63374",
       "class": "general",
       "disposition": "excluded",
       "kind": "generated-query",
@@ -17141,7 +17645,7 @@
       "reason": "generated query for another engine; the Sigma source is imported instead"
     },
     {
-      "blob": "33c5815e079a505c0c1405fd56cd55a8c2448b32",
+      "blob": "cae2a9354928233a3d021da0e105273cde8806dd",
       "class": "general",
       "disposition": "excluded",
       "kind": "generated-query",
@@ -17173,7 +17677,7 @@
       "reason": "generated query for another engine; the Sigma source is imported instead"
     },
     {
-      "blob": "e35ec8a7a96a500a2c93e01e94e708bed1d5f6fe",
+      "blob": "a16b2dfdd9fa4e522bd5d8aded9b45ad58b0c351",
       "class": "general",
       "disposition": "excluded",
       "kind": "generated-query",
@@ -17221,7 +17725,7 @@
       "reason": "generated query for another engine; the Sigma source is imported instead"
     },
     {
-      "blob": "5475cff473ba7864a686390fdbaa563d390c771e",
+      "blob": "db2363547c6c39c7766c22acbbfdff8ea608168f",
       "class": "general",
       "disposition": "excluded",
       "kind": "generated-query",
@@ -17317,7 +17821,7 @@
       "reason": "generated query for another engine; the Sigma source is imported instead"
     },
     {
-      "blob": "d336cf69e34b397b700a021db3f9856bf15539fd",
+      "blob": "b289b48588a0cf9add9ca3fbab1329ff8350b6df",
       "class": "general",
       "disposition": "excluded",
       "kind": "generated-query",
@@ -17365,7 +17869,7 @@
       "reason": "generated query for another engine; the Sigma source is imported instead"
     },
     {
-      "blob": "bceafaec071bd94e259b2b218399d2b3300b3518",
+      "blob": "35bb91abe30f4dc1b96fd7072d5d234fdc8dc286",
       "class": "general",
       "disposition": "excluded",
       "kind": "generated-query",
@@ -17477,7 +17981,7 @@
       "reason": "generated query for another engine; the Sigma source is imported instead"
     },
     {
-      "blob": "2527f8250c28f885186bca021675de8d072cb4d9",
+      "blob": "33fb366c220060e548951b8c2ae83dfdc595f04d",
       "class": "general",
       "disposition": "excluded",
       "kind": "generated-query",
@@ -18282,6 +18786,30 @@
       "disposition": "excluded",
       "kind": "generated-query",
       "path": "generated/azure_monitor/decepticon/process_creation/proc_creation_lnx_decepticon_sandbox.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
+      "blob": "fb59aa4e700ef7f51390eca514e137d9bd5abdd6",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/azure_monitor/general/file_event/file_event_win_msimg32_in_templates_folder.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
+      "blob": "6138e9677ee8718d169c3c621ab6ec20335c1e31",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/azure_monitor/general/process_creation/proc_creation_frp_or_nps_tunnel_client.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
+      "blob": "ca898fda848c57c0cc1814edcea6b2b2967ee708",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/azure_monitor/general/process_creation/proc_creation_lnx_memfd_or_kworker_masquerade.txt",
       "reason": "generated query for another engine; the Sigma source is imported instead"
     },
     {
@@ -19829,6 +20357,30 @@
       "reason": "generated query for another engine; the Sigma source is imported instead"
     },
     {
+      "blob": "b245dd345082ba00aedc07edfc57d1105b9503fb",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/defender_xdr/general/file_event/file_event_win_msimg32_in_templates_folder.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
+      "blob": "caeb6f227e5a53ef402637a793a79d46aa66b465",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/defender_xdr/general/process_creation/proc_creation_frp_or_nps_tunnel_client.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
+      "blob": "83ca4b579c8118288fc5326266832aa4f2a5c92b",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/defender_xdr/general/process_creation/proc_creation_lnx_memfd_or_kworker_masquerade.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
       "blob": "c395eb9c5dfdeafb9b8c828f55396e4039abf4a3",
       "class": "general",
       "disposition": "excluded",
@@ -19866,6 +20418,14 @@
       "disposition": "excluded",
       "kind": "generated-query",
       "path": "generated/defender_xdr/general/process_creation/proc_creation_win_web_service_spawns_shell.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
+      "blob": "5b00fac9979954fee058d6a3e5280157b433f934",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/defender_xdr/general/registry_set/registry_set_win_adaptixc2_updater_run_key.txt",
       "reason": "generated query for another engine; the Sigma source is imported instead"
     },
     {
@@ -21101,11 +21661,27 @@
       "reason": "generated query for another engine; the Sigma source is imported instead"
     },
     {
+      "blob": "3df9cb0ea29ad473a45c9245ec45b2281fd93578",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/elastic_esql/artex/proxy/proxy_artex_norma_user_agent.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
       "blob": "c476b829380922e723924b7b84862e30185891cf",
       "class": "general",
       "disposition": "excluded",
       "kind": "generated-query",
       "path": "generated/elastic_esql/artex/proxy/proxy_artex_user_agent.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
+      "blob": "5b26f618f7f12b63271bf4dd8cc6b384df0c6955",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/elastic_esql/artex/web/web_artex_norma_user_agent.txt",
       "reason": "generated query for another engine; the Sigma source is imported instead"
     },
     {
@@ -21973,6 +22549,30 @@
       "reason": "generated query for another engine; the Sigma source is imported instead"
     },
     {
+      "blob": "ca9fbb43dab2a3c364f1729f236ea669754ca190",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/elastic_esql/general/file_event/file_event_win_msimg32_in_templates_folder.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
+      "blob": "c70666f55b21c9ffc840cec130ed5a6b2c916ff9",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/elastic_esql/general/process_creation/proc_creation_frp_or_nps_tunnel_client.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
+      "blob": "28cfef6811151dd18c5cdf84314629c934efcc06",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/elastic_esql/general/process_creation/proc_creation_lnx_memfd_or_kworker_masquerade.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
       "blob": "459b23a68bcbdb944a1fd30d680a58ad9ff672e0",
       "class": "general",
       "disposition": "excluded",
@@ -22010,6 +22610,30 @@
       "disposition": "excluded",
       "kind": "generated-query",
       "path": "generated/elastic_esql/general/process_creation/proc_creation_win_web_service_spawns_shell.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
+      "blob": "56864b2ca063719808941bde4666c48465b52428",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/elastic_esql/general/proxy/proxy_adaptixc2_default_http_profile.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
+      "blob": "4e8623d5bfe26da2ca20f111ae24a6bcb7e8b3ed",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/elastic_esql/general/proxy/proxy_vshell_snowlight_stager_request.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
+      "blob": "f491daa9289a65a94411ba63db7c5dbe61db3f12",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/elastic_esql/general/registry_set/registry_set_win_adaptixc2_updater_run_key.txt",
       "reason": "generated query for another engine; the Sigma source is imported instead"
     },
     {
@@ -23821,11 +24445,27 @@
       "reason": "generated query for another engine; the Sigma source is imported instead"
     },
     {
+      "blob": "28511281f45c1a029b7c5df30ab7555a1237f597",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/elastic_lucene/artex/proxy/proxy_artex_norma_user_agent.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
       "blob": "173c2241ab52aa4da43674d8d27fcca86c59895e",
       "class": "general",
       "disposition": "excluded",
       "kind": "generated-query",
       "path": "generated/elastic_lucene/artex/proxy/proxy_artex_user_agent.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
+      "blob": "4c6824acc522154700c40560a35e0486942f5331",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/elastic_lucene/artex/web/web_artex_norma_user_agent.txt",
       "reason": "generated query for another engine; the Sigma source is imported instead"
     },
     {
@@ -24653,6 +25293,30 @@
       "reason": "generated query for another engine; the Sigma source is imported instead"
     },
     {
+      "blob": "cd7b94e3c9e3ab1c395a26f6e94e6216c5f31320",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/elastic_lucene/general/file_event/file_event_win_msimg32_in_templates_folder.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
+      "blob": "72ecc0147c551fc3ee5c135c76bc8d24af2a2436",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/elastic_lucene/general/process_creation/proc_creation_frp_or_nps_tunnel_client.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
+      "blob": "aefc6e0eb0ef763fad720a5b7e01e06bd003497b",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/elastic_lucene/general/process_creation/proc_creation_lnx_memfd_or_kworker_masquerade.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
       "blob": "028d7131ae68c09a4bc8a5f0d3b58972c3ad4586",
       "class": "general",
       "disposition": "excluded",
@@ -24690,6 +25354,30 @@
       "disposition": "excluded",
       "kind": "generated-query",
       "path": "generated/elastic_lucene/general/process_creation/proc_creation_win_web_service_spawns_shell.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
+      "blob": "2cafd76de0d58eff7d09f64e5bf6169cbf2ec609",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/elastic_lucene/general/proxy/proxy_adaptixc2_default_http_profile.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
+      "blob": "801b456a3f203c5bc642d00bfaf7a194effbfed6",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/elastic_lucene/general/proxy/proxy_vshell_snowlight_stager_request.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
+      "blob": "9984e4c0a87ea4bc238b046573383d963f1e4849",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/elastic_lucene/general/registry_set/registry_set_win_adaptixc2_updater_run_key.txt",
       "reason": "generated query for another engine; the Sigma source is imported instead"
     },
     {
@@ -26173,7 +26861,7 @@
       "reason": "generated query for another engine; the Sigma source is imported instead"
     },
     {
-      "blob": "fdbb2ceca7400072fb1ac1800fc176b57ad32d0c",
+      "blob": "e8b33a7ba450b588b9de0e289a7c3976493b49b5",
       "class": "general",
       "disposition": "excluded",
       "kind": "generated-query",
@@ -26181,7 +26869,7 @@
       "reason": "generated query for another engine; the Sigma source is imported instead"
     },
     {
-      "blob": "cd0b0808f6b17cb51a5ec17690b00843409477bf",
+      "blob": "169312749a8dc145e0a8241e756be170bf0d43fe",
       "class": "general",
       "disposition": "excluded",
       "kind": "generated-query",
@@ -26434,6 +27122,14 @@
       "disposition": "excluded",
       "kind": "generated-query",
       "path": "generated/sentinel_asim/artex/process_creation/proc_creation_win_fake_edge_update_task.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
+      "blob": "34d686ac129c77eeb19bc80c4e5a08435d1048e4",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/sentinel_asim/artex/proxy/proxy_artex_norma_user_agent.txt",
       "reason": "generated query for another engine; the Sigma source is imported instead"
     },
     {
@@ -27013,6 +27709,30 @@
       "reason": "generated query for another engine; the Sigma source is imported instead"
     },
     {
+      "blob": "7ab03299aa521af78a0952f09dddbb22d83755b7",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/sentinel_asim/general/file_event/file_event_win_msimg32_in_templates_folder.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
+      "blob": "14ed247c21b102077913d7be9328264116fc82d3",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/sentinel_asim/general/process_creation/proc_creation_frp_or_nps_tunnel_client.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
+      "blob": "c8c01229742c4ed22753ea5f058cefd2b65ba95d",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/sentinel_asim/general/process_creation/proc_creation_lnx_memfd_or_kworker_masquerade.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
       "blob": "5ee09807bb62c77eefd9c18291f8fd7e3f196b78",
       "class": "general",
       "disposition": "excluded",
@@ -27050,6 +27770,30 @@
       "disposition": "excluded",
       "kind": "generated-query",
       "path": "generated/sentinel_asim/general/process_creation/proc_creation_win_web_service_spawns_shell.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
+      "blob": "88979cb838cfe964d38de1543ddecc972d553494",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/sentinel_asim/general/proxy/proxy_adaptixc2_default_http_profile.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
+      "blob": "368c6fc79310b7b70ef33dcf633e0fbcb3665b7c",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/sentinel_asim/general/proxy/proxy_vshell_snowlight_stager_request.txt",
+      "reason": "generated query for another engine; the Sigma source is imported instead"
+    },
+    {
+      "blob": "f87d2958f12808bab083658eaadb63403b29dea8",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "generated-query",
+      "path": "generated/sentinel_asim/general/registry_set/registry_set_win_adaptixc2_updater_run_key.txt",
       "reason": "generated query for another engine; the Sigma source is imported instead"
     },
     {
@@ -28565,11 +29309,27 @@
       "reason": "Splunk content for another engine; not evaluated by AgentDFIR"
     },
     {
+      "blob": "b051e45ee5d7bd2d18bb747f3a316984a9331947",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "splunk",
+      "path": "generated/splunk/artex/proxy/proxy_artex_norma_user_agent.txt",
+      "reason": "Splunk content for another engine; not evaluated by AgentDFIR"
+    },
+    {
       "blob": "cd9a0efed21363977dc061978a0766b2765213eb",
       "class": "general",
       "disposition": "excluded",
       "kind": "splunk",
       "path": "generated/splunk/artex/proxy/proxy_artex_user_agent.txt",
+      "reason": "Splunk content for another engine; not evaluated by AgentDFIR"
+    },
+    {
+      "blob": "45fa41a687bdd1e45237bb517cde536c0aabeba7",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "splunk",
+      "path": "generated/splunk/artex/web/web_artex_norma_user_agent.txt",
       "reason": "Splunk content for another engine; not evaluated by AgentDFIR"
     },
     {
@@ -29437,6 +30197,30 @@
       "reason": "Splunk content for another engine; not evaluated by AgentDFIR"
     },
     {
+      "blob": "62e8a94a13dab2eb7dfa26bfbb63876fd2aa3f9d",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "splunk",
+      "path": "generated/splunk/general/file_event/file_event_win_msimg32_in_templates_folder.txt",
+      "reason": "Splunk content for another engine; not evaluated by AgentDFIR"
+    },
+    {
+      "blob": "40627ea355c5d98d1156b82ca32f8d90b7b5b5f4",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "splunk",
+      "path": "generated/splunk/general/process_creation/proc_creation_frp_or_nps_tunnel_client.txt",
+      "reason": "Splunk content for another engine; not evaluated by AgentDFIR"
+    },
+    {
+      "blob": "684e20db0b5bf20878e5a71143b5c7c78f98457e",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "splunk",
+      "path": "generated/splunk/general/process_creation/proc_creation_lnx_memfd_or_kworker_masquerade.txt",
+      "reason": "Splunk content for another engine; not evaluated by AgentDFIR"
+    },
+    {
       "blob": "f5ea86d5e70f9fd43ab6f44fa47e0837b7e8374c",
       "class": "general",
       "disposition": "excluded",
@@ -29474,6 +30258,30 @@
       "disposition": "excluded",
       "kind": "splunk",
       "path": "generated/splunk/general/process_creation/proc_creation_win_web_service_spawns_shell.txt",
+      "reason": "Splunk content for another engine; not evaluated by AgentDFIR"
+    },
+    {
+      "blob": "55e14dcbd272a591ff4addb94ff9e2563cc59fa8",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "splunk",
+      "path": "generated/splunk/general/proxy/proxy_adaptixc2_default_http_profile.txt",
+      "reason": "Splunk content for another engine; not evaluated by AgentDFIR"
+    },
+    {
+      "blob": "fbfd8ee7ac0a4ac5b7892c477ac64d4bbc98e639",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "splunk",
+      "path": "generated/splunk/general/proxy/proxy_vshell_snowlight_stager_request.txt",
+      "reason": "Splunk content for another engine; not evaluated by AgentDFIR"
+    },
+    {
+      "blob": "efe1037c40846e654f900d9e46cc23fcb7762abb",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "splunk",
+      "path": "generated/splunk/general/registry_set/registry_set_win_adaptixc2_updater_run_key.txt",
       "reason": "Splunk content for another engine; not evaluated by AgentDFIR"
     },
     {
@@ -30949,7 +31757,7 @@
       "reason": "Splunk content for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "a51cabee57774ebe18696e6cedf8b9b826791fd2",
+      "blob": "a38eefd86c407aa0b16959d3d39fbc35e645c47a",
       "class": "general",
       "disposition": "supported",
       "kind": "ioc",
@@ -30957,7 +31765,7 @@
       "reason": "converted to rules/upstream/threatdefence-iocs.json"
     },
     {
-      "blob": "63925c0f96b52a89c675dfd6721c9db611f1df88",
+      "blob": "99d9ecf360091589f49c48bd037c61fe0a525dd0",
       "class": "general",
       "disposition": "excluded",
       "kind": "sentinel",
@@ -30973,7 +31781,7 @@
       "reason": "repository or tooling metadata"
     },
     {
-      "blob": "298152824ebc5ba6a25e05f05356804989ecfc71",
+      "blob": "d4d77a6ccf3ecacce4b651d66a7ac57754337868",
       "class": "general",
       "disposition": "excluded",
       "kind": "documentation",
@@ -30994,6 +31802,126 @@
       "disposition": "excluded",
       "kind": "script",
       "path": "lab/lab.sh",
+      "reason": "upstream script; never executed"
+    },
+    {
+      "blob": "67596e9bd70d1d00a8c7099230ce8d95432ea5b9",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "documentation",
+      "path": "lab/probing/README.md",
+      "reason": "documentation"
+    },
+    {
+      "blob": "8de86144dd651709f81bd1b3bc41e6f7ec854840",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "metadata",
+      "path": "lab/probing/dns-lookups.jsonl",
+      "reason": "repository or tooling metadata"
+    },
+    {
+      "blob": "ea491d6093ee050efe9fc42a110fbaf16604b13f",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "script",
+      "path": "lab/probing/record.py",
+      "reason": "upstream script; never executed"
+    },
+    {
+      "blob": "f7073bd1cb84c1f7aaf30289f7da7ec231bd8f4e",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "metadata",
+      "path": "lab/probing/scans.jsonl",
+      "reason": "repository or tooling metadata"
+    },
+    {
+      "blob": "b3a0c960a84ca9798a6bdfa14078c1ba9427a200",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "metadata",
+      "path": "lab/probing/web-requests.jsonl",
+      "reason": "repository or tooling metadata"
+    },
+    {
+      "blob": "bfed911b616fdc45f3f62cc5e356fe9fd4da77ee",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "documentation",
+      "path": "lab/tls-fingerprints/README.md",
+      "reason": "documentation"
+    },
+    {
+      "blob": "9f3760ca05cbcdfeebb9587af91d01e822014d04",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "script",
+      "path": "lab/tls-fingerprints/capture.py",
+      "reason": "upstream script; never executed"
+    },
+    {
+      "blob": "91d45aa6c88a764b98e66ba4ca570935e36c4bf9",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "metadata",
+      "path": "lab/tls-fingerprints/captures.jsonl",
+      "reason": "repository or tooling metadata"
+    },
+    {
+      "blob": "85cfe1d7e64b47da279c7fc1e70d50fe5ec70329",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "metadata",
+      "path": "lab/tls-fingerprints/clients/chromium_client.js",
+      "reason": "repository or tooling metadata"
+    },
+    {
+      "blob": "65d20f15e8645b65f0e189645b0702274e9932e8",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "metadata",
+      "path": "lab/tls-fingerprints/clients/go_client.go",
+      "reason": "repository or tooling metadata"
+    },
+    {
+      "blob": "08d580ccc378c0dc526eed5d820a7162d5cec3b8",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "metadata",
+      "path": "lab/tls-fingerprints/clients/node_client.mjs",
+      "reason": "repository or tooling metadata"
+    },
+    {
+      "blob": "9f32546d9438983381182c87e10c5fbdc818c3cd",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "script",
+      "path": "lab/tls-fingerprints/clients/py_client.py",
+      "reason": "upstream script; never executed"
+    },
+    {
+      "blob": "312f27a461fd5b1f268e54d5d6d7693db44768fa",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "metadata",
+      "path": "lab/tls-fingerprints/fingerprints.csv",
+      "reason": "repository or tooling metadata"
+    },
+    {
+      "blob": "6a94394ac7732afa941552198995035b0a890c32",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "script",
+      "path": "lab/tls-fingerprints/ja.py",
+      "reason": "upstream script; never executed"
+    },
+    {
+      "blob": "25a69592e3f34f941677a78f8a0777781d0c2482",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "script",
+      "path": "lab/tls-fingerprints/verify.py",
       "reason": "upstream script; never executed"
     },
     {
@@ -31258,7 +32186,15 @@
       "reason": "Elastic query for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "492aad92305ff61dcb63efa2a0d4a2cbaf86d54b",
+      "blob": "594810f870fb8812d25ff8bb099a266f27564068",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "test",
+      "path": "tests/eve/run_tests.py",
+      "reason": "test for another engine"
+    },
+    {
+      "blob": "1a69870a79ad7f3f5a9f07335789a46123f84f47",
       "class": "general",
       "disposition": "excluded",
       "kind": "test",
@@ -31290,6 +32226,30 @@
       "reason": "test for another engine"
     },
     {
+      "blob": "ef59477cf7ef92ecc942041cb78a13b004dae4e8",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "test",
+      "path": "tests/kql/fixtures/general/analytics/adaptixc2-default-beacon-and-persistence.jsonl",
+      "reason": "test for another engine"
+    },
+    {
+      "blob": "e9290101649747e4e5153fb96f7ff38fab4a71d8",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "test",
+      "path": "tests/kql/fixtures/general/analytics/frp-or-nps-tunnel-client.jsonl",
+      "reason": "test for another engine"
+    },
+    {
+      "blob": "9a333f961647aee140c8a263529dc97e77e06346",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "test",
+      "path": "tests/kql/fixtures/general/analytics/vshell-snowlight-fileless-stager.jsonl",
+      "reason": "test for another engine"
+    },
+    {
       "blob": "7006340fc4e773648bdbb65c0150245d79584985",
       "class": "general",
       "disposition": "excluded",
@@ -31298,7 +32258,23 @@
       "reason": "test for another engine"
     },
     {
-      "blob": "12bca131beda3c80a4d5fd8587d3d12bdfdcd89e",
+      "blob": "1adb8b25679c8e3f69f098ff8d494ac030023cd5",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "test",
+      "path": "tests/kql/fixtures/general/hunting/17-one-host-calling-one-outside-server-at-a-steady-interval.jsonl",
+      "reason": "test for another engine"
+    },
+    {
+      "blob": "45d7898e003be5fc38f919d6639c3fb767a6a802",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "test",
+      "path": "tests/kql/fixtures/general/hunting/18-outbound-volume-far-above-a-hosts-own-baseline.jsonl",
+      "reason": "test for another engine"
+    },
+    {
+      "blob": "8bf3862b6f0250d44505a74e1a07609a8b1256ae",
       "class": "general",
       "disposition": "excluded",
       "kind": "test",
@@ -31311,6 +32287,14 @@
       "disposition": "excluded",
       "kind": "test",
       "path": "tests/kql/run_tests.py",
+      "reason": "test for another engine"
+    },
+    {
+      "blob": "b7fb8d93e047bc55b2651caa87193fadb3d452f0",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "test",
+      "path": "tests/nuclei/run_tests.py",
       "reason": "test for another engine"
     },
     {
@@ -31834,6 +32818,14 @@
       "reason": "vendored to testdata/upstream/threatdefence for the differential test"
     },
     {
+      "blob": "6a65f149c43cff825d94894eb96ee43f38628f83",
+      "class": "general",
+      "disposition": "supported",
+      "kind": "sigma-fixture",
+      "path": "tests/sigma/fixtures/file_event_win_msimg32_in_templates_folder.jsonl",
+      "reason": "vendored to testdata/upstream/threatdefence for the differential test"
+    },
+    {
       "blob": "980290f26b9e00534fa6d8d0405439e45fe22890",
       "class": "general",
       "disposition": "supported",
@@ -32055,6 +33047,14 @@
       "disposition": "supported",
       "kind": "sigma-fixture",
       "path": "tests/sigma/fixtures/proc_creation_deadend_cli_rpc_server.jsonl",
+      "reason": "vendored to testdata/upstream/threatdefence for the differential test"
+    },
+    {
+      "blob": "ca94ad606175d2b24f92aeb5202842998e9317db",
+      "class": "general",
+      "disposition": "supported",
+      "kind": "sigma-fixture",
+      "path": "tests/sigma/fixtures/proc_creation_frp_or_nps_tunnel_client.jsonl",
       "reason": "vendored to testdata/upstream/threatdefence for the differential test"
     },
     {
@@ -32335,6 +33335,14 @@
       "disposition": "supported",
       "kind": "sigma-fixture",
       "path": "tests/sigma/fixtures/proc_creation_lnx_mcp_kali_server_start.jsonl",
+      "reason": "vendored to testdata/upstream/threatdefence for the differential test"
+    },
+    {
+      "blob": "1fa2289f12193506246c2b0b543f954795069ce2",
+      "class": "general",
+      "disposition": "supported",
+      "kind": "sigma-fixture",
+      "path": "tests/sigma/fixtures/proc_creation_lnx_memfd_or_kworker_masquerade.jsonl",
       "reason": "vendored to testdata/upstream/threatdefence for the differential test"
     },
     {
@@ -32634,6 +33642,14 @@
       "reason": "vendored to testdata/upstream/threatdefence for the differential test"
     },
     {
+      "blob": "2354d57caebf89bdc8b2c3c832c3508b113a7ba1",
+      "class": "general",
+      "disposition": "supported",
+      "kind": "sigma-fixture",
+      "path": "tests/sigma/fixtures/proxy_adaptixc2_default_http_profile.jsonl",
+      "reason": "vendored to testdata/upstream/threatdefence for the differential test"
+    },
+    {
       "blob": "f7c887ed2c184525566922c57d669612d6ce9bb3",
       "class": "general",
       "disposition": "supported",
@@ -32655,6 +33671,14 @@
       "disposition": "supported",
       "kind": "sigma-fixture",
       "path": "tests/sigma/fixtures/proxy_aria_x_user_agent_or_console_api.jsonl",
+      "reason": "vendored to testdata/upstream/threatdefence for the differential test"
+    },
+    {
+      "blob": "87379d4bc14e0a7dfff98990c77a1347ad526216",
+      "class": "general",
+      "disposition": "supported",
+      "kind": "sigma-fixture",
+      "path": "tests/sigma/fixtures/proxy_artex_norma_user_agent.jsonl",
       "reason": "vendored to testdata/upstream/threatdefence for the differential test"
     },
     {
@@ -32930,11 +33954,27 @@
       "reason": "vendored to testdata/upstream/threatdefence for the differential test"
     },
     {
+      "blob": "394086997c460c8cd145ea3c8f842ec4af6b7b56",
+      "class": "general",
+      "disposition": "supported",
+      "kind": "sigma-fixture",
+      "path": "tests/sigma/fixtures/proxy_vshell_snowlight_stager_request.jsonl",
+      "reason": "vendored to testdata/upstream/threatdefence for the differential test"
+    },
+    {
       "blob": "3833fa30d8339a0aad22104486f4747fb38d0b57",
       "class": "general",
       "disposition": "supported",
       "kind": "sigma-fixture",
       "path": "tests/sigma/fixtures/proxy_zerosecurity_client_traffic.jsonl",
+      "reason": "vendored to testdata/upstream/threatdefence for the differential test"
+    },
+    {
+      "blob": "ae9d805e027a54ada34085edb48884724143aa2b",
+      "class": "general",
+      "disposition": "supported",
+      "kind": "sigma-fixture",
+      "path": "tests/sigma/fixtures/registry_set_win_adaptixc2_updater_run_key.jsonl",
       "reason": "vendored to testdata/upstream/threatdefence for the differential test"
     },
     {
@@ -32967,6 +34007,14 @@
       "disposition": "supported",
       "kind": "sigma-fixture",
       "path": "tests/sigma/fixtures/web_artemis_prompt_payloads.jsonl",
+      "reason": "vendored to testdata/upstream/threatdefence for the differential test"
+    },
+    {
+      "blob": "55952308587442ac332bb468b684435874bd70ff",
+      "class": "general",
+      "disposition": "supported",
+      "kind": "sigma-fixture",
+      "path": "tests/sigma/fixtures/web_artex_norma_user_agent.jsonl",
       "reason": "vendored to testdata/upstream/threatdefence for the differential test"
     },
     {
@@ -33314,7 +34362,7 @@
       "reason": "Splunk content for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "adfaf3c5dfb4caa37dbb2d49c126d89a73371f7c",
+      "blob": "f67d2860bbb486d856ec2e39ec889921c8d8e378",
       "class": "general",
       "disposition": "excluded",
       "kind": "splunk",
@@ -33322,11 +34370,19 @@
       "reason": "Splunk content for another engine; not evaluated by AgentDFIR"
     },
     {
-      "blob": "94591e28bc06219b92c4fda55237bd6f0cdafeb7",
+      "blob": "3679449f24cd35d161dc4dde4708f2e399970fd6",
       "class": "general",
       "disposition": "excluded",
       "kind": "test",
       "path": "tests/suricata/run_tests.py",
+      "reason": "test for another engine"
+    },
+    {
+      "blob": "82effeddeed47b41684c6f83428fb2f9ed564afc",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "test",
+      "path": "tests/suricata/suricata-in-container.sh",
       "reason": "test for another engine"
     },
     {
@@ -33362,7 +34418,7 @@
       "reason": "upstream script; never executed"
     },
     {
-      "blob": "58d5720a5786f17bde938bb9afb2be6ca925d6ae",
+      "blob": "f77c63d2ac4ab58cd02f029b45a575932125ed9c",
       "class": "general",
       "disposition": "excluded",
       "kind": "script",
@@ -33378,7 +34434,7 @@
       "reason": "upstream script; never executed"
     },
     {
-      "blob": "001ee9d9526da621b9428284db39177dab1e8da5",
+      "blob": "0b8fa8bd3e58ca0f5784b4a21608123f8f7e344e",
       "class": "general",
       "disposition": "excluded",
       "kind": "script",
@@ -33386,7 +34442,7 @@
       "reason": "upstream script; never executed"
     },
     {
-      "blob": "e8b5e061dd4b64a6f1526d0696a5d4cebfedb88c",
+      "blob": "603542c3ffd13976bfa97c34ea4c1c28f9621452",
       "class": "general",
       "disposition": "excluded",
       "kind": "script",
@@ -33394,7 +34450,7 @@
       "reason": "upstream script; never executed"
     },
     {
-      "blob": "70a7fc084e60aaf4bc52e27975e68114700384f1",
+      "blob": "2d2b17144715b99b072eeab8cffda4966a522fc8",
       "class": "general",
       "disposition": "excluded",
       "kind": "script",
@@ -33402,11 +34458,19 @@
       "reason": "upstream script; never executed"
     },
     {
-      "blob": "4e50dfde5c35142006e09b5a783a143542ad7321",
+      "blob": "f7cb45ff3190618427df76139dbe1267e2710f48",
       "class": "general",
       "disposition": "excluded",
       "kind": "script",
       "path": "tools/build_splunk.py",
+      "reason": "upstream script; never executed"
+    },
+    {
+      "blob": "0f48ec3e53c70f4b9261d4a10f11562e0685545c",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "script",
+      "path": "tools/build_tls_table.py",
       "reason": "upstream script; never executed"
     },
     {
@@ -33415,6 +34479,14 @@
       "disposition": "excluded",
       "kind": "script",
       "path": "tools/build_waf.py",
+      "reason": "upstream script; never executed"
+    },
+    {
+      "blob": "48733a9ad1ddf6be7641c2585c75f63ebc2d3760",
+      "class": "general",
+      "disposition": "excluded",
+      "kind": "script",
+      "path": "tools/build_zeek_package.py",
       "reason": "upstream script; never executed"
     },
     {
@@ -33474,7 +34546,7 @@
       "reason": "repository or tooling metadata"
     },
     {
-      "blob": "c4a23e31ee93660f0c0ef9629b1210aa875ef766",
+      "blob": "dd7c852e370e3708a2b144e3f09000072770380d",
       "class": "general",
       "disposition": "excluded",
       "kind": "metadata",
@@ -33498,7 +34570,7 @@
       "reason": "WAF policy for another product"
     },
     {
-      "blob": "949530744481a7d234a0f511d562a442ef25073b",
+      "blob": "63c97edd6ed324a80c78f262f3c1b1cccbb783d7",
       "class": "general",
       "disposition": "excluded",
       "kind": "waf",
@@ -33506,7 +34578,7 @@
       "reason": "WAF policy for another product"
     },
     {
-      "blob": "61dc59865e4f07d851379ee493baa40110febc39",
+      "blob": "1367ff5cbdbc9802cb84d42dcc6e098c045f51a5",
       "class": "general",
       "disposition": "excluded",
       "kind": "waf",
@@ -33530,7 +34602,7 @@
       "reason": "WAF policy for another product"
     },
     {
-      "blob": "3765e4ee68ad840245f8d8ddb403d39ed4c2404b",
+      "blob": "09a81c842daf38856a8fe668e67adb239f573e8d",
       "class": "general",
       "disposition": "excluded",
       "kind": "waf",
@@ -33538,7 +34610,7 @@
       "reason": "WAF policy for another product"
     },
     {
-      "blob": "dfa56c3e0794625129bf187f1b8e152232cbf8c9",
+      "blob": "7d78c3ab22c5f34d22db1456a9ed5461062c8467",
       "class": "general",
       "disposition": "excluded",
       "kind": "waf",
@@ -33546,7 +34618,7 @@
       "reason": "WAF policy for another product"
     },
     {
-      "blob": "5d1e6b2072cc8bed659bb855456f02ba68de4f4e",
+      "blob": "1ea286ff9371c7e30cd384c117d7b4cd1debabe6",
       "class": "general",
       "disposition": "excluded",
       "kind": "waf",
@@ -33554,7 +34626,7 @@
       "reason": "WAF policy for another product"
     },
     {
-      "blob": "5a7699447d24f7d0293a57c754302cff66066e45",
+      "blob": "bd7bdca85688e556d5c516cb7494f561cb81015f",
       "class": "general",
       "disposition": "excluded",
       "kind": "waf",
@@ -33562,7 +34634,7 @@
       "reason": "WAF policy for another product"
     },
     {
-      "blob": "78d2851a2872dd7b15a472877bc2690edf66fca2",
+      "blob": "18ebaed296628e5b92691be2f39b4b4d00f10be2",
       "class": "general",
       "disposition": "excluded",
       "kind": "waf",
@@ -33570,7 +34642,7 @@
       "reason": "WAF policy for another product"
     },
     {
-      "blob": "d24cdb714b124b5122022a75700aa4a2089496ab",
+      "blob": "3e7d9c7728149afeabf8dce3ba6d3c3f975977c1",
       "class": "general",
       "disposition": "excluded",
       "kind": "waf",
@@ -33578,7 +34650,7 @@
       "reason": "WAF policy for another product"
     },
     {
-      "blob": "f2923d63646b8a88ffc2acd982b3ad07d6a75f36",
+      "blob": "b3e96a92ca4fe1167f27f6a0e4e9fd27d37e86bb",
       "class": "general",
       "disposition": "excluded",
       "kind": "waf",
@@ -33594,7 +34666,7 @@
       "reason": "WAF policy for another product"
     },
     {
-      "blob": "4fb6428f8fa95bc8f0348d8c8e97ce72900218c4",
+      "blob": "1cc088f9108407a975adc3fae95131a0a41f5033",
       "class": "general",
       "disposition": "excluded",
       "kind": "waf",
@@ -33610,7 +34682,7 @@
       "reason": "WAF policy for another product"
     },
     {
-      "blob": "66d1dad412e10829c543fe9d9d7b9a6ccff345ee",
+      "blob": "7cca2c50e8a17d2d93f0b99776d79b656aa8bfaa",
       "class": "general",
       "disposition": "excluded",
       "kind": "waf",
@@ -33626,7 +34698,7 @@
       "reason": "WAF policy for another product"
     },
     {
-      "blob": "d0137fcdc532efcf88f990be279fb7896a0e99e5",
+      "blob": "c68bb77867e3299b6bee698d6eedba937253fd87",
       "class": "general",
       "disposition": "excluded",
       "kind": "metadata",
@@ -33635,8 +34707,8 @@
     }
   ],
   "upstream": {
-    "commit": "4fe185e671b52d94acdb1007372f72862d1df5c3",
-    "commit_date": "2026-12-01",
+    "commit": "1e852dab5ef1a0c4b3969ed1140eafb0081005fb",
+    "commit_date": "2026-12-03",
     "repository": "https://github.com/ThreatDefence/agentic-attack-detections"
   }
 }
