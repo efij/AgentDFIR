@@ -6,7 +6,7 @@ against real installs of the desktop app 2.36.0 and `agy` 1.5.20 on macOS and
 Ubuntu; see
 [Evidence](#evidence) for what each path rests on.*
 
-Part of [AgentDFIR](https://efij.github.io/AgentDFIR/), open-source DFIR
+Part of [AgentDFIR](https://agentdfir.com/), open-source DFIR
 for AI agents.
 
 ## What Antigravity is

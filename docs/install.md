@@ -1,9 +1,18 @@
 # Install
 
-**Fastest:** install and run in one line. Verifies the SHA256, installs the
+**Recommended:** a package manager that checks a pinned SHA256 before it installs:
+[Homebrew](#3-homebrew-macos--linux), [Scoop](#3b-scoop-windows) or
+[Chocolatey](#3c-chocolatey-windows). Or download the binary from the
+[releases page](https://github.com/efij/AgentDFIR/releases/latest), then check its
+checksum and Sigstore signature: [Verify what you downloaded](#5-verify-what-you-downloaded).
+Then run `agentdfir run`.
+
+**Quick option:** install and run in one line. The script verifies the SHA256, installs the
 binary, then finds every AI agent on this machine, collects its evidence into a
 sealed package, analyzes it and opens the results in your browser. Nothing
-leaves your machine.
+leaves your machine. The scripts are short, so read them first if you want:
+[install.sh](https://github.com/efij/AgentDFIR/blob/main/install.sh),
+[install.ps1](https://github.com/efij/AgentDFIR/blob/main/install.ps1).
 
 macOS / Linux (installs to `~/.local/bin`):
 
