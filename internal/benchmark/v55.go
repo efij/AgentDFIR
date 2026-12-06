@@ -283,10 +283,13 @@ const (
 		`<EventData><Data Name="UtcTime">2026-12-01 10:00:%02d.000</Data><Data Name="ProcessId">%d</Data><Data Name="Image">%s</Data><Data Name="CommandLine">%s</Data></EventData></Event>` + "\n"
 	extProxy = `{"timestamp":"2026-12-01T10:00:%02dZ","c-ip":"10.0.0.5","cs-method":"GET","c-uri":"https://%s/range/ABCDE","cs-host":"%s","c-useragent":"%s","sc-status":200}` + "\n"
 	extZeek  = `{"ts":%d.5,"uid":"C%d","id.orig_h":"10.0.0.5","query":"%s","qtype_name":"A"}` + "\n"
+	extZeekH = `{"ts":%d.5,"uid":"C%d","id.orig_h":"10.0.0.5","id.resp_h":"203.0.113.10","id.resp_p":80,"method":"GET","host":"shop.example.test","uri":"/","user_agent":"%s","status_code":200}` + "\n"
 	extEve   = `{"timestamp":"2026-12-01T10:00:%02d.000000+0000","flow_id":%d,"event_type":"%s","src_ip":"10.0.0.5","src_port":51000,"dest_ip":"203.0.113.10","dest_port":80,"proto":"TCP",%s,"host":"sensor-1"}` + "\n"
 )
 
 const extT0 = 1796119200 // 2026-12-01T10:00:00Z
+
+const firefoxUA = "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"
 
 func sysmonLines(win bool, sec0, n int, image, cmd string) string {
 	prov, ch, host := "Linux-Sysmon", "Linux-Sysmon/Operational", "lin-1"
@@ -325,6 +328,14 @@ func adapterCases() []adapterCase {
 			fmt.Sprintf(extEve, 50, 1, "alert", `"alert":{"action":"allowed","gid":1,"signature_id":2100498,"rev":7,"signature":"GPL ATTACK_RESPONSE id check returned root","category":"Potentially Bad Traffic","severity":2}`),
 			fmt.Sprintf(extEve, 51, 2, "dns", `"dns":{"type":"query","id":1,"rrname":"www.example.org","rrtype":"A","tx_id":0}`),
 			"EXTERNAL_ALERT"},
+		// A network sensor's http record reaches the proxy (and web) rules.
+		{"zeek http", endpoint.FormatZeek,
+			fmt.Sprintf(extZeekH, extT0+52, 3, "norma/0.4"), fmt.Sprintf(extZeekH, extT0+53, 4, firefoxUA),
+			"TD_PROXY_ARTEX_NORMA_USER_AGENT"},
+		{"suricata eve http", endpoint.FormatSuricata,
+			fmt.Sprintf(extEve, 54, 5, "http", `"http":{"hostname":"shop.example.test","url":"/","http_user_agent":"norma/0.4","http_method":"GET","status":200}`),
+			fmt.Sprintf(extEve, 55, 6, "http", `"http":{"hostname":"shop.example.test","url":"/","http_user_agent":"`+firefoxUA+`","http_method":"GET","status":200}`),
+			"TD_PROXY_ARTEX_NORMA_USER_AGENT"},
 	}
 }
 

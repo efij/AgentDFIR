@@ -42,3 +42,29 @@ func TestHuntEndpointWithoutACase(t *testing.T) {
 		t.Fatalf("missing file exit %d", code)
 	}
 }
+
+// hunt --format names the endpoint log format instead of sniffing it.
+func TestHuntEndpointFormatFlag(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "proxy.jsonl")
+	_ = os.WriteFile(p, []byte(`{"timestamp":"2026-12-06T10:01:00Z","url":"https://shop.example.test/","method":"GET","user_agent":"norma/0.4","client_ip":"10.0.0.50","status":200}`+"\n"), 0o600)
+	code, out := capture(t, "hunt", "--endpoint", p, "--format", "proxy-json", "--json")
+	if code != 1 {
+		t.Fatalf("exit %d:\n%s", code, out)
+	}
+	var got struct {
+		Endpoint correlate.ExternalResult `json:"endpoint"`
+	}
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("%v:\n%s", err, out)
+	}
+	found := false
+	for _, f := range got.Endpoint.Findings {
+		found = found || f.RuleID == "TD_PROXY_ARTEX_NORMA_USER_AGENT"
+	}
+	if !found {
+		t.Fatalf("no TD_PROXY_ARTEX_NORMA_USER_AGENT in %+v", got.Endpoint.Findings)
+	}
+	if code, out := capture(t, "hunt", "--endpoint", p, "--format", "nosuch"); code != 2 {
+		t.Fatalf("--format nosuch exit %d:\n%s", code, out)
+	}
+}

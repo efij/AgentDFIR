@@ -534,9 +534,11 @@ var (
 		"dns_query":        "dns",
 		"registry_set":     "registry",
 	}
+	// A network sensor cannot tell inbound from outbound, so its http
+	// records carry both logsources.
 	categorySources = map[string][]string{
-		"webserver": {"webaccess"},
-		"proxy":     {"squid", "proxy-json"},
+		"webserver": {"webaccess", "zeek-http", "suricata"},
+		"proxy":     {"squid", "proxy-json", "zeek-http", "suricata"},
 	}
 	productSources = map[string][]string{
 		"windows": {"sysmon", "security", "eventlog", "export"},

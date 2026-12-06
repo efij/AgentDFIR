@@ -91,6 +91,27 @@ func loadWebAccess(path string) (*LoadResult, error) {
 	return res, err
 }
 
+// httpAlias gives a network sensor's http record (Zeek http.log, Suricata
+// EVE http) the webserver and proxy field names, since the sensor cannot
+// tell inbound from outbound.
+func httpAlias(r *Record, host, uri, method, ua, referrer, status string) {
+	alias(r, "cs-host", host)
+	alias(r, "cs-method", method)
+	alias(r, "cs-uri", uri)
+	stem, query, _ := strings.Cut(uri, "?")
+	alias(r, "cs-uri-stem", stem)
+	alias(r, "cs-uri-query", query)
+	alias(r, "cs-user-agent", ua)
+	alias(r, "cs-referer", referrer)
+	alias(r, "sc-status", status)
+	alias(r, "c-useragent", ua)
+	alias(r, "cs-referrer", referrer)
+	if host != "" && strings.HasPrefix(uri, "/") {
+		uri = "http://" + host + uri
+	}
+	alias(r, "c-uri", uri)
+}
+
 // proxyAliases: the Sigma proxy name and the JSON keys accepted for it
 // when the record does not use the Sigma name itself, in order.
 var proxyAliases = []struct {

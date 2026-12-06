@@ -41,6 +41,38 @@ func TestExternalSniff(t *testing.T) {
 	}
 }
 
+// A JSON line with url and a user-agent key and no process keys is a proxy
+// export. The check runs last, so every format claimed today keeps its
+// adapter.
+func TestSniffProxyJSONNeedsURLAndUserAgent(t *testing.T) {
+	audit := `{"timestamp":"2026-12-06T10:01:00Z","url":"https://shop.example.test/","method":"GET","user_agent":"norma/0.4","client_ip":"10.0.0.50","status":200}` + "\n"
+	p := write(t, "proxy.jsonl", audit)
+	if got, err := Sniff(p); err != nil || got != FormatProxyJSON {
+		t.Fatalf("audit proxy.jsonl sniffed %q (%v), want proxy-json", got, err)
+	}
+	res, err := Load(p, FormatAuto)
+	if err != nil || len(res.Records) != 1 {
+		t.Fatalf("load: %v, problems %v", err, res)
+	}
+	if r := res.Records[0]; r.Raw["c-useragent"][0] != "norma/0.4" || r.Raw["cs-host"][0] != "shop.example.test" {
+		t.Errorf("raw %v", r.Raw)
+	}
+	for name, c := range map[string]struct {
+		body string
+		want Format
+	}{
+		"url only":       {`{"ts":"2026-01-01T00:00:00Z","url":"https://x.test/"}`, FormatJSONL},
+		"sysmon network": {`{"UtcTime":"2026-01-01 00:00:00.000","EventID":3,"Image":"/usr/bin/curl","url":"https://x/","user_agent":"curl/8"}`, FormatJSONL},
+		"zeek http":      {`{"ts":1796551200.0,"uid":"C1","id.orig_h":"10.0.0.50","host":"shop.example.test","uri":"/","user_agent":"norma/0.4"}`, FormatZeek},
+		"suricata http":  {`{"timestamp":"2026-12-06T10:00:00.000000+0000","event_type":"http","src_ip":"10.0.0.50","http":{"hostname":"shop.example.test","url":"/","http_user_agent":"norma/0.4"}}`, FormatSuricata},
+		"github audit":   {`{"@timestamp":1792922400000,"action":"repo.create","actor":"dev","url":"https://github.com/acme/x","user_agent":"curl/8"}`, FormatGitAud},
+	} {
+		if got, err := Sniff(write(t, "f", c.body+"\n")); err != nil || got != c.want {
+			t.Errorf("%s: sniffed %q (%v), want %q", name, got, err, c.want)
+		}
+	}
+}
+
 // Records, skips and problems per fixture: positive records plus the
 // missing-field and malformed lines each fixture carries.
 func TestExternalCounts(t *testing.T) {

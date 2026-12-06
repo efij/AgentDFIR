@@ -53,7 +53,7 @@ func loadZeek(path string) (*LoadResult, error) {
 			zeekRecord(res, p, flat, at)
 			if len(res.Records) > n0 {
 				r := &res.Records[n0]
-				zeekAlias(r)
+				zeekAlias(r, flat)
 				rawJSON(r, "", doc)
 			}
 			return
@@ -114,7 +114,7 @@ func loadZeek(path string) (*LoadResult, error) {
 		zeekRecord(res, p, flat, at)
 		if len(res.Records) > n0 {
 			r := &res.Records[n0]
-			zeekAlias(r)
+			zeekAlias(r, flat)
 			for i, f := range fields { // set[...] / vector[...] columns hold several values
 				if v, ok := flat[f]; ok {
 					if i < len(types) && (strings.HasPrefix(types[i], "set[") || strings.HasPrefix(types[i], "vector[")) {
@@ -131,10 +131,14 @@ func loadZeek(path string) (*LoadResult, error) {
 
 // zeekAlias sets QueryName for a dns.log record: the query as DestHost
 // holds it (lower case, no trailing dot), like the other DNS sources.
-// http.log and ssl.log fields keep their Zeek names only.
-func zeekAlias(r *Record) {
-	if r.Kind == "dns" {
+// http.log records get the webserver and proxy names (httpAlias); ssl.log
+// fields keep their Zeek names only.
+func zeekAlias(r *Record, f map[string]string) {
+	switch r.Source {
+	case "zeek-dns":
 		alias(r, "QueryName", r.DestHost)
+	case "zeek-http":
+		httpAlias(r, f["host"], f["uri"], f["method"], f["user_agent"], f["referrer"], f["status_code"])
 	}
 }
 

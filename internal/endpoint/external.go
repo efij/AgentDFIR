@@ -71,12 +71,7 @@ func sniffExternal(head []byte) Format {
 	if !bytes.HasPrefix(head, []byte("{")) && !bytes.HasPrefix(head, []byte("[")) {
 		return ""
 	}
-	first := head
-	if i := bytes.IndexByte(head, '\n'); i >= 0 && bytes.HasPrefix(head, []byte("{")) {
-		if f := bytes.TrimSpace(head[:i]); len(f) > 1 { // JSON Lines: the first record decides
-			first = f
-		}
-	}
+	first := firstJSONRecord(head)
 	has := func(k string) bool { return bytes.Contains(first, []byte(`"`+k+`"`)) }
 	switch {
 	case has("resourceSpans"):
@@ -95,6 +90,28 @@ func sniffExternal(head []byte) Format {
 		return FormatProxyJSON
 	}
 	return ""
+}
+
+// looksLikeProxyJSON reports a proxy export that uses plain JSON keys
+// (url and a user agent) and no process keys, so an EDR network event
+// that names a URL stays generic JSONL. Like sniffExternal, the first
+// JSON line decides.
+func looksLikeProxyJSON(head []byte) bool {
+	first := firstJSONRecord(head)
+	has := func(k string) bool { return bytes.Contains(first, []byte(`"`+k+`"`)) }
+	return has("url") && (has("user_agent") || has("useragent") || has("http_user_agent")) &&
+		!has("Image") && !has("CommandLine") && !has("EventID") && !has("process")
+}
+
+// firstJSONRecord is the first line of JSON Lines (the first record
+// decides), or the whole head for a JSON array or a single document.
+func firstJSONRecord(head []byte) []byte {
+	if i := bytes.IndexByte(head, '\n'); i >= 0 && bytes.HasPrefix(head, []byte("{")) {
+		if f := bytes.TrimSpace(head[:i]); len(f) > 1 {
+			return f
+		}
+	}
+	return head
 }
 
 // ---- Okta System Log ----

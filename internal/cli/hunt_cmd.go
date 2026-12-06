@@ -32,6 +32,7 @@ func cmdHunt(args []string) int {
 	var endpointLogs multiFlag
 	fs.Var(&endpointLogs, "endpoint", "run the rule packs' field rules over this OS, network or cloud log, or alert export; no case or transcript needed; repeatable")
 	rulesDir := fs.String("rules", "", "with --endpoint: directory of extra JSON rule packs")
+	format := fs.String("format", "auto", "with --endpoint: log format (auto sniffs it; same names as correlate --format)")
 	pkg, rest := splitPositional(args)
 	if err := fs.Parse(rest); err != nil {
 		return 2
@@ -48,7 +49,7 @@ func cmdHunt(args []string) int {
 	}
 	var ext *correlate.ExternalResult
 	if len(endpointLogs) > 0 {
-		r, err := huntEndpoint(endpointLogs, *rulesDir)
+		r, _, err := huntEndpoint(endpointLogs, *rulesDir, endpoint.Format(*format))
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "error:", err)
 			return 2
@@ -209,35 +210,36 @@ func printHunt(pkg string, vs []ioc.Verdict, notes []string) {
 }
 
 // huntEndpoint evaluates the embedded packs (plus --rules) over endpoint
-// logs with no case: the transcript-free path of hunt.
-func huntEndpoint(files []string, rulesDir string) (*correlate.ExternalResult, error) {
+// logs with no case: the transcript-free path of hunt. f is the log
+// format (auto sniffs each file). It also returns the loaded records.
+func huntEndpoint(files []string, rulesDir string, f endpoint.Format) (*correlate.ExternalResult, []endpoint.Record, error) {
 	files, err := expandEndpointDirs(files)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	packs, _, err := rulepack.Embedded()
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if rulesDir != "" {
 		extra, err := rulepack.LoadDir(rulesDir)
 		if err != nil {
-			return nil, fmt.Errorf("rule packs: %w", err)
+			return nil, nil, fmt.Errorf("rule packs: %w", err)
 		}
 		packs = append(packs, extra...)
 	}
 	packs, _ = rulepack.Dedupe(packs) // the shipped packs repeat one rule id on purpose; analyze notes it
 	var recs []endpoint.Record
 	for _, p := range files {
-		lr, err := endpoint.Load(p, endpoint.FormatAuto)
+		lr, err := endpoint.Load(p, f)
 		if err != nil {
-			return nil, fmt.Errorf("endpoint log %s: %w", p, err)
+			return nil, nil, fmt.Errorf("endpoint log %s: %w", p, err)
 		}
 		fmt.Fprintf(os.Stderr, "endpoint log %s: %s, %d record(s), %d skipped\n", sanitize.Terminal(p), lr.Format, len(lr.Records), lr.Skipped)
 		recs = append(recs, lr.Records...)
 	}
 	res := correlate.EvaluateExternal(recs, packs, correlate.ExternalOptions{})
-	return &res, nil
+	return &res, recs, nil
 }
 
 // printHuntEndpoint prints the transcript-free result; exit 1 on findings.
