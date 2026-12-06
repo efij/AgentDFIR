@@ -403,7 +403,16 @@ func pathMatch(p, frag string) bool {
 	if strings.Contains(f, "/") {
 		return strings.Contains(p, strings.TrimSuffix(f, "/"))
 	}
+	if isPrefixFrag(f) {
+		return strings.HasPrefix(path.Base(p), f)
+	}
 	return path.Base(p) == f || strings.Contains(p, "/"+f+"/")
+}
+
+// isPrefixFrag: a slash-free fragment ending in - or _ names a file prefix
+// (artex-probe-), not an exact file name.
+func isPrefixFrag(f string) bool {
+	return !strings.Contains(f, "/") && (strings.HasSuffix(f, "-") || strings.HasSuffix(f, "_"))
 }
 
 func scanText(cols []*collector, low, where, surf, ref, ts, tsrc string) {
@@ -493,15 +502,37 @@ func walkPath(cols []*collector, root string) []string {
 	var notes []string
 	hashNames := map[string]bool{}
 	pathNames := map[string]bool{}
+	var pathPrefixes []string
 	for _, c := range cols {
 		for _, ind := range c.inc.Indicators {
 			if ind.Kind == KindSHA256 && ind.FileName != "" {
 				hashNames[strings.ToLower(ind.FileName)] = true
 			}
 			if ind.Kind == KindPath && !strings.Contains(ind.Value, "/") {
-				pathNames[strings.ToLower(ind.Value)] = true
+				if lv := strings.ToLower(ind.Value); isPrefixFrag(lv) {
+					pathPrefixes = append(pathPrefixes, lv)
+				} else {
+					pathNames[lv] = true
+				}
 			}
 		}
+	}
+	nameHit := func(ind Indicator, lname string) bool {
+		if ind.Kind != KindPath || strings.Contains(ind.Value, "/") {
+			return false
+		}
+		return pathMatch(lname, ind.Value)
+	}
+	wanted := func(lname string) bool {
+		if pathNames[lname] {
+			return true
+		}
+		for _, pre := range pathPrefixes {
+			if strings.HasPrefix(lname, pre) {
+				return true
+			}
+		}
+		return false
 	}
 	entries := 0
 	root = filepath.Clean(root)
@@ -525,10 +556,10 @@ func walkPath(cols []*collector, root string) []string {
 			if p != root && (skipDirs[name] || depth >= maxWalkDepth) {
 				return filepath.SkipDir
 			}
-			if pathNames[lname] {
+			if wanted(lname) {
 				for _, c := range cols {
 					for _, ind := range c.inc.Indicators {
-						if ind.Kind == KindPath && strings.EqualFold(ind.Value, name) {
+						if nameHit(ind, lname) {
 							c.add(ind, WhereObserved, "filesystem", p, mtime(d), "file_mtime", schema.StateObserved)
 						}
 					}
@@ -557,10 +588,10 @@ func walkPath(cols []*collector, root string) []string {
 				scanText(cols, strings.ToLower(string(b)), WhereObserved, "shell_rc", p, mtime(d), "file_mtime")
 			}
 		}
-		if pathNames[lname] {
+		if wanted(lname) {
 			for _, c := range cols {
 				for _, ind := range c.inc.Indicators {
-					if ind.Kind == KindPath && strings.EqualFold(ind.Value, name) {
+					if nameHit(ind, lname) {
 						c.add(ind, WhereObserved, "filesystem", p, mtime(d), "file_mtime", schema.StateObserved)
 					}
 				}

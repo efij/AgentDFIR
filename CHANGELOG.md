@@ -7,6 +7,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Fixed
+- **Path indicators that name a file prefix now match.** A path value
+  without `/` that ends in `-` or `_` (`artex-probe-`, `pentest_report_`
+  and five others in the ThreatDefence pack, or any feed path value of
+  that shape) matches files whose name starts with it, in `hunt --path`
+  and on collected file paths. They were compared as exact names and
+  never matched. No embedded incident has such a value, so default
+  `hunt` and `analyze` are unchanged.
+
 ### Changed
 - **ThreatDefence pack moved to upstream `1e852da`** (2026-12-03, was
   `4fe185e`). 8 new Sigma rules, all with upstream test events: ARTEX
