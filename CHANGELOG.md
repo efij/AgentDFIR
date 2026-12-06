@@ -7,14 +7,20 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
-### Fixed
-- **Path indicators that name a file prefix now match.** A path value
-  without `/` that ends in `-` or `_` (`artex-probe-`, `pentest_report_`
-  and five others in the ThreatDefence pack, or any feed path value of
-  that shape) matches files whose name starts with it, in `hunt --path`
-  and on collected file paths. They were compared as exact names and
-  never matched. No embedded incident has such a value, so default
-  `hunt` and `analyze` are unchanged.
+### Added
+- **Zeek `http.log` and Suricata EVE `http` records run the web and
+  proxy field rules.** Both logsources apply, since a network sensor
+  cannot tell inbound from outbound traffic: one request can raise a
+  `TD_WEB_*` and a `TD_PROXY_*` finding. Suricata `http.request_headers`
+  (written with `dump-all-headers`) fill `cs-headers`. Other Suricata
+  event types, alerts included, keep their EVE field names only.
+- **JSON proxy exports with `url` and `user_agent` keys are read as
+  `proxy-json`.** The check runs after every other format, and a line
+  with process keys (`Image`, `CommandLine`, `EventID`, `process`) stays
+  generic `jsonl`. A case that sealed such a log as `jsonl` keeps that
+  format.
+- **`hunt --format <name>`** names the `--endpoint` log format instead of
+  sniffing it (default `auto`, same names as `correlate --format`).
 
 ### Changed
 - **ThreatDefence pack moved to upstream `1e852da`** (2026-12-03, was
@@ -27,6 +33,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `review_by` 2026-10-17 on three Storm-0940 VPN exit IPs, so `hunt`
   now skips them as stale, and lowered the truncated CTF Agent user
   agent to `low`. 8 test events files vendored.
+
+### Fixed
+- **Path indicators that name a file prefix now match.** A path value
+  without `/` that ends in `-` or `_` (`artex-probe-`, `pentest_report_`
+  and five others in the ThreatDefence pack, or any feed path value of
+  that shape) matches files whose name starts with it, in `hunt --path`
+  and on collected file paths. They were compared as exact names and
+  never matched. No embedded incident has such a value, so default
+  `hunt` and `analyze` are unchanged.
 
 ## [5.5.0] — 2026-12-02
 

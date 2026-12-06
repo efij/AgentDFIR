@@ -13,7 +13,9 @@ import (
 //	         alert.signature), with the flow's addresses
 //	dns    → kind dns for a query (dns.type query/request; dns.rrname, or
 //	         dns.queries[].rrname in the version 3 format); answers are counted, not kept
-//	http   → kind network: http.hostname, http.url, http.http_method
+//	http   → kind network: http.hostname, http.url, http.http_method; also
+//	         the webserver and proxy field names (cs-host, c-useragent …) and
+//	         cs-headers from http.request_headers when dump-all-headers is on
 //	tls    → kind network: tls.sni (an event without SNI is counted, not kept)
 //	flow   → kind network: dest_ip, dest_port, proto
 //
@@ -70,6 +72,15 @@ func loadSuricata(path string) (*LoadResult, error) {
 			r.DestHost = strings.ToLower(firstNonEmpty(leaf(doc, "http.hostname"), r.DestIP))
 			if s, _ := strconv.Atoi(leaf(doc, "http.status")); s >= 400 {
 				r.Failed = "HTTP " + leaf(doc, "http.status")
+			}
+			httpAlias(&r, leaf(doc, "http.hostname"), leaf(doc, "http.url"), leaf(doc, "http.http_method"),
+				leaf(doc, "http.http_user_agent"), leaf(doc, "http.http_refer"), leaf(doc, "http.status"))
+			if hs := asList(dig(doc, "http.request_headers")); len(hs) > 0 { // only with dump-all-headers
+				lines := make([]string, 0, len(hs))
+				for _, h := range hs {
+					lines = append(lines, leaf(asMap(h), "name")+": "+leaf(asMap(h), "value"))
+				}
+				alias(&r, "cs-headers", strings.Join(lines, "\n"))
 			}
 		case "tls":
 			if leaf(doc, "tls.sni") == "" {

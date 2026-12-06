@@ -186,6 +186,8 @@ func TestRawSquidZeekDNS(t *testing.T) {
 	js := `{"ts":1698228000.5,"uid":"C2","id.orig_h":"10.0.0.5","host":"api.example.test","uri":"/a,b","method":"GET","user_agent":"curl/8"}` + "\n"
 	exactRaw(t, recordAt(t, write(t, "http.log", js), FormatZeek, "http.log:1"), rawWant{
 		"ts": {"1698228000.5"}, "uid": {"C2"}, "id.orig_h": {"10.0.0.5"}, "host": {"api.example.test"}, "uri": {"/a,b"}, "method": {"GET"}, "user_agent": {"curl/8"},
+		"cs-host": {"api.example.test"}, "cs-method": {"GET"}, "cs-uri": {"/a,b"}, "cs-uri-stem": {"/a,b"}, "cs-user-agent": {"curl/8"},
+		"c-useragent": {"curl/8"}, "c-uri": {"http://api.example.test/a,b"},
 	})
 
 	bind := "25-Oct-2026 10:00:00.000 client @0x7f 10.0.0.5#53514 (X.Oast.Example): query: X.Oast.Example IN A +E(0)K (10.0.0.1)\n"

@@ -75,6 +75,25 @@ lockfile) for `package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock`,
 `uv.lock`, top-level shell rc files, named payload files (hashed) and
 extension directories.
 
+## Endpoint logs
+
+`hunt --endpoint <log>` runs the rule packs' field rules over an OS,
+network or cloud log, or an alert export, with no case or transcript
+(repeatable; `--rules <dir>` adds JSON rule packs). The format is sniffed
+from the file's first bytes. `--format <name>` names it instead, with the
+same names as `correlate --format` (`proxy-json`, `zeek`, `suricata-eve`,
+`webaccess`, `squid`, `sysmon-xml`, `jsonl` and the rest). An unknown name
+exits `2`.
+
+```sh
+agentdfir hunt --endpoint proxy.jsonl --format proxy-json --json
+```
+
+Zeek `http.log` and Suricata EVE `http` records run the `webserver` and
+the `proxy` rules: a network sensor cannot tell inbound from outbound
+traffic, so one request can raise a `TD_WEB_*` and a `TD_PROXY_*`
+finding.
+
 ## Feeds
 
 `--iocs` (and `analyze --iocs`) accept:

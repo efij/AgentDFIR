@@ -291,6 +291,9 @@ func Sniff(path string) (Format, error) {
 	case (bytes.HasPrefix(head, []byte("{")) || bytes.HasPrefix(head, []byte("["))) && looksLikeCloudAudit(head):
 		return FormatCloud, nil
 	case bytes.HasPrefix(head, []byte("{")) || bytes.HasPrefix(head, []byte("[")):
+		if looksLikeProxyJSON(head) { // last, so no format claimed above changes
+			return FormatProxyJSON, nil
+		}
 		return FormatJSONL, nil
 	}
 	first := head
