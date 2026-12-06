@@ -222,3 +222,34 @@ func TestThreatDefenceIOCPackLoads(t *testing.T) {
 		t.Fatalf("indicators %d, shared-console %d", n, shared)
 	}
 }
+
+func TestPathIndicatorPrefixFragment(t *testing.T) {
+	for _, c := range []struct {
+		p, frag string
+		want    bool
+	}{
+		{"/tmp/artex-probe-12345", "artex-probe-", true},
+		{`C:\Users\a\pentest_report_2026.md`, "pentest_report_", true},
+		{"/tmp/my-artex-probe-1", "artex-probe-", false}, // prefix of the basename only
+		{"/tmp/artex-probe", "artex-probe-", false},
+		{"/opt/x/cl1217.jsp", "cl1217.jsp", true}, // exact basename unchanged
+		{"/opt/x/cl1217.jsp.bak", "cl1217.jsp", false},
+	} {
+		if got := pathMatch(c.p, c.frag); got != c.want {
+			t.Errorf("pathMatch(%q, %q) = %v, want %v", c.p, c.frag, got, c.want)
+		}
+	}
+
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "tmp"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "tmp", "artex-probe-12345"), []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	inc := Incident{ID: "prefix-test", Indicators: []Indicator{{Kind: KindPath, Value: "artex-probe-", Confidence: "high"}}}
+	vs := Hunt([]Incident{inc}, Inputs{Path: dir})
+	if len(vs) != 1 || vs[0].Status != "HIT" || len(vs[0].Hits) == 0 || vs[0].Hits[0].Surface != "filesystem" {
+		t.Fatalf("walk did not hit prefix indicator: %+v", vs)
+	}
+}
