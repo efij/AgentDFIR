@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/efij/AgentDFIR/v5/internal/correlate"
+	"github.com/efij/AgentDFIR/v5/internal/ioc"
 )
 
 const xssHit = `203.0.113.7 - - [01/Dec/2026:10:00:00 +0000] "GET /search?q=cainxss7f3a HTTP/1.1" 200 512 "-" "curl/8.5.0"` + "\n"
@@ -66,5 +67,73 @@ func TestHuntEndpointFormatFlag(t *testing.T) {
 	}
 	if code, out := capture(t, "hunt", "--endpoint", p, "--format", "nosuch"); code != 2 {
 		t.Fatalf("--format nosuch exit %d:\n%s", code, out)
+	}
+}
+
+// hunt --endpoint searches the log for incident indicators only when
+// --incident or --iocs is named; otherwise the output is the one main gives.
+func TestHuntEndpointIOCOnlyWhenAsked(t *testing.T) {
+	t.Setenv("AGENTDFIR_HOME", t.TempDir())
+	dir := t.TempDir()
+	proc := filepath.Join(dir, "proc.jsonl")
+	_ = os.WriteFile(proc, []byte(`{"UtcTime":"2026-12-06 10:03:07.000","EventID":1,"Image":"/usr/bin/curl","CommandLine":"curl -x http://artex-pace:artex-pace@127.0.0.1:8788 https://shop.example.test/","User":"10001"}`+"\n"), 0o600)
+	feed := filepath.Join(dir, "f.json")
+	_ = os.WriteFile(feed, []byte(`{"incidents":[{"id":"test-inc","title":"t","first_seen":"2026-12-01","indicators":[{"kind":"string","value":"artex-pace:artex-pace"}]}]}`), 0o600)
+	empty := t.TempDir()
+
+	type out struct {
+		Endpoint *correlate.ExternalResult `json:"endpoint"`
+		Verdicts []ioc.Verdict             `json:"verdicts"`
+	}
+	run := func(want int, args ...string) (out, map[string]json.RawMessage) {
+		t.Helper()
+		code, s := capture(t, append([]string{"hunt", "--endpoint", proc, "--json"}, args...)...)
+		if code != want {
+			t.Fatalf("%v: exit %d:\n%s", args, code, s)
+		}
+		var o out
+		var keys map[string]json.RawMessage
+		if err := json.Unmarshal([]byte(s), &o); err != nil {
+			t.Fatalf("%v:\n%s", err, s)
+		}
+		_ = json.Unmarshal([]byte(s), &keys)
+		return o, keys
+	}
+	hitIn := func(vs []ioc.Verdict) bool {
+		for _, v := range vs {
+			if v.Incident.ID == "test-inc" && v.Status == "HIT" && len(v.Hits) == 1 && v.Hits[0].Surface == "endpoint_log" {
+				return true
+			}
+		}
+		return false
+	}
+
+	o, _ := run(1, "--iocs", feed, "--incident", "test-inc")
+	if o.Endpoint == nil || len(o.Verdicts) != 1 || !hitIn(o.Verdicts) {
+		t.Fatalf("explicit: %+v", o)
+	}
+	o, _ = run(1, "--path", empty, "--iocs", feed, "--incident", "test-inc")
+	if !hitIn(o.Verdicts) {
+		t.Fatalf("explicit --path: %+v", o.Verdicts)
+	}
+
+	if code, s := capture(t, "hunt", "--endpoint", proc, "--iocs", feed, "--incident", "test-inc"); code != 1 || !strings.Contains(s, "Incident hunt (endpoint logs only)") || strings.Contains(s, "directory only") {
+		t.Fatalf("text header: exit %d:\n%s", code, s)
+	}
+
+	// Same as main: no verdicts key at all.
+	_, keys := run(0)
+	if len(keys) != 1 || keys["endpoint"] == nil {
+		t.Fatalf("default keys %v", keys)
+	}
+	// Same as main: --path alone searches only the directory.
+	o, _ = run(0, "--path", empty)
+	if len(o.Verdicts) == 0 {
+		t.Fatal("no verdicts")
+	}
+	for _, v := range o.Verdicts {
+		if v.Status != "NO_EVIDENCE" || len(v.Surfaces) != 1 || !strings.HasPrefix(v.Surfaces[0], "lockfiles, installed files") {
+			t.Fatalf("--path default: %s %s %v", v.Incident.ID, v.Status, v.Surfaces)
+		}
 	}
 }

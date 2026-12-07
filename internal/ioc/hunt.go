@@ -12,8 +12,10 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/efij/AgentDFIR/v5/internal/casepkg"
+	"github.com/efij/AgentDFIR/v5/internal/endpoint"
 	"github.com/efij/AgentDFIR/v5/internal/netdest"
 	"github.com/efij/AgentDFIR/v5/internal/schema"
 	"github.com/efij/AgentDFIR/v5/internal/shellshape"
@@ -54,13 +56,17 @@ type Inputs struct {
 	Path string
 	// Simulated marks a case built by `agentdfir simulate`.
 	Simulated bool
+	// Records are endpoint, network and cloud log records (hunt --endpoint
+	// and the case's sealed external logs). `hunt` sets them only when
+	// --incident or --iocs is named; the analyze stage does not.
+	Records []endpoint.Record
 }
 
 // Hit is one indicator seen in one place (aggregated).
 type Hit struct {
 	Indicator Indicator
 	Where     string // OBSERVED | SEEN_IN_OUTPUT | MENTIONED
-	Surface   string // command | file | tool_output | config | shell_history | transcript | mcp_inventory | lockfile | filesystem | artifact_hash
+	Surface   string // command | file | tool_output | config | shell_history | transcript | mcp_inventory | lockfile | filesystem | artifact_hash | endpoint_log
 	Evidence  string // first evidence reference
 	Count     int
 	FirstSeen string
@@ -117,6 +123,9 @@ func (c *collector) add(ind Indicator, where, surf, evidence, ts, tsrc, state st
 }
 
 var pkgTokRe = regexp.MustCompile(`(?:^|[\s"'(=,])((?:@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*)@v?(\d+\.\d+\.\d+[0-9a-z.+-]*)`)
+
+// LogSurface names the endpoint and external log records in Verdict.Surfaces.
+const LogSurface = "endpoint and external log records"
 
 // Hunt evaluates incidents against the inputs.
 func Hunt(incs []Incident, in Inputs) []Verdict {
@@ -252,6 +261,31 @@ func Hunt(incs []Incident, in Inputs) []Verdict {
 				}
 			}
 		}
+	}
+
+	// ---- endpoint and external log records: one lowercase blob per record
+	if len(in.Records) > 0 {
+		surfaces = append(surfaces, LogSurface)
+	}
+	var blob strings.Builder
+	for _, r := range in.Records {
+		blob.Reset()
+		for _, s := range []string{r.Cmdline, r.Exe, r.ParentExe, r.URL, r.DestHost, r.DestIP, r.SourceIP, r.FilePath,
+			r.ContainerImage, r.ContainerName, r.Details, r.Message, r.Resource, r.Operation, r.User} {
+			blob.WriteString(s)
+			blob.WriteByte('\n')
+		}
+		for _, vs := range r.Raw {
+			for _, s := range vs {
+				blob.WriteString(s)
+				blob.WriteByte('\n')
+			}
+		}
+		ts, tsrc := "", ""
+		if !r.Time.IsZero() {
+			ts, tsrc = r.Time.UTC().Format(time.RFC3339), "log"
+		}
+		scanText(cols, strings.ToLower(blob.String()), WhereObserved, "endpoint_log", r.Ref+" ("+r.Source+")", ts, tsrc)
 	}
 
 	// ---- collected artifacts
@@ -416,13 +450,17 @@ func isPrefixFrag(f string) bool {
 }
 
 func scanText(cols []*collector, low, where, surf, ref, ts, tsrc string) {
-	pkgs := pkgTokRe.FindAllStringSubmatch(low, 256)
+	var pkgs [][]string
+	parsed := false // the package regex runs only when a package indicator is selected
 	for _, c := range cols {
 		for _, ind := range c.inc.Indicators {
 			switch ind.Kind {
 			case KindSHA256:
 				continue
 			case KindPackage:
+				if !parsed {
+					pkgs, parsed = pkgTokRe.FindAllStringSubmatch(low, 256), true
+				}
 				for _, m := range pkgs {
 					if ind.MatchPackage(ind.Ecosystem, m[1], m[2]) {
 						c.add(ind, where, surf, ref, ts, tsrc, schema.StateObserved)

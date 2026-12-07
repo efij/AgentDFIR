@@ -66,7 +66,8 @@ type Indicator struct {
 	Source   string `json:"source,omitempty"`
 	ReviewBy string `json:"review_by,omitempty"`
 
-	re *regexp.Regexp
+	re  *regexp.Regexp
+	low string // Value lowercased once by Parse (path, repo_name, string)
 }
 
 // Incident is one named incident and its indicators.
@@ -245,8 +246,10 @@ func (ind *Indicator) validate() (bool, error) {
 		}
 		return true, nil
 	case KindPath, KindRepoName:
+		ind.low = strings.ToLower(ind.Value)
 		return len(ind.Value) >= 6, nil
 	case KindString:
+		ind.low = strings.ToLower(ind.Value)
 		return len(ind.Value) >= MinStringLen, nil
 	case KindCommandRegex:
 		if len(ind.Value) > MaxRegexLen {
@@ -407,7 +410,11 @@ func (ind Indicator) MatchText(lower string) bool {
 			off = i + 1
 		}
 	case KindURL, KindPath, KindRepoName, KindString:
-		return strings.Contains(lower, strings.ToLower(ind.Value))
+		v := ind.low
+		if v == "" { // built without Parse
+			v = strings.ToLower(ind.Value)
+		}
+		return strings.Contains(lower, v)
 	case KindCommandRegex:
 		return ind.re != nil && ind.re.MatchString(lower)
 	}

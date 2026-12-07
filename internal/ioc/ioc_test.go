@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/efij/AgentDFIR/v5/internal/endpoint"
 	"github.com/efij/AgentDFIR/v5/internal/schema"
 )
 
@@ -251,5 +252,55 @@ func TestPathIndicatorPrefixFragment(t *testing.T) {
 	vs := Hunt([]Incident{inc}, Inputs{Path: dir})
 	if len(vs) != 1 || vs[0].Status != "HIT" || len(vs[0].Hits) == 0 || vs[0].Hits[0].Surface != "filesystem" {
 		t.Fatalf("walk did not hit prefix indicator: %+v", vs)
+	}
+}
+
+// Endpoint and sealed external log records are one more surface: each
+// record's text fields are searched with the same matcher as configs.
+func TestHuntRecordsSurface(t *testing.T) {
+	feed := `{"incidents":[{"id":"test-inc","title":"t","first_seen":"2026-12-01","indicators":[
+	 {"kind":"string","value":"artex-pace:artex-pace"},
+	 {"kind":"url","value":"http://down.zhzy999.net/sec.exe"},
+	 {"kind":"domain","value":"203.0.113.10"},
+	 {"kind":"string","value":"tomicdd/artex"},
+	 {"kind":"string","value":"CN=mitmproxy, O=mitmproxy","confidence":"low"},
+	 {"kind":"string","value":"artex/tasks/task-"},
+	 {"kind":"package","ecosystem":"npm","value":"evil-pkg","versions":["1.0.0"]}]}]}`
+	incs, _, err := Parse([]byte(feed), "t.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	at := time.Date(2026, 12, 6, 10, 0, 0, 0, time.UTC)
+	recs := []endpoint.Record{
+		{Time: at, Kind: "process", Cmdline: "curl -x http://artex-pace:artex-pace@127.0.0.1:8788 https://x/", Source: "sysmon", Ref: "p.jsonl:1"},
+		{Time: at, Kind: "network", URL: "http://down.zhzy999.net/sec.exe", Source: "proxy-json", Ref: "proxy.jsonl:1"},
+		{Time: at, Kind: "network", SourceIP: "203.0.113.10", Source: "webaccess", Ref: "access.log:1"},
+		{Time: at, Kind: "container", ContainerImage: "tomicdd/artex:latest", Source: "docker-events", Ref: "docker.jsonl:1"},
+		{Time: at, Kind: "network", Raw: map[string][]string{"tls.issuerdn": {"CN=mitmproxy, O=mitmproxy"}}, Source: "suricata", Ref: "eve.json:1"},
+		{Time: at, Kind: "cloud", Resource: "bucket/artex/tasks/task-7-main-0123abcd.tar.zst", Source: "s3-access", Ref: "s3.log:1"},
+		{Time: at, Kind: "process", Cmdline: "npm install evil-pkg@1.0.0", Source: "sysmon", Ref: "p.jsonl:2"},
+	}
+	v := Hunt(incs, Inputs{Records: recs})[0]
+	if v.Status != "HIT" || len(v.Hits) != 6 {
+		t.Fatalf("status %s, %d hits: %+v", v.Status, len(v.Hits), v.Hits)
+	}
+	for _, h := range v.Hits {
+		if h.Surface != "endpoint_log" || h.Where != WhereObserved || h.TimeSrc != "log" || h.FirstSeen != "2026-12-06T10:00:00Z" {
+			t.Errorf("hit %+v", h)
+		}
+	}
+	if len(v.Context) != 1 || !strings.Contains(v.Context[0].Indicator.Value, "mitmproxy") || v.Context[0].Evidence != "eve.json:1 (suricata)" {
+		t.Errorf("context %+v", v.Context)
+	}
+	found := false
+	for _, s := range v.Surfaces {
+		found = found || s == "endpoint and external log records"
+	}
+	if !found {
+		t.Errorf("surfaces %v", v.Surfaces)
+	}
+	clean := Hunt(incs, Inputs{Records: []endpoint.Record{{Time: at, Kind: "process", Cmdline: "ls -la /tmp", Source: "sysmon", Ref: "p.jsonl:3"}}})[0]
+	if clean.Status != "NO_EVIDENCE" || len(clean.Context) != 0 {
+		t.Errorf("clean record: %s %+v", clean.Status, clean.Context)
 	}
 }
