@@ -1,6 +1,6 @@
 {
   "pack": "agentdfir-community",
-  "version": "7",
+  "version": "8",
   "rules": [
     {
       "id": "CURL_PIPE_SHELL",
@@ -1426,6 +1426,562 @@
         "https://attack.mitre.org/techniques/T1685/001/"
       ],
       "mitre_attack": "T1685"
+    },
+    {
+      "id": "ARTEX_SOURCE_USER_AGENT_WEB",
+      "title": "ARTEX User Agent in Web Server Log",
+      "description": "A web request carries a user agent hard-coded in ARTEX or its AntiFox rename: ARTEX-Assessment, the update check, the knowledge builder, or the AntiFox enrich and self-update clients.",
+      "severity": "HIGH",
+      "confidence": "high",
+      "match": {
+        "type": "fields",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "selection_ua": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "ARTEX-Assessment/",
+                  "artex-update-check",
+                  "artex-knowledge-build/",
+                  "antifox-enrich/",
+                  "antifox-selfupdate"
+                ]
+              }
+            ]
+          ]
+        },
+        "condition": "1 of selection_*"
+      },
+      "false_positive_notes": "Authorized assessments that run ARTEX; ARTEX-Assessment is ARTEX's opt-in self-identifying user agent.",
+      "references": [
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/config/task_user_agents.go#L15",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/server/update_check.go#L69",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/scripts/knowledge/build.py#L54",
+        "https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting"
+      ],
+      "mitre_attack": "T1595.002"
+    },
+    {
+      "id": "ARTEX_SOURCE_USER_AGENT_PROXY",
+      "title": "ARTEX User Agent in Proxy Log",
+      "description": "A proxied request carries a user agent hard-coded in ARTEX or its AntiFox rename. artex-update-check is the console asking GitHub for new ARTEX releases.",
+      "severity": "HIGH",
+      "confidence": "high",
+      "match": {
+        "type": "fields",
+        "logsource": {
+          "category": "proxy"
+        },
+        "selections": {
+          "selection_ua": [
+            [
+              {
+                "field": "c-useragent",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "ARTEX-Assessment/",
+                  "artex-update-check",
+                  "artex-knowledge-build/",
+                  "antifox-enrich/",
+                  "antifox-selfupdate"
+                ]
+              }
+            ]
+          ]
+        },
+        "condition": "1 of selection_*"
+      },
+      "false_positive_notes": "Authorized assessments that run ARTEX; ARTEX-Assessment is ARTEX's opt-in self-identifying user agent.",
+      "references": [
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/server/update_check.go#L18",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/server/update_check.go#L69",
+        "https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting"
+      ],
+      "mitre_attack": "T1595.002"
+    },
+    {
+      "id": "ARTEX_ASSESSMENT_USER_AGENT_CLOUDTRAIL",
+      "title": "ARTEX Assessment User Agent in CloudTrail",
+      "description": "An AWS API call made with the ARTEX-Assessment user agent, which ARTEX sets on cloud tasks when the operator turns on self-identification.",
+      "severity": "HIGH",
+      "confidence": "high",
+      "match": {
+        "type": "fields",
+        "logsource": {
+          "product": "aws",
+          "service": "cloudtrail"
+        },
+        "selections": {
+          "selection_ua": [
+            [
+              {
+                "field": "userAgent",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "ARTEX-Assessment/"
+                ]
+              }
+            ]
+          ]
+        },
+        "condition": "1 of selection_*"
+      },
+      "false_positive_notes": "Authorized assessments that run ARTEX; ARTEX-Assessment is ARTEX's opt-in self-identifying user agent.",
+      "references": [
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/config/task_user_agents.go#L15"
+      ],
+      "mitre_attack": "T1580"
+    },
+    {
+      "id": "ARTEX_COMPONENT_PROCESS",
+      "title": "ARTEX Component Process",
+      "description": "A process that is part of an ARTEX deployment: the console, runner, egress proxy or exec wrapper binary, the privilege-drop re-exec, the egress proxy pacing credential, ARTEX environment variables on the command line, or a known ARTEX container image.",
+      "severity": "HIGH",
+      "confidence": "high",
+      "match": {
+        "type": "fields",
+        "logsource": {
+          "category": "process_creation"
+        },
+        "selections": {
+          "selection_image": [
+            [
+              {
+                "field": "Image",
+                "mods": [
+                  "endswith"
+                ],
+                "values": [
+                  "/artex-runner",
+                  "/artex-egress-proxy",
+                  "/artex-exec-wrap",
+                  "/app/artex"
+                ]
+              }
+            ]
+          ],
+          "selection_cmd": [
+            [
+              {
+                "field": "CommandLine",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "__artex-exec-drop",
+                  "artex-exec-wrap ",
+                  "artex-pace:artex-pace@",
+                  "ARTEX_RUNNER_TOKEN=",
+                  "ARTEX_EXEC_BASH=",
+                  "ARTEX_NOISE_PROFILE=",
+                  "ARTEX_TARGET_USER_AGENT=",
+                  "tomicdd/artex",
+                  "congdonglinux/artex",
+                  "ghcr.io/baarai/artex",
+                  "ghcr.io/antifox-ai/antifox",
+                  "artex-worker:local",
+                  "artex-runner:local",
+                  "artex-egress-proxy:local"
+                ]
+              }
+            ]
+          ]
+        },
+        "condition": "1 of selection_*"
+      },
+      "false_positive_notes": "Authorized assessments that run ARTEX; ARTEX-Assessment is ARTEX's opt-in self-identifying user agent.",
+      "references": [
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/Dockerfile#L327-L328",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/Dockerfile.runner#L17-L19",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/Dockerfile.egress-proxy#L15-L18",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/Dockerfile.worker#L26",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/server/execpriv.go#L31-L32",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/server/execpriv_unix.go#L26",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/egress/pace.go#L20",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/.env.example",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/docker-compose.yml#L44",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/docker-compose.yml#L116",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/docker-compose.yml#L150",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/docker-compose.yml#L157",
+        "https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting"
+      ],
+      "mitre_attack": "T1059"
+    },
+    {
+      "id": "ARTEX_DATA_FILE_EVENT",
+      "title": "ARTEX Data File Written",
+      "description": "A file write in an ARTEX data location: finding export or skills staging folders, a Norma agent task folder in the temp directory, or the console's transcripts, keys, executor home and scripts, or task egress logs when an ARTEX binary writes them.",
+      "severity": "MEDIUM",
+      "confidence": "medium",
+      "match": {
+        "type": "fields",
+        "logsource": {
+          "category": "file_event"
+        },
+        "selections": {
+          "selection_names": [
+            [
+              {
+                "field": "TargetFilename",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "/artex-finding-export-",
+                  "/artex-skills-"
+                ]
+              }
+            ]
+          ],
+          "selection_norma": [
+            [
+              {
+                "field": "TargetFilename",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(?i)[/\\\\](tmp|temp|t)[/\\\\]norma[/\\\\][^/\\\\]+[/\\\\]tasks[/\\\\]"
+                ]
+              }
+            ]
+          ],
+          "selection_app": [
+            [
+              {
+                "field": "TargetFilename",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "/app/data/transcripts/",
+                  "/app/keys/jwt.key",
+                  "/app/keys/secret.key",
+                  "/app/data/exec-home/",
+                  "/app/data/exec-scripts/",
+                  "/data/tasks/"
+                ]
+              },
+              {
+                "field": "Image",
+                "mods": [
+                  "endswith"
+                ],
+                "values": [
+                  "/app/artex",
+                  "/artex-egress-proxy",
+                  "/artex-runner"
+                ]
+              }
+            ]
+          ]
+        },
+        "condition": "1 of selection_*"
+      },
+      "false_positive_notes": "Authorized assessments that run ARTEX; ARTEX-Assessment is ARTEX's opt-in self-identifying user agent.",
+      "references": [
+        "https://github.com/BaaRai/Norma/blob/ab72477cc131c52c93dc843f4513c8e280a821c8/tool/task.go#L223",
+        "https://github.com/BaaRai/Norma/blob/ab72477cc131c52c93dc843f4513c8e280a821c8/tool/task.go#L231",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/server/server.go#L618",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/server/server.go#L2660",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/server/pathconfine.go#L298",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/server/execpriv_unix.go#L99",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/cmd/artex-egress-proxy/main.go#L34",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/SECURITY.md#L54"
+      ],
+      "mitre_attack": "T1588.002"
+    },
+    {
+      "id": "ARTEX_CONSOLE_API_PROXY",
+      "title": "ARTEX Console API in Proxy Log",
+      "description": "A proxied request to an ARTEX console API path, or a POST to /api/traffic/ingest, the upload made by the ARTEX Traffic Capture browser extension.",
+      "severity": "MEDIUM",
+      "confidence": "medium",
+      "match": {
+        "type": "fields",
+        "logsource": {
+          "category": "proxy"
+        },
+        "selections": {
+          "selection_api": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "/api/exploration/activity",
+                  "/api/asset-intercept/rules",
+                  "/api/traffic/rewrite-rules"
+                ]
+              }
+            ]
+          ],
+          "selection_ingest": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "/api/traffic/ingest"
+                ]
+              },
+              {
+                "field": "cs-method",
+                "values": [
+                  "POST"
+                ]
+              }
+            ]
+          ]
+        },
+        "condition": "1 of selection_*"
+      },
+      "false_positive_notes": "Authorized assessments that run ARTEX; ARTEX-Assessment is ARTEX's opt-in self-identifying user agent. Another product that serves POST /api/traffic/ingest.",
+      "references": [
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/server/server.go#L943",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/server/server.go#L964",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/server/server.go#L1100",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/server/server.go#L1122",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/extension/background.js#L150"
+      ],
+      "mitre_attack": "T1588.002"
+    },
+    {
+      "id": "ARTEX_CONSOLE_API_WEB",
+      "title": "ARTEX Console API in Web Server Log",
+      "description": "A web server logged a request to an ARTEX console API path, or a POST to /api/traffic/ingest, the upload made by the ARTEX Traffic Capture browser extension.",
+      "severity": "MEDIUM",
+      "confidence": "medium",
+      "match": {
+        "type": "fields",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "selection_api": [
+            [
+              {
+                "field": "cs-uri-stem",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "/api/exploration/activity",
+                  "/api/asset-intercept/rules",
+                  "/api/traffic/rewrite-rules"
+                ]
+              }
+            ]
+          ],
+          "selection_ingest": [
+            [
+              {
+                "field": "cs-uri-stem",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "/api/traffic/ingest"
+                ]
+              },
+              {
+                "field": "cs-method",
+                "values": [
+                  "POST"
+                ]
+              }
+            ]
+          ]
+        },
+        "condition": "1 of selection_*"
+      },
+      "false_positive_notes": "Authorized assessments that run ARTEX; ARTEX-Assessment is ARTEX's opt-in self-identifying user agent. Another product that serves POST /api/traffic/ingest.",
+      "references": [
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/server/server.go#L943",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/server/server.go#L964",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/server/server.go#L1100",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/server/server.go#L1122",
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/extension/background.js#L150"
+      ],
+      "mitre_attack": "T1588.002"
+    },
+    {
+      "id": "SQLMAP_USER_AGENT_WEB",
+      "title": "sqlmap User Agent in Web Server Log",
+      "description": "A web request with the default sqlmap user agent. ARTEX bundles sqlmap for its agents.",
+      "severity": "MEDIUM",
+      "confidence": "high",
+      "match": {
+        "type": "fields",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "selection_ua": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "sqlmap/"
+                ]
+              }
+            ]
+          ]
+        },
+        "condition": "1 of selection_*"
+      },
+      "false_positive_notes": "Security staff and authorized penetration tests run these tools.",
+      "references": [
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/Dockerfile#L107"
+      ],
+      "mitre_attack": "T1190"
+    },
+    {
+      "id": "SQLMAP_USER_AGENT_PROXY",
+      "title": "sqlmap User Agent in Proxy Log",
+      "description": "A proxied request with the default sqlmap user agent. ARTEX bundles sqlmap for its agents.",
+      "severity": "MEDIUM",
+      "confidence": "high",
+      "match": {
+        "type": "fields",
+        "logsource": {
+          "category": "proxy"
+        },
+        "selections": {
+          "selection_ua": [
+            [
+              {
+                "field": "c-useragent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "sqlmap/"
+                ]
+              }
+            ]
+          ]
+        },
+        "condition": "1 of selection_*"
+      },
+      "false_positive_notes": "Security staff and authorized penetration tests run these tools.",
+      "references": [
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/Dockerfile#L107"
+      ],
+      "mitre_attack": "T1190"
+    },
+    {
+      "id": "OFFENSIVE_SCANNER_PROCESS",
+      "title": "Offensive Scanner Process",
+      "description": "nmap, nuclei, ffuf, katana, subfinder or sqlmap ran. ARTEX ships these in its image; on an endpoint they are context for the timeline, not proof of an attack.",
+      "severity": "LOW",
+      "confidence": "low",
+      "match": {
+        "type": "fields",
+        "logsource": {
+          "category": "process_creation"
+        },
+        "selections": {
+          "selection_image": [
+            [
+              {
+                "field": "Image",
+                "mods": [
+                  "endswith"
+                ],
+                "values": [
+                  "/nmap",
+                  "\\nmap.exe",
+                  "/nuclei",
+                  "\\nuclei.exe",
+                  "/ffuf",
+                  "\\ffuf.exe",
+                  "/katana",
+                  "/subfinder"
+                ]
+              }
+            ]
+          ],
+          "selection_sqlmap": [
+            [
+              {
+                "field": "CommandLine",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "sqlmap.py",
+                  "/opt/sqlmap/"
+                ]
+              }
+            ]
+          ]
+        },
+        "condition": "1 of selection_*"
+      },
+      "false_positive_notes": "Security staff and authorized penetration tests run these tools.",
+      "references": [
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/Dockerfile#L95-L107"
+      ],
+      "mitre_attack": "T1595.002"
+    },
+    {
+      "id": "BRUTE_FORCE_TOOL_PROCESS",
+      "title": "Password Cracking Tool Process",
+      "description": "hydra, ncrack, hashcat or john ran. ARTEX ships these in its image; on an endpoint they are context for the timeline, not proof of an attack.",
+      "severity": "LOW",
+      "confidence": "low",
+      "match": {
+        "type": "fields",
+        "logsource": {
+          "category": "process_creation"
+        },
+        "selections": {
+          "selection_image": [
+            [
+              {
+                "field": "Image",
+                "mods": [
+                  "endswith"
+                ],
+                "values": [
+                  "/hydra",
+                  "\\hydra.exe",
+                  "/ncrack",
+                  "\\ncrack.exe",
+                  "/hashcat",
+                  "\\hashcat.exe",
+                  "/john"
+                ]
+              }
+            ]
+          ]
+        },
+        "condition": "1 of selection_*"
+      },
+      "false_positive_notes": "Security staff and authorized penetration tests run these tools.",
+      "references": [
+        "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/Dockerfile#L145"
+      ],
+      "mitre_attack": "T1110"
     }
   ]
 }

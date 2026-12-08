@@ -47,6 +47,41 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `analyze` does not search logs for indicators.
 - **`hunt --format <name>`** names the `--endpoint` log format instead of
   sniffing it (default `auto`, same names as `correlate --format`).
+- **Community pack v8: 11 field rules for ARTEX, sqlmap and scanner
+  tools.** They run on `hunt --endpoint` logs. Community pack v8 needs
+  agentdfir 5.5 or later; older binaries reject `fields` rules.
+  - `ARTEX_SOURCE_USER_AGENT_WEB` (HIGH): web server `cs-user-agent`
+    with an ARTEX or AntiFox user agent (`ARTEX-Assessment/`,
+    `artex-update-check`, `artex-knowledge-build/`, `antifox-enrich/`,
+    `antifox-selfupdate`).
+  - `ARTEX_SOURCE_USER_AGENT_PROXY` (HIGH): the same user agents in proxy
+    `c-useragent`.
+  - `ARTEX_ASSESSMENT_USER_AGENT_CLOUDTRAIL` (HIGH): CloudTrail
+    `userAgent` `ARTEX-Assessment/`.
+  - `ARTEX_COMPONENT_PROCESS` (HIGH): process `Image` of an ARTEX binary,
+    or a `CommandLine` with the ARTEX privilege drop, the egress proxy
+    credential, ARTEX environment variables or an ARTEX container image.
+  - `ARTEX_DATA_FILE_EVENT` (MEDIUM): file event `TargetFilename` in an
+    ARTEX temp folder or a Norma task folder, or under the console's
+    `/app/data` and `/app/keys` paths when an ARTEX binary writes it.
+  - `ARTEX_CONSOLE_API_PROXY` (MEDIUM): proxy `c-uri` with an ARTEX
+    console API path, or a POST to `/api/traffic/ingest`.
+  - `ARTEX_CONSOLE_API_WEB` (MEDIUM): the same paths in web server
+    `cs-uri-stem`.
+  - `SQLMAP_USER_AGENT_WEB` (MEDIUM): web server `cs-user-agent` that
+    starts with `sqlmap/`.
+  - `SQLMAP_USER_AGENT_PROXY` (MEDIUM): proxy `c-useragent` that starts
+    with `sqlmap/`.
+  - `OFFENSIVE_SCANNER_PROCESS` (LOW): process `Image` of nmap, nuclei,
+    ffuf, katana or subfinder, or a sqlmap `CommandLine`.
+  - `BRUTE_FORCE_TOOL_PROCESS` (LOW): process `Image` of hydra, ncrack,
+    hashcat or john.
+
+  Any finding makes `hunt --endpoint` exit 1, so a log that only shows
+  an admin running nmap or hashcat now exits 1 with a LOW finding. On
+  Zeek and Suricata http records the web and proxy pairs
+  (`ARTEX_SOURCE_USER_AGENT_*`, `ARTEX_CONSOLE_API_*`,
+  `SQLMAP_USER_AGENT_*`) give two findings for one request by design.
 
 ### Changed
 - **ThreatDefence pack moved to upstream `1e852da`** (2026-12-03, was
