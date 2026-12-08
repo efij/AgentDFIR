@@ -163,10 +163,7 @@ func huntEndpointIOC(ext *correlate.ExternalResult, recs []endpoint.Record, iocs
 }
 
 func loadIncidents(files []string, ids []string) ([]ioc.Incident, error) {
-	incs, err := ioc.Embedded()
-	if err != nil {
-		return nil, err
-	}
+	var incs []ioc.Incident
 	for _, f := range files {
 		extra, _, err := ioc.LoadFile(f)
 		if err != nil {
@@ -181,7 +178,7 @@ func loadIncidents(files []string, ids []string) ([]ioc.Incident, error) {
 		}
 		incs = append(incs, extra...)
 	}
-	return ioc.Select(incs, ids)
+	return ioc.ForSelection(incs, ids)
 }
 
 func huntList(files []string) int {
@@ -189,6 +186,21 @@ func huntList(files []string) int {
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		return 2
+	}
+	opt, err := ioc.EmbeddedOptIn()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "error:", err)
+		return 2
+	}
+	shown := map[string]bool{}
+	for _, i := range incs {
+		shown[i.ID] = true
+	}
+	for _, i := range opt {
+		if !shown[i.ID] { // a --iocs file with the same id replaces it
+			i.Title += " (opt-in: name it with --incident)"
+			incs = append(incs, i)
+		}
 	}
 	for _, i := range incs {
 		fmt.Printf("%-18s %s  (%s..%s, %d indicators)\n", i.ID, sanitize.Terminal(i.Title), i.FirstSeen, i.LastSeen, len(i.Indicators))

@@ -104,25 +104,53 @@ const (
 //go:embed packs/*.json
 var embedded embed.FS
 
+//go:embed optin/*.json
+var embeddedOptIn embed.FS
+
 // Embedded returns the incidents shipped with the binary.
-func Embedded() ([]Incident, error) {
-	entries, err := embedded.ReadDir("packs")
+func Embedded() ([]Incident, error) { return readEmbedded(embedded, "packs", "embedded:") }
+
+// EmbeddedOptIn returns the shipped incidents that run only when named.
+func EmbeddedOptIn() ([]Incident, error) {
+	return readEmbedded(embeddedOptIn, "optin", "embedded-optin:")
+}
+
+func readEmbedded(fsys embed.FS, dir, origin string) ([]Incident, error) {
+	entries, err := fsys.ReadDir(dir)
 	if err != nil {
 		return nil, err
 	}
 	var out []Incident
 	for _, e := range entries {
-		b, err := embedded.ReadFile("packs/" + e.Name())
+		b, err := fsys.ReadFile(dir + "/" + e.Name())
 		if err != nil {
 			return nil, err
 		}
-		inc, _, err := Parse(b, "embedded:"+e.Name())
+		inc, _, err := Parse(b, origin+e.Name())
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", e.Name(), err)
 		}
 		out = append(out, inc...)
 	}
 	return out, nil
+}
+
+// ForSelection returns the incidents named by ids. With no ids (or "all") it
+// is the default set, embedded plus extra. Naming ids also reaches the opt-in
+// pack. extra goes last so that, with a repeated id, the user's file wins.
+func ForSelection(extra []Incident, ids []string) ([]Incident, error) {
+	all, err := Embedded()
+	if err != nil {
+		return nil, err
+	}
+	if len(ids) > 0 && !(len(ids) == 1 && ids[0] == "all") {
+		opt, err := EmbeddedOptIn()
+		if err != nil {
+			return nil, err
+		}
+		all = append(all, opt...)
+	}
+	return Select(append(all, extra...), ids)
 }
 
 // LoadFile reads an incident pack, a STIX 2.1 bundle or a MISP event.

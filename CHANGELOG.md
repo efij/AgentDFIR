@@ -8,6 +8,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 ## [Unreleased]
 
 ### Added
+- **The ThreatDefence indicator pack ships inside the binary as an
+  opt-in incident.** `hunt --incident td-artex` works without `--iocs`;
+  with no `--incident` nothing changes, and `analyze` still checks
+  only the default incidents. `hunt --list` now also lists opt-in
+  incidents, marked `opt-in`. `--iocs rules/upstream/threatdefence-iocs.json`
+  is still accepted and wins for the same id. The binary grows by about
+  0.8 MB.
 - **Zeek `http.log` and Suricata EVE `http` records run the web and
   proxy field rules.** Both logsources apply, since a network sensor
   cannot tell inbound from outbound traffic: one request can raise a
