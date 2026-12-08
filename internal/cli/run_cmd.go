@@ -528,7 +528,10 @@ func collectPlan(productID, home, host, osUser string, tune collectTuning) (*pro
 	if err != nil {
 		return nil, collector.Options{}, err
 	}
-	configRoot := filepath.Join(home, prodDef.ConfigDirs[0])
+	configRoot := home
+	if len(prodDef.ConfigDirs) > 0 {
+		configRoot = filepath.Join(home, prodDef.ConfigDirs[0])
+	}
 	if v := prodDef.ConfigEnv.Lookup(); v != "" {
 		configRoot = v
 	}
