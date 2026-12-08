@@ -73,22 +73,19 @@ func WantsExtensions(incs []ioc.Incident) bool {
 // HuntCase runs the incident IOC check over an analyzed package. inv may
 // be nil (it is scanned here then).
 func HuntCase(pkg string, inv *mcpaudit.Inventory, o HuntOptions) ([]ioc.Verdict, []string, error) {
-	incs, err := ioc.Embedded()
-	if err != nil {
-		return nil, nil, err
-	}
 	var notes []string
+	var extra []ioc.Incident
 	for _, f := range o.IOCFiles {
-		extra, skipped, err := ioc.LoadFile(f)
+		inc, skipped, err := ioc.LoadFile(f)
 		if err != nil {
 			return nil, nil, fmt.Errorf("ioc feed %s: %w", f, err)
 		}
 		if skipped > 0 {
 			notes = append(notes, fmt.Sprintf("ioc feed %s: %d indicator(s) in unsupported forms were skipped", f, skipped))
 		}
-		incs = append(incs, extra...)
+		extra = append(extra, inc...)
 	}
-	incs, err = ioc.Select(incs, o.Incidents)
+	incs, err := ioc.ForSelection(extra, o.Incidents)
 	if err != nil {
 		return nil, nil, err
 	}

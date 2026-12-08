@@ -1,6 +1,7 @@
 package ioc
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
 	"strings"
@@ -302,5 +303,51 @@ func TestHuntRecordsSurface(t *testing.T) {
 	clean := Hunt(incs, Inputs{Records: []endpoint.Record{{Time: at, Kind: "process", Cmdline: "ls -la /tmp", Source: "sysmon", Ref: "p.jsonl:3"}}})[0]
 	if clean.Status != "NO_EVIDENCE" || len(clean.Context) != 0 {
 		t.Errorf("clean record: %s %+v", clean.Status, clean.Context)
+	}
+}
+
+func TestOptInPackMatchesUpstream(t *testing.T) {
+	a, err := os.ReadFile("optin/threatdefence-iocs.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile("../../rules/upstream/threatdefence-iocs.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(a, b) {
+		t.Fatal("internal/ioc/optin/threatdefence-iocs.json drifted from rules/upstream: run scripts/sync-packs.sh")
+	}
+}
+
+func TestOptInIncidentsOnlyByName(t *testing.T) {
+	defer func(f func() time.Time) { now = f }(now)
+	// 110 td-artex indicators carry review_by dates; pin the clock so the count is stable.
+	now = func() time.Time { return time.Date(2026, 12, 6, 12, 0, 0, 0, time.UTC) }
+	extraPack := `{"pack":"p","version":"1","incidents":[{"id":"td-artex","title":"mine","indicators":[{"kind":"domain","value":"mine.example.com"}]}]}`
+	extra, _, err := Parse([]byte(extraPack), "p.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	def, err := ForSelection(nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, i := range def {
+		if strings.HasPrefix(i.ID, "td-") {
+			t.Errorf("default selection includes opt-in incident %s", i.ID)
+		}
+	}
+	got, err := ForSelection(nil, []string{"td-artex"})
+	if err != nil || len(got) != 1 || len(got[0].Indicators) < 200 {
+		t.Fatalf("td-artex: %v, %d incidents, err %v", got, len(got), err)
+	}
+	if _, err := ForSelection(nil, []string{"nosuch"}); err == nil || !strings.HasPrefix(err.Error(), `unknown incident "nosuch"`) {
+		t.Errorf("unknown id error: %v", err)
+	}
+	got, err = ForSelection(extra, []string{"td-artex"})
+	if err != nil || len(got) != 1 || got[0].Title != "mine" {
+		t.Fatalf("extra must win: %v err %v", got, err)
 	}
 }

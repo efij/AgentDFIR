@@ -8,7 +8,7 @@ nothing here is a dependency of the Go module.
 | Output | What it is |
 |---|---|
 | `rules/threatdefence-sigma.json` | `fields` rule pack (Sigma subset), embedded after `scripts/sync-packs.sh` |
-| `rules/upstream/threatdefence-iocs.json` | incident pack for `hunt --iocs` |
+| `rules/upstream/threatdefence-iocs.json` | incident pack, embedded and opt-in: `hunt --incident td-artex` (`--iocs` still works) |
 | `rules/upstream/inventory.json` | every tracked upstream file with class, disposition and reason |
 | `rules/upstream/threatdefence.lock.json` | commit, blob SHA of every consumed file, tool versions, output SHA-256 |
 
@@ -73,7 +73,9 @@ The previous pack is the previous commit of these four files.
    good commit.
 2. `git checkout <commit> -- rules/threatdefence-sigma.json rules/upstream/`
    and `testdata/upstream/threatdefence/`.
-3. `scripts/sync-packs.sh`, then `go test ./internal/rulepack/ ./internal/ioc/`.
+3. `scripts/sync-packs.sh`, `go generate ./internal/fingerprint`, then
+   `go test ./internal/rulepack/ ./internal/ioc/ ./internal/fingerprint/`
+   (the embedded IOC pack is now a fingerprint input).
 4. Commit. The lockfile you restored names the upstream commit you are back on.
 
 Without a rebuild, an installed binary can run an older pack with

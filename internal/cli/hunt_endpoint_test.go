@@ -137,3 +137,17 @@ func TestHuntEndpointIOCOnlyWhenAsked(t *testing.T) {
 		}
 	}
 }
+
+func TestHuntListShowsOptIn(t *testing.T) {
+	t.Setenv("AGENTDFIR_HOME", t.TempDir())
+	code, out := capture(t, "hunt", "--list")
+	if code != 0 {
+		t.Fatalf("exit %d:\n%s", code, out)
+	}
+	for _, l := range strings.Split(out, "\n") {
+		if strings.Contains(l, "td-artex") && strings.Contains(l, "opt-in") {
+			return
+		}
+	}
+	t.Errorf("no td-artex opt-in line:\n%s", out)
+}

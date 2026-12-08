@@ -109,9 +109,14 @@ record's own time (`log`) and its reference with the adapter name; for a
 sealed log the reference starts with the artifact id.
 
 ```sh
-agentdfir hunt --endpoint proc.jsonl --iocs rules/upstream/threatdefence-iocs.json --incident td-artex
-agentdfir hunt case.adfir --incident td-artex --iocs rules/upstream/threatdefence-iocs.json
+agentdfir hunt --endpoint proc.jsonl --incident td-artex
+agentdfir hunt case.adfir --incident td-artex
 ```
+
+The ThreatDefence pack (`td-artex`) is embedded but opt-in: it runs only
+when you name it with `--incident`, and `hunt --list` shows it marked
+`opt-in`. `--iocs rules/upstream/threatdefence-iocs.json` is still
+accepted and, for the same id, your file is the one used.
 
 Without `--incident` or `--iocs`, `hunt` does not search logs for
 indicators and its output is unchanged. `analyze` never searches logs
