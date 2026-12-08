@@ -225,6 +225,14 @@ func TestSigmaExport(t *testing.T) {
 		t.Fatalf("written=%d skipped=%d total=%d correlations=%d", len(written), skipped, total, correlations)
 	}
 	// Every file: required Sigma keys, a non-empty detection, valid level.
+	fieldsFile := map[string]bool{}
+	for _, p := range packs {
+		for _, r := range p.Rules {
+			if r.Match.Type == "fields" {
+				fieldsFile[strings.ToLower(p.Pack+"--"+strings.ReplaceAll(r.ID, "_", "-"))+".yml"] = true
+			}
+		}
+	}
 	for _, w := range written {
 		b, _ := os.ReadFile(w)
 		s := string(b)
@@ -233,8 +241,8 @@ func TestSigmaExport(t *testing.T) {
 				t.Fatalf("%s missing %q", filepath.Base(w), key)
 			}
 		}
-		if strings.HasPrefix(filepath.Base(w), "threatdefence-sigma--") {
-			// Imported rules keep their upstream detection, never an empty selection.
+		if fieldsFile[filepath.Base(w)] {
+			// Fields rules keep their own detection, never an empty selection.
 			if strings.Contains(s, "detection:\n  condition:") {
 				t.Fatalf("%s has an empty detection", filepath.Base(w))
 			}

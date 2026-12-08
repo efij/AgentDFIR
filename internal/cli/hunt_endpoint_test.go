@@ -76,9 +76,9 @@ func TestHuntEndpointIOCOnlyWhenAsked(t *testing.T) {
 	t.Setenv("AGENTDFIR_HOME", t.TempDir())
 	dir := t.TempDir()
 	proc := filepath.Join(dir, "proc.jsonl")
-	_ = os.WriteFile(proc, []byte(`{"UtcTime":"2026-12-06 10:03:07.000","EventID":1,"Image":"/usr/bin/curl","CommandLine":"curl -x http://artex-pace:artex-pace@127.0.0.1:8788 https://shop.example.test/","User":"10001"}`+"\n"), 0o600)
+	_ = os.WriteFile(proc, []byte(`{"UtcTime":"2026-12-06 10:03:07.000","EventID":1,"Image":"/usr/bin/curl","CommandLine":"curl https://shop.example.test/adfir-ioc-gate-7f3a","User":"10001"}`+"\n"), 0o600)
 	feed := filepath.Join(dir, "f.json")
-	_ = os.WriteFile(feed, []byte(`{"incidents":[{"id":"test-inc","title":"t","first_seen":"2026-12-01","indicators":[{"kind":"string","value":"artex-pace:artex-pace"}]}]}`), 0o600)
+	_ = os.WriteFile(feed, []byte(`{"incidents":[{"id":"test-inc","title":"t","first_seen":"2026-12-01","indicators":[{"kind":"string","value":"adfir-ioc-gate-7f3a"}]}]}`), 0o600)
 	empty := t.TempDir()
 
 	type out struct {
