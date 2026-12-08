@@ -1,0 +1,6 @@
+{"name": "invalid user name or password", "expected": true, "event": {"ResultType": "50126"}}
+{"name": "account locked after repeated failures", "expected": true, "event": {"ResultType": "50053"}}
+{"name": "expired password", "expected": true, "event": {"ResultType": 50055}}
+{"name": "no password stored for the user", "expected": true, "event": {"ResultType": "50056"}}
+{"name": "successful sign-in", "expected": false, "event": {"ResultType": "0"}}
+{"name": "MFA required, a different failure", "expected": false, "event": {"ResultType": "50076"}}

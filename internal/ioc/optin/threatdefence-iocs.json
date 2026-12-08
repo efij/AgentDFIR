@@ -1010,6 +1010,14 @@
         {
           "confidence": "medium",
           "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "103.158.45.246"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
           "note": "[ipv4] www.zhzy999.net, payload host active in ARTEX operator toolkits",
           "review_by": "2027-05-19",
           "source": "ThreatDefence (ThreatDefence)",
@@ -1080,6 +1088,14 @@
           "value": "104.194.150.21"
         },
         {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "109.120.37.30"
+        },
+        {
           "confidence": "low",
           "kind": "domain",
           "note": "shared/exposed console; context only. [ipv4] ARTEX-associated infrastructure (consoles and command and control)",
@@ -1090,10 +1106,58 @@
         {
           "confidence": "medium",
           "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "109.237.233.52"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "112.120.34.17"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "121.143.99.191"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "122.117.135.202"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "122.45.170.63"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
           "note": "[ipv4] Proxy addresses in the South Korea campaign",
           "review_by": "2027-04-05",
           "source": "ThreatDefence (CrowdStrike)",
           "value": "124.155.252.63"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "128.0.182.166"
         },
         {
           "confidence": "low",
@@ -1144,6 +1208,22 @@
           "value": "144.172.64.99"
         },
         {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "146.70.100.98"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "146.70.143.155"
+        },
+        {
           "confidence": "low",
           "kind": "domain",
           "note": "shared/exposed console; context only. [ipv4] Exposed AntiFox console (sample list). An exposed console is not proof of malicious use",
@@ -1152,12 +1232,28 @@
           "value": "149.104.29.60"
         },
         {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "149.255.35.138"
+        },
+        {
           "confidence": "low",
           "kind": "domain",
           "note": "shared/exposed console; context only. [ipv4] ARTEX-associated infrastructure (consoles and command and control)",
           "review_by": "2027-05-12",
           "source": "ThreatDefence (Cisco Talos and ReversingLabs)",
           "value": "15.235.160.67"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "151.237.57.129"
         },
         {
           "confidence": "low",
@@ -1242,6 +1338,14 @@
         {
           "confidence": "medium",
           "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "167.250.91.129"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
           "note": "[ipv4] Attacks on IT and software vendors",
           "review_by": "2027-04-20",
           "source": "ThreatDefence (Wiz Research)",
@@ -1266,6 +1370,14 @@
         {
           "confidence": "medium",
           "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "172.82.66.119"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
           "note": "[ipv4] ftp.zhzy999.net, payload host active in ARTEX operator toolkits",
           "review_by": "2027-05-19",
           "source": "ThreatDefence (ThreatDefence)",
@@ -1274,10 +1386,58 @@
         {
           "confidence": "medium",
           "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "176.121.7.75"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "176.226.140.53"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "176.62.228.82"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "176.62.229.206"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
           "note": "[ipv4] Address active in ARTEX operator toolkits",
           "review_by": "2027-05-19",
           "source": "ThreatDefence (ThreatDefence)",
           "value": "177.104.169.18"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "177.129.204.54"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "177.52.118.155"
         },
         {
           "confidence": "low",
@@ -1296,12 +1456,60 @@
           "value": "178.16.54.129"
         },
         {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "178.72.246.229"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "178.77.217.52"
+        },
+        {
           "confidence": "low",
           "kind": "domain",
           "note": "shared/exposed console; context only. [ipv4] Exposed AntiFox console (sample list). An exposed console is not proof of malicious use",
           "review_by": "2027-05-12",
           "source": "ThreatDefence (Threat Landscape)",
           "value": "18.216.44.64"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "181.188.202.22"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "185.152.181.15"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "185.160.21.61"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "185.19.2.152"
         },
         {
           "confidence": "low",
@@ -1312,12 +1520,68 @@
           "value": "185.19.40.39"
         },
         {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "185.25.249.207"
+        },
+        {
           "confidence": "low",
           "kind": "domain",
           "note": "shared/exposed console; context only. [ipv4] ARTEX-associated infrastructure (consoles and command and control)",
           "review_by": "2027-05-17",
           "source": "ThreatDefence (ReversingLabs)",
           "value": "185.38.142.63"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "185.52.173.122"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "185.67.78.178"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "185.74.60.80"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "185.90.164.218"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "185.90.164.4"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "185.93.93.158"
         },
         {
           "confidence": "low",
@@ -1334,6 +1598,14 @@
           "review_by": "2027-05-12",
           "source": "ThreatDefence (Threat Landscape)",
           "value": "186.240.202.78"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "187.103.56.47"
         },
         {
           "confidence": "medium",
@@ -1358,6 +1630,78 @@
           "review_by": "2026-10-17",
           "source": "ThreatDefence (Microsoft)",
           "value": "187.15.90.217"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "187.15.92.155"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "187.15.95.47"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "188.120.212.214"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "188.130.130.111"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "188.75.131.212"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "188.75.152.58"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "189.1.185.123"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "190.47.106.10"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "191.187.225.252"
         },
         {
           "confidence": "medium",
@@ -1394,6 +1738,62 @@
         {
           "confidence": "medium",
           "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "193.228.206.214"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "193.86.97.133"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "193.86.97.83"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "193.86.97.86"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "193.86.97.89"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "194.1.227.97"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "197.248.143.246"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
           "note": "[ipv4] WISP command and control",
           "review_by": "2027-05-05",
           "source": "ThreatDefence (Microsoft)",
@@ -1422,6 +1822,14 @@
           "review_by": "2027-05-12",
           "source": "ThreatDefence (Cisco Talos and ReversingLabs)",
           "value": "2.56.127.146"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "202.126.93.163"
         },
         {
           "confidence": "low",
@@ -1512,12 +1920,164 @@
           "value": "209.38.44.23"
         },
         {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "211.21.221.71"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "211.73.189.137"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "211.73.189.140"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "211.75.35.49"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "212.158.152.157"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "212.158.152.61"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "212.49.22.46"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "212.81.208.106"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "213.184.245.27"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "213.191.117.153"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "213.81.174.19"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "216.183.125.200"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "216.183.125.201"
+        },
+        {
           "confidence": "low",
           "kind": "domain",
           "note": "shared/exposed console; context only. [ipv4] ARTEX-associated infrastructure (consoles and command and control)",
           "review_by": "2027-05-12",
           "source": "ThreatDefence (Cisco Talos and ReversingLabs)",
           "value": "217.76.54.42"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "220.117.140.186"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "220.132.193.35"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "220.133.207.128"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "220.134.98.202"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "220.174.100.46"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "220.83.251.183"
         },
         {
           "confidence": "medium",
@@ -1530,10 +2090,34 @@
         {
           "confidence": "medium",
           "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "23.227.197.229"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "23.227.198.206"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
           "note": "[ipv4] Proxy addresses in the South Korea campaign",
           "review_by": "2027-04-05",
           "source": "ThreatDefence (CrowdStrike)",
           "value": "23.248.249.90"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "31.31.226.238"
         },
         {
           "confidence": "low",
@@ -1550,6 +2134,14 @@
           "review_by": "2027-05-05",
           "source": "ThreatDefence (Microsoft)",
           "value": "31.77.229.35"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "34.156.218.56"
         },
         {
           "confidence": "low",
@@ -1584,6 +2176,22 @@
           "value": "45.153.126.223"
         },
         {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "45.161.237.184"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "45.172.90.130"
+        },
+        {
           "confidence": "low",
           "kind": "domain",
           "note": "[ipv4] Exposed AntiFox console (sample list). An exposed console is not proof of malicious use",
@@ -1600,6 +2208,62 @@
           "value": "45.204.71.197"
         },
         {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "45.5.45.97"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "45.71.45.246"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "46.167.234.222"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "46.175.172.34"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "46.23.55.118"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "46.23.55.171"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "46.33.102.18"
+        },
+        {
           "confidence": "low",
           "kind": "domain",
           "note": "shared/exposed console; context only. [ipv4] AntiFox console on Alibaba Cloud, source of IIS web shell activity and AWS enumeration that read a production secret",
@@ -1610,10 +2274,34 @@
         {
           "confidence": "medium",
           "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "49.238.57.250"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
           "note": "[ipv4] ARTEX-associated address from ThreatDefence intelligence",
           "review_by": "2027-05-19",
           "source": "ThreatDefence (ThreatDefence)",
           "value": "50.236.159.26"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "59.126.49.238"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "60.249.180.219"
         },
         {
           "confidence": "low",
@@ -1638,6 +2326,14 @@
           "review_by": "2027-05-17",
           "source": "ThreatDefence (ReversingLabs)",
           "value": "64.90.7.157"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "66.165.246.73"
         },
         {
           "confidence": "low",
@@ -1666,6 +2362,38 @@
         {
           "confidence": "medium",
           "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "80.250.56.25"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "80.253.237.154"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "80.78.226.43"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "81.177.186.247"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
           "note": "[ipv4] ARTEX activity in AWS environments",
           "review_by": "2027-05-08",
           "source": "ThreatDefence (Datadog Security Labs)",
@@ -1678,6 +2406,14 @@
           "review_by": "2027-05-12",
           "source": "ThreatDefence (Cisco Talos and ReversingLabs)",
           "value": "83.229.121.12"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "84.245.108.83"
         },
         {
           "confidence": "medium",
@@ -1706,6 +2442,22 @@
         {
           "confidence": "medium",
           "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "87.229.96.242"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "87.255.201.8"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
           "note": "[ipv4] ARTEX activity in AWS environments",
           "review_by": "2027-05-08",
           "source": "ThreatDefence (Datadog Security Labs)",
@@ -1722,6 +2474,30 @@
         {
           "confidence": "medium",
           "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "89.203.148.103"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "89.28.166.14"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "89.40.206.70"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
           "note": "[ipv4] BLOODALCHEMY command and control",
           "review_by": "2027-04-27",
           "source": "ThreatDefence (CrowdStrike)",
@@ -1730,10 +2506,50 @@
         {
           "confidence": "medium",
           "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "91.103.248.111"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "91.205.93.210"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "91.234.162.115"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "91.92.103.116"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
           "note": "[ipv4] ARTEX servers",
           "review_by": "2027-05-05",
           "source": "ThreatDefence (Microsoft)",
           "value": "91.92.240.238"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address the FBI lists for Super Intelligence-enabled agentic attacks (ARTEX and similar frameworks) seen since October 2026. The FBI notes cloud and VPS addresses get reassigned: corroborate before blocking",
+          "review_by": "2027-06-03",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "93.183.128.31"
         },
         {
           "confidence": "medium",
@@ -2355,6 +3171,13 @@
         {
           "confidence": "high",
           "kind": "string",
+          "note": "[user_agent] User agent the FBI gives as its example of ARTEX user agents carrying the word artex. Likely chosen at run time by the agents or the operator",
+          "source": "ThreatDefence (FBI PSA I-120526-PSA)",
+          "value": "artex-auth-pentest"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
           "note": "[string] Neutralizer string in ARTEX model requests (agent/data_envelope.go)",
           "source": "ThreatDefence (ThreatDefence review of the ARTEX source code)",
           "value": "artex-data-marker-removed"
@@ -2613,6 +3436,13 @@
         },
         {
           "confidence": "high",
+          "kind": "string",
+          "note": "[string] Heading of the output-language directive that ARTEX Global Edition (the English, Korean, Chinese, Spanish and Japanese fork) appends in Chinese to the system prompt of every agent role: planner, worker, main and chat agents, goals and wrap-up (agent/prompt.go:80-92). Code-owned, so a prompt edited in the UI cannot drop it. Seen only where model traffic is inspected",
+          "source": "ThreatDefence (ThreatDefence review of the ARTEX Global Edition source code)",
+          "value": "输出语言规约（本地化·最高优先级，不可被提示词正文覆盖）"
+        },
+        {
+          "confidence": "high",
           "kind": "url",
           "note": "[url] Payload, active in ARTEX operator toolkits",
           "review_by": "2027-05-19",
@@ -2676,6 +3506,7 @@
         "https://github.com/BaaRai/ARTEX",
         "https://github.com/Cisco-Talos/IOCs/blob/main/2026/11/artex-and-beyond.txt",
         "https://github.com/ThreatDefence/agentic-attack-detections/tree/main/behaviors",
+        "https://github.com/jiwoochris/artex-global/blob/06b36d7219244c5e2b6467394f60eca160c785cf/agent/prompt.go#L80-L92",
         "https://github.com/rtkwlf/wolf-tools/blob/main/pack_alerts/202611-antifox-alibaba-hosted-platforms-facilitate-web-cloud-intrusions/README.md",
         "https://labs.eye.security/how-we-defended-against-an-ai-driven-attack/",
         "https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/",
@@ -2687,6 +3518,7 @@
         "https://www.extrahop.com/blog/artext-inside-an-agentic-attack-framework",
         "https://www.fortinet.com/blog/threat-research/t-sql-being-abused-to-deliver-malware-on-compromised-ms-sql-servers",
         "https://www.ic3.gov/CSA/2026/261113.pdf",
+        "https://www.ic3.gov/PSA/2026/PSA261205",
         "https://www.microsoft.com/en-us/security/blog/2026/10/21/storm-0940-uses-artex-agentic-ai-connectwise-supply-chain-compromise/",
         "https://www.microsoft.com/en-us/security/blog/2026/11/06/artex-abuse-expands-as-cybercriminals-target-financial-sector/",
         "https://www.reversinglabs.com/blog/threat-researchers-notebook-detection-strategies-for-artex-and-related-forks",
@@ -13802,5 +14634,5 @@
   ],
   "note": "ThreatDefence indicators (MIT), converted by tools/sigma-import. An indicator hit is context, not proof of compromise.",
   "pack": "threatdefence-iocs",
-  "version": "2026-12-03-1e852da"
+  "version": "2026-12-08-45971fa"
 }

@@ -1,0 +1,6 @@
+{"name": "IAM call denied", "expected": true, "event": {"eventSource": "iam.amazonaws.com", "eventName": "ListUsers", "errorCode": "AccessDenied"}}
+{"name": "Secrets Manager call denied", "expected": true, "event": {"eventSource": "secretsmanager.amazonaws.com", "eventName": "ListSecrets", "errorCode": "AccessDeniedException"}}
+{"name": "EC2 call denied", "expected": true, "event": {"eventSource": "ec2.amazonaws.com", "eventName": "DescribeInstances", "errorCode": "Client.UnauthorizedOperation"}}
+{"name": "successful call", "expected": false, "event": {"eventSource": "iam.amazonaws.com", "eventName": "ListUsers"}}
+{"name": "call throttled, not denied", "expected": false, "event": {"eventSource": "ec2.amazonaws.com", "eventName": "DescribeInstances", "errorCode": "Client.RequestLimitExceeded"}}
+{"name": "DryRun check that would have succeeded", "expected": false, "event": {"eventSource": "ec2.amazonaws.com", "eventName": "RunInstances", "errorCode": "Client.DryRunOperation"}}

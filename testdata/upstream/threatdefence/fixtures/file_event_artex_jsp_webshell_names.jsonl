@@ -1,0 +1,5 @@
+{"name": "cl1217.jsp written into a Tomcat web root", "expected": true, "event": {"TargetFilename": "/opt/tomcat/webapps/ROOT/cl1217.jsp"}}
+{"name": "f1219a.jsp written into a Windows Tomcat web root", "expected": true, "event": {"TargetFilename": "C:\\Program Files\\Apache Software Foundation\\Tomcat 9.0\\webapps\\ROOT\\f1219a.jsp"}}
+{"name": "z1219.jsp", "expected": true, "event": {"TargetFilename": "/var/lib/tomcat9/webapps/ROOT/z1219.jsp"}}
+{"name": "a page with a similar name", "expected": false, "event": {"TargetFilename": "/opt/tomcat/webapps/ROOT/cl1217_report.jsp"}}
+{"name": "a renamed copy with another extension", "expected": false, "event": {"TargetFilename": "/opt/tomcat/webapps/ROOT/z1219.jsp.bak"}}

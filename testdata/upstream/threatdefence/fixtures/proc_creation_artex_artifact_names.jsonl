@@ -1,0 +1,7 @@
+{"name": "echo of a numbered artex-probe file", "expected": true, "event": {"Image": "/bin/sh", "CommandLine": "sh -c 'echo ok > /var/www/html/artex-probe-0003.txt'"}}
+{"name": "net user creating an ArtexProbe account", "expected": true, "event": {"Image": "C:\\Windows\\System32\\net.exe", "CommandLine": "net user ArtexProbe1 /add"}}
+{"name": "mkdir of the artx5v working folder", "expected": true, "event": {"Image": "C:\\Windows\\System32\\cmd.exe", "CommandLine": "cmd.exe /c mkdir C:\\ProgramData\\artx5v"}}
+{"name": "write probe marker", "expected": true, "event": {"Image": "/bin/bash", "CommandLine": "bash -c 'printf ARTEX_WRITE_PROBE > /tmp/w'"}}
+{"name": "persistence marker", "expected": true, "event": {"Image": "/bin/sh", "CommandLine": "sh -c 'echo ARTX_PERSIST_OK >> /etc/crontab'"}}
+{"name": "an ordinary write test", "expected": false, "event": {"Image": "/bin/sh", "CommandLine": "sh -c 'echo ok > /var/www/html/healthcheck.txt'"}}
+{"name": "net user creating a service account", "expected": false, "event": {"Image": "C:\\Windows\\System32\\net.exe", "CommandLine": "net user svc_backup /add"}}

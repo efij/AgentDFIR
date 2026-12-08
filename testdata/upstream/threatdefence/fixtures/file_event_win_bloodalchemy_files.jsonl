@@ -1,0 +1,4 @@
+{"name": "GameHook filter DLL dropped in a user folder", "expected": true, "event": {"TargetFilename": "C:\\Users\\Public\\Documents\\graphics-hook-filter64.dll"}}
+{"name": "GameHook config file beside it", "expected": true, "event": {"TargetFilename": "C:\\Users\\Public\\Documents\\graphics-hook_config.bin"}}
+{"name": "OBS's own graphics hook DLL", "expected": false, "event": {"TargetFilename": "C:\\Program Files\\obs-studio\\data\\obs-plugins\\win-capture\\graphics-hook64.dll"}}
+{"name": "a 32-bit hook DLL with a different name", "expected": false, "event": {"TargetFilename": "C:\\Users\\Public\\Documents\\graphics-hook32.dll"}}

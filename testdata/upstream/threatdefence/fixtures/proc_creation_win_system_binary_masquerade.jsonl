@@ -1,0 +1,6 @@
+{"name": "winlogon.exe from a user's downloads, like the Gh0st RAT drop", "expected": true, "event": {"Image": "C:\\Users\\Public\\Downloads\\winlogon.exe"}}
+{"name": "dllhost.exe from ProgramData", "expected": true, "event": {"Image": "C:\\ProgramData\\dllhost.exe"}}
+{"name": "MicrosoftEdgeUpdate.exe from AppData, like the XMRig drop", "expected": true, "event": {"Image": "C:\\Users\\Public\\AppData\\Roaming\\MicrosoftEdgeUpdate.exe"}}
+{"name": "winlogon.exe from System32", "expected": false, "event": {"Image": "C:\\Windows\\System32\\winlogon.exe"}}
+{"name": "Edge updater from its install folder", "expected": false, "event": {"Image": "C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\MicrosoftEdgeUpdate.exe"}}
+{"name": "Edge updater from its installer temp folder", "expected": false, "event": {"Image": "C:\\Program Files (x86)\\Microsoft\\Temp\\EU1A2B.tmp\\MicrosoftEdgeUpdate.exe"}}

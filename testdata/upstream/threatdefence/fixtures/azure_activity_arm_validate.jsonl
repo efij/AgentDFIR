@@ -1,0 +1,3 @@
+{"name": "resource group deployment validated", "expected": true, "event": {"operationName": "Microsoft.Resources/deployments/validate/action"}}
+{"name": "deployment created", "expected": false, "event": {"operationName": "Microsoft.Resources/deployments/write"}}
+{"name": "what-if run on a deployment", "expected": false, "event": {"operationName": "Microsoft.Resources/deployments/whatIf/action"}}

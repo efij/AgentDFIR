@@ -1,0 +1,5 @@
+{"name": "missing-resource placeholder path", "expected": true, "event": {"cs-method": "GET", "cs-uri-stem": "/zzz-nonexistent-xyz123"}}
+{"name": "placeholder text file under a folder", "expected": true, "event": {"cs-method": "GET", "cs-uri-stem": "/static/zzz_nonexistent_abc.txt"}}
+{"name": "Notexist-xyz under an API path", "expected": true, "event": {"cs-method": "GET", "cs-uri-stem": "/api/Notexist-xyz"}}
+{"name": "an ordinary missing page", "expected": false, "event": {"cs-method": "GET", "cs-uri-stem": "/old-page.html"}}
+{"name": "the marker in the query string, not the path", "expected": false, "event": {"cs-method": "GET", "cs-uri-stem": "/search", "cs-uri-query": "q=zzz-nonexistent-xyz123"}}

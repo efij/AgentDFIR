@@ -1,0 +1,8 @@
+{"name": "default read-only build", "expected": true, "event": {"cs-user-agent": "artex-readonly/1.4"}}
+{"name": "worker build, upper case", "expected": true, "event": {"cs-user-agent": "ARTEX-worker/0.9 (+authorized assessment)"}}
+{"name": "renamed ScopeWeaver build", "expected": true, "event": {"cs-user-agent": "scopeweaver/2.0"}}
+{"name": "browser-shaped ARTeX user agent", "expected": true, "event": {"cs-user-agent": "Mozilla/5.0 ARTeX"}}
+{"name": "ArtEx/1.0 inside a longer string", "expected": true, "event": {"cs-user-agent": "python-requests/2.31.0 ArtEx/1.0"}}
+{"name": "an ordinary browser", "expected": false, "event": {"cs-user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"}}
+{"name": "a product whose name starts with Artex", "expected": false, "event": {"cs-user-agent": "ArtexCRM/2.1 (Android 14)"}}
+{"name": "a search engine crawler", "expected": false, "event": {"cs-user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"}}
