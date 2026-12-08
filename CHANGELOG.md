@@ -7,6 +7,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [5.8.0] - 2026-12-08
+
 ### Added
 - **ARTEX is a known product.** `collect --product artex --path <ARTEX
   checkout>` seals the Norma transcripts under `data/transcripts/` (main
@@ -3007,7 +3009,8 @@ and interoperability exports.
   on all evidence-derived output; bounded parsers; zip-slip defense on archive
   extraction; secrets never printed by default.
 
-[Unreleased]: https://github.com/efij/AgentDFIR/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/efij/AgentDFIR/compare/v5.8.0...HEAD
+[5.8.0]: https://github.com/efij/AgentDFIR/compare/v5.5.0...v5.8.0
 [1.0.0]: https://github.com/efij/AgentDFIR/compare/v0.16.0...v1.0.0
 [0.16.0]: https://github.com/efij/AgentDFIR/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/efij/AgentDFIR/compare/v0.14.0...v0.15.0
