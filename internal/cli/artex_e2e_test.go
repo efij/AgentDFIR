@@ -100,7 +100,7 @@ func TestArtexInventoryEndToEnd(t *testing.T) {
 		{name: "H8_gap7_path", args: append([]string{"--path", p("fakefs")}, td...), exit: 1,
 			hits: []string{"artex-probe-|filesystem", "cl1217.jsp|filesystem", "harvest_static.py|filesystem"}},
 	}
-	checkTDIndicators(t, rows, "<<<UNTRUSTED_OUTPUT")
+	checkTDIndicators(t, rows, []string{"down.zhzy999.net"}, "<<<UNTRUSTED_OUTPUT")
 
 	for _, r := range rows {
 		t.Run(r.name, func(t *testing.T) {
@@ -139,7 +139,10 @@ func TestArtexInventoryEndToEnd(t *testing.T) {
 		checkHits(t, v, []string{"artex-pace:artex-pace|endpoint_log"}, nil, nil)
 	})
 	t.Run("unchanged_endpoint_without_incident", func(t *testing.T) {
-		_, s := capture(t, "hunt", "--endpoint", p("web_access.log"), "--json")
+		code, s := capture(t, "hunt", "--endpoint", p("web_access.log"), "--json")
+		if code != 1 { // field findings, no IOC verdicts
+			t.Fatalf("exit %d, want 1:\n%s", code, s)
+		}
 		var keys map[string]json.RawMessage
 		if err := json.Unmarshal([]byte(s), &keys); err != nil || keys["verdicts"] != nil {
 			t.Fatalf("want no verdicts key (%v):\n%s", err, s)
@@ -149,6 +152,9 @@ func TestArtexInventoryEndToEnd(t *testing.T) {
 	// in the task report; here: logs are not searched and nothing is a HIT.
 	t.Run("unchanged_sealed_without_incident", func(t *testing.T) {
 		out := huntJSON(t, 0, pkg)
+		if len(out.Verdicts) == 0 {
+			t.Fatal("no verdicts: the embedded incidents must still be checked")
+		}
 		for _, v := range out.Verdicts {
 			if v.Status != "NO_EVIDENCE" {
 				t.Errorf("%s: %s", v.Incident.ID, v.Status)
@@ -258,7 +264,7 @@ func checkHits(t *testing.T, v ioc.Verdict, hits, dated, context []string) {
 
 // checkTDIndicators fails with a clear message when a pack regeneration
 // drops a hard-asserted indicator or gives it a review_by date.
-func checkTDIndicators(t *testing.T, rows []artexRow, extra ...string) {
+func checkTDIndicators(t *testing.T, rows []artexRow, dated []string, extra ...string) {
 	t.Helper()
 	incs, err := ioc.ForSelection(nil, []string{"td-artex"})
 	if err != nil || len(incs) != 1 {
@@ -279,6 +285,15 @@ func checkTDIndicators(t *testing.T, rows []artexRow, extra ...string) {
 		rb, ok := reviewBy[v]
 		if !ok || rb != "" {
 			t.Fatalf("td-artex indicator %q: present=%v review_by=%q; this test hard-asserts it, so update the row", v, ok, rb)
+		}
+	}
+	for _, r := range rows {
+		dated = append(dated, r.dated...)
+	}
+	for _, h := range dated { // asserted only before zhzyReviewBy, so that date must match
+		v, _, _ := strings.Cut(h, "|")
+		if rb, ok := reviewBy[v]; !ok || rb != zhzyReviewBy.Format("2006-01-02") {
+			t.Fatalf("td-artex dated indicator %q: present=%v review_by=%q, want %s", v, ok, rb, zhzyReviewBy.Format("2006-01-02"))
 		}
 	}
 }
