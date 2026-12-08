@@ -3,6 +3,7 @@ package collector
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/efij/AgentDFIR/v5/internal/casepkg"
@@ -100,12 +101,20 @@ func TestDiscoverProfilesAndImportCollect(t *testing.T) {
 	}
 }
 
-// ARTEX runs from its checkout (found by Dockerfile.egress-proxy) or from a
-// container image tree (app/data/transcripts). A bare data/transcripts is
-// too generic to claim as ARTEX.
+// ARTEX runs from its checkout (found by Dockerfile.egress-proxy) or from
+// its container image, whose profile root is /app (the regular file
+// /app/artex). An image root must not be claimed whole: the homes beside
+// /app are still examined. A bare data/transcripts is too generic.
 func TestArtexDetectedInCheckoutAndImageTree(t *testing.T) {
 	root := t.TempDir()
-	for _, rel := range []string{"checkout/Dockerfile.egress-proxy", "image/app/data/transcripts/s.jsonl", "plain/data/transcripts/s.jsonl"} {
+	for _, rel := range []string{
+		"checkout/Dockerfile.egress-proxy",
+		"image/app/artex",
+		"image/app/data/transcripts/s.jsonl",
+		"image/home/alice/.claude/settings.json",
+		"plain/data/transcripts/s.jsonl",
+		"dirnamed/artex/x",
+	} {
 		p := filepath.Join(root, filepath.FromSlash(rel))
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 			t.Fatal(err)
@@ -118,19 +127,18 @@ func TestArtexDetectedInCheckoutAndImageTree(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got := map[string][]string{}
+	got := map[string]string{}
 	for _, p := range DiscoverProfiles(root, prods, 12) {
-		got[p.User] = p.Products
+		rel, _ := filepath.Rel(root, p.Path)
+		got[filepath.ToSlash(rel)] = strings.Join(p.Products, ",")
 	}
-	for _, dir := range []string{"checkout", "image"} {
-		if ps := got[dir]; len(ps) != 1 || ps[0] != "artex" {
-			t.Errorf("%s: products = %v, want [artex]", dir, ps)
+	want := map[string]string{"checkout": "artex", "image/app": "artex", "image/home/alice": "claude-code"}
+	if len(got) != len(want) {
+		t.Fatalf("profiles = %v, want %v", got, want)
+	}
+	for dir, ps := range want {
+		if got[dir] != ps {
+			t.Errorf("%s: products = %q, want %q (all: %v)", dir, got[dir], ps, got)
 		}
-	}
-	if ps, ok := got["plain"]; ok {
-		t.Errorf("plain data/transcripts claimed as %v", ps)
-	}
-	if len(got) != 2 {
-		t.Errorf("profiles = %v, want checkout and image only", got)
 	}
 }

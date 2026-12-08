@@ -52,8 +52,8 @@ func TestArtexIsAKnownProductWithACollector(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ByID(artex): %v", err)
 	}
-	if p.Name != "ARTEX" || len(p.ConfigDirs) != 1 || p.ConfigDirs[0] != "app/data/transcripts" ||
-		len(p.ConfigFiles) != 1 || p.ConfigFiles[0] != "Dockerfile.egress-proxy" || len(p.Binaries) != 0 {
+	if p.Name != "ARTEX" || len(p.ConfigDirs) != 0 || len(p.ConfigFiles) != 2 ||
+		p.ConfigFiles[0] != "Dockerfile.egress-proxy" || p.ConfigFiles[1] != "artex" || len(p.Binaries) != 0 {
 		t.Fatalf("unexpected product definition: %+v", *p)
 	}
 	m, err := ManifestAllPlatforms("artex")

@@ -104,7 +104,9 @@ func (tl *transcriptLine) normalizeNorma(raw []byte) {
 		AgentID     string `json:"agent_id"`
 		IsSidechain bool   `json:"is_sidechain"`
 	}
-	_ = json.Unmarshal(raw, &n) // a mistyped key leaves the field empty
+	// The line already decoded once, so an error here can only be a key of
+	// the wrong JSON type; the keys that did decode are kept.
+	_ = json.Unmarshal(raw, &n)
 	if tl.ParentUUID == "" {
 		tl.ParentUUID = n.ParentUUID
 	}
@@ -636,7 +638,7 @@ func (p *parser) handleLine(tl transcriptLine, art casepkg.ArtifactRecord, off i
 				p.emit(sp, art, off, line)
 			}
 		}
-	case "system", "summary", "progress", "result", "rate_limit_event", "boundary":
+	case "system", "summary", "progress", "result", "rate_limit_event":
 		ev := base
 		ev.EventType = schema.EventSessionMeta
 		ev.ActorType = schema.ActorSystem
@@ -661,6 +663,9 @@ func (p *parser) handleLine(tl transcriptLine, art casepkg.ArtifactRecord, off i
 		ev.EventType = schema.EventSessionMeta
 		ev.ActorType = schema.ActorSystem
 		ev.Result = "unknown_type:" + trim(tl.Type, 40)
+		if p.product == "artex" && tl.Type == "boundary" {
+			ev.Result = "boundary" // Norma's compaction marker
+		}
 		ev.Corroboration = schema.StateObserved
 		p.emit(ev, art, off, line)
 	}
