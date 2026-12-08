@@ -126,7 +126,11 @@ func HuntCase(pkg string, inv *mcpaudit.Inventory, o HuntOptions) ([]ioc.Verdict
 		RawTranscripts: o.RawTranscripts, Path: o.Path, Simulated: IsSimulated(man),
 	}
 	if o.Logs {
-		sealed, err := loadSealedExternal(pkg, "", func(string, ...any) {})
+		sealed, err := loadSealedExternal(pkg, "", func(format string, args ...any) {
+			if strings.HasPrefix(format, "  ") { // indented lines are the skipped logs; the rest is progress
+				notes = append(notes, strings.TrimSpace(fmt.Sprintf(format, args...)))
+			}
+		})
 		if err != nil {
 			return nil, nil, err
 		}

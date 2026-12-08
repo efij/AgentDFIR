@@ -78,3 +78,22 @@ func TestHuntCaseLogsOnlyWhenAsked(t *testing.T) {
 		}
 	}
 }
+
+// A sealed log the hunt cannot read is reported as a note, not dropped
+// silently.
+func TestHuntCaseNotesAnUnreadableSealedLog(t *testing.T) {
+	pkg, feed, id := sealedLogCase(t)
+	if err := os.RemoveAll(filepath.Join(pkg, "raw")); err != nil {
+		t.Fatal(err)
+	}
+	_, notes, err := HuntCase(pkg, nil, HuntOptions{IOCFiles: []string{feed}, Incidents: []string{"test-inc"}, Logs: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(notes) != 1 || !strings.HasPrefix(notes[0], "sealed external log "+id[:12]) || !strings.Contains(notes[0], "not read") {
+		t.Fatalf("notes %q", notes)
+	}
+	if _, notes, _ = HuntCase(pkg, nil, HuntOptions{IOCFiles: []string{feed}, Incidents: []string{"test-inc"}}); len(notes) != 0 {
+		t.Fatalf("notes without Logs: %q", notes)
+	}
+}

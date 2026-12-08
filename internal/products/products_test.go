@@ -414,3 +414,23 @@ func detectionFor(t *testing.T, home, id string) Detection {
 	t.Fatalf("%s missing from DetectAll", id)
 	return Detection{}
 }
+
+// A config file marker counts only as a regular file, the same rule
+// discover.go applies: a ~/artex source checkout (a directory) must not
+// make DetectAll report ARTEX, while the built ~/artex binary still does.
+func TestConfigFileMarkerMustBeARegularFile(t *testing.T) {
+	home := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(home, "artex", "src"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if d := detectionFor(t, home, "artex"); d.Detected {
+		t.Fatalf("artex detected from a ~/artex directory: %+v", d)
+	}
+	home = t.TempDir()
+	if err := os.WriteFile(filepath.Join(home, "artex"), []byte("bin"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if d := detectionFor(t, home, "artex"); !d.Detected {
+		t.Fatalf("artex not detected from a regular ~/artex file: %+v", d)
+	}
+}

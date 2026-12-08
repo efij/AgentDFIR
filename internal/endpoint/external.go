@@ -100,7 +100,8 @@ func looksLikeProxyJSON(head []byte) bool {
 	first := firstJSONRecord(head)
 	has := func(k string) bool { return bytes.Contains(first, []byte(`"`+k+`"`)) }
 	return has("url") && (has("user_agent") || has("useragent") || has("http_user_agent")) &&
-		!has("Image") && !has("CommandLine") && !has("EventID") && !has("process")
+		!has("Image") && !has("CommandLine") && !has("EventID") && !has("process") &&
+		!has("exe") && !has("pid") && !has("cmdline")
 }
 
 // firstJSONRecord is the first line of JSON Lines (the first record

@@ -36,15 +36,19 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   event types, alerts included, keep their EVE field names only.
 - **JSON proxy exports with `url` and `user_agent` keys are read as
   `proxy-json`.** The check runs after every other format, and a line
-  with process keys (`Image`, `CommandLine`, `EventID`, `process`) stays
-  generic `jsonl`. A case that sealed such a log as `jsonl` keeps that
-  format.
+  with process keys (`Image`, `CommandLine`, `EventID`, `process`, `exe`,
+  `pid`, `cmdline`) stays generic `jsonl`. A line timed by a key only the
+  generic reader knew (`unixTime`, `UtcTime` and the rest) still loads.
+  A case that sealed such a log as `jsonl` keeps that format.
 - **`hunt` searches log records for incident indicators when
   `--incident` or `--iocs` is named.** The `--endpoint` files and the
   case's sealed external logs (storage access logs included) are
   searched; a hit shows surface `endpoint_log` with the record time and
   reference. Without those flags `hunt` output is unchanged, and
-  `analyze` does not search logs for indicators.
+  `analyze` does not search logs for indicators. `--incident all` counts
+  as naming incidents: `hunt --incident all --endpoint <log>` searches the
+  log for every default incident (opt-in ones such as `td-artex` are not
+  in `all`). A sealed log that cannot be read is listed as a note.
 - **`hunt --format <name>`** names the `--endpoint` log format instead of
   sniffing it (default `auto`, same names as `correlate --format`).
 - **Community pack v8: 11 field rules for ARTEX, sqlmap and scanner
@@ -103,6 +107,23 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   and on collected file paths. They were compared as exact names and
   never matched. No embedded incident has such a value, so default
   `hunt` and `analyze` are unchanged.
+- **`detect` and `run` count a product's config file only when it is a
+  regular file**, the rule collection already used. A `~/artex`
+  directory (an ARTEX source checkout) no longer makes `run` detect
+  ARTEX and seal `~/data/transcripts`; the built `~/artex` binary still
+  does.
+
+### Known limits
+- **ARTEX skill files are mostly not indicators.** `hunt --path` matches
+  only the three `api-recon` script names (`harvest_static.py`,
+  `runtime_harvest.js`, `spider_mpa.py`). The other skill files ship
+  under `/app/skills/<name>/` with names other tools use
+  (`playwright-cli`, `ghidra`, `SKILL.md`), and they arrive by image
+  build or git checkout, not as a write by an ARTEX binary, so no file
+  rule can tell them apart without false positives.
+- **`api.keenable.ai` stays context only.** It is a public search API
+  that other tools call; a request to it alone is not ARTEX. The
+  `X-Keenable-Title: ARTEX` header is the high-confidence indicator.
 
 ## [5.5.0] — 2026-12-02
 
