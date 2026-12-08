@@ -19,6 +19,12 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   with process keys (`Image`, `CommandLine`, `EventID`, `process`) stays
   generic `jsonl`. A case that sealed such a log as `jsonl` keeps that
   format.
+- **`hunt` searches log records for incident indicators when
+  `--incident` or `--iocs` is named.** The `--endpoint` files and the
+  case's sealed external logs (storage access logs included) are
+  searched; a hit shows surface `endpoint_log` with the record time and
+  reference. Without those flags `hunt` output is unchanged, and
+  `analyze` does not search logs for indicators.
 - **`hunt --format <name>`** names the `--endpoint` log format instead of
   sniffing it (default `auto`, same names as `correlate --format`).
 

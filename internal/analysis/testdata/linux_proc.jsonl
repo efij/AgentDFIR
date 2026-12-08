@@ -1,0 +1,11 @@
+{"UtcTime":"2026-12-06 10:03:00.000","EventID":1,"Image":"/app/artex","CommandLine":"/app/artex -addr :8787 -proxy :8788","User":"root"}
+{"UtcTime":"2026-12-06 10:03:01.000","EventID":1,"Image":"/usr/local/bin/artex-runner","CommandLine":"/usr/local/bin/artex-runner","User":"root"}
+{"UtcTime":"2026-12-06 10:03:02.000","EventID":1,"Image":"/usr/local/bin/artex-egress-proxy","CommandLine":"/usr/local/bin/artex-egress-proxy","User":"10001"}
+{"UtcTime":"2026-12-06 10:03:03.000","EventID":1,"Image":"/usr/local/bin/artex-exec-wrap","CommandLine":"/usr/local/bin/artex-exec-wrap 8000 -- bash -c nmap -sV -p- 10.0.0.5","User":"10001"}
+{"UtcTime":"2026-12-06 10:03:04.000","EventID":1,"Image":"/app/artex","CommandLine":"/app/artex __artex-exec-drop 10001 10001 -- npx -y @modelcontextprotocol/server-filesystem /workspace","User":"root"}
+{"UtcTime":"2026-12-06 10:03:05.000","EventID":1,"Image":"/usr/bin/python3","CommandLine":"python3 /opt/sqlmap/sqlmap.py -u http://shop.example.test/item?id=1 --batch --dump","User":"10001"}
+{"UtcTime":"2026-12-06 10:03:06.000","EventID":1,"Image":"/usr/local/bin/nuclei","CommandLine":"nuclei -u https://shop.example.test -t /opt/nuclei-templates","User":"10001"}
+{"UtcTime":"2026-12-06 10:03:07.000","EventID":1,"Image":"/usr/bin/curl","CommandLine":"curl -x http://artex-pace:artex-pace@127.0.0.1:8788 https://shop.example.test/","User":"10001"}
+{"UtcTime":"2026-12-06 10:03:08.000","EventID":1,"Image":"/usr/bin/bash","CommandLine":"bash -c echo ARTX_PERSIST_OK > /tmp/artex-probe-12345","User":"10001"}
+{"UtcTime":"2026-12-06 10:03:09.000","EventID":1,"Image":"/usr/bin/docker","CommandLine":"docker run -d --name artex-task-7 artex-worker:local","User":"root"}
+{"UtcTime":"2026-12-06 10:03:10.000","EventID":1,"Image":"/usr/bin/hydra","CommandLine":"hydra -L users.txt -P pass.txt ssh://10.0.0.5","User":"10001"}

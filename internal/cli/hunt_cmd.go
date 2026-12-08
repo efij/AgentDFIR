@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strings"
 
 	"github.com/efij/AgentDFIR/v5/internal/analysis"
@@ -47,16 +48,24 @@ func cmdHunt(args []string) int {
 	if *list {
 		return huntList(iocs)
 	}
+	// Log records are searched for indicators only when the user names
+	// incidents or feeds; without them hunt behaves as it always has.
+	explicit := false
+	fs.Visit(func(f *flag.Flag) { explicit = explicit || f.Name == "incident" || f.Name == "iocs" })
 	var ext *correlate.ExternalResult
+	var recs []endpoint.Record
 	if len(endpointLogs) > 0 {
-		r, _, err := huntEndpoint(endpointLogs, *rulesDir, endpoint.Format(*format))
+		r, rs, err := huntEndpoint(endpointLogs, *rulesDir, endpoint.Format(*format))
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "error:", err)
 			return 2
 		}
-		ext = r
+		ext, recs = r, rs
 		if pkg == "" && *dir == "" { // transcript-free: no case needed
-			return printHuntEndpoint(ext, *asJSON)
+			if !explicit {
+				return printHuntEndpoint(ext, *asJSON)
+			}
+			return huntEndpointIOC(ext, recs, iocs, ids, *asJSON)
 		}
 	}
 	if pkg == "" {
@@ -75,6 +84,9 @@ func cmdHunt(args []string) int {
 			return 2
 		}
 		in := ioc.Inputs{Path: *dir}
+		if explicit {
+			in.Records = recs
+		}
 		if analysis.WantsExtensions(incs) {
 			in.Extensions = analysis.ExtRefs(extinv.ScanHome(*dir))
 		}
@@ -85,7 +97,7 @@ func cmdHunt(args []string) int {
 			return 1
 		}
 		var err error
-		verdicts, notes, err = analysis.HuntCase(pkg, nil, analysis.HuntOptions{Incidents: ids, IOCFiles: iocs, RawTranscripts: !*noRaw, Path: *dir})
+		verdicts, notes, err = analysis.HuntCase(pkg, nil, analysis.HuntOptions{Incidents: ids, IOCFiles: iocs, RawTranscripts: !*noRaw, Path: *dir, Records: recs, Logs: explicit})
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "error:", err)
 			return 2
@@ -117,6 +129,37 @@ func cmdHunt(args []string) int {
 		return 1
 	}
 	return 0
+}
+
+// huntEndpointIOC is the transcript-free hunt with --incident or --iocs:
+// the field rules plus the incident indicators over the log records. Exit 1
+// on a finding or a HIT.
+func huntEndpointIOC(ext *correlate.ExternalResult, recs []endpoint.Record, iocs, ids []string, asJSON bool) int {
+	incs, err := loadIncidents(iocs, ids)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "error:", err)
+		return 2
+	}
+	verdicts := ioc.Hunt(incs, ioc.Inputs{Records: recs})
+	rc := 0
+	if len(ext.Findings) > 0 {
+		rc = 1
+	}
+	for _, v := range verdicts {
+		if v.Status == "HIT" {
+			rc = 1
+		}
+	}
+	if asJSON {
+		enc := json.NewEncoder(os.Stdout)
+		enc.SetIndent("", "  ")
+		_ = enc.Encode(map[string]any{"endpoint": ext, "verdicts": verdicts})
+		return rc
+	}
+	printHuntEndpoint(ext, false)
+	fmt.Println()
+	printHunt("", verdicts, nil)
+	return rc
 }
 
 func loadIncidents(files []string, ids []string) ([]ioc.Incident, error) {
@@ -161,9 +204,14 @@ func printHunt(pkg string, vs []ioc.Verdict, notes []string) {
 	if len(vs) > 0 && vs[0].Window != "" {
 		win = " — agent activity in the evidence: " + vs[0].Window
 	}
-	if pkg != "" {
+	switch {
+	case pkg != "":
 		fmt.Printf("Incident hunt: %s%s\n", sanitize.Terminal(pkg), win)
-	} else {
+	case len(vs) > 0 && len(vs[0].Surfaces) == 1 && vs[0].Surfaces[0] == ioc.LogSurface:
+		fmt.Println("Incident hunt (endpoint logs only)")
+	case len(vs) > 0 && slices.Contains(vs[0].Surfaces, ioc.LogSurface):
+		fmt.Println("Incident hunt (directory and endpoint logs)")
+	default:
 		fmt.Println("Incident hunt (directory only)")
 	}
 	if len(vs) > 0 {

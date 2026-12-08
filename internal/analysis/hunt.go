@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/efij/AgentDFIR/v5/internal/casepkg"
+	"github.com/efij/AgentDFIR/v5/internal/endpoint"
 	"github.com/efij/AgentDFIR/v5/internal/extinv"
 	"github.com/efij/AgentDFIR/v5/internal/ioc"
 	"github.com/efij/AgentDFIR/v5/internal/mcpaudit"
@@ -35,6 +36,10 @@ type HuntOptions struct {
 	// Extensions is the case's extension inventory when the caller already
 	// has it; nil scans the package when an incident needs it.
 	Extensions *extinv.Inventory
+	// Logs also searches the case's sealed external logs and Records
+	// (hunt --endpoint) for indicators. False ignores Records.
+	Logs    bool
+	Records []endpoint.Record
 }
 
 // ExtRefs turns an extension inventory into hunt inputs.
@@ -122,6 +127,14 @@ func HuntCase(pkg string, inv *mcpaudit.Inventory, o HuntOptions) ([]ioc.Verdict
 	in := ioc.Inputs{
 		Events: LoadEvents(pkg), Manifest: man, Store: casepkg.NewStore(pkg, man), Packages: pkgs, Extensions: exts,
 		RawTranscripts: o.RawTranscripts, Path: o.Path, Simulated: IsSimulated(man),
+	}
+	if o.Logs {
+		sealed, err := loadSealedExternal(pkg, "", func(string, ...any) {})
+		if err != nil {
+			return nil, nil, err
+		}
+		defer sealed.cleanup()
+		in.Records = append(sealed.records, o.Records...)
 	}
 	return ioc.Hunt(incs, in), notes, nil
 }

@@ -94,6 +94,29 @@ the `proxy` rules: a network sensor cannot tell inbound from outbound
 traffic, so one request can raise a `TD_WEB_*` and a `TD_PROXY_*`
 finding.
 
+### Indicators in logs
+
+With `--incident` or `--iocs`, `hunt` also searches log records for the
+incident indicators: the `--endpoint` files and, on a case, every
+external log sealed with `collect --external-log`. That includes
+S3, GCS and Azure storage access logs, so an archive key such as
+`artex/tasks/task-7-main-0123abcd.tar.zst` is found by the
+`artex/tasks/task-` indicator. Each record's command line, process and
+parent image, URL, host and IP fields, file path, container image and
+name, details, message, cloud resource and operation, user and raw
+source fields are searched. A hit shows surface `endpoint_log`, the
+record's own time (`log`) and its reference with the adapter name; for a
+sealed log the reference starts with the artifact id.
+
+```sh
+agentdfir hunt --endpoint proc.jsonl --iocs rules/upstream/threatdefence-iocs.json --incident td-artex
+agentdfir hunt case.adfir --incident td-artex --iocs rules/upstream/threatdefence-iocs.json
+```
+
+Without `--incident` or `--iocs`, `hunt` does not search logs for
+indicators and its output is unchanged. `analyze` never searches logs
+for indicators.
+
 ## Feeds
 
 `--iocs` (and `analyze --iocs`) accept:
