@@ -1,0 +1,1 @@
+{"timestamp":"2026-12-06T10:00:03.000000+0000","flow_id":3,"src_ip":"10.0.0.50","src_port":51000,"dest_ip":"198.51.100.7","dest_port":443,"proto":"TCP","event_type":"tls","tls":{"sni":"shop.example.test","issuerdn":"CN=mitmproxy, O=mitmproxy"}}

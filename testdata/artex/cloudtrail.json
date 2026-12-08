@@ -1,0 +1,5 @@
+{"Records":[
+{"eventVersion":"1.08","eventTime":"2026-12-06T10:06:00Z","eventSource":"sts.amazonaws.com","eventName":"GetCallerIdentity","awsRegion":"us-east-1","sourceIPAddress":"203.0.113.10","userAgent":"artex-judge-r121","userIdentity":{"type":"IAMUser","arn":"arn:aws:iam::111122223333:user/ci"}},
+{"eventVersion":"1.08","eventTime":"2026-12-06T10:06:01Z","eventSource":"cognito-idp.amazonaws.com","eventName":"SignUp","awsRegion":"us-east-1","sourceIPAddress":"203.0.113.10","userAgent":"Mozilla/5.0 ARTeX","requestParameters":{"userAttributes":"[{name=custom:isAdmin, value=true}]"},"userIdentity":{"type":"Unknown"}},
+{"eventVersion":"1.08","eventTime":"2026-12-06T10:06:02Z","eventSource":"s3.amazonaws.com","eventName":"ListBuckets","awsRegion":"us-east-1","sourceIPAddress":"203.0.113.10","userAgent":"ARTEX-Assessment/1.0 (engagement=FS-17)","userIdentity":{"type":"IAMUser","arn":"arn:aws:iam::111122223333:user/ci"}}
+]}

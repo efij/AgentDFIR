@@ -1,0 +1,1 @@
+{"timestamp":"2026-12-06T10:08:00.000000+0000","event_type":"http","src_ip":"10.0.0.50","dest_ip":"198.51.100.7","dest_port":80,"http":{"hostname":"shop.example.test","url":"/","http_user_agent":"norma/0.4","http_method":"GET","status":200}}

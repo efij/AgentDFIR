@@ -1,0 +1,1 @@
+79a59df900b949e55d96a1e698fbacedfd6e09d98eacf8f8d5218e7cd47ef2be artex-archive [06/Dec/2026:10:11:00 +0000] 192.0.2.3 arn:aws:iam::111122223333:user/ci 3E57427F3EXAMPLE REST.GET.OBJECT artex/tasks/task-7-main-0123abcd.tar.zst "GET /artex-archive/artex/tasks/task-7-main-0123abcd.tar.zst HTTP/1.1" 200 - 1024 1024 7 - "-" "aws-sdk-go-v2/1.30" -

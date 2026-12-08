@@ -1,0 +1,1 @@
+{"time":"2026-12-06T10:09:00Z","category":"SignInLogs","operationName":"Sign-in activity","resourceId":"/tenants/x/providers/Microsoft.aadiam","properties":{"userPrincipalName":"a@example.test","ipAddress":"203.0.113.10","userAgent":"Mozilla/5.0 (X11; Linux x86_64) artex-verify/1.0","appDisplayName":"Azure Portal"}}

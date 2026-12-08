@@ -39,3 +39,7 @@ internal/endpoint/testdata/** -text
 
 # Impact ledger golden, compared byte for byte with what the code prints (LF).
 internal/proof/testdata/impact-ledger-example.json text eol=lf
+
+# ARTEX audit evidence for the inventory end-to-end test: copies of the
+# audit files, kept byte for byte like the other evidence fixtures.
+testdata/artex/** -text
