@@ -320,7 +320,11 @@ func DetectAll(profileRoot string) ([]Detection, error) {
 				d.ConfigPaths = appendIfExists(d.ConfigPaths, filepath.Join(root, dir))
 			}
 			for _, f := range p.ConfigFiles {
-				d.ConfigPaths = appendIfExists(d.ConfigPaths, filepath.Join(root, f))
+				// Regular files only, as discover.go collects: a ~/artex checkout dir is not the artex binary.
+				path := filepath.Join(root, f)
+				if fi, err := os.Lstat(path); err == nil && fi.Mode().IsRegular() {
+					d.ConfigPaths = append(d.ConfigPaths, path)
+				}
 			}
 		}
 		for _, bin := range p.Binaries {

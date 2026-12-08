@@ -436,3 +436,29 @@ func FuzzExternalAdapters(f *testing.F) {
 		}
 	})
 }
+
+// A proxy line timed by a key only the generic loader knew (unixTime) still
+// loads: v5.5.0 read it as generic JSONL, so proxy-json must not drop it.
+func TestProxyJSONFallsBackToGenericTimeKeys(t *testing.T) {
+	p := write(t, "proxy.jsonl", `{"unixTime":1796551200,"url":"https://shop.example.test/a","user_agent":"norma/0.4"}`+"\n")
+	if got, _ := Sniff(p); got != FormatProxyJSON {
+		t.Fatalf("sniffed %q, want proxy-json", got)
+	}
+	res, err := Load(p, FormatAuto)
+	if err != nil || len(res.Records) != 1 {
+		t.Fatalf("load: %v, %+v", err, res)
+	}
+	if r := res.Records[0]; r.Time.Unix() != 1796551200 || r.DestHost != "shop.example.test" {
+		t.Fatalf("record: %+v", r)
+	}
+}
+
+// Lowercase process keys mark an EDR network event, which stays generic.
+func TestSniffProxyJSONSkipsLowercaseProcessKeys(t *testing.T) {
+	for _, k := range []string{"exe", "pid", "cmdline"} {
+		p := write(t, k+".jsonl", `{"ts":"2026-12-06T10:00:00Z","url":"https://x.example.test/","user_agent":"curl/8","`+k+`":"1"}`+"\n")
+		if got, _ := Sniff(p); got == FormatProxyJSON {
+			t.Errorf("%s: process event sniffed as proxy-json", k)
+		}
+	}
+}

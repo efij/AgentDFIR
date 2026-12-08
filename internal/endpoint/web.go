@@ -128,7 +128,9 @@ var proxyAliases = []struct {
 	{"cs-username", []string{"username", "user", "user.name"}},
 }
 
-var proxyTimeKeys = []string{"@timestamp", "timestamp", "time", "datetime", "event_time", "ts"}
+// proxyTimeKeys: the proxy names first, then the generic loader's time
+// aliases, which read these lines before proxy-json existed (v5.5.0).
+var proxyTimeKeys = append([]string{"@timestamp", "timestamp", "time", "datetime", "event_time", "ts"}, aliases["time"]...)
 
 func loadProxyJSON(path string) (*LoadResult, error) {
 	res := &LoadResult{}
