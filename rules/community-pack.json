@@ -1621,7 +1621,7 @@
     {
       "id": "ARTEX_DATA_FILE_EVENT",
       "title": "ARTEX Data File Written",
-      "description": "A file write in an ARTEX data location: finding export or skills staging folders, a Norma agent task folder, or the console's transcripts, keys, executor home and scripts, or task egress logs when an ARTEX binary writes them.",
+      "description": "A file write in an ARTEX data location: finding export or skills staging folders, a Norma agent task folder in the temp directory, or the console's transcripts, keys, executor home and scripts, or task egress logs when an ARTEX binary writes them.",
       "severity": "MEDIUM",
       "confidence": "medium",
       "match": {
@@ -1652,7 +1652,7 @@
                   "re"
                 ],
                 "values": [
-                  "[/\\\\]norma[/\\\\][^/\\\\]+[/\\\\]tasks[/\\\\]"
+                  "(?i)[/\\\\](tmp|temp|t)[/\\\\]norma[/\\\\][^/\\\\]+[/\\\\]tasks[/\\\\]"
                 ]
               }
             ]
@@ -1691,7 +1691,8 @@
       },
       "false_positive_notes": "Authorized assessments that run ARTEX; ARTEX-Assessment is ARTEX's opt-in self-identifying user agent.",
       "references": [
-        "https://github.com/BaaRai/Norma/blob/ab72477cc131c52c93dc843f4513c8e280a821c8/transcript/transcript.go#L3-L6",
+        "https://github.com/BaaRai/Norma/blob/ab72477cc131c52c93dc843f4513c8e280a821c8/tool/task.go#L223",
+        "https://github.com/BaaRai/Norma/blob/ab72477cc131c52c93dc843f4513c8e280a821c8/tool/task.go#L231",
         "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/server/server.go#L618",
         "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/server/server.go#L2660",
         "https://github.com/BaaRai/ARTEX/blob/1d8dcefc603e8956cda9403c3399b4343566c6a6/server/pathconfine.go#L298",

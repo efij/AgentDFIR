@@ -69,10 +69,14 @@ func TestArtexAndScannerRules(t *testing.T) {
 		{"ARTEX_DATA_FILE_EVENT", "", []body{
 			fe("/app/artex", "/app/data/transcripts/0f8c.jsonl"),
 			fe("/app/artex", "/tmp/norma/0f8c/tasks/bg-1.out"),
+			fe(`C:\\Program Files\\ARTEX\\artex.exe`, `C:\\Users\\a\\AppData\\Local\\Temp\\norma\\s1\\tasks\\x`),
+			fe("/usr/local/bin/artex", "/var/folders/ab/cd/T/norma/s1/tasks/x"),
 			fe("/usr/local/bin/artex-egress-proxy", "/app/data/tasks/7/egress.jsonl"),
 		}, []body{
 			fe("/usr/bin/bash", "/srv/app/data/report.pdf"),
 			fe("/usr/bin/bash", "/tmp/normal/tasks/x"),
+			fe("/usr/bin/vim", "/home/norma/work/tasks/todo.md"), // a user named norma
+			fe("/usr/bin/vim", "/Users/norma/Desktop/tasks/list.txt"),
 			fe("/usr/local/bin/node", "/app/keys/jwt.key"), // unrelated service, same layout
 		}},
 		{"ARTEX_CONSOLE_API_PROXY", "", []body{
@@ -119,8 +123,9 @@ func TestArtexAndScannerRules(t *testing.T) {
 	}
 }
 
-// TestRule5NormaPathIsBounded: the Norma task-dir regex stays small and
-// needs exactly one session segment between /norma/ and /tasks/.
+// TestRule5NormaPathIsBounded: the Norma task-dir regex stays small, sits
+// under a temp directory (os.TempDir()/norma/<session>/tasks, Norma
+// tool/task.go) and needs exactly one session segment.
 func TestRule5NormaPathIsBounded(t *testing.T) {
 	r := communityRule(t, "ARTEX_DATA_FILE_EVENT")
 	sel := r.Match.Selections["selection_norma"]
@@ -136,6 +141,10 @@ func TestRule5NormaPathIsBounded(t *testing.T) {
 		"/tmp/norma/0f8c/tasks/bg-1.out":                     true,
 		`C:\Users\u\AppData\Local\Temp\norma\s1\tasks\b.out`: true,
 		"/home/u/norma/notes/readme.md":                      false,
+		"/var/folders/ab/cd/T/norma/s1/tasks/x":              true,
+		"/home/norma/work/tasks/todo.md":                     false,
+		"/Users/norma/Desktop/tasks/list.txt":                false,
+		"/home/norma/webserver/tasks/main.yml":               false,
 		"/tmp/norma/a/b/tasks/x":                             false,
 		"/tmp/norma/tasks/x":                                 false,
 	} {
