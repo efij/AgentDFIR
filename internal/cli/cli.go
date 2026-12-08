@@ -412,7 +412,10 @@ func cmdCollect(args []string) int {
 		profileRoot = home
 		systemRoot = "/"
 	}
-	configRoot := filepath.Join(profileRoot, prodDef.ConfigDirs[0])
+	configRoot := profileRoot // a product found by marker files (artex) has no config dir
+	if len(prodDef.ConfigDirs) > 0 {
+		configRoot = filepath.Join(profileRoot, prodDef.ConfigDirs[0])
+	}
 	var envOverride string
 	if *offlineRoot == "" {
 		if v := prodDef.ConfigEnv.Lookup(); v != "" {
