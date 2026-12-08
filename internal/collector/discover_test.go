@@ -3,6 +3,7 @@ package collector
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/efij/AgentDFIR/v5/internal/casepkg"
@@ -97,5 +98,47 @@ func TestDiscoverProfilesAndImportCollect(t *testing.T) {
 	res, err := casepkg.Verify(pkg)
 	if err != nil || len(res.Problems) != 0 {
 		t.Fatalf("verify: %v %v", err, res)
+	}
+}
+
+// ARTEX runs from its checkout (found by Dockerfile.egress-proxy) or from
+// its container image, whose profile root is /app (the regular file
+// /app/artex). An image root must not be claimed whole: the homes beside
+// /app are still examined. A bare data/transcripts is too generic.
+func TestArtexDetectedInCheckoutAndImageTree(t *testing.T) {
+	root := t.TempDir()
+	for _, rel := range []string{
+		"checkout/Dockerfile.egress-proxy",
+		"image/app/artex",
+		"image/app/data/transcripts/s.jsonl",
+		"image/home/alice/.claude/settings.json",
+		"plain/data/transcripts/s.jsonl",
+		"dirnamed/artex/x",
+	} {
+		p := filepath.Join(root, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte("x\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	prods, err := products.All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, p := range DiscoverProfiles(root, prods, 12) {
+		rel, _ := filepath.Rel(root, p.Path)
+		got[filepath.ToSlash(rel)] = strings.Join(p.Products, ",")
+	}
+	want := map[string]string{"checkout": "artex", "image/app": "artex", "image/home/alice": "claude-code"}
+	if len(got) != len(want) {
+		t.Fatalf("profiles = %v, want %v", got, want)
+	}
+	for dir, ps := range want {
+		if got[dir] != ps {
+			t.Errorf("%s: products = %q, want %q (all: %v)", dir, got[dir], ps, got)
+		}
 	}
 }

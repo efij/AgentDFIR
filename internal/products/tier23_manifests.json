@@ -2290,6 +2290,29 @@
           "sensitivity": "high"
         }
       ]
+    },
+    {
+      "product": "artex",
+      "entries": [
+        {
+          "id": "artex.sessions",
+          "paths": [
+            "${PROFILE_ROOT}/data/transcripts/**",
+            "${PROFILE_ROOT}/app/data/transcripts/**"
+          ],
+          "category": "agent_session",
+          "sensitivity": "high"
+        },
+        {
+          "id": "artex.task_egress",
+          "paths": [
+            "${PROFILE_ROOT}/data/tasks/*/egress.jsonl",
+            "${PROFILE_ROOT}/app/data/tasks/*/egress.jsonl"
+          ],
+          "category": "debug_logs",
+          "sensitivity": "medium"
+        }
+      ]
     }
   ]
 }

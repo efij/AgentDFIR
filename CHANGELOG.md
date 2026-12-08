@@ -8,6 +8,19 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 ## [Unreleased]
 
 ### Added
+- **ARTEX is a known product.** `collect --product artex --path <ARTEX
+  checkout>` seals the Norma transcripts under `data/transcripts/` (main
+  session and subagent files) and each task's `egress.jsonl`. `--import`
+  finds a checkout by its `Dockerfile.egress-proxy` and a container image
+  by its `/app/artex` binary, with `/app` as the profile root. A checkout
+  inside a home that another agent's config already claims is not found
+  by `--import`; collect it with `--path`. Transcripts are parsed into
+  prompts, tool calls, tool results and compaction boundaries, stamped
+  product and vendor `artex`. Egress logs are sealed, not parsed. Keys
+  are not collected. Norma subagent transcripts raise ORPHAN_AGENT
+  because Norma does not record which call spawned them. Claude Code and
+  Cowork transcripts parse exactly as before, including lines that use
+  Norma's keys or record types.
 - **The ThreatDefence indicator pack ships inside the binary as an
   opt-in incident.** `hunt --incident td-artex` works without `--iocs`;
   with no `--incident` nothing changes, and `analyze` still checks

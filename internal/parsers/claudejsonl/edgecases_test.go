@@ -140,3 +140,22 @@ func TestMultipleSessionsSeparated(t *testing.T) {
 		}
 	}
 }
+
+// Norma's spellings are read for ARTEX artifacts only. The same lines in a
+// Claude transcript parse as they always did: unknown record types, no
+// snake_case parent chain, anthropic vendor.
+func TestNormaShapedLinesInAClaudeTranscriptUnchanged(t *testing.T) {
+	res := buildPkgFromSessions(t, map[string]string{"s1.jsonl": `{"uuid":"n1","parent_uuid":"gone","session_id":"s1","sessionId":"s1","type":"message","message":{"role":"user","content":"hi"}}
+{"uuid":"n2","parent_uuid":"n1","sessionId":"s1","agent_id":"a1","is_sidechain":true,"type":"boundary","boundary":{"trigger":"auto"}}
+`})
+	var got []string
+	for _, ev := range res.Events {
+		if ev.Vendor != "anthropic" || ev.Product != "claude-code" {
+			t.Fatalf("stamped %s/%s: %+v", ev.Vendor, ev.Product, ev)
+		}
+		got = append(got, ev.Result)
+	}
+	if strings.Join(got, ",") != "unknown_type:message,unknown_type:boundary" {
+		t.Fatalf("results = %v", got)
+	}
+}

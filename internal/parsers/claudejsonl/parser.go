@@ -92,6 +92,36 @@ func (tl *transcriptLine) normalize() {
 	}
 }
 
+// normalizeNorma folds the spellings of Norma (the ARTEX agent runtime)
+// into the transcript fields: snake_case chain keys, and type "message"
+// for both roles. Decoded from the raw line for ARTEX artifacts only, so
+// Claude and Cowork lines never meet these keys: Cowork's audit.jsonl is
+// snake_case too, and a parent_uuid there would feed the dangling-parent
+// check.
+func (tl *transcriptLine) normalizeNorma(raw []byte) {
+	var n struct {
+		ParentUUID  string `json:"parent_uuid"`
+		AgentID     string `json:"agent_id"`
+		IsSidechain bool   `json:"is_sidechain"`
+	}
+	// The line already decoded once, so an error here can only be a key of
+	// the wrong JSON type; the keys that did decode are kept.
+	_ = json.Unmarshal(raw, &n)
+	if tl.ParentUUID == "" {
+		tl.ParentUUID = n.ParentUUID
+	}
+	if tl.AgentID == "" {
+		tl.AgentID = n.AgentID
+	}
+	tl.IsSidechain = tl.IsSidechain || n.IsSidechain
+	if tl.Type == "message" {
+		var m messageBody
+		if json.Unmarshal(tl.Message, &m) == nil && (m.Role == "user" || m.Role == "assistant") {
+			tl.Type = m.Role
+		}
+	}
+}
+
 // inSubagent reports whether the line was exchanged inside a subagent: the
 // CLI transcript flags it with isSidechain, the audit log with the
 // parent_tool_use_id of the launching call. Only the former marks the
@@ -290,7 +320,7 @@ func (p *parser) endArtifact() {
 // transcriptRules are the collector rules whose .jsonl artifacts are
 // Claude transcripts; sidecarRules hold Cowork's per-session JSON metadata.
 var (
-	transcriptRules = map[string]bool{"claude.sessions": true, "cowork.sessions": true, "cowork.audit": true}
+	transcriptRules = map[string]bool{"claude.sessions": true, "cowork.sessions": true, "cowork.audit": true, "artex.sessions": true}
 	sidecarRules    = map[string]bool{"cowork.session_meta": true, "cowork.desktop_sessions": true}
 )
 
@@ -306,6 +336,9 @@ func ruleStem(rule string) string {
 }
 
 func productFor(a casepkg.ArtifactRecord) string {
+	if a.Product == "artex" || strings.HasPrefix(a.CollectorRule, "artex.") {
+		return "artex"
+	}
 	if a.Product == "claude-cowork" || strings.HasPrefix(a.CollectorRule, "cowork.") {
 		return "claude-cowork"
 	}
@@ -407,6 +440,9 @@ func (p *parser) parseTranscript(store *casepkg.Store, art casepkg.ArtifactRecor
 			continue
 		}
 		tl.normalize()
+		if p.product == "artex" {
+			tl.normalizeNorma(ln.Bytes)
+		}
 		if primary != "" && tl.SessionID != "" && tl.SessionID != primary {
 			tl.SessionID = primary
 		}
@@ -627,6 +663,9 @@ func (p *parser) handleLine(tl transcriptLine, art casepkg.ArtifactRecord, off i
 		ev.EventType = schema.EventSessionMeta
 		ev.ActorType = schema.ActorSystem
 		ev.Result = "unknown_type:" + trim(tl.Type, 40)
+		if p.product == "artex" && tl.Type == "boundary" {
+			ev.Result = "boundary" // Norma's compaction marker
+		}
 		ev.Corroboration = schema.StateObserved
 		p.emit(ev, art, off, line)
 	}
@@ -697,6 +736,9 @@ func (p *parser) emit(ev schema.Event, art casepkg.ArtifactRecord, off int64, li
 	ev.Host = p.host
 	ev.User = art.User
 	ev.Vendor = "anthropic"
+	if p.product == "artex" {
+		ev.Vendor = "artex"
+	}
 	ev.Product = p.product
 	if ev.Product == "" {
 		ev.Product = "claude-code"

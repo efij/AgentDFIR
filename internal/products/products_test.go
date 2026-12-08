@@ -47,6 +47,33 @@ func TestKiroIsAKnownProductWithACollector(t *testing.T) {
 	}
 }
 
+func TestArtexIsAKnownProductWithACollector(t *testing.T) {
+	p, err := ByID("artex")
+	if err != nil {
+		t.Fatalf("ByID(artex): %v", err)
+	}
+	if p.Name != "ARTEX" || len(p.ConfigDirs) != 0 || len(p.ConfigFiles) != 2 ||
+		p.ConfigFiles[0] != "Dockerfile.egress-proxy" || p.ConfigFiles[1] != "artex" || len(p.Binaries) != 0 {
+		t.Fatalf("unexpected product definition: %+v", *p)
+	}
+	m, err := ManifestAllPlatforms("artex")
+	if err != nil || m == nil {
+		t.Fatalf("ManifestAllPlatforms(artex) = %v, %v; want a manifest", m, err)
+	}
+	got := map[string]string{}
+	for _, e := range m.Entries {
+		got[e.ID] = e.Category
+		for _, pth := range e.Paths {
+			if !strings.HasPrefix(pth, "${PROFILE_ROOT}") || strings.Contains(pth, "key") {
+				t.Errorf("%s: path %q is not a PROFILE_ROOT data path", e.ID, pth)
+			}
+		}
+	}
+	if got["artex.sessions"] != "agent_session" || got["artex.task_egress"] != "debug_logs" || len(got) != 2 {
+		t.Fatalf("artex entries = %v", got)
+	}
+}
+
 func TestKiroManifestIsFilteredToTheRunningOS(t *testing.T) {
 	m, err := Manifest("kiro")
 	if err != nil || m == nil {

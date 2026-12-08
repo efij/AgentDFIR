@@ -17,6 +17,7 @@
     {"id": "continue", "name": "Continue", "config_dirs": [".continue"], "config_files": [], "binaries": []},
     {"id": "windsurf", "name": "Windsurf", "config_dirs": [".codeium/windsurf", ".windsurf", "Library/Application Support/Windsurf", ".config/Windsurf", "AppData/Roaming/Windsurf"], "config_files": [], "binaries": ["windsurf"]},
     {"id": "antigravity", "name": "Antigravity", "config_dirs": [".gemini/antigravity", ".gemini/antigravity-cli", ".gemini/antigravity-ide", "Library/Application Support/Antigravity IDE", ".config/Antigravity IDE", "AppData/Roaming/Antigravity IDE"], "config_files": [], "binaries": ["agy", "antigravity"]},
+    {"id": "artex", "name": "ARTEX", "config_dirs": [], "config_files": ["Dockerfile.egress-proxy", "artex"], "binaries": []},
     {"id": "ide-extensions", "name": "IDE extensions (VS Code family)", "config_dirs": [".vscode/extensions", ".vscode-insiders/extensions", ".vscode-server/extensions", ".vscode-server-insiders/extensions", ".vscode-oss/extensions", ".vscodium-server/extensions", ".cursor/extensions", ".cursor-server/extensions", ".windsurf/extensions", ".windsurf-server/extensions", ".kiro/extensions", ".trae/extensions", ".positron/extensions"], "config_files": [], "binaries": []},
     {"id": "ci-archive", "name": "CI / archive agent logs", "config_dirs": [], "config_files": [], "binaries": []}
   ]
