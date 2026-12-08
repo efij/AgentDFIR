@@ -1,0 +1,6 @@
+{"UtcTime":"2026-12-06 10:04:00.000","EventID":11,"Image":"/app/artex","TargetFilename":"/app/data/transcripts/0f8c3a2e-1111-4a2b-9c3d-123456789abc.jsonl"}
+{"UtcTime":"2026-12-06 10:04:01.000","EventID":11,"Image":"/app/artex","TargetFilename":"/app/keys/jwt.key"}
+{"UtcTime":"2026-12-06 10:04:02.000","EventID":11,"Image":"/usr/local/bin/artex-egress-proxy","TargetFilename":"/app/data/tasks/7/egress.jsonl"}
+{"UtcTime":"2026-12-06 10:04:03.000","EventID":11,"Image":"/app/artex","TargetFilename":"/tmp/norma/0f8c3a2e/tasks/bg-1.out"}
+{"UtcTime":"2026-12-06 10:04:04.000","EventID":11,"Image":"/usr/bin/bash","TargetFilename":"/tmp/artex-probe-12345"}
+{"UtcTime":"2026-12-06 10:04:05.000","EventID":11,"Image":"/usr/sbin/mysqld","TargetFilename":"/var/lib/tomcat/webapps/ROOT/cl1217.jsp"}

@@ -1,0 +1,8 @@
+{"timestamp": "2026-12-06T10:01:00Z", "c-uri": "https://shop.example.test/", "cs-method": "GET", "c-useragent": "norma/0.4", "c-ip": "10.0.0.50", "sc-status": 200}
+{"timestamp": "2026-12-06T10:01:01Z", "c-uri": "https://shop.example.test/login", "cs-method": "GET", "c-useragent": "ARTEX-Assessment/1.0 (engagement=FS-17)", "c-ip": "10.0.0.50", "sc-status": 200}
+{"timestamp": "2026-12-06T10:01:02Z", "c-uri": "https://api.github.com/repos/BaaRai/ARTEX/releases/latest", "cs-method": "GET", "c-useragent": "artex-update-check", "c-ip": "10.0.0.50", "sc-status": 200}
+{"timestamp": "2026-12-06T10:01:03Z", "c-uri": "http://10.0.0.50:8787/setup", "cs-method": "GET", "c-useragent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0", "c-ip": "10.0.0.9", "sc-status": 200}
+{"timestamp": "2026-12-06T10:01:04Z", "c-uri": "https://api.keenable.ai/v1/search", "cs-method": "POST", "c-useragent": "Go-http-client/2.0", "c-ip": "10.0.0.50", "sc-status": 200}
+{"timestamp": "2026-12-06T10:01:05Z", "c-uri": "https://api.anthropic.com/v1/messages", "cs-method": "POST", "c-useragent": "Go-http-client/2.0", "c-ip": "10.0.0.50", "sc-status": 200}
+{"timestamp": "2026-12-06T10:01:06Z", "c-uri": "https://shop.example.test/x", "cs-method": "GET", "c-useragent": "artex-pentest/1.0", "c-ip": "10.0.0.50", "sc-status": 200}
+{"timestamp": "2026-12-06T10:01:07Z", "c-uri": "http://down.zhzy999.net/sec.exe", "cs-method": "GET", "c-useragent": "curl/8.5.0", "c-ip": "10.0.0.50", "sc-status": 200}

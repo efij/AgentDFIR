@@ -1,0 +1,1 @@
+{"UtcTime":"2026-12-06 10:05:00.000","EventID":1,"Channel":"Microsoft-Windows-Sysmon/Operational","Image":"C:\\Windows\\System32\\schtasks.exe","CommandLine":"schtasks /create /tn Microsoft_UPDATES /tr C:\\ProgramData\\artx5v\\a.exe /sc daily","User":"NT AUTHORITY\\SYSTEM"}

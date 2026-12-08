@@ -1,0 +1,1 @@
+{"uuid":"1","published":"2026-12-06T10:07:00.000Z","eventType":"user.session.start","displayMessage":"User login to Okta","actor":{"alternateId":"a@example.test"},"client":{"userAgent":{"rawUserAgent":"artex-agent"},"ipAddress":"203.0.113.10"},"outcome":{"result":"FAILURE"}}

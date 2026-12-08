@@ -1,0 +1,8 @@
+{"timestamp":"2026-12-06T10:01:00Z","url":"https://shop.example.test/","method":"GET","user_agent":"norma/0.4","client_ip":"10.0.0.50","status":200}
+{"timestamp":"2026-12-06T10:01:01Z","url":"https://shop.example.test/login","method":"GET","user_agent":"ARTEX-Assessment/1.0 (engagement=FS-17)","client_ip":"10.0.0.50","status":200}
+{"timestamp":"2026-12-06T10:01:02Z","url":"https://api.github.com/repos/BaaRai/ARTEX/releases/latest","method":"GET","user_agent":"artex-update-check","client_ip":"10.0.0.50","status":200}
+{"timestamp":"2026-12-06T10:01:03Z","url":"http://10.0.0.50:8787/setup","method":"GET","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0","client_ip":"10.0.0.9","status":200}
+{"timestamp":"2026-12-06T10:01:04Z","url":"https://api.keenable.ai/v1/search","method":"POST","user_agent":"Go-http-client/2.0","client_ip":"10.0.0.50","status":200}
+{"timestamp":"2026-12-06T10:01:05Z","url":"https://api.anthropic.com/v1/messages","method":"POST","user_agent":"Go-http-client/2.0","client_ip":"10.0.0.50","status":200}
+{"timestamp":"2026-12-06T10:01:06Z","url":"https://shop.example.test/x","method":"GET","user_agent":"artex-pentest/1.0","client_ip":"10.0.0.50","status":200}
+{"timestamp":"2026-12-06T10:01:07Z","url":"http://down.zhzy999.net/sec.exe","method":"GET","user_agent":"curl/8.5.0","client_ip":"10.0.0.50","status":200}

@@ -1,0 +1,1 @@
+{"ts":1796551200.0,"uid":"C1","id.orig_h":"10.0.0.50","id.orig_p":40000,"id.resp_h":"198.51.100.7","id.resp_p":80,"method":"GET","host":"shop.example.test","uri":"/zzz-nonexistent-xyz123","user_agent":"norma/0.4","status_code":404}
