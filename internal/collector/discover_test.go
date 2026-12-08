@@ -99,3 +99,38 @@ func TestDiscoverProfilesAndImportCollect(t *testing.T) {
 		t.Fatalf("verify: %v %v", err, res)
 	}
 }
+
+// ARTEX runs from its checkout (found by Dockerfile.egress-proxy) or from a
+// container image tree (app/data/transcripts). A bare data/transcripts is
+// too generic to claim as ARTEX.
+func TestArtexDetectedInCheckoutAndImageTree(t *testing.T) {
+	root := t.TempDir()
+	for _, rel := range []string{"checkout/Dockerfile.egress-proxy", "image/app/data/transcripts/s.jsonl", "plain/data/transcripts/s.jsonl"} {
+		p := filepath.Join(root, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte("x\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	prods, err := products.All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string][]string{}
+	for _, p := range DiscoverProfiles(root, prods, 12) {
+		got[p.User] = p.Products
+	}
+	for _, dir := range []string{"checkout", "image"} {
+		if ps := got[dir]; len(ps) != 1 || ps[0] != "artex" {
+			t.Errorf("%s: products = %v, want [artex]", dir, ps)
+		}
+	}
+	if ps, ok := got["plain"]; ok {
+		t.Errorf("plain data/transcripts claimed as %v", ps)
+	}
+	if len(got) != 2 {
+		t.Errorf("profiles = %v, want checkout and image only", got)
+	}
+}
