@@ -1,0 +1,4 @@
+{"name": "fixed invalid code and state on an OAuth callback", "expected": true, "event": {"cs-uri-stem": "/auth/callback", "cs-uri-query": "code=AAAA&state=notvalidb64!!"}}
+{"name": "the same pair on another callback route", "expected": true, "event": {"cs-uri-stem": "/oauth2/callback/google", "cs-uri-query": "code=AAAA&state=notvalidb64!!&scope=openid"}}
+{"name": "an ordinary OAuth callback", "expected": false, "event": {"cs-uri-stem": "/auth/callback", "cs-uri-query": "code=4%2F0AfJohXk&state=eyJyIjoiL2Rhc2gifQ"}}
+{"name": "the fixed code with a different state", "expected": false, "event": {"cs-uri-stem": "/auth/callback", "cs-uri-query": "code=AAAA&state=abc123"}}

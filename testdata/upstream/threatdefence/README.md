@@ -2,7 +2,7 @@
 
 `fixtures/*.jsonl` are copied unchanged from
 [ThreatDefence/agentic-attack-detections](https://github.com/ThreatDefence/agentic-attack-detections)
-`tests/sigma/fixtures/` at commit `1e852dab5ef1a0c4b3969ed1140eafb0081005fb`.
+`tests/sigma/fixtures/` at commit `45971facd3aacd9e31b6d8458a2f373fc4c520c2`.
 They are synthetic events written by ThreatDefence, licensed under the MIT
 License (`LICENSE` in this directory). Per-file blob SHAs are in
 `rules/upstream/threatdefence.lock.json`.

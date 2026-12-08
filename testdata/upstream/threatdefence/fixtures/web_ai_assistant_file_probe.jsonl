@@ -1,0 +1,11 @@
+{"name": "the Claude Code credential file at the web root", "expected": true, "event": {"cs-method": "HEAD", "cs-uri-stem": "/.claude/.credentials.json", "cs-uri-query": "", "cs-user-agent": "Mozilla/5.0"}}
+{"name": "the credential file under .config", "expected": true, "event": {"cs-method": "HEAD", "cs-uri-stem": "/.config/claude/.credentials.json", "cs-uri-query": "", "cs-user-agent": "Mozilla/5.0"}}
+{"name": "the Cursor MCP configuration", "expected": true, "event": {"cs-method": "GET", "cs-uri-stem": "/.cursor/mcp.json", "cs-uri-query": "", "cs-user-agent": "Mozilla/5.0"}}
+{"name": "the VS Code MCP configuration with a query string", "expected": true, "event": {"cs-method": "GET", "cs-uri-stem": "/.vscode/mcp.json", "cs-uri-query": "v=1", "cs-user-agent": "Mozilla/5.0"}}
+{"name": "the same file below the web root, as a code browser serves it", "expected": false, "event": {"cs-method": "GET", "cs-uri-stem": "/team/app/src/branch/main/.cursor/mcp.json", "cs-uri-query": "", "cs-user-agent": "Mozilla/5.0"}}
+{"name": "VS Code settings, not the MCP file", "expected": false, "event": {"cs-method": "GET", "cs-uri-stem": "/.vscode/settings.json", "cs-uri-query": "", "cs-user-agent": "Mozilla/5.0"}}
+{"name": "a longer file name that starts the same", "expected": false, "event": {"cs-method": "GET", "cs-uri-stem": "/.claude/mcp.json.bak", "cs-uri-query": "", "cs-user-agent": "Mozilla/5.0"}}
+{"name": "another dot folder", "expected": false, "event": {"cs-method": "GET", "cs-uri-stem": "/.well-known/security.txt", "cs-uri-query": "", "cs-user-agent": "Mozilla/5.0"}}
+{"name": "Claude Code project settings, as nuclei's claude-settings-exposure template asks for it", "expected": true, "event": {"cs-method": "GET", "cs-uri-stem": "/.claude/settings.json", "cs-uri-query": "", "cs-user-agent": "Mozilla/5.0"}}
+{"name": "Claude Code project MCP configuration, as nuclei's claude-settings-exposure template asks for it", "expected": true, "event": {"cs-method": "GET", "cs-uri-stem": "/.mcp.json", "cs-uri-query": "", "cs-user-agent": "Mozilla/5.0"}}
+{"name": "near miss: a file named mcp.json at the web root, not the dot file", "expected": false, "event": {"cs-method": "GET", "cs-uri-stem": "/mcp.json", "cs-uri-query": "", "cs-user-agent": "Mozilla/5.0"}}

@@ -1,0 +1,5 @@
+{"name": "X-ARTX-KEY request header", "expected": true, "event": {"cs-uri-stem": "/api/v1/users", "cs-uri-query": "", "cs-headers": "Host: app.example.com\r\nX-ARTX-KEY: 1\r\nAccept: */*"}}
+{"name": "write probe marker in the query string", "expected": true, "event": {"cs-uri-stem": "/upload.php", "cs-uri-query": "content=ARTEX_WRITE_PROBE", "cs-headers": "Host: app.example.com"}}
+{"name": "numbered upper-case probe file", "expected": true, "event": {"cs-uri-stem": "/files", "cs-uri-query": "name=ARTEX-PROBE-0012.txt", "cs-headers": "Host: app.example.com"}}
+{"name": "an ordinary API key header", "expected": false, "event": {"cs-uri-stem": "/api/v1/users", "cs-uri-query": "", "cs-headers": "Host: app.example.com\r\nX-API-KEY: 1\r\nAccept: */*"}}
+{"name": "a probe-like word in the query string", "expected": false, "event": {"cs-uri-stem": "/search", "cs-uri-query": "q=artex+probe", "cs-headers": "Host: app.example.com"}}

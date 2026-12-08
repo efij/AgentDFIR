@@ -1,0 +1,5 @@
+{"name": "svchost.exe from a user's temp folder", "expected": true, "event": {"Image": "C:\\Users\\Public\\AppData\\Local\\Temp\\svchost.exe"}}
+{"name": "svchost.exe from ProgramData", "expected": true, "event": {"Image": "C:\\ProgramData\\Microsoft\\svchost.exe"}}
+{"name": "svchost.exe from System32", "expected": false, "event": {"Image": "C:\\Windows\\System32\\svchost.exe"}}
+{"name": "svchost.exe from SysWOW64", "expected": false, "event": {"Image": "C:\\Windows\\SysWOW64\\svchost.exe"}}
+{"name": "svchost.exe from WinSxS servicing", "expected": false, "event": {"Image": "C:\\Windows\\WinSxS\\amd64_microsoft-windows-services-svchost_31bf3856ad364e35_10.0.19041.1_none_1\\svchost.exe"}}

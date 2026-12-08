@@ -1,0 +1,7 @@
+{"name": "Claude Code WebFetch", "expected": true, "event": {"cs-uri-stem": "/", "cs-user-agent": "Claude-User (claude-code/1.0.98; +https://support.anthropic.com/)"}}
+{"name": "Qwen Code", "expected": true, "event": {"cs-uri-stem": "/login", "cs-user-agent": "QwenCode/0.0.9 (linux; x64)"}}
+{"name": "Kimi CLI", "expected": true, "event": {"cs-uri-stem": "/api/docs", "cs-user-agent": "KimiCLI/0.42.0"}}
+{"name": "opencode", "expected": true, "event": {"cs-uri-stem": "/robots.txt", "cs-user-agent": "opencode/0.5.1"}}
+{"name": "a Claude user fetch that is not Claude Code", "expected": false, "event": {"cs-uri-stem": "/", "cs-user-agent": "Claude-User (+https://support.anthropic.com/)"}}
+{"name": "Anthropic's crawler", "expected": false, "event": {"cs-uri-stem": "/", "cs-user-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)"}}
+{"name": "opencode named later in the string, not at the start", "expected": false, "event": {"cs-uri-stem": "/", "cs-user-agent": "Mozilla/5.0 (compatible; opencode/0.5.1)"}}

@@ -1,0 +1,5 @@
+{"name": "IIS worker starts cmd.exe", "expected": true, "event": {"ParentImage": "C:\\Windows\\System32\\inetsrv\\w3wp.exe", "Image": "C:\\Windows\\System32\\cmd.exe", "User": "IIS APPPOOL\\DefaultAppPool"}}
+{"name": "IIS worker starts whoami", "expected": true, "event": {"ParentImage": "C:\\Windows\\System32\\inetsrv\\w3wp.exe", "Image": "C:\\Windows\\System32\\whoami.exe", "User": "IIS APPPOOL\\DefaultAppPool"}}
+{"name": "Java under NETWORK SERVICE starts PowerShell", "expected": true, "event": {"ParentImage": "C:\\Program Files\\Java\\jdk-17\\bin\\java.exe", "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "User": "NT AUTHORITY\\NETWORK SERVICE"}}
+{"name": "a developer's node.exe starts cmd.exe", "expected": false, "event": {"ParentImage": "C:\\Program Files\\nodejs\\node.exe", "Image": "C:\\Windows\\System32\\cmd.exe", "User": "CORP\\alice"}}
+{"name": "IIS worker starts the csc compiler", "expected": false, "event": {"ParentImage": "C:\\Windows\\System32\\inetsrv\\w3wp.exe", "Image": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe", "User": "IIS APPPOOL\\DefaultAppPool"}}

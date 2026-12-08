@@ -98,6 +98,18 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `review_by` 2026-10-17 on three Storm-0940 VPN exit IPs, so `hunt`
   now skips them as stale, and lowered the truncated CTF Agent user
   agent to `low`. 8 test events files vendored.
+- **ThreatDefence pack moved to upstream `45971fa`** (2026-12-08, was
+  `1e852da`). One new Sigma rule, `TD_WEB_AI_ASSISTANT_FILE_PROBE` (MEDIUM):
+  a web server request at the web root for an AI assistant's credential
+  or MCP config file (`/.claude/.credentials.json`, `/.mcp.json`,
+  `/.cursor/mcp.json` and seven more). The five ARTEX user agent rules
+  (proxy, web, CloudTrail, Azure sign-in, Okta) also match
+  `artex-auth-pentest`, the user agent in FBI PSA I-120526-PSA. The pack
+  has 353 rules (was 352); no rule was removed. IOCs go from 1,679 to
+  1,783: the PSA's 102 addresses (medium, `review_by` 2027-06-03),
+  `artex-auth-pentest`, and the Chinese output-language heading that the
+  ARTEX Global Edition fork adds to every agent prompt. 31 upstream test
+  events files vendored, which also cover rules that had none.
 
 ### Fixed
 - **Path indicators that name a file prefix now match.** A path value

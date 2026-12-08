@@ -1,0 +1,5 @@
+{"name": "RunInstances with DryRun", "expected": true, "event": {"eventSource": "ec2.amazonaws.com", "eventName": "RunInstances", "errorCode": "Client.DryRunOperation"}}
+{"name": "CreateSnapshot with DryRun", "expected": true, "event": {"eventSource": "ec2.amazonaws.com", "eventName": "CreateSnapshot", "errorCode": "Client.DryRunOperation"}}
+{"name": "RunInstances without DryRun", "expected": false, "event": {"eventSource": "ec2.amazonaws.com", "eventName": "RunInstances"}}
+{"name": "DryRun refused for lack of permission", "expected": false, "event": {"eventSource": "ec2.amazonaws.com", "eventName": "RunInstances", "errorCode": "Client.UnauthorizedOperation"}}
+{"name": "the same error code from another service", "expected": false, "event": {"eventSource": "autoscaling.amazonaws.com", "eventName": "CreateAutoScalingGroup", "errorCode": "Client.DryRunOperation"}}

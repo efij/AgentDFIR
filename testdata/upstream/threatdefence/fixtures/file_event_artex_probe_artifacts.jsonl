@@ -1,0 +1,5 @@
+{"name": "numbered artex-probe file in a web root", "expected": true, "event": {"TargetFilename": "/var/www/html/uploads/artex-probe-0007.txt"}}
+{"name": "file in the VAPOR PANDA working folder", "expected": true, "event": {"TargetFilename": "C:\\ProgramData\\artx5v\\config.bin"}}
+{"name": "zzartx0000.php upload check", "expected": true, "event": {"TargetFilename": "/var/www/html/wp-content/uploads/zzartx0000.php"}}
+{"name": "an ordinary upload", "expected": false, "event": {"TargetFilename": "/var/www/html/uploads/report-0007.txt"}}
+{"name": "a ProgramData folder with a similar name", "expected": false, "event": {"TargetFilename": "C:\\ProgramData\\artx\\config.bin"}}

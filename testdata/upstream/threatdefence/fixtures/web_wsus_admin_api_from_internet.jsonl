@@ -1,0 +1,5 @@
+{"name": "WSUS administration API", "expected": true, "event": {"cs-method": "POST", "cs-uri-stem": "/ApiRemoting30/WebService.asmx"}}
+{"name": "WSUS server sync service", "expected": true, "event": {"cs-method": "POST", "cs-uri-stem": "/ServerSyncWebService/ServerSyncWebService.asmx"}}
+{"name": "WSUS reporting service", "expected": true, "event": {"cs-method": "POST", "cs-uri-stem": "/ReportingWebService/ReportingWebService.asmx"}}
+{"name": "WSUS client sync from a managed workstation", "expected": false, "event": {"cs-method": "POST", "cs-uri-stem": "/ClientWebService/client.asmx"}}
+{"name": "WSUS client authorization", "expected": false, "event": {"cs-method": "POST", "cs-uri-stem": "/SimpleAuthWebService/SimpleAuth.asmx"}}

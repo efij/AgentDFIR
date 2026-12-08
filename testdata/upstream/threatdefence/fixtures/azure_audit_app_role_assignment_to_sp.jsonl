@@ -1,0 +1,4 @@
+{"name": "an app role granted to a service principal", "expected": true, "event": {"properties.message": "Add app role assignment to service principal"}}
+{"name": "a member added to a directory role", "expected": true, "event": {"properties.message": "Add member to role"}}
+{"name": "an app role assignment removed from a service principal", "expected": false, "event": {"properties.message": "Remove app role assignment from service principal"}}
+{"name": "a member added to a group", "expected": false, "event": {"properties.message": "Add member to group"}}

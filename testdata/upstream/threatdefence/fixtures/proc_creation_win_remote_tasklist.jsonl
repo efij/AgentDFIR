@@ -1,0 +1,4 @@
+{"name": "tasklist against a remote host", "expected": true, "event": {"Image": "C:\\Windows\\System32\\tasklist.exe", "OriginalFileName": "tasklist.exe", "CommandLine": "tasklist /s 10.0.0.25 /fo csv"}}
+{"name": "renamed tasklist with a dash switch", "expected": true, "event": {"Image": "C:\\Users\\Public\\tl.exe", "OriginalFileName": "tasklist.exe", "CommandLine": "tl.exe -s fileserver01 /v"}}
+{"name": "tasklist on the local host", "expected": false, "event": {"Image": "C:\\Windows\\System32\\tasklist.exe", "OriginalFileName": "tasklist.exe", "CommandLine": "tasklist /v /fo csv"}}
+{"name": "another tool with a /s switch", "expected": false, "event": {"Image": "C:\\Windows\\System32\\systeminfo.exe", "OriginalFileName": "sysinfo.exe", "CommandLine": "systeminfo /s fileserver01"}}

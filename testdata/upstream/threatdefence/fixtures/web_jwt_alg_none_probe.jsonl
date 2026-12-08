@@ -1,0 +1,5 @@
+{"name": "alg none token in a query string", "expected": true, "event": {"cs-uri-stem": "/sso/callback", "cs-uri-query": "token=eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJhZG1pbiJ9."}}
+{"name": "alg none token with typ first", "expected": true, "event": {"cs-uri-stem": "/oauth2/authorize", "cs-uri-query": "id_token=eyJ0eXAiOiJKV1QiLCJhbGciOiJub25lIn0.eyJzdWIiOiJhZG1pbiJ9.&state=1"}}
+{"name": "alg NONE in upper case", "expected": true, "event": {"cs-uri-stem": "/login", "cs-uri-query": "jwt=eyJhbGciOiJOT05FIn0.eyJyb2xlIjoiYWRtaW4ifQ."}}
+{"name": "signed HS256 token", "expected": false, "event": {"cs-uri-stem": "/sso/callback", "cs-uri-query": "token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyIn0.c2lnbmF0dXJl"}}
+{"name": "alg none token in the path, not the query string", "expected": false, "event": {"cs-uri-stem": "/sso/eyJhbGciOiJub25lIn0.eyJzdWIiOiJhZG1pbiJ9.", "cs-uri-query": ""}}
