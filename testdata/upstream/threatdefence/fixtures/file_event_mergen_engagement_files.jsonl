@@ -1,0 +1,3 @@
+{"name": "the firewall audit log", "expected": true, "event": {"TargetFilename": "/home/op/engagement/.mergen/firewall-audit.jsonl", "Image": "/home/op/.mergen/bin/mergen"}}
+{"name": "an exported PoC", "expected": true, "event": {"TargetFilename": "/home/op/engagement/.mergen/findings/ses_01/poc/finding-1.sh", "Image": "/home/op/.mergen/bin/mergen"}}
+{"name": "near miss: the scope file", "expected": false, "event": {"TargetFilename": "/home/op/engagement/.mergen/scope.json", "Image": "/usr/bin/vim"}}

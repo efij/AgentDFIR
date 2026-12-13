@@ -1,0 +1,4 @@
+{"name": "the session check after a command", "expected": true, "event": {"Image": "/bin/sh", "CommandLine": "/bin/sh -c for pid in $(pstree -p 48211 | grep -oP '\\(\\K\\d+(?=\\))'); do lsof -i -a -p $pid 2>/dev/null; done | tail -n 1", "ParentImage": "/usr/local/bin/node"}}
+{"name": "the Metasploit check", "expected": true, "event": {"Image": "/bin/sh", "CommandLine": "/bin/sh -c lsof -a -p `(pgrep -P 48211)`| grep metasploit | wc -l"}}
+{"name": "the AI agent", "expected": true, "event": {"Image": "/usr/bin/python3", "CommandLine": "python3 /opt/Echidna/server/api_server/commands/agent_react.py"}}
+{"name": "near miss: an admin looking at open files", "expected": false, "event": {"Image": "/usr/bin/lsof", "CommandLine": "lsof -i -a -p 1234"}}

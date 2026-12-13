@@ -1,0 +1,2 @@
+{"name": "boothook written", "expected": true, "event": {"TargetFilename": "/var/lib/cloud/instances/i-0123456789abcdef0/boothooks/part-001"}}
+{"name": "cloud-init status file", "expected": false, "event": {"TargetFilename": "/var/lib/cloud/instances/i-0123456789abcdef0/boot-finished"}}

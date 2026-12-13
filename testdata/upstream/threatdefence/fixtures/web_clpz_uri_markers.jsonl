@@ -1,0 +1,3 @@
+{"name": "the login automation tag", "expected": true, "event": {"cs-uri-stem": "/login", "cs-uri-query": "clpzhost=portal", "cs-user-agent": "python-requests/2.32.3"}}
+{"name": "a planted route in use", "expected": true, "event": {"cs-uri-stem": "/clpz-r1046-ws/api/export", "cs-uri-query": "-", "cs-user-agent": "python-requests/2.32.3"}}
+{"name": "near miss: a path that only contains clpz", "expected": false, "event": {"cs-uri-stem": "/static/clpz.png", "cs-uri-query": "-", "cs-user-agent": "Mozilla/5.0"}}

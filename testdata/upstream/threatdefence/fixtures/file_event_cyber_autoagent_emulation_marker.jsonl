@@ -1,0 +1,4 @@
+{"name": "technique marker on Linux", "expected": true, "event": {"TargetFilename": "/tmp/.emulation_marker_T1053.003"}}
+{"name": "technique marker on Windows", "expected": true, "event": {"TargetFilename": "C:\\Users\\Public\\.emulation_marker_T1547.001"}}
+{"name": "notes about markers, not a hidden marker file", "expected": false, "event": {"TargetFilename": "/home/kali/emulation_marker_notes.txt"}}
+{"name": "a markers list without the underscore", "expected": false, "event": {"TargetFilename": "/home/kali/.emulation_markers.md"}}

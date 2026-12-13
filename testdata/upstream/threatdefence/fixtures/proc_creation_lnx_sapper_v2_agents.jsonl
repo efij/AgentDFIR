@@ -1,0 +1,16 @@
+{"name": "agent window command", "expected": true, "event": {"Image": "/bin/sh", "CommandLine": "sh -c cd /work/runs/web01 && claude --model 'glm-5.3[1m]' --effort max --dangerously-skip-permissions 2>&1; echo DRIVE_PANE_EXITED; exec sleep infinity"}}
+{"name": "commander tmux session", "expected": true, "event": {"Image": "/usr/bin/tmux", "CommandLine": "tmux new-session -d -s sapper-cmd -n commander"}}
+{"name": "worker window in the commander session", "expected": true, "event": {"Image": "/usr/bin/tmux", "CommandLine": "tmux new-window -t sapper-cmd:web01-w1"}}
+{"name": "TUI tmux session with a quoted name", "expected": true, "event": {"Image": "/usr/bin/tmux", "CommandLine": "tmux new-session -d -s 'sapper-tui' -n boot \"exec sleep infinity\""}}
+{"name": "fleet tmux session at the end of the line", "expected": true, "event": {"Image": "/usr/bin/tmux", "CommandLine": "tmux attach -t sapper-fleet"}}
+{"name": "executor prompt passed to claude -p", "expected": true, "event": {"Image": "/usr/bin/node", "CommandLine": "claude -p \"You are an autonomous executor in a penetration-testing fact-graph agent system. Work on the intent below.\""}}
+{"name": "headless contest loop", "expected": true, "event": {"Image": "/usr/local/bin/sapper", "CommandLine": "sapper bench --root /work/runs --minutes 470 --minutes-per-challenge 9 --max-steps 10 --parallel 3 --model glm-5.3-flash[1m] --skip-permissions"}}
+{"name": "contest loop with an equals sign", "expected": true, "event": {"Image": "/usr/local/bin/sapper", "CommandLine": "sapper bench --root=/work/runs"}}
+{"name": "autonomy loop through the script", "expected": true, "event": {"Image": "/usr/bin/python3", "CommandLine": "/usr/bin/python3 /opt/sapper-v2/lib/sapper.py auto --model glm-5.3 --skip-permissions"}}
+{"name": "web board", "expected": true, "event": {"Image": "/usr/local/bin/sapper", "CommandLine": "sapper view --serve --host 0.0.0.0"}}
+{"name": "session name that only starts with sapper-cmd", "expected": false, "event": {"Image": "/usr/bin/tmux", "CommandLine": "tmux new-session -d -s sapper-cmdline"}}
+{"name": "session name with a digit after sapper-tui", "expected": false, "event": {"Image": "/usr/bin/tmux", "CommandLine": "tmux attach -t sapper-tui2"}}
+{"name": "sapper-cmd session in screen, not tmux", "expected": false, "event": {"Image": "/usr/bin/screen", "CommandLine": "screen -S sapper-cmd"}}
+{"name": "board written to a file, not served", "expected": false, "event": {"Image": "/usr/local/bin/sapper", "CommandLine": "sapper view --out graph.html"}}
+{"name": "contest loop with a longer option name", "expected": false, "event": {"Image": "/usr/local/bin/sapper", "CommandLine": "sapper bench --rootdir /work/runs"}}
+{"name": "pane marker echoed on its own", "expected": false, "event": {"Image": "/bin/sh", "CommandLine": "sh -c echo DRIVE_PANE_EXITED"}}

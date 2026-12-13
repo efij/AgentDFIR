@@ -1,0 +1,4 @@
+{"name": "state read with a Python client", "expected": true, "event": {"operationName": "GetBlob", "properties.objectKey": "/account-01/state-01/env/prod.tfstate", "properties.userAgentHeader": "python-requests/2.31.0"}}
+{"name": "state copied by AzCopy", "expected": true, "event": {"operationName": "CopyBlob", "properties.objectKey": "/account-01/state-01/prod.tfstate", "properties.userAgentHeader": "AzCopy/10.24.0 azsdk-go-azblob/v1.3.0"}}
+{"name": "state read by Terraform", "expected": false, "event": {"operationName": "GetBlob", "properties.objectKey": "/account-01/state-01/prod.tfstate", "properties.userAgentHeader": "HashiCorp Terraform/1.9.5 (+https://www.terraform.io) go-autorest/v14.2.1"}}
+{"name": "other blob read with a Python client", "expected": false, "event": {"operationName": "GetBlob", "properties.objectKey": "/account-01/data-01/report.csv", "properties.userAgentHeader": "python-requests/2.31.0"}}

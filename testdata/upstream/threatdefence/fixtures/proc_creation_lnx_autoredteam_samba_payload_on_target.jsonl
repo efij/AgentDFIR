@@ -1,0 +1,3 @@
+{"name": "smbd runs the injected command", "expected": true, "event": {"Image": "/bin/sh", "CommandLine": "sh -c /=`nohup id > /tmp/art_out 2>&1 &`n", "ParentImage": "/usr/sbin/smbd"}}
+{"name": "the read form", "expected": true, "event": {"Image": "/bin/sh", "CommandLine": "sh -c /=`nohup cat /etc/shadow > /tmp/art_read 2>&1 &`n"}}
+{"name": "near miss: output to another temp file", "expected": false, "event": {"Image": "/bin/sh", "CommandLine": "sh -c nohup backup.sh > /tmp/backup.log 2>&1 &"}}

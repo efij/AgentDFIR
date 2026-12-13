@@ -1,0 +1,8 @@
+{"name": "C2 state in the project store", "expected": true, "event": {"TargetFilename": "/home/kali/engagement/.neurosploit/c2/state.json"}}
+{"name": "C2 payload written for the operator", "expected": true, "event": {"TargetFilename": "/home/kali/engagement/.neurosploit/c2/payloads/beacon-1764140000123.sh"}}
+{"name": "created test-account credentials", "expected": true, "event": {"TargetFilename": "/home/kali/engagement/.neurosploit/vault/ns-1764140000.jsonl"}}
+{"name": "model API keys saved from the console on Windows", "expected": true, "event": {"TargetFilename": "C:\\Users\\tester\\engagement\\.neurosploit\\keys.json"}}
+{"name": "Playwright pre-fetch script", "expected": true, "event": {"TargetFilename": "/tmp/ns_browser_prefetch.js"}}
+{"name": "agent library cache in the home folder", "expected": false, "event": {"TargetFilename": "/home/kali/.neurosploit/cache/agents_md/recon.md"}}
+{"name": "project config, not keys, vault or C2", "expected": false, "event": {"TargetFilename": "/home/kali/engagement/.neurosploit/config.json"}}
+{"name": "a script of the same name outside /tmp", "expected": false, "event": {"TargetFilename": "/home/kali/ns_browser_prefetch.js"}}

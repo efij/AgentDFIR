@@ -1,0 +1,4 @@
+{"name": "run command by a service principal", "expected": true, "event": {"operationName": "MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMAND/ACTION", "identity.claims.idtyp": "app", "resultType": "Success"}}
+{"name": "managed run command written by a service principal", "expected": true, "event": {"operationName": "MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMANDS/WRITE", "identity.claims.idtyp": "app", "resultType": "Accept"}}
+{"name": "run command by a user", "expected": false, "event": {"operationName": "MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMAND/ACTION", "identity.claims.idtyp": "user", "resultType": "Success"}}
+{"name": "VM restarted by a service principal", "expected": false, "event": {"operationName": "MICROSOFT.COMPUTE/VIRTUALMACHINES/RESTART/ACTION", "identity.claims.idtyp": "app", "resultType": "Success"}}

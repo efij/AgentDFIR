@@ -1,0 +1,3 @@
+{"name": "decrypted read with an IAM user key", "expected": true, "event": {"eventSource": "ssm.amazonaws.com", "eventName": "GetParameter", "requestParameters.withDecryption": true, "userIdentity.type": "IAMUser"}}
+{"name": "plain read with an IAM user key", "expected": false, "event": {"eventSource": "ssm.amazonaws.com", "eventName": "GetParameter", "requestParameters.withDecryption": false, "userIdentity.type": "IAMUser"}}
+{"name": "decrypted read by a role", "expected": false, "event": {"eventSource": "ssm.amazonaws.com", "eventName": "GetParameter", "requestParameters.withDecryption": true, "userIdentity.type": "AssumedRole"}}

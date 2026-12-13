@@ -1,0 +1,7 @@
+{"name": "harness requests", "expected": true, "event": {"c-useragent": "NeuroSploit/4.4.3"}}
+{"name": "SIEM log shipping", "expected": true, "event": {"c-useragent": "neurosploit-logship/4.4"}}
+{"name": "web shell manager", "expected": true, "event": {"c-useragent": "Mozilla/5.0 (compatible; NeuroSploit-WebShell/1.0)"}}
+{"name": "integration calls", "expected": true, "event": {"c-useragent": "NeuroSploit"}}
+{"name": "the Chrome string it switches to behind a WAF", "expected": false, "event": {"c-useragent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36"}}
+{"name": "NeuroSploit later in the string, not the whole value", "expected": false, "event": {"c-useragent": "Mozilla/5.0 NeuroSploit"}}
+{"name": "curl", "expected": false, "event": {"c-useragent": "curl/8.5.0"}}

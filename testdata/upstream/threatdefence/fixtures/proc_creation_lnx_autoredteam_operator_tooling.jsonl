@@ -1,0 +1,4 @@
+{"name": "a tool command through its container", "expected": true, "event": {"Image": "/usr/bin/docker", "CommandLine": "docker exec autoredteam-assessment-tools nmap -sV -T4 192.0.2.30"}}
+{"name": "an exploit script inside the container", "expected": true, "event": {"Image": "/usr/bin/python3", "CommandLine": "python3 /opt/art/exploits/samba_usermap.py 192.0.2.30 id"}}
+{"name": "a curl login with its DVWA cookie jar", "expected": true, "event": {"Image": "/usr/bin/curl", "CommandLine": "curl -s -c /tmp/dvwa_art_cookies.txt http://192.0.2.30/dvwa/login.php"}}
+{"name": "near miss: docker exec into another container", "expected": false, "event": {"Image": "/usr/bin/docker", "CommandLine": "docker exec kali-tools nmap -sV 192.0.2.30"}}

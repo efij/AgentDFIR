@@ -1,0 +1,4 @@
+{"name": "user data replaced, attribute shape", "expected": true, "event": {"eventSource": "ec2.amazonaws.com", "eventName": "ModifyInstanceAttribute", "requestParameters.attribute": "userData", "requestParameters.value": "<sensitiveDataRemoved>"}}
+{"name": "user data replaced, direct shape", "expected": true, "event": {"eventSource": "ec2.amazonaws.com", "eventName": "ModifyInstanceAttribute", "requestParameters.userData": "<sensitiveDataRemoved>"}}
+{"name": "security groups changed, not user data", "expected": false, "event": {"eventSource": "ec2.amazonaws.com", "eventName": "ModifyInstanceAttribute", "requestParameters.instanceId": "i-0123456789abcdef0"}}
+{"name": "instance type changed", "expected": false, "event": {"eventSource": "ec2.amazonaws.com", "eventName": "ModifyInstanceAttribute", "requestParameters.attribute": "instanceType"}}

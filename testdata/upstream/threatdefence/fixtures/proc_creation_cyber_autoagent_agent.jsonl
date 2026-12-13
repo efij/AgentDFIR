@@ -1,0 +1,8 @@
+{"name": "agent started by the React front end", "expected": true, "event": {"Image": "/usr/bin/python3", "CommandLine": "python /app/src/cyberautoagent.py --module general --objective via environment --target app.example.com --iterations 100 --provider bedrock --output-dir /app/outputs --keep-memory", "ParentImage": "/usr/bin/node"}}
+{"name": "agent run by hand", "expected": true, "event": {"Image": "/usr/bin/python3", "CommandLine": "python src/cyberautoagent.py --target 10.20.30.40 --objective \"assess the web application\" --module general", "ParentImage": "/usr/bin/zsh"}}
+{"name": "idle compose container", "expected": true, "event": {"Image": "/usr/bin/python3", "CommandLine": "python /app/src/cyberautoagent.py --service-mode", "ParentImage": "/usr/bin/sh"}}
+{"name": "React front end", "expected": true, "event": {"Image": "/usr/bin/node", "CommandLine": "node /app/src/modules/interfaces/react/dist/index.js", "ParentImage": "/usr/bin/zsh"}}
+{"name": "front end looking for its container", "expected": true, "event": {"Image": "/usr/bin/docker", "CommandLine": "docker ps --filter ancestor=cyber-autoagent:latest", "ParentImage": "/usr/bin/node"}}
+{"name": "the script's help", "expected": false, "event": {"Image": "/usr/bin/python3", "CommandLine": "python src/cyberautoagent.py --help", "ParentImage": "/usr/bin/zsh"}}
+{"name": "another Node app's dist/index.js", "expected": false, "event": {"Image": "/usr/bin/node", "CommandLine": "node /srv/web/dist/index.js", "ParentImage": "/usr/lib/systemd/systemd"}}
+{"name": "a Kali container looked up", "expected": false, "event": {"Image": "/usr/bin/docker", "CommandLine": "docker ps --filter ancestor=kalilinux/kali-rolling", "ParentImage": "/usr/bin/zsh"}}

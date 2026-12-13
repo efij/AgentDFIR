@@ -1,0 +1,9 @@
+{"name": "session log", "expected": true, "event": {"TargetFilename": "/home/kali/.cai/logs/cai_3f2b6c1e-8a4d-4e2f-9b1c-0d5e7a9f1234_20260815_142233_kali_Linux_6.8.11-amd64_203_0_113_7.jsonl"}}
+{"name": "session log with a workspace prefix", "expected": true, "event": {"TargetFilename": "/home/kali/.cai/logs/acme-web_cai_3f2b6c1e-8a4d-4e2f-9b1c-0d5e7a9f1234_20260815_142233_kali_Linux_6.8.11-amd64_203_0_113_7.jsonl"}}
+{"name": "API backend user database", "expected": true, "event": {"TargetFilename": "/home/kali/.cai/api_auth.json"}}
+{"name": "API backend user database key", "expected": true, "event": {"TargetFilename": "/home/kali/.cai/api_auth.json.key"}}
+{"name": "API backend user database on Windows", "expected": true, "event": {"TargetFilename": "C:\\Users\\tester\\.cai\\api_auth.json"}}
+{"name": "continuous-ops run folder", "expected": true, "event": {"TargetFilename": "/home/kali/.cai/continuous_ops/run_4a7c9e2b1d3f/state.json"}}
+{"name": "usage counter", "expected": false, "event": {"TargetFilename": "/home/kali/.cai/usage.json"}}
+{"name": "a log without the session id", "expected": false, "event": {"TargetFilename": "/home/kali/.cai/logs/cai_session.jsonl"}}
+{"name": "the same file name outside .cai", "expected": false, "event": {"TargetFilename": "/home/kali/backup/api_auth.json"}}

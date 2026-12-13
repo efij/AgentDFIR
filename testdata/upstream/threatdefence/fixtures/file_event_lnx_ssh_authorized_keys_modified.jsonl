@@ -1,0 +1,2 @@
+{"name": "root key file", "expected": true, "event": {"TargetFilename": "/root/.ssh/authorized_keys"}}
+{"name": "known_hosts", "expected": false, "event": {"TargetFilename": "/root/.ssh/known_hosts"}}

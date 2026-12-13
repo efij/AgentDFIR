@@ -1,0 +1,4 @@
+{"name": "revalidate POST", "expected": true, "event": {"cs-method": "POST", "cs-uri-stem": "/api/revalidate/"}}
+{"name": "draft mode POST", "expected": true, "event": {"cs-method": "POST", "cs-uri-stem": "/api/draft/"}}
+{"name": "revalidate GET", "expected": false, "event": {"cs-method": "GET", "cs-uri-stem": "/api/revalidate/"}}
+{"name": "POST to a form API", "expected": false, "event": {"cs-method": "POST", "cs-uri-stem": "/api/contact/"}}

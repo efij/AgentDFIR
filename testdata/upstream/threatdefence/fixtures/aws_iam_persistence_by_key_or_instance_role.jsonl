@@ -1,0 +1,2 @@
+{"name": "role created with an IAM user key", "expected": true, "event": {"eventSource": "iam.amazonaws.com", "eventName": "CreateRole", "userIdentity.type": "IAMUser"}}
+{"name": "access key created by a person through SSO", "expected": false, "event": {"eventSource": "iam.amazonaws.com", "eventName": "CreateAccessKey", "userIdentity.type": "AssumedRole", "userIdentity.principalId": "AROAEXAMPLEROLEID:admin@example.com"}}

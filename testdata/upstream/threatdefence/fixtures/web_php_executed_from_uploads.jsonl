@@ -1,0 +1,4 @@
+{"name": "shell in a hidden folder under uploads", "expected": true, "event": {"cs-uri-stem": "/media/uploads/.tmp/x.php", "sc-status": 200}}
+{"name": "image under uploads", "expected": false, "event": {"cs-uri-stem": "/media/uploads/2026/photo.jpg", "sc-status": 200}}
+{"name": "shell blocked", "expected": false, "event": {"cs-uri-stem": "/uploads/x.php", "sc-status": 403}}
+{"name": "upper-case extension", "expected": true, "event": {"cs-uri-stem": "/files/Uploads/docs/s.PHTML", "sc-status": 200}}

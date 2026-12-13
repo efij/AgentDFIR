@@ -1,0 +1,5 @@
+{"name": "image optimiser pointed at Azure IMDS token", "expected": true, "event": {"cs-uri-stem": "/_next/image", "cs-uri-query": "url=http%3A%2F%2F169.254.169.254%2Fmetadata%2Fidentity%2Foauth2%2Ftoken%3Fapi-version%3D2018-02-01&w=64&q=75"}}
+{"name": "image optimiser pointed at loopback", "expected": true, "event": {"cs-uri-stem": "/_next/image", "cs-uri-query": "url=http%3A%2F%2F127.0.0.1%3A8080%2F&w=64&q=75"}}
+{"name": "token parameter with a scheme-less metadata URL", "expected": true, "event": {"cs-uri-stem": "/api/lead", "cs-uri-query": "token=//169.254.169.254/latest/meta-data/"}}
+{"name": "image optimiser with a CDN image", "expected": false, "event": {"cs-uri-stem": "/_next/image", "cs-uri-query": "url=https%3A%2F%2Fcdn.example.com%2Fhero.png&w=1920&q=75"}}
+{"name": "loopback mentioned in a search term", "expected": false, "event": {"cs-uri-stem": "/search", "cs-uri-query": "q=what+is+127.0.0.1"}}

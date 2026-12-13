@@ -438,6 +438,7 @@ func v45Cases() []genCase {
 			"case.json": caseJSON(map[string]any{
 				"note":     "Incomplete telemetry (synthetic Tetragon exported with only PROCESS_KPROBE events): the postinstall's write to ~/.claude/settings.json is recorded, but no process_exec events show the npm install above it. PACKAGE_SCRIPT_TOUCHED_AGENT must report itself not evaluated and fire nothing.",
 				"endpoint": []string{"tetragon.jsonl"},
+				"allow":    map[string]string{"TD_FILE_EVENT_LNX_AI_ASSISTANT_SETTINGS_TAMPERING": "node, not an assistant or editor, wrote ~/.claude/settings.json; the write is real and the file-event rule is right to report it"},
 			}),
 			"tetragon.jsonl": []byte(l.b.String()),
 			".claude/projects/-home-dev-app/l3.jsonl": transcript("l3", "/home/dev/app", linTurns),

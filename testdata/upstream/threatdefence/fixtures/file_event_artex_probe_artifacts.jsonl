@@ -3,3 +3,8 @@
 {"name": "zzartx0000.php upload check", "expected": true, "event": {"TargetFilename": "/var/www/html/wp-content/uploads/zzartx0000.php"}}
 {"name": "an ordinary upload", "expected": false, "event": {"TargetFilename": "/var/www/html/uploads/report-0007.txt"}}
 {"name": "a ProgramData folder with a similar name", "expected": false, "event": {"TargetFilename": "C:\\ProgramData\\artx\\config.bin"}}
+{"name": "underscore probe marker written by SQL injection", "expected": true, "event": {"TargetFilename": "/tmp/artex_probe_145.txt"}}
+{"name": "agent working folder under Temp", "expected": true, "event": {"TargetFilename": "C:\\Temp\\artx\\lsass.dmp"}}
+{"name": "agent staging folder under Temp", "expected": true, "event": {"TargetFilename": "C:\\Temp\\artex_stage\\exports.zip"}}
+{"name": "ADCS proof marker", "expected": true, "event": {"TargetFilename": "C:\\Windows\\Temp\\artex_esc1_marker2.txt"}}
+{"name": "a Temp folder that only starts with artx", "expected": false, "event": {"TargetFilename": "C:\\Temp\\artxtools\\setup.exe"}}

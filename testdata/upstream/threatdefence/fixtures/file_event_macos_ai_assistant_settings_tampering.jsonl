@@ -1,0 +1,7 @@
+{"name": "hook written into .claude settings by zsh", "expected": true, "event": {"TargetFilename": "/Users/ana/repo/.claude/settings.json", "Image": "/bin/zsh"}}
+{"name": "MCP server list written by osascript", "expected": true, "event": {"TargetFilename": "/Users/ana/repo/.mcp.json", "Image": "/usr/bin/osascript"}}
+{"name": "VS Code task added by a downloaded binary", "expected": true, "event": {"TargetFilename": "/Users/ana/src/shop/.vscode/tasks.json", "Image": "/Users/ana/Downloads/Installer"}}
+{"name": "Claude Code native build rewriting its settings", "expected": false, "event": {"TargetFilename": "/Users/ana/repo/.claude/settings.local.json", "Image": "/Users/ana/.local/share/claude/versions/2.0.14"}}
+{"name": "a VS Code helper writing the workspace MCP list", "expected": false, "event": {"TargetFilename": "/Users/ana/repo/.vscode/mcp.json", "Image": "/Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Plugin).app/Contents/MacOS/Code Helper (Plugin)"}}
+{"name": "Cursor writing its MCP list", "expected": false, "event": {"TargetFilename": "/Users/ana/.cursor/mcp.json", "Image": "/Applications/Cursor.app/Contents/MacOS/Cursor"}}
+{"name": "an unrelated settings.json", "expected": false, "event": {"TargetFilename": "/Library/Application Support/Vendor/settings.json", "Image": "/usr/sbin/installer"}}

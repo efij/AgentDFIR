@@ -1,0 +1,4 @@
+{"name": "SQL firewall rule by a service principal", "expected": true, "event": {"operationName": "MICROSOFT.SQL/SERVERS/FIREWALLRULES/WRITE", "identity.claims.idtyp": "app", "resultType": "Success"}}
+{"name": "NSG rule by a service principal", "expected": true, "event": {"operationName": "MICROSOFT.NETWORK/NETWORKSECURITYGROUPS/SECURITYRULES/WRITE", "identity.claims.idtyp": "app", "resultType": "Success"}}
+{"name": "SQL firewall rule by a user", "expected": false, "event": {"operationName": "MICROSOFT.SQL/SERVERS/FIREWALLRULES/WRITE", "identity.claims.idtyp": "user", "resultType": "Success"}}
+{"name": "SQL firewall rule read by a service principal", "expected": false, "event": {"operationName": "MICROSOFT.SQL/SERVERS/FIREWALLRULES/READ", "identity.claims.idtyp": "app", "resultType": "Success"}}

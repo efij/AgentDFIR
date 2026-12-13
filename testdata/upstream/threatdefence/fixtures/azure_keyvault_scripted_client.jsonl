@@ -1,0 +1,6 @@
+{"name": "secret read with curl from a public address", "expected": true, "event": {"properties.clientInfo": "curl/7.88.1", "callerIpAddress": "203.0.113.20", "operationName": "SecretGet"}}
+{"name": "secret list with Python urllib", "expected": true, "event": {"properties.clientInfo": "Python-urllib/3.11", "callerIpAddress": "203.0.113.21", "operationName": "SecretList"}}
+{"name": "unauthenticated probe with python-requests", "expected": true, "event": {"properties.clientInfo": "python-requests/2.33.1", "callerIpAddress": "198.51.100.7", "operationName": "SecretGet"}}
+{"name": "Azure SDK from a public address", "expected": false, "event": {"properties.clientInfo": "azsdk-python-keyvault-secrets/4.8.0 Python/3.11.4", "callerIpAddress": "203.0.113.20", "operationName": "SecretGet"}}
+{"name": "curl from a private address inside the network", "expected": false, "event": {"properties.clientInfo": "curl/8.5.0", "callerIpAddress": "10.20.1.4", "operationName": "SecretGet"}}
+{"name": "curl from the 172.20 private range", "expected": false, "event": {"properties.clientInfo": "curl/8.5.0", "callerIpAddress": "172.20.3.9", "operationName": "SecretGet"}}
