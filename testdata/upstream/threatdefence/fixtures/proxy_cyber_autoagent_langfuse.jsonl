@@ -1,0 +1,5 @@
+{"name": "system prompt fetched from Langfuse", "expected": true, "event": {"cs-host": "langfuse.example.net", "c-uri": "http://langfuse.example.net:3000/api/public/v2/prompts/cyber/system/system_prompt?label=production"}}
+{"name": "report template fetched from Langfuse", "expected": true, "event": {"cs-host": "langfuse.example.net", "c-uri": "http://langfuse.example.net:3000/api/public/v2/prompts/cyber/report/report_template?label=production"}}
+{"name": "traces page of the seeded project", "expected": true, "event": {"cs-host": "langfuse.example.net", "c-uri": "http://langfuse.example.net:3000/project/cyber-project-id/traces"}}
+{"name": "another application's Langfuse prompt", "expected": false, "event": {"cs-host": "langfuse.example.net", "c-uri": "http://langfuse.example.net:3000/api/public/v2/prompts/support/greeting?label=production"}}
+{"name": "another project's traces page", "expected": false, "event": {"cs-host": "langfuse.example.net", "c-uri": "http://langfuse.example.net:3000/project/acme-prod/traces"}}

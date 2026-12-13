@@ -1,0 +1,4 @@
+{"name": "trail stopped", "expected": true, "event": {"eventSource": "cloudtrail.amazonaws.com", "eventName": "StopLogging"}}
+{"name": "GuardDuty trusted IP list added", "expected": true, "event": {"eventSource": "guardduty.amazonaws.com", "eventName": "CreateIPSet"}}
+{"name": "trail described", "expected": false, "event": {"eventSource": "cloudtrail.amazonaws.com", "eventName": "DescribeTrails"}}
+{"name": "WAF IP set created, not GuardDuty", "expected": false, "event": {"eventSource": "wafv2.amazonaws.com", "eventName": "CreateIPSet"}}

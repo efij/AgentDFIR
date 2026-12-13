@@ -1,0 +1,3 @@
+{"name": "SSRF payload fetching the OOB token", "expected": true, "event": {"cs-host": "neurosploitoob1a2b3cd4e5f6a7b8c9.oob.example.net", "c-uri": "http://neurosploitoob1a2b3cd4e5f6a7b8c9.oob.example.net/neurosploitoob1a2b3cd4e5f6a7b8c9"}}
+{"name": "the project home page", "expected": false, "event": {"cs-host": "neurosploitai.github.io", "c-uri": "https://neurosploitai.github.io/"}}
+{"name": "the operator's OOB domain without a token", "expected": false, "event": {"cs-host": "oob.example.net", "c-uri": "http://oob.example.net/"}}

@@ -1,0 +1,3 @@
+{"name": "a campaign", "expected": true, "event": {"Image": "/home/op/.mergen/bin/mergen", "CommandLine": "/home/op/.mergen/bin/mergen campaign https://app.example.test"}}
+{"name": "hackbrowser from a PATH install", "expected": true, "event": {"Image": "/usr/local/bin/mergen", "CommandLine": "mergen hackbrowser https://app.example.test"}}
+{"name": "near miss: another tool's campaign command", "expected": false, "event": {"Image": "/usr/local/bin/gophish", "CommandLine": "gophish campaign list"}}

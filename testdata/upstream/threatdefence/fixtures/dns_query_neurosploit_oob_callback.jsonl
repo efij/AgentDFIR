@@ -1,0 +1,5 @@
+{"name": "OOB token minted by the harness", "expected": true, "event": {"QueryName": "neurosploitoob1a2b3cd4e5f6a7b8c9.oob.example.net"}}
+{"name": "token an agent made for an XXE payload", "expected": true, "event": {"QueryName": "neurosploitxxe7c41d09e2b.oob.example.net"}}
+{"name": "the project home page", "expected": false, "event": {"QueryName": "neurosploitai.github.io"}}
+{"name": "the operator's OOB domain without a token", "expected": false, "event": {"QueryName": "oob.example.net"}}
+{"name": "neurosploit in a later label, not the first", "expected": false, "event": {"QueryName": "cdn.neurosploitoob1a2b3c.example.net"}}

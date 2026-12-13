@@ -1,0 +1,3 @@
+{"name": "session token", "expected": true, "event": {"eventSource": "sts.amazonaws.com", "eventName": "GetSessionToken"}}
+{"name": "IAM user console login", "expected": true, "event": {"eventSource": "signin.amazonaws.com", "eventName": "ConsoleLogin", "userIdentity.type": "IAMUser"}}
+{"name": "SSO console login", "expected": false, "event": {"eventSource": "signin.amazonaws.com", "eventName": "ConsoleLogin", "userIdentity.type": "AssumedRole"}}

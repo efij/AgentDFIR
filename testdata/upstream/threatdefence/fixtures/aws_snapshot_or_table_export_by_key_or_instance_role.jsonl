@@ -1,0 +1,2 @@
+{"name": "table export with an IAM user key", "expected": true, "event": {"eventSource": "dynamodb.amazonaws.com", "eventName": "ExportTableToPointInTime", "userIdentity.type": "IAMUser"}}
+{"name": "snapshot by AWS Backup", "expected": false, "event": {"eventSource": "ec2.amazonaws.com", "eventName": "CreateSnapshot", "userIdentity.type": "AssumedRole", "userIdentity.principalId": "AROAEXAMPLEROLEID:AWSBackup"}}

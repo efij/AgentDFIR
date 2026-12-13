@@ -1,0 +1,4 @@
+{"name": "first command on a new PHP shell", "expected": true, "event": {"Image": "/usr/bin/dash", "CommandLine": "sh -c echo :OSPROBE_%OS%:END", "ParentImage": "/usr/sbin/apache2"}}
+{"name": "first command on a new ASPX shell", "expected": true, "event": {"Image": "C:\\Windows\\System32\\cmd.exe", "CommandLine": "cmd.exe /c echo :OSPROBE_%OS%:END", "ParentImage": "C:\\Windows\\System32\\inetsrv\\w3wp.exe"}}
+{"name": "an administrator echoing the OS variable", "expected": false, "event": {"Image": "C:\\Windows\\System32\\cmd.exe", "CommandLine": "cmd.exe /c echo %OS%", "ParentImage": "C:\\Windows\\explorer.exe"}}
+{"name": "a later webshell command", "expected": false, "event": {"Image": "/usr/bin/dash", "CommandLine": "sh -c id", "ParentImage": "/usr/sbin/apache2"}}

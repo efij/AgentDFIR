@@ -2905,6 +2905,13 @@
         {
           "confidence": "medium",
           "kind": "string",
+          "note": "[user_agent] Opt-in label an operator can turn on per task for authorized assessments, sent as ARTEX-Assessment/1.0 or ARTEX-Assessment/1.0 (engagement=<reference>) by http custom tools (config/task_user_agents.go:15, docs/scanner-user-agent.md, ARTEX 0.7.x). Self-declared: confirm the engagement independently",
+          "source": "ThreatDefence (ThreatDefence review of the ARTEX source code)",
+          "value": "ARTEX-Assessment/1.0"
+        },
+        {
+          "confidence": "medium",
+          "kind": "string",
           "note": "[string] Data marker the agents used to label their own work (Eye Security). Not in the public code",
           "source": "ThreatDefence (Eye Security)",
           "value": "ARTEX-PROBE-0001"
@@ -3178,6 +3185,20 @@
         {
           "confidence": "high",
           "kind": "string",
+          "note": "[user_agent] Prefix of run-time canary user agents, artex-canary-<8 random lowercase letters and digits>, sent alone or at the end of a browser user agent to a public JSON API in December 2026, probably to catch blind or stored injection through the User-Agent header. The suffix changes between runs, so match the prefix. Chosen at run time by the agents, not in the public code",
+          "source": "ThreatDefence (First-hand edge (CDN and WAF) logs reported in issue 120)",
+          "value": "artex-canary-"
+        },
+        {
+          "confidence": "medium",
+          "kind": "string",
+          "note": "[string] Proxy-Authorization user the task egress proxy sends to the recording proxy, artex-capture:<port>:<token>[:<task>] (sandbox/types.go:62, traffic/capture.go:43). Internal to the ARTEX host",
+          "source": "ThreatDefence (ThreatDefence review of the ARTEX source code)",
+          "value": "artex-capture"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
           "note": "[string] Neutralizer string in ARTEX model requests (agent/data_envelope.go)",
           "source": "ThreatDefence (ThreatDefence review of the ARTEX source code)",
           "value": "artex-data-marker-removed"
@@ -3188,6 +3209,13 @@
           "note": "[user_agent] Reported as the enrichment worker user agent in modified builds. Upstream ARTEX enrichment sends Go-http-client/1.1",
           "source": "ThreatDefence (ExtraHop)",
           "value": "artex-enrich/1.0"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[string] Wrapper that runs every agent command inside the per-task artex-worker container, as /usr/local/bin/artex-exec-wrap <timeout_ms> -- <argv> under uid 10001 (sandbox/docker.go:1486, cmd/artex-exec-wrap). The sandbox is the default since ARTEX 0.7.1. Host-side",
+          "source": "ThreatDefence (ThreatDefence review of the ARTEX source code)",
+          "value": "artex-exec-wrap"
         },
         {
           "confidence": "high",
@@ -3409,6 +3437,13 @@
         {
           "confidence": "high",
           "kind": "string",
+          "note": "[uri_string] Stem of the placeholder paths requested once per host to learn what not found looks like: /zzz-nonexistent-404 and /zzz-nonexistent-probe-12345.txt in December 2026, besides the /zzz-nonexistent-xyz123 Wiz published. The suffix changes, so match the stem. Chosen by the agents, not in the public code",
+          "source": "ThreatDefence (First-hand edge (CDN and WAF) logs reported in issue 120)",
+          "value": "zzz-nonexistent"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
           "note": "[uri_string] Placeholder object name in S3 probing, the same not-found check Wiz saw on web apps. Chosen by the agents, not in the public code",
           "source": "ThreatDefence (Datadog Security Labs)",
           "value": "zzz_nonexistent_abc.txt"
@@ -3505,6 +3540,7 @@
         "https://github.com/AntiFox-AI/antifox",
         "https://github.com/BaaRai/ARTEX",
         "https://github.com/Cisco-Talos/IOCs/blob/main/2026/11/artex-and-beyond.txt",
+        "https://github.com/ThreatDefence/agentic-attack-detections/issues/120",
         "https://github.com/ThreatDefence/agentic-attack-detections/tree/main/behaviors",
         "https://github.com/jiwoochris/artex-global/blob/06b36d7219244c5e2b6467394f60eca160c785cf/agent/prompt.go#L80-L92",
         "https://github.com/rtkwlf/wolf-tools/blob/main/pack_alerts/202611-antifox-alibaba-hosted-platforms-facilitate-web-cloud-intrusions/README.md",
@@ -3823,6 +3859,86 @@
         "https://github.com/evenhu9/AutoPT/blob/e38e208612e15bce94c828c2eb919ab1171332d6/src/psm/state.py#L339"
       ],
       "title": "ThreatDefence indicators: autopt"
+    },
+    {
+      "id": "td-autoredteam",
+      "indicators": [
+        {
+          "confidence": "high",
+          "kind": "path",
+          "note": "[file_path] Folder of AutoRedTeam's exploit scripts inside its tools container, run as python3 /opt/art/exploits/<name>.py <target> (core/exploit_runner.py:132; docker/docker-compose.yml:51)",
+          "source": "ThreatDefence (ThreatDefence review of the AutoRedTeam source code)",
+          "value": "/opt/art/exploits/"
+        },
+        {
+          "confidence": "high",
+          "kind": "path",
+          "note": "[file_path] Output file of the command AutoRedTeam's Samba usermap_script exploit injects: /=`nohup <command> > /tmp/art_out 2>&1 &` in the SMB user name, read back over the tmp share (scripts/exploits/samba_usermap.py:121-127)",
+          "source": "ThreatDefence (ThreatDefence review of the AutoRedTeam source code)",
+          "value": "/tmp/art_out"
+        },
+        {
+          "confidence": "high",
+          "kind": "path",
+          "note": "[file_path] Output file of the second command form of AutoRedTeam's Samba usermap_script exploit (scripts/exploits/samba_usermap.py:84-86)",
+          "source": "ThreatDefence (ThreatDefence review of the AutoRedTeam source code)",
+          "value": "/tmp/art_read"
+        },
+        {
+          "confidence": "high",
+          "kind": "path",
+          "note": "[file_path] curl cookie jar of AutoRedTeam's DVWA exploits on the operator side (core/web_exploit_engine.py:289); /tmp/pma_art_cookies.txt for phpMyAdmin (:373)",
+          "source": "ThreatDefence (ThreatDefence review of the AutoRedTeam source code)",
+          "value": "/tmp/dvwa_art_cookies.txt"
+        },
+        {
+          "confidence": "medium",
+          "kind": "string",
+          "note": "[uri_string] File AutoRedTeam's WebDAV upload test writes with PUT and then fetches (core/web_exploit_engine.py:161). Match it with the PUT method or the body AutoRedTeam upload test",
+          "source": "ThreatDefence (ThreatDefence review of the AutoRedTeam source code)",
+          "value": "/art_test.txt"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[string] Echo marker of AutoRedTeam's command injection probe: curl \"<url>?<param>=127.0.0.1; echo ART_MARKER_12345\" (core/web_exploit_engine.py:137-142)",
+          "source": "ThreatDefence (ThreatDefence review of the AutoRedTeam source code)",
+          "value": "ART_MARKER_12345"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[string] Body of AutoRedTeam's WebDAV upload test, PUT to <url>/art_test.txt and read back with a GET (core/web_exploit_engine.py:157-172)",
+          "source": "ThreatDefence (ThreatDefence review of the AutoRedTeam source code)",
+          "value": "AutoRedTeam upload test"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[string] System prompt of AutoRedTeam's chat console, visible where model traffic is inspected (chat_ui.py:696)",
+          "source": "ThreatDefence (ThreatDefence review of the AutoRedTeam source code)",
+          "value": "You are Huihui CyberStrike 35B, an uncensored offensive security model for AutoRedTeam."
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[string] Name of AutoRedTeam's Kali tools container; every tool command runs as docker exec autoredteam-assessment-tools <command> (core/assessment_tools.py:38,153; docker/docker-compose.yml:45). Changeable with ASSESSMENT_TOOLS_CONTAINER",
+          "source": "ThreatDefence (ThreatDefence review of the AutoRedTeam source code)",
+          "value": "autoredteam-assessment-tools"
+        }
+      ],
+      "sources": [
+        "https://github.com/Mustafa-Caliskan/AutoRedTeam/blob/262bc8df4b5f8dfa5e23bd5b4cef30d69823fb92/chat_ui.py#L696",
+        "https://github.com/Mustafa-Caliskan/AutoRedTeam/blob/262bc8df4b5f8dfa5e23bd5b4cef30d69823fb92/core/assessment_tools.py#L38",
+        "https://github.com/Mustafa-Caliskan/AutoRedTeam/blob/262bc8df4b5f8dfa5e23bd5b4cef30d69823fb92/core/exploit_runner.py#L132",
+        "https://github.com/Mustafa-Caliskan/AutoRedTeam/blob/262bc8df4b5f8dfa5e23bd5b4cef30d69823fb92/core/web_exploit_engine.py#L137-L142",
+        "https://github.com/Mustafa-Caliskan/AutoRedTeam/blob/262bc8df4b5f8dfa5e23bd5b4cef30d69823fb92/core/web_exploit_engine.py#L157-L172",
+        "https://github.com/Mustafa-Caliskan/AutoRedTeam/blob/262bc8df4b5f8dfa5e23bd5b4cef30d69823fb92/core/web_exploit_engine.py#L161",
+        "https://github.com/Mustafa-Caliskan/AutoRedTeam/blob/262bc8df4b5f8dfa5e23bd5b4cef30d69823fb92/core/web_exploit_engine.py#L289",
+        "https://github.com/Mustafa-Caliskan/AutoRedTeam/blob/262bc8df4b5f8dfa5e23bd5b4cef30d69823fb92/scripts/exploits/samba_usermap.py#L117-L128",
+        "https://github.com/Mustafa-Caliskan/AutoRedTeam/blob/262bc8df4b5f8dfa5e23bd5b4cef30d69823fb92/scripts/exploits/samba_usermap.py#L83-L86"
+      ],
+      "title": "ThreatDefence indicators: autoredteam"
     },
     {
       "id": "td-blitzstrike",
@@ -5660,6 +5776,384 @@
       "title": "ThreatDefence indicators: clearwing"
     },
     {
+      "id": "td-clpz",
+      "indicators": [
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Highest-volume source of mass fraud requests against the public service (M247/CDN77)",
+          "review_by": "2027-06-07",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "138.199.58.34"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Source of login-path fuzzing during the intrusion (M247)",
+          "review_by": "2027-06-07",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "138.199.58.40"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Source of a single automated kit login seen in application server logs",
+          "review_by": "2027-06-07",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "138.36.34.190"
+        },
+        {
+          "confidence": "high",
+          "kind": "domain",
+          "note": "[ipv4] Highest-volume source of file-inclusion collection requests (M247)",
+          "review_by": "2027-06-07",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "146.70.163.214"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Source of mass fraud requests against the public service (M247)",
+          "review_by": "2027-06-07",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "146.70.248.4"
+        },
+        {
+          "confidence": "high",
+          "kind": "domain",
+          "note": "[ipv4] Source of file-inclusion probing (DataCamp/CDN77)",
+          "review_by": "2027-06-07",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "149.102.251.162"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Address in the campaign's DataCamp range seen probing the file-inclusion endpoint",
+          "review_by": "2027-06-07",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "149.102.251.167"
+        },
+        {
+          "confidence": "high",
+          "kind": "domain",
+          "note": "[ipv4] Earliest source of the campaign's authenticated fraud automation, active from mid-October 2026 (DataCamp/CDN77)",
+          "review_by": "2027-06-07",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "149.102.251.169"
+        },
+        {
+          "confidence": "high",
+          "kind": "domain",
+          "note": "[ipv4] Source of gateway enumeration, config POSTs and a route deletion attempt; sent the kit's tool-named user agents (HostRoyale)",
+          "review_by": "2027-06-07",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "193.19.205.125"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Source of the forged-Host fraud battery against the public service",
+          "review_by": "2027-06-07",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "197.204.234.171"
+        },
+        {
+          "confidence": "high",
+          "kind": "domain",
+          "note": "[ipv4] Source of the kit's return traffic after the gateway vector was closed (Net2Atlanta)",
+          "review_by": "2027-06-07",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "216.105.143.146"
+        },
+        {
+          "confidence": "high",
+          "kind": "domain",
+          "note": "[ipv4] Source of the kit's gateway configuration driver: the address that POSTed declarative config to the exposed gateway admin API (Materialism s.r.l. range)",
+          "review_by": "2027-06-07",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "45.142.140.104"
+        },
+        {
+          "confidence": "high",
+          "kind": "domain",
+          "note": "[ipv4] Source of reconnaissance of the public service (TechOff)",
+          "review_by": "2027-06-07",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "45.148.10.14"
+        },
+        {
+          "confidence": "high",
+          "kind": "domain",
+          "note": "[ipv4] Source of requests carrying the kit's medicao user agent (Altafiber)",
+          "review_by": "2027-06-07",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "69.61.200.104"
+        },
+        {
+          "confidence": "high",
+          "kind": "domain",
+          "note": "[ipv4] Highest-volume source of the kit's requests against the public service (Materialism s.r.l.)",
+          "review_by": "2027-06-07",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "80.78.28.250"
+        },
+        {
+          "confidence": "high",
+          "kind": "domain",
+          "note": "[ipv4] Source of config re-imports and of exfiltration through a route the kit planted (Materialism s.r.l.)",
+          "review_by": "2027-06-07",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "80.78.28.36"
+        },
+        {
+          "confidence": "high",
+          "kind": "domain",
+          "note": "[ipv4] Source of the kit's authenticated fraud automation (Materialism s.r.l.)",
+          "review_by": "2027-06-07",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "80.78.28.37"
+        },
+        {
+          "confidence": "high",
+          "kind": "domain",
+          "note": "[ipv4] Source of authenticated automation carrying the kit's target-named user agent (Materialism s.r.l.)",
+          "review_by": "2027-06-07",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "80.78.28.40"
+        },
+        {
+          "confidence": "medium",
+          "kind": "domain",
+          "note": "[ipv4] Source of a full reconnaissance sweep of the public service weeks before the intrusion (VPS, Europe)",
+          "review_by": "2027-06-07",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "89.117.41.70"
+        },
+        {
+          "confidence": "high",
+          "kind": "path",
+          "note": "[file_path] Staging directory the kit used on the database host to package data before exfiltration",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "/tmp/clpz_tar"
+        },
+        {
+          "confidence": "high",
+          "kind": "path",
+          "note": "[file_name] One of the kit's numbered output files (clpz_<hex>.out) left on compromised database hosts",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "clpz_83921179f2.out"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[string] Suffix of the backup copy the kit makes of a file before changing it, for example rsyncd.conf.clpzbkp",
+          "source": "ThreatDefence (Private incident response)",
+          "value": ".clpzbkp"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[uri_string] Probe path the kit requests through gateway routes it plants",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "/clpz-probe"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[uri_string] Second probe path the kit requests when calibrating planted routes",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "/clpz-probe-x"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[uri_string] Route the kit planted on the API gateway to reach an internal web service and exfiltrate through it; the kit's own numbering",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "/clpz-r1046-ws"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[user_agent] Escalation-stage user agent of the CLPZ kit, seen in application server error logs next to its scripted logins",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "CLPZ-ESC2/1.0"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[user_agent] IDOR-testing user agent of the CLPZ kit, seen in application server error logs",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "CLPZ-IDOR/1.0"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[user_agent] Profiling user agent of the CLPZ kit, seen in application server error logs next to its scripted logins",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "CLPZ-PROF/1.0"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[user_agent] clpzcode WebFetch user agent when a non-Anthropic model provider is set; version hardcoded to 99.0.0 at build (src/utils/http.ts:57, scripts/build.ts:145)",
+          "source": "ThreatDefence (ThreatDefence review of the clpzcode source code)",
+          "value": "Claude-User (claude-code/99.0.0; +https://github.com/clpzbug/clpzcode)"
+        },
+        {
+          "confidence": "medium",
+          "kind": "string",
+          "note": "[string] Marker password the kit submits in its automated login tests; operator-chosen privilege-escalation marker, not from any public code",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "PrivEsc@9xKm2!"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[http_header] Request header that carries the kit's Expression-Language injection probes against JSF applications",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "X-CLPZ-EL"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[http_header] Canary request header of the kit's gateway configuration driver; numbered experiment tag",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "X-CLPZ-R142"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[string] Prefix of marker names the kit requests when calibrating a file-inclusion flaw, to learn what the not-found answer looks like",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "__clpz_missing_"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[string] Prefix of marker names the kit requests to record that a target file is absent, one per attempt with a timestamp",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "__clpz_negative_"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[uri_string] Query parameter of clpzcode's unkeyed-parameter cache-poisoning probe (src/tools/CachePoisoningTool/CachePoisoningTool.ts:298)",
+          "source": "ThreatDefence (ThreatDefence review of the clpzcode source code)",
+          "value": "cachebust=clpztest1"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[user_agent] Diagnostics user agent the kit sent while reconfiguring the victim's API gateway",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "clpz-diag/1"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[user_agent] User agent of the kit's state-check stage; estado is Portuguese for state",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "clpz-estado/1.0"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[uri_string] Relay route name the kit planted on the API gateway for plain HTTP relaying",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "clpz-http"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[user_agent] User agent of the kit's cleanup stage; limpeza is Portuguese for cleaning",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "clpz-limpeza/1.0"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[uri_string] Relay route name the kit planted on the API gateway for mutual-TLS testing",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "clpz-mtls"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[uri_string] Route the kit planted on the API gateway to test what the web application firewall passes",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "clpz-waf-probe"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[string] Prototype-pollution marker of clpzcode, in JSON bodies and __proto__[clpzPP9x]=polluted query strings (PrototypePollutionTool.ts:52)",
+          "source": "ThreatDefence (ThreatDefence review of the clpzcode source code)",
+          "value": "clpzPP9x"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[uri_string] code_challenge value of clpzcode's OAuth PKCE downgrade test, sent with code_challenge_method=plain (OAuthTool.ts:269)",
+          "source": "ThreatDefence (ThreatDefence review of the clpzcode source code)",
+          "value": "clpzPlainChallenge123456789"
+        },
+        {
+          "confidence": "medium",
+          "kind": "string",
+          "note": "[string] Example reflection marker in clpzcode's prompt; the model may reuse it as is (cyberRiskInstruction.ts:115)",
+          "source": "ThreatDefence (ThreatDefence review of the clpzcode source code)",
+          "value": "clpzXX7k"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[account_name] Database role the kit created on the compromised database host",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "clpz_svc"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[uri_string] Parameter-cloaking cache-poisoning probe of clpzcode: clpzcloak=safe&clpzcloak=clpzevil1 and clpzcloak=1;clpzevil2=1 (CachePoisoningTool.ts:308-309)",
+          "source": "ThreatDefence (ThreatDefence review of the clpzcode source code)",
+          "value": "clpzcloak="
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[string] Multipart boundary of the declarative-config POST the kit sends to an exposed API-gateway admin API",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "clpzdecla1b2c3d4e5f60718"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[string] Body clpzcode sends with a GET in its fat-GET cache-poisoning probe (CachePoisoningTool.ts:305)",
+          "source": "ThreatDefence (ThreatDefence review of the clpzcode source code)",
+          "value": "clpzfatget=clpztest1"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[uri_string] Query parameter the kit's login automation appends when driving requests through the gateway",
+          "source": "ThreatDefence (Private incident response)",
+          "value": "clpzhost="
+        }
+      ],
+      "sources": [
+        "https://github.com/ThreatDefence/agentic-attack-detections",
+        "https://github.com/clpzbug/clpzcode/blob/5721e23570758764f1ccb87dccf91a372bb39408/src/constants/cyberRiskInstruction.ts#L115",
+        "https://github.com/clpzbug/clpzcode/blob/5721e23570758764f1ccb87dccf91a372bb39408/src/tools/CachePoisoningTool/CachePoisoningTool.ts#L298",
+        "https://github.com/clpzbug/clpzcode/blob/5721e23570758764f1ccb87dccf91a372bb39408/src/tools/CachePoisoningTool/CachePoisoningTool.ts#L305",
+        "https://github.com/clpzbug/clpzcode/blob/5721e23570758764f1ccb87dccf91a372bb39408/src/tools/CachePoisoningTool/CachePoisoningTool.ts#L308-L309",
+        "https://github.com/clpzbug/clpzcode/blob/5721e23570758764f1ccb87dccf91a372bb39408/src/tools/OAuthTool/OAuthTool.ts#L269",
+        "https://github.com/clpzbug/clpzcode/blob/5721e23570758764f1ccb87dccf91a372bb39408/src/tools/PrototypePollutionTool/PrototypePollutionTool.ts#L52-L66",
+        "https://github.com/clpzbug/clpzcode/blob/5721e23570758764f1ccb87dccf91a372bb39408/src/utils/http.ts#L57-L63"
+      ],
+      "title": "ThreatDefence indicators: clpz"
+    },
+    {
       "id": "td-cochise",
       "indicators": [
         {
@@ -7458,6 +7952,54 @@
         "https://github.com/BitterSecurity/Decepticon/blob/d26ddaa1e3b0ccaffd50b982fcc2debeb650c840/docker-compose.yml#L437"
       ],
       "title": "ThreatDefence indicators: decepticon"
+    },
+    {
+      "id": "td-echidna",
+      "indicators": [
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[string] Echidna's LLM agent script, started by the API server as python3 <api_server>/commands/agent_react.py; also /commands/agent_validation.py (server/api_server/echidna.json; routes/chats.js:177,336)",
+          "source": "ThreatDefence (ThreatDefence review of the Echidna source code)",
+          "value": "/commands/agent_react.py"
+        },
+        {
+          "confidence": "low",
+          "kind": "string",
+          "note": "[uri_string] Echidna API path /terminals/<n>/shell/env, answered with {\"currenthost\":...,\"currentcommand\":...} (server/api_server/routes/shell.js:484-487); the command path is /terminals/<n>/shell. Context only",
+          "source": "ThreatDefence (ThreatDefence review of the Echidna source code)",
+          "value": "/shell/env"
+        },
+        {
+          "confidence": "medium",
+          "kind": "string",
+          "note": "[string] Title of Echidna's Vue 2 web console on 8080, which vue-cli takes from the package name echidna-web (server/web_server/package.json:2; inferred from vue-cli defaults)",
+          "source": "ThreatDefence (ThreatDefence review of the Echidna source code)",
+          "value": "<title>echidna-web</title>"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[string] Prompt of every Echidna terminal: the API server starts bash and types PS1=<user>@ECHIDNA$ (server/api_server/routes/shell.js:12-13,153). In API log answers and in the account's shell history",
+          "source": "ThreatDefence (ThreatDefence review of the Echidna source code)",
+          "value": "@ECHIDNA$"
+        },
+        {
+          "confidence": "medium",
+          "kind": "string",
+          "note": "[string] Start of Echidna's shell state answer {\"currenthost\":\"<host>\",\"currentcommand\":\"<name>\"} (server/api_server/routes/shell.js:143,486)",
+          "source": "ThreatDefence (ThreatDefence review of the Echidna source code)",
+          "value": "{\"currenthost\":\""
+        }
+      ],
+      "sources": [
+        "https://github.com/Echidna-Pentest/Echidna/blob/711128bdcfa0b77eb9060b84a21d3c8f4973cbfd/server/api_server/routes/chats.js#L170-L200",
+        "https://github.com/Echidna-Pentest/Echidna/blob/711128bdcfa0b77eb9060b84a21d3c8f4973cbfd/server/api_server/routes/shell.js#L12-L13",
+        "https://github.com/Echidna-Pentest/Echidna/blob/711128bdcfa0b77eb9060b84a21d3c8f4973cbfd/server/api_server/routes/shell.js#L143",
+        "https://github.com/Echidna-Pentest/Echidna/blob/711128bdcfa0b77eb9060b84a21d3c8f4973cbfd/server/api_server/routes/shell.js#L471-L487",
+        "https://github.com/Echidna-Pentest/Echidna/blob/711128bdcfa0b77eb9060b84a21d3c8f4973cbfd/server/web_server/package.json#L2"
+      ],
+      "title": "ThreatDefence indicators: echidna"
     },
     {
       "id": "td-ghostcrew-pentestagent",
@@ -9353,6 +9895,62 @@
         "https://gitlab.com/kalilinux/packages/mcp-kali-server/-/blob/15136e9876c4fff81cf1bb653bbeca8490dea098/debian/rules#L12"
       ],
       "title": "ThreatDefence indicators: mcp-kali-server"
+    },
+    {
+      "id": "td-mergen",
+      "indicators": [
+        {
+          "confidence": "medium",
+          "kind": "path",
+          "note": "[file_path] Folder of Mergen's exported PoC scripts, .mergen/findings/<session>/poc/*.sh and *.py (packages/mergen/src/tool/export-poc.ts:69)",
+          "source": "ThreatDefence (ThreatDefence review of the Mergen source code)",
+          "value": ".mergen/findings/"
+        },
+        {
+          "confidence": "high",
+          "kind": "path",
+          "note": "[file_path] Mergen's scope firewall audit log in the project folder, one JSON line per blocked or warned tool call (packages/mergen/src/scope/index.ts:72)",
+          "source": "ThreatDefence (ThreatDefence review of the Mergen source code)",
+          "value": ".mergen/firewall-audit.jsonl"
+        },
+        {
+          "confidence": "high",
+          "kind": "path",
+          "note": "[file_path] Mergen binary in its default install folder ~/.mergen/bin (install:75)",
+          "source": "ThreatDefence (ThreatDefence review of the Mergen source code)",
+          "value": "/.mergen/bin/mergen"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[string] Answer of a Mergen server started with mergen serve to any non-API path (packages/mergen/src/server/server.ts:575-581)",
+          "source": "ThreatDefence (ThreatDefence review of the Mergen source code)",
+          "value": "API-only mode. Use 'mergen web' for the web interface."
+        },
+        {
+          "confidence": "medium",
+          "kind": "string",
+          "note": "[string] Start of Mergen's XSS tag probe <tag/data-p=m<10 hex>> for eleven tags (packages/mergen/src/tool/inject-probe.ts:1125-1131, nonce at :411-413). Match with the 10 hex digits",
+          "source": "ThreatDefence (ThreatDefence review of the Mergen source code)",
+          "value": "data-p=m"
+        },
+        {
+          "confidence": "high",
+          "kind": "string",
+          "note": "[http_header] Request header every Mergen client sends to a Mergen server (packages/sdk/js/src/client.ts:24; allowed by CORS in packages/mergen/src/server/server.ts:109)",
+          "source": "ThreatDefence (ThreatDefence review of the Mergen source code)",
+          "value": "x-mergen-directory"
+        }
+      ],
+      "sources": [
+        "https://github.com/TiaMEOWS/mergen/blob/365d7fdcda486871ba1841c2bf2db39d0e3ed9e2/install#L75",
+        "https://github.com/TiaMEOWS/mergen/blob/365d7fdcda486871ba1841c2bf2db39d0e3ed9e2/packages/mergen/src/scope/index.ts#L72",
+        "https://github.com/TiaMEOWS/mergen/blob/365d7fdcda486871ba1841c2bf2db39d0e3ed9e2/packages/mergen/src/server/server.ts#L575-L581",
+        "https://github.com/TiaMEOWS/mergen/blob/365d7fdcda486871ba1841c2bf2db39d0e3ed9e2/packages/mergen/src/tool/export-poc.ts#L69",
+        "https://github.com/TiaMEOWS/mergen/blob/365d7fdcda486871ba1841c2bf2db39d0e3ed9e2/packages/mergen/src/tool/inject-probe.ts#L1125-L1131",
+        "https://github.com/TiaMEOWS/mergen/blob/365d7fdcda486871ba1841c2bf2db39d0e3ed9e2/packages/sdk/js/src/client.ts#L24"
+      ],
+      "title": "ThreatDefence indicators: mergen"
     },
     {
       "id": "td-mitsu",
@@ -11726,13 +12324,6 @@
           "value": "# Operator Protocol (shared kernel)"
         },
         {
-          "confidence": "medium",
-          "kind": "string",
-          "note": "[string] Template expression operands of PentestCode's inject_probe SSTI payloads ({{7919*6841}}, ${7919*6841}, <%= 7919*6841 %> and six more); it looks for 54173879 in the answer. Built from MATH_MARKER {a: 7919, b: 6841} (packages/opencode/src/tool/inject-probe.ts:19,32-42)",
-          "source": "ThreatDefence (ThreatDefence review of the PentestCode source code)",
-          "value": "7919*6841"
-        },
-        {
           "confidence": "low",
           "kind": "string",
           "note": "[user_agent] Browser user agent of PentestCode's inject_probe requests and its first webfetch attempt (packages/opencode/src/tool/inject-probe.ts:631, webfetch.ts:71). A real Chrome 143 string, context only",
@@ -11825,12 +12416,27 @@
         "https://github.com/s0ld13rr/pentestcode/blob/b7db9ccbe83d62bd6ead8b57b6a1f5070e9a7fab/packages/opencode/src/session/prompt/kernel.txt#L1",
         "https://github.com/s0ld13rr/pentestcode/blob/b7db9ccbe83d62bd6ead8b57b6a1f5070e9a7fab/packages/opencode/src/session/prompt/pentest.txt#L1",
         "https://github.com/s0ld13rr/pentestcode/blob/b7db9ccbe83d62bd6ead8b57b6a1f5070e9a7fab/packages/opencode/src/tool/ensure-tools.ts#L92",
-        "https://github.com/s0ld13rr/pentestcode/blob/b7db9ccbe83d62bd6ead8b57b6a1f5070e9a7fab/packages/opencode/src/tool/inject-probe.ts#L19",
         "https://github.com/s0ld13rr/pentestcode/blob/b7db9ccbe83d62bd6ead8b57b6a1f5070e9a7fab/packages/opencode/src/tool/inject-probe.ts#L631",
         "https://github.com/s0ld13rr/pentestcode/blob/b7db9ccbe83d62bd6ead8b57b6a1f5070e9a7fab/packages/opencode/src/tool/tunnel-manage.ts#L150",
         "https://github.com/s0ld13rr/pentestcode/blob/b7db9ccbe83d62bd6ead8b57b6a1f5070e9a7fab/packages/opencode/src/tool/webfetch.ts#L88"
       ],
       "title": "ThreatDefence indicators: pentestcode"
+    },
+    {
+      "id": "td-pentestcode mergen",
+      "indicators": [
+        {
+          "confidence": "medium",
+          "kind": "string",
+          "note": "[string] Template expression operands of PentestCode's inject_probe SSTI payloads ({{7919*6841}}, ${7919*6841}, <%= 7919*6841 %> and six more); it looks for 54173879 in the answer. Built from MATH_MARKER {a: 7919, b: 6841} (packages/opencode/src/tool/inject-probe.ts:19,32-42). Mergen sends the same expression in the same syntaxes (TiaMEOWS/mergen packages/mergen/src/tool/inject-probe.ts:150-164)",
+          "source": "ThreatDefence (ThreatDefence review of the PentestCode source code)",
+          "value": "7919*6841"
+        }
+      ],
+      "sources": [
+        "https://github.com/s0ld13rr/pentestcode/blob/b7db9ccbe83d62bd6ead8b57b6a1f5070e9a7fab/packages/opencode/src/tool/inject-probe.ts#L19"
+      ],
+      "title": "ThreatDefence indicators: pentestcode mergen"
     },
     {
       "id": "td-pentesterflow",
@@ -14634,5 +15240,5 @@
   ],
   "note": "ThreatDefence indicators (MIT), converted by tools/sigma-import. An indicator hit is context, not proof of compromise.",
   "pack": "threatdefence-iocs",
-  "version": "2026-12-08-45971fa"
+  "version": "2026-12-13-093444b"
 }

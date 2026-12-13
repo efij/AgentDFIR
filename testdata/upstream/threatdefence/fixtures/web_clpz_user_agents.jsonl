@@ -1,0 +1,5 @@
+{"name": "the profiling user agent", "expected": true, "event": {"cs-uri-stem": "/login", "cs-uri-query": "-", "cs-user-agent": "CLPZ-PROF/1.0"}}
+{"name": "the cleanup user agent", "expected": true, "event": {"cs-uri-stem": "/admin/routes", "cs-uri-query": "-", "cs-user-agent": "clpz-limpeza/1.0"}}
+{"name": "clpzcode WebFetch as IIS logs it", "expected": true, "event": {"cs-uri-stem": "/", "cs-uri-query": "-", "cs-user-agent": "Claude-User+(claude-code/99.0.0;+https://github.com/clpzbug/clpzcode)"}}
+{"name": "near miss: Claude Code WebFetch", "expected": false, "event": {"cs-uri-stem": "/", "cs-uri-query": "-", "cs-user-agent": "Claude-User (claude-code/2.1.98; +https://support.anthropic.com/)"}}
+{"name": "near miss: the bare medicao user agent", "expected": false, "event": {"cs-uri-stem": "/", "cs-uri-query": "-", "cs-user-agent": "medicao"}}

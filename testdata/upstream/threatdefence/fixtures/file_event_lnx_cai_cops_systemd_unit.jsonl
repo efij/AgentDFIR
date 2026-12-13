@@ -1,0 +1,4 @@
+{"name": "unit installed for the user", "expected": true, "event": {"TargetFilename": "/home/kali/.config/systemd/user/cai-cops-run_4a7c9e2b1d3f.service"}}
+{"name": "unit written into the run folder first", "expected": true, "event": {"TargetFilename": "/home/kali/.cai/continuous_ops/run_4a7c9e2b1d3f/cai-cops-run_4a7c9e2b1d3f.service"}}
+{"name": "another user unit", "expected": false, "event": {"TargetFilename": "/home/kali/.config/systemd/user/syncthing.service"}}
+{"name": "run state in the run folder", "expected": false, "event": {"TargetFilename": "/home/kali/.cai/continuous_ops/run_4a7c9e2b1d3f/state.json"}}

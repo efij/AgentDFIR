@@ -1,0 +1,2 @@
+{"name": "key pushed", "expected": true, "event": {"eventSource": "ec2-instance-connect.amazonaws.com", "eventName": "SendSSHPublicKey"}}
+{"name": "key pair created", "expected": false, "event": {"eventSource": "ec2.amazonaws.com", "eventName": "CreateKeyPair"}}

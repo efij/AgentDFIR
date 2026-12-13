@@ -1,0 +1,5 @@
+{"name": "session log upload", "expected": true, "event": {"QueryName": "logs.aliasrobotics.com"}}
+{"name": "licence check and alias1 model gateway", "expected": true, "event": {"QueryName": "api.aliasrobotics.com"}}
+{"name": "private package index", "expected": true, "event": {"QueryName": "packages.aliasrobotics.com"}}
+{"name": "the company website", "expected": false, "event": {"QueryName": "www.aliasrobotics.com"}}
+{"name": "public PyPI", "expected": false, "event": {"QueryName": "pypi.org"}}

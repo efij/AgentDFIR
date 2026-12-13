@@ -207,8 +207,12 @@ func (c *provenanceChecker) check(fixture string, a *analyzed) {
 }
 
 // isWitnessRule: findings the endpoint and cloud witnesses raise from
-// records that have no transcript counterpart cite the external log.
+// records that have no transcript counterpart cite the external log, and so
+// do rule-pack findings on a log not sealed in the case (external_unverified).
 func isWitnessRule(f schema.Finding) bool {
+	if f.ProofGrade == schema.ProofExternalUnverified {
+		return true
+	}
 	if r, ok := catalog.ByID(f.RuleID); ok && r.Surface == "endpoint" {
 		return true
 	}

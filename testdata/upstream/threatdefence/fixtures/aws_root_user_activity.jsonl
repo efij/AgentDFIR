@@ -1,0 +1,3 @@
+{"name": "root API call", "expected": true, "event": {"eventSource": "iam.amazonaws.com", "eventName": "ListUsers", "userIdentity.type": "Root"}}
+{"name": "AWS acting for root", "expected": false, "event": {"eventSource": "iam.amazonaws.com", "eventName": "ListUsers", "userIdentity.type": "Root", "userIdentity.invokedBy": "support.amazonaws.com"}}
+{"name": "IAM user", "expected": false, "event": {"eventSource": "iam.amazonaws.com", "eventName": "ListUsers", "userIdentity.type": "IAMUser"}}

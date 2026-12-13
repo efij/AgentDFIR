@@ -87,3 +87,53 @@ func TestThreatDefenceEndToEnd(t *testing.T) {
 		})
 	}
 }
+
+// TestThreatDefenceSyncedCorrelations gives each value_count correlation
+// added by the 093444b sync a positive and a negative case through the
+// embedded pack: three distinct values per caller fire, one value repeated
+// three times does not.
+func TestThreatDefenceSyncedCorrelations(t *testing.T) {
+	packs, _, err := Embedded()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rules := map[string]Rule{}
+	for _, p := range packs {
+		for _, r := range p.Rules {
+			rules[r.ID] = r
+		}
+	}
+	const role = "arn:aws:sts::111122223333:assumed-role/app/i-0abc12345def67890"
+	cases := []struct {
+		id, field string
+		base      []string // key/value pairs that satisfy the selections
+	}{
+		{"TD_AWS_ASSUME_ROLE_SPRAY", "errorMessage", []string{"eventSource", "sts.amazonaws.com", "eventName", "AssumeRole", "errorCode", "AccessDenied"}},
+		{"TD_AWS_EC2_USER_DATA_HARVEST", "requestParameters.instanceId", []string{"eventSource", "ec2.amazonaws.com", "eventName", "DescribeInstanceAttribute",
+			"requestParameters.attribute", "userData", "userIdentity.type", "IAMUser"}},
+		{"TD_AWS_SECRETSMANAGER_HARVEST", "requestParameters.secretId", []string{"eventSource", "secretsmanager.amazonaws.com", "eventName", "GetSecretValue",
+			"userIdentity.principalId", "AROAEXAMPLE:i-0abc12345def67890"}},
+	}
+	for _, c := range cases {
+		t.Run(c.id, func(t *testing.T) {
+			r, ok := rules[c.id]
+			if !ok || r.Match.Correlation == nil {
+				t.Fatalf("%s missing or not a correlation", c.id)
+			}
+			run := func(vals ...string) bool {
+				cor, fired := NewCorrelator(10), false
+				for i, v := range vals {
+					ok, _ := cor.Observe(r, ct(i, append([]string{"userIdentity.arn", role, c.field, v}, c.base...)...))
+					fired = fired || ok
+				}
+				return fired
+			}
+			if !run("v1", "v2", "v3") {
+				t.Error("three distinct values did not fire")
+			}
+			if run("v1", "v1", "v1") {
+				t.Error("one repeated value fired")
+			}
+		})
+	}
+}

@@ -3,3 +3,5 @@
 {"name": "Notexist-xyz under an API path", "expected": true, "event": {"cs-method": "GET", "cs-uri-stem": "/api/Notexist-xyz"}}
 {"name": "an ordinary missing page", "expected": false, "event": {"cs-method": "GET", "cs-uri-stem": "/old-page.html"}}
 {"name": "the marker in the query string, not the path", "expected": false, "event": {"cs-method": "GET", "cs-uri-stem": "/search", "cs-uri-query": "q=zzz-nonexistent-xyz123"}}
+{"name": "not-found check with another suffix", "expected": true, "event": {"cs-method": "GET", "cs-uri-stem": "/zzz-nonexistent-404"}}
+{"name": "not-found text file with another suffix", "expected": true, "event": {"cs-method": "GET", "cs-uri-stem": "/zzz-nonexistent-probe-12345.txt"}}

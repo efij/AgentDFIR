@@ -1,0 +1,3 @@
+{"name": "diagnostic setting deleted", "expected": true, "event": {"operationName": "MICROSOFT.INSIGHTS/DIAGNOSTICSETTINGS/DELETE", "resultType": "Success"}}
+{"name": "start record of the delete", "expected": false, "event": {"operationName": "MICROSOFT.INSIGHTS/DIAGNOSTICSETTINGS/DELETE", "resultType": "Start"}}
+{"name": "diagnostic setting written", "expected": false, "event": {"operationName": "MICROSOFT.INSIGHTS/DIAGNOSTICSETTINGS/WRITE", "resultType": "Success"}}

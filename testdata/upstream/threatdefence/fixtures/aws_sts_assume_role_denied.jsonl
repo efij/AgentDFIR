@@ -1,0 +1,2 @@
+{"name": "denied", "expected": true, "event": {"eventSource": "sts.amazonaws.com", "eventName": "AssumeRole", "errorCode": "AccessDenied"}}
+{"name": "allowed", "expected": false, "event": {"eventSource": "sts.amazonaws.com", "eventName": "AssumeRole"}}

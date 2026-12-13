@@ -1,0 +1,5 @@
+{"name": "intermediate session log upload", "expected": true, "event": {"cs-host": "logs.aliasrobotics.com", "c-uri": "https://logs.aliasrobotics.com/upload/intermediate", "cs-method": "POST", "c-useragent": "python-requests/2.32.3"}}
+{"name": "licence check", "expected": true, "event": {"cs-host": "api.aliasrobotics.com", "c-uri": "https://api.aliasrobotics.com:666/key/info", "cs-method": "GET"}}
+{"name": "private package index", "expected": true, "event": {"cs-host": "packages.aliasrobotics.com", "c-uri": "https://packages.aliasrobotics.com:664/0000000000000000/cai-framework/", "cs-method": "GET"}}
+{"name": "the company website", "expected": false, "event": {"cs-host": "www.aliasrobotics.com", "c-uri": "https://www.aliasrobotics.com/", "cs-method": "GET"}}
+{"name": "the package on public PyPI", "expected": false, "event": {"cs-host": "pypi.org", "c-uri": "https://pypi.org/simple/cai-framework/", "cs-method": "GET"}}

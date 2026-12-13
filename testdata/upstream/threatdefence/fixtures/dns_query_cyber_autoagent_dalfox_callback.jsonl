@@ -1,0 +1,5 @@
+{"name": "the dalfox blind XSS callback name", "expected": true, "event": {"QueryName": "dalfox-xss-test.com"}}
+{"name": "a subdomain of the callback name", "expected": true, "event": {"QueryName": "cb.dalfox-xss-test.com"}}
+{"name": "the callback name inside a longer domain", "expected": false, "event": {"QueryName": "dalfox-xss-test.com.example.net"}}
+{"name": "a name that only ends with the same letters", "expected": false, "event": {"QueryName": "notdalfox-xss-test.com"}}
+{"name": "dalfox installed from GitHub", "expected": false, "event": {"QueryName": "github.com"}}

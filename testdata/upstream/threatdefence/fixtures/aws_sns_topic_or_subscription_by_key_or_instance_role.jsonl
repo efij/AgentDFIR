@@ -1,0 +1,2 @@
+{"name": "email subscription with an IAM user key", "expected": true, "event": {"eventSource": "sns.amazonaws.com", "eventName": "Subscribe", "requestParameters.protocol": "email", "userIdentity.type": "IAMUser"}}
+{"name": "topic created by a pipeline role", "expected": false, "event": {"eventSource": "sns.amazonaws.com", "eventName": "CreateTopic", "userIdentity.type": "AssumedRole", "userIdentity.principalId": "AROAEXAMPLEROLEID:deploy"}}

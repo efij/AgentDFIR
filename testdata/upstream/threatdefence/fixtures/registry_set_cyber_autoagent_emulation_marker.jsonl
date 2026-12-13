@@ -1,0 +1,3 @@
+{"name": "technique marker value", "expected": true, "event": {"TargetObject": "HKLM\\SOFTWARE\\EmulationMarkers\\T1547.001", "Details": "executed", "Image": "C:\\Windows\\System32\\reg.exe"}}
+{"name": "a Run value", "expected": false, "event": {"TargetObject": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run\\Updater", "Details": "C:\\Program Files\\Updater\\updater.exe", "Image": "C:\\Windows\\System32\\reg.exe"}}
+{"name": "a key whose name only starts the same", "expected": false, "event": {"TargetObject": "HKLM\\SOFTWARE\\EmulationMarkersBackup\\T1547.001", "Details": "executed", "Image": "C:\\Windows\\System32\\reg.exe"}}

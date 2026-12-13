@@ -1,0 +1,4 @@
+{"name": "internet gateway created with an IAM user key", "expected": true, "event": {"eventSource": "ec2.amazonaws.com", "eventName": "CreateInternetGateway", "userIdentity.type": "IAMUser"}}
+{"name": "Elastic IP allocated with instance-role credentials", "expected": true, "event": {"eventSource": "ec2.amazonaws.com", "eventName": "AllocateAddress", "userIdentity.type": "AssumedRole", "userIdentity.principalId": "AROAEXAMPLEROLEID:i-0123456789abcdef0"}}
+{"name": "route added by a pipeline role", "expected": false, "event": {"eventSource": "ec2.amazonaws.com", "eventName": "CreateRoute", "userIdentity.type": "AssumedRole", "userIdentity.principalId": "AROAEXAMPLEROLEID:terraform"}}
+{"name": "public IP turned off with an IAM user key", "expected": false, "event": {"eventSource": "ec2.amazonaws.com", "eventName": "ModifySubnetAttribute", "requestParameters.mapPublicIpOnLaunch.value": false, "userIdentity.type": "IAMUser"}}

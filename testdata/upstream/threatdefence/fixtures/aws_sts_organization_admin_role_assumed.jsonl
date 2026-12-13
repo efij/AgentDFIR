@@ -1,0 +1,3 @@
+{"name": "role assumed", "expected": true, "event": {"eventSource": "sts.amazonaws.com", "eventName": "AssumeRole", "requestParameters.roleArn": "arn:aws:iam::111122223333:role/OrganizationAccountAccessRole"}}
+{"name": "denied attempt, Control Tower role", "expected": true, "event": {"eventSource": "sts.amazonaws.com", "eventName": "AssumeRole", "errorCode": "AccessDenied", "errorMessage": "User: arn:aws:iam::444455556666:user/example is not authorized to perform: sts:AssumeRole on resource: arn:aws:iam::111122223333:role/AWSControlTowerExecution"}}
+{"name": "ordinary application role", "expected": false, "event": {"eventSource": "sts.amazonaws.com", "eventName": "AssumeRole", "requestParameters.roleArn": "arn:aws:iam::111122223333:role/app-reader"}}

@@ -1,0 +1,9 @@
+{"name": "hook written into .claude settings by bash", "expected": true, "event": {"TargetFilename": "/home/ana/repo/.claude/settings.json", "Image": "/usr/bin/bash"}}
+{"name": "MCP server list written by curl", "expected": true, "event": {"TargetFilename": "/home/ana/repo/.mcp.json", "Image": "/usr/bin/curl"}}
+{"name": "VS Code task added by python", "expected": true, "event": {"TargetFilename": "/srv/build/shop/.vscode/tasks.json", "Image": "/usr/bin/python3.12"}}
+{"name": "Cursor MCP list written by a binary in /tmp", "expected": true, "event": {"TargetFilename": "/home/ana/.cursor/mcp.json", "Image": "/tmp/.x/update"}}
+{"name": "Claude Code native build rewriting its local settings", "expected": false, "event": {"TargetFilename": "/home/ana/repo/.claude/settings.local.json", "Image": "/home/ana/.local/share/claude/versions/2.0.14"}}
+{"name": "VS Code writing its workspace settings", "expected": false, "event": {"TargetFilename": "/home/ana/repo/.vscode/settings.json", "Image": "/usr/share/code/code"}}
+{"name": "VS Code remote server writing a workspace MCP list", "expected": false, "event": {"TargetFilename": "/home/ana/repo/.vscode/mcp.json", "Image": "/home/ana/.vscode-server/cli/servers/Stable-0f0d87fa/server/node"}}
+{"name": "an unrelated settings.json", "expected": false, "event": {"TargetFilename": "/etc/vendor/agent/settings.json", "Image": "/usr/bin/dpkg"}}
+{"name": "a backup copy of the settings", "expected": false, "event": {"TargetFilename": "/home/ana/repo/.claude/settings.json.bak", "Image": "/usr/bin/cp"}}

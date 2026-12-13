@@ -1,0 +1,2 @@
+{"name": "policy simulation with an IAM user key", "expected": true, "event": {"eventSource": "iam.amazonaws.com", "eventName": "SimulatePrincipalPolicy", "userIdentity.type": "IAMUser"}}
+{"name": "authorization details by a CSPM role", "expected": false, "event": {"eventSource": "iam.amazonaws.com", "eventName": "GetAccountAuthorizationDetails", "userIdentity.type": "AssumedRole", "userIdentity.principalId": "AROAEXAMPLEROLEID:cspm-scan"}}

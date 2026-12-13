@@ -1,0 +1,5 @@
+{"name": "double-encoded traversal in a document id", "expected": true, "event": {"cs-uri-stem": "/api/document", "cs-uri-query": "documentId=%252E%252E%252Fcontainer-01%252Ffile"}}
+{"name": "encoded backslash traversal in the path", "expected": true, "event": {"cs-uri-stem": "/robots.txt%5C..%5C..%5Cprobe", "cs-uri-query": "-"}}
+{"name": "IIS %u backslash", "expected": true, "event": {"cs-uri-stem": "/robots.txt%u005c..%u005cprobe", "cs-uri-query": "-"}}
+{"name": "ordinary path with a dot", "expected": false, "event": {"cs-uri-stem": "/static/app.min.js", "cs-uri-query": "v=2"}}
+{"name": "single-encoded slash in a query value", "expected": false, "event": {"cs-uri-stem": "/_next/image", "cs-uri-query": "url=https%3A%2F%2Fcdn.example.com%2Fa.png"}}

@@ -1,0 +1,8 @@
+{"name": "hook written into .claude settings by cmd.exe", "expected": true, "event": {"TargetFilename": "C:\\Users\\ana\\repo\\.claude\\settings.json", "Image": "C:\\Windows\\System32\\cmd.exe"}}
+{"name": "MCP server list written by PowerShell", "expected": true, "event": {"TargetFilename": "C:\\Users\\ana\\repo\\.mcp.json", "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"}}
+{"name": "VS Code task added by a downloaded binary", "expected": true, "event": {"TargetFilename": "D:\\src\\shop\\.vscode\\tasks.json", "Image": "C:\\Users\\ana\\AppData\\Local\\Temp\\setup.exe"}}
+{"name": "Cursor MCP list written by a python installer", "expected": true, "event": {"TargetFilename": "C:\\Users\\ana\\.cursor\\mcp.json", "Image": "C:\\Python311\\python.exe"}}
+{"name": "Claude Code rewriting its own project settings", "expected": false, "event": {"TargetFilename": "C:\\Users\\ana\\repo\\.claude\\settings.local.json", "Image": "C:\\Users\\ana\\AppData\\Local\\Programs\\claude\\claude.exe"}}
+{"name": "VS Code writing its own user settings", "expected": false, "event": {"TargetFilename": "C:\\Users\\ana\\repo\\.vscode\\settings.json", "Image": "C:\\Program Files\\Microsoft VS Code\\Code.exe"}}
+{"name": "an unrelated settings.json", "expected": false, "event": {"TargetFilename": "C:\\ProgramData\\Vendor\\agent\\settings.json", "Image": "C:\\Windows\\System32\\msiexec.exe"}}
+{"name": "a settings file with another extension", "expected": false, "event": {"TargetFilename": "C:\\Users\\ana\\.claude\\settings.json.bak", "Image": "C:\\Windows\\System32\\cmd.exe"}}

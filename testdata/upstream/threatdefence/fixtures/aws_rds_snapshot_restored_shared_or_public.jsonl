@@ -1,0 +1,4 @@
+{"name": "snapshot restored", "expected": true, "event": {"eventSource": "rds.amazonaws.com", "eventName": "RestoreDBInstanceFromDBSnapshot"}}
+{"name": "database made public", "expected": true, "event": {"eventSource": "rds.amazonaws.com", "eventName": "ModifyDBInstance", "requestParameters.publiclyAccessible": true}}
+{"name": "database resized", "expected": false, "event": {"eventSource": "rds.amazonaws.com", "eventName": "ModifyDBInstance", "requestParameters.publiclyAccessible": false}}
+{"name": "snapshot taken", "expected": false, "event": {"eventSource": "rds.amazonaws.com", "eventName": "CreateDBSnapshot"}}

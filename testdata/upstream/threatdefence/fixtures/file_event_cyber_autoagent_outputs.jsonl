@@ -1,0 +1,8 @@
+{"name": "operation log", "expected": true, "event": {"TargetFilename": "/app/outputs/app.example.com/OP_20251129_101500/cyber_operations.log"}}
+{"name": "final report", "expected": true, "event": {"TargetFilename": "/app/outputs/app.example.com/OP_20251129_101500/security_assessment_report.md"}}
+{"name": "optimized execution prompt", "expected": true, "event": {"TargetFilename": "/app/outputs/app.example.com/OP_20251129_101500/execution_prompt_optimized.txt"}}
+{"name": "operation folder on Windows", "expected": true, "event": {"TargetFilename": "C:\\cyber\\outputs\\app.example.com\\OP_20251129_101500\\security_assessment_report.md"}}
+{"name": "front-end config with provider keys", "expected": true, "event": {"TargetFilename": "/home/kali/.cyber-autoagent/config.json"}}
+{"name": "a report of the same name outside an operation folder", "expected": false, "event": {"TargetFilename": "/home/kali/reports/security_assessment_report.md"}}
+{"name": "an artifact in the operation folder", "expected": false, "event": {"TargetFilename": "/app/outputs/app.example.com/OP_20251129_101500/artifacts/nmap_top1000.xml"}}
+{"name": "another tool's config", "expected": false, "event": {"TargetFilename": "/home/kali/.config/cyber/config.json"}}

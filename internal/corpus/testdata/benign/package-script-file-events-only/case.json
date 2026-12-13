@@ -1,4 +1,7 @@
 {
+  "allow": {
+    "TD_FILE_EVENT_LNX_AI_ASSISTANT_SETTINGS_TAMPERING": "node, not an assistant or editor, wrote ~/.claude/settings.json; the write is real and the file-event rule is right to report it"
+  },
   "endpoint": [
     "tetragon.jsonl"
   ],

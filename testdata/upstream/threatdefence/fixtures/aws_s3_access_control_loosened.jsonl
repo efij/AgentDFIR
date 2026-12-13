@@ -1,0 +1,3 @@
+{"name": "ACL replaced with an IAM user key", "expected": true, "event": {"eventSource": "s3.amazonaws.com", "eventName": "PutBucketAcl", "userIdentity.type": "IAMUser"}}
+{"name": "public-read set through SSO", "expected": true, "event": {"eventSource": "s3.amazonaws.com", "eventName": "PutBucketAcl", "requestParameters.x-amz-acl": "public-read", "userIdentity.type": "AssumedRole"}}
+{"name": "policy updated by a pipeline role", "expected": false, "event": {"eventSource": "s3.amazonaws.com", "eventName": "PutBucketPolicy", "userIdentity.type": "AssumedRole", "userIdentity.principalId": "AROAEXAMPLEROLEID:deploy"}}

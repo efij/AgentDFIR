@@ -1,6 +1,6 @@
 {
-  "commit": "45971facd3aacd9e31b6d8458a2f373fc4c520c2",
-  "commit_date": "2026-12-08",
+  "commit": "093444bd19d47a5a67033aa00006c108be46ece2",
+  "commit_date": "2026-12-13",
   "files": [
     {
       "blob": "3007fd17c76d2923369b28d878261fec0353309e",
@@ -29,6 +29,18 @@
     {
       "blob": "c2ac2618be90281158a80eaa71bc8fc66749a5f5",
       "path": "behaviors/sigma/correlations/azure_arm_validate_sweep.yml"
+    },
+    {
+      "blob": "e65b356e059915b46ca92226361425bcfaaa4d35",
+      "path": "behaviors/sigma/file_event/file_event_lnx_ai_assistant_settings_tampering.yml"
+    },
+    {
+      "blob": "837cd5fbea247cbd9edca8048f327c7e1dd147e0",
+      "path": "behaviors/sigma/file_event/file_event_macos_ai_assistant_settings_tampering.yml"
+    },
+    {
+      "blob": "446e6fef970a5b5ace3e179d30b074dffbcfa42a",
+      "path": "behaviors/sigma/file_event/file_event_win_ai_assistant_settings_tampering.yml"
     },
     {
       "blob": "86135fa246696931c5d685a01dc93254378b5d17",
@@ -179,7 +191,7 @@
       "path": "frameworks/artemis/sigma/web/web_artemis_prompt_payloads.yml"
     },
     {
-      "blob": "d4e16c949948d96b4468f44d131c28d11ed10c5d",
+      "blob": "7e85b48141f80930b9744a6111bfa9b45120a856",
       "path": "frameworks/artex/sigma/cloud/aws/aws_cloudtrail_artex_user_agent.yml"
     },
     {
@@ -187,11 +199,11 @@
       "path": "frameworks/artex/sigma/cloud/aws/aws_cognito_signup_artex_artifacts.yml"
     },
     {
-      "blob": "3d49821fee9b40c3df92ec0961bf236917062a87",
+      "blob": "bb7bad11b509cf52d881ba21514d2b942dd1b8bb",
       "path": "frameworks/artex/sigma/cloud/azure/azure_signin_artex_user_agent.yml"
     },
     {
-      "blob": "5e17e1898001d0570af84e9bc60622468a9c6d67",
+      "blob": "bf9a99abaa30401e74ffa2828d4e8daa67e3e477",
       "path": "frameworks/artex/sigma/cloud/okta/okta_artex_user_agent.yml"
     },
     {
@@ -207,7 +219,7 @@
       "path": "frameworks/artex/sigma/file_event/file_event_artex_jsp_webshell_names.yml"
     },
     {
-      "blob": "03b4fff7b6dfbb5e41eb2f32ccb81642d24b0f8a",
+      "blob": "2b8b6887d2a72143d3f3ad03a13a2cbc53355e4d",
       "path": "frameworks/artex/sigma/file_event/file_event_artex_probe_artifacts.yml"
     },
     {
@@ -227,7 +239,7 @@
       "path": "frameworks/artex/sigma/proxy/proxy_artex_norma_user_agent.yml"
     },
     {
-      "blob": "09cd7096158bbb95cc1690d0420283db3856075f",
+      "blob": "f89e38298298bb79b3ef3a8b6e96f3903d57b781",
       "path": "frameworks/artex/sigma/proxy/proxy_artex_user_agent.yml"
     },
     {
@@ -235,7 +247,7 @@
       "path": "frameworks/artex/sigma/web/web_artex_norma_user_agent.yml"
     },
     {
-      "blob": "6ea4ff124ac11845bd87ae49af4b1c0b172a7833",
+      "blob": "942f8babf3595534fd8fbeec1d68d44ce42812c5",
       "path": "frameworks/artex/sigma/web/web_artex_placeholder_probe_paths.yml"
     },
     {
@@ -243,7 +255,7 @@
       "path": "frameworks/artex/sigma/web/web_artex_probe_header.yml"
     },
     {
-      "blob": "b900ee5870c77c7b3819fd6646f0745b42aa4067",
+      "blob": "112a8f8a347170796f9b785ce139338288947549",
       "path": "frameworks/artex/sigma/web/web_artex_user_agent.yml"
     },
     {
@@ -273,6 +285,18 @@
     {
       "blob": "e6b574fbd61e99d7529042a66423d9b970b80926",
       "path": "frameworks/autopt/sigma/web/web_autopt_page_reader_user_agent.yml"
+    },
+    {
+      "blob": "770e144b368ebaebaacddb5b89f60d6c8695ea6b",
+      "path": "frameworks/autoredteam/sigma/process_creation/proc_creation_lnx_autoredteam_operator_tooling.yml"
+    },
+    {
+      "blob": "2eaa3a618c9d60248b0df6c16646fe15a1211b90",
+      "path": "frameworks/autoredteam/sigma/process_creation/proc_creation_lnx_autoredteam_samba_payload_on_target.yml"
+    },
+    {
+      "blob": "164e708abb42e0145dfc8f3d7711150b576faf71",
+      "path": "frameworks/autoredteam/sigma/web/web_autoredteam_exploit_markers.yml"
     },
     {
       "blob": "8ebbf4d17df7092ed659babdec838d301c78f0db",
@@ -339,7 +363,7 @@
       "path": "frameworks/cai/sigma/dns_query/dns_query_cai_alias_telemetry_or_gateway.yml"
     },
     {
-      "blob": "897ecc0ff5fb5f442abe63e599fbcc0343338219",
+      "blob": "6a6b73d4d8122cd78816af1fcd24e250c14097b8",
       "path": "frameworks/cai/sigma/file_event/file_event_cai_session_logs_and_state.yml"
     },
     {
@@ -417,6 +441,18 @@
     {
       "blob": "4ebf2e295a4b117f730b186fa6ef6f95603e6182",
       "path": "frameworks/clearwing/sigma/web/web_clearwing_user_agents.yml"
+    },
+    {
+      "blob": "6834802dbfce8018a89f21a10043409b98c5df7a",
+      "path": "frameworks/clpz/sigma/web/web_clpz_clpzcode_probe_markers.yml"
+    },
+    {
+      "blob": "b3c40d681db2dd08ff5ad815d74ae3360127db3a",
+      "path": "frameworks/clpz/sigma/web/web_clpz_uri_markers.yml"
+    },
+    {
+      "blob": "f54415dee837914e4be895cc2a44a5bf5db7da1b",
+      "path": "frameworks/clpz/sigma/web/web_clpz_user_agents.yml"
     },
     {
       "blob": "1e1075e6fb2d35de0e8386af29a11a3d922b2a9f",
@@ -609,6 +645,10 @@
     {
       "blob": "4cd31bab572c05fd663ecc079dcaad74bc6b18b6",
       "path": "frameworks/decepticon/sigma/web/web_decepticon_markers.yml"
+    },
+    {
+      "blob": "368d31b0f096ffef9d211b5f902842848025e43a",
+      "path": "frameworks/echidna/sigma/process_creation/proc_creation_lnx_echidna_server_helpers.yml"
     },
     {
       "blob": "eeb3109240c896a9a87651a76f50b07126cfd47c",
@@ -823,6 +863,14 @@
       "path": "frameworks/mcp-kali-server/sigma/proxy/proxy_mcp_kali_server_api.yml"
     },
     {
+      "blob": "b257546d137d241d794dcba6cd60df04d1d99bcf",
+      "path": "frameworks/mergen/sigma/file_event/file_event_mergen_engagement_files.yml"
+    },
+    {
+      "blob": "91d19fc5f093a12d618a03da706b33d9be97bc28",
+      "path": "frameworks/mergen/sigma/process_creation/proc_creation_mergen_cli.yml"
+    },
+    {
       "blob": "7cb4090747a6ee6e8cfa7a82736cb3815d86754b",
       "path": "frameworks/mitsu/sigma/file_event/file_event_mitsu_files.yml"
     },
@@ -887,7 +935,7 @@
       "path": "frameworks/neurosploit/sigma/process_creation/proc_creation_neurosploit_harness.yml"
     },
     {
-      "blob": "3c65908ecfa228eeb7e11fb40aa39e943aa67541",
+      "blob": "37ca17490a998911cab5af80f299aee877b44950",
       "path": "frameworks/neurosploit/sigma/process_creation/proc_creation_win_neurosploit_nsupdate_persistence.yml"
     },
     {
@@ -1111,7 +1159,7 @@
       "path": "frameworks/pentesterflow/sigma/web/web_pentesterflow_user_agents.yml"
     },
     {
-      "blob": "8a9643a58ce5876ccd33f00eedc488990baa1d1e",
+      "blob": "a6b750eae73537e089cfee8f1dd4d7898ae29fab",
       "path": "frameworks/pentestgpt/sigma/file_event/file_event_pentestgpt_run_files.yml"
     },
     {
@@ -1219,7 +1267,7 @@
       "path": "frameworks/sapper-v2/sigma/file_event/file_event_lnx_sapper_v2_files.yml"
     },
     {
-      "blob": "601a0ef074aaa35684649130ffb07334b1e78cae",
+      "blob": "323cf16ce9637dd5bf640b5dc31437482f19ed07",
       "path": "frameworks/sapper-v2/sigma/process_creation/proc_creation_lnx_sapper_v2_agents.yml"
     },
     {
@@ -1339,6 +1387,110 @@
       "path": "general/sigma/cloud/aws/aws_cloudtrail_filterlogevents_secret_search.yml"
     },
     {
+      "blob": "0322229bbd9c6c87f6e098c4c7b936afe6a55a2d",
+      "path": "general/sigma/cloud/aws/aws_ec2_instance_connect_key_pushed.yml"
+    },
+    {
+      "blob": "e02c8368ac78ba742356bca2933122aab210a226",
+      "path": "general/sigma/cloud/aws/aws_ec2_instance_profile_attached_by_key_or_instance_role.yml"
+    },
+    {
+      "blob": "4a4bade0982267a777c059837b17c23f9c0a96eb",
+      "path": "general/sigma/cloud/aws/aws_ec2_network_exposure_by_key_or_instance_role.yml"
+    },
+    {
+      "blob": "550044a0b1163859a939db69e4a83ef49c4f96ea",
+      "path": "general/sigma/cloud/aws/aws_ec2_user_data_modified.yml"
+    },
+    {
+      "blob": "cbe9fef72b0e123c171eaea5b50c4332e23f60c0",
+      "path": "general/sigma/cloud/aws/aws_ec2_user_data_or_console_read_by_key_or_instance_role.yml"
+    },
+    {
+      "blob": "a70251b6c851efcbe1a91b7993f51861f10585cd",
+      "path": "general/sigma/cloud/aws/aws_iam_permission_mapping_by_key_or_instance_role.yml"
+    },
+    {
+      "blob": "ba2849aa03563728ad36c654b95a92dd066dd0b1",
+      "path": "general/sigma/cloud/aws/aws_iam_persistence_by_key_or_instance_role.yml"
+    },
+    {
+      "blob": "b21a512f0db938c4b6aff7f21c1cacc74a14ab88",
+      "path": "general/sigma/cloud/aws/aws_logging_or_threat_detection_tampered.yml"
+    },
+    {
+      "blob": "be266791a8d42c2680b1d3fb91ee4ffe0c7ea437",
+      "path": "general/sigma/cloud/aws/aws_rds_snapshot_restored_shared_or_public.yml"
+    },
+    {
+      "blob": "a8fe0e5dc9c7cb2bf3fe70e3fc6f8b5a741e5ad2",
+      "path": "general/sigma/cloud/aws/aws_root_user_activity.yml"
+    },
+    {
+      "blob": "22480fb48864a3d3a374a525f7c367b331486973",
+      "path": "general/sigma/cloud/aws/aws_s3_access_control_loosened.yml"
+    },
+    {
+      "blob": "8eb8fdf22362f6047250ec02f37e77db192de3c9",
+      "path": "general/sigma/cloud/aws/aws_secretsmanager_secret_read_by_key_or_instance_role.yml"
+    },
+    {
+      "blob": "de73fff354689cc283b1801aff45058767d7e912",
+      "path": "general/sigma/cloud/aws/aws_security_logs_read_by_key_or_instance_role.yml"
+    },
+    {
+      "blob": "bcac27b2ad9b7ec850eafd53bbd4e481cf524253",
+      "path": "general/sigma/cloud/aws/aws_snapshot_or_table_export_by_key_or_instance_role.yml"
+    },
+    {
+      "blob": "60f11b2ad0ed46b8febe18c9df71025d3b1ab060",
+      "path": "general/sigma/cloud/aws/aws_sns_topic_or_subscription_by_key_or_instance_role.yml"
+    },
+    {
+      "blob": "7fcf04e012fe85b4eec96705d67a0ed0f7342a5b",
+      "path": "general/sigma/cloud/aws/aws_ssm_command_labelled_as_pentest.yml"
+    },
+    {
+      "blob": "bf4526c4ef9fe4648698e8d58c906d17a70bd02c",
+      "path": "general/sigma/cloud/aws/aws_ssm_command_or_session_by_key_or_instance_role.yml"
+    },
+    {
+      "blob": "4317d87b0deb3e1b18e44cf34a55741090e698ab",
+      "path": "general/sigma/cloud/aws/aws_ssm_parameter_decrypted_by_access_key.yml"
+    },
+    {
+      "blob": "8a04c6b36c2537dc61fe217ed89f42ad83b32ea2",
+      "path": "general/sigma/cloud/aws/aws_sts_assume_role_denied.yml"
+    },
+    {
+      "blob": "c667e777c8a8e2d62e5f881b9b6d0bcc47f50a66",
+      "path": "general/sigma/cloud/aws/aws_sts_organization_admin_role_assumed.yml"
+    },
+    {
+      "blob": "04ab26a2f1d5586d0509d640784be0245d3c9d48",
+      "path": "general/sigma/cloud/aws/aws_sts_session_or_signin_token_from_key.yml"
+    },
+    {
+      "blob": "2981b6248664330db7053bce2173d68d6f1dcff0",
+      "path": "general/sigma/cloud/azure/azure_activity_diagnostic_setting_deleted.yml"
+    },
+    {
+      "blob": "e21db874a3579637fe1585a64f07afe1d1519774",
+      "path": "general/sigma/cloud/azure/azure_activity_network_rule_written_by_app.yml"
+    },
+    {
+      "blob": "5e2a7fe5c0364b84199038efe8954859f97ea4dd",
+      "path": "general/sigma/cloud/azure/azure_activity_publishing_credentials_listed_by_app.yml"
+    },
+    {
+      "blob": "d2c4c35e50cc15481b9aa17cf9e076400d5b36d2",
+      "path": "general/sigma/cloud/azure/azure_activity_storage_keys_or_sas_listed_by_app.yml"
+    },
+    {
+      "blob": "70c75dff45f07e866dc61c6814bd1c3157e49413",
+      "path": "general/sigma/cloud/azure/azure_activity_vm_run_command_by_app.yml"
+    },
+    {
       "blob": "bffa5234d147817a579df905e81e80e086218739",
       "path": "general/sigma/cloud/azure/azure_audit_app_credential_added.yml"
     },
@@ -1347,8 +1499,48 @@
       "path": "general/sigma/cloud/azure/azure_audit_app_role_assignment_to_sp.yml"
     },
     {
+      "blob": "fa6ade59735af4a850b0222da017f0fafc0c7472",
+      "path": "general/sigma/cloud/azure/azure_keyvault_access_denied_app.yml"
+    },
+    {
+      "blob": "4b71d7b34660b7d5e46b2cb45dd5f337d90dca76",
+      "path": "general/sigma/cloud/azure/azure_keyvault_scripted_client.yml"
+    },
+    {
+      "blob": "f11c3178814c8993841a5dadedf3ce8d82215113",
+      "path": "general/sigma/cloud/azure/azure_keyvault_secret_read_by_app.yml"
+    },
+    {
       "blob": "73abc3e09b9becfbe70a310df69e62559dc8c982",
       "path": "general/sigma/cloud/azure/azure_signin_failure.yml"
+    },
+    {
+      "blob": "f34eb975f9955e6e12ca5d62f63e2dd88dda9159",
+      "path": "general/sigma/cloud/azure/azure_storage_terraform_state_read_by_other_client.yml"
+    },
+    {
+      "blob": "a28f2925c81096fc539a57f6008db28041ed01c9",
+      "path": "general/sigma/correlations/aws_assume_role_spray.yml"
+    },
+    {
+      "blob": "d6f8369e681daf2cf0a98901926ff3c6367718cb",
+      "path": "general/sigma/correlations/aws_ec2_user_data_harvest.yml"
+    },
+    {
+      "blob": "c0e9d6eafa4f59711d9997ec5aabb30d21e1a4ab",
+      "path": "general/sigma/correlations/aws_secretsmanager_harvest.yml"
+    },
+    {
+      "blob": "e7a05f32567449e1e065173853cc673f4b8aa9c2",
+      "path": "general/sigma/correlations/aws_ssm_parameter_harvest.yml"
+    },
+    {
+      "blob": "136a62b71e80b6ce59915173510a2e72e5ad2b11",
+      "path": "general/sigma/correlations/azure_keyvault_denied_across_vaults.yml"
+    },
+    {
+      "blob": "7282632c806af8f84785685fb44d8c81a720e0bb",
+      "path": "general/sigma/correlations/azure_keyvault_secret_harvest.yml"
     },
     {
       "blob": "786d6462ef89df76721779728f79aefea23e0b3f",
@@ -1367,6 +1559,14 @@
       "path": "general/sigma/dns_query/dns_query_out_of_band_testing_domain.yml"
     },
     {
+      "blob": "e9f46497afe9daf54de3c08d89428d3c0dd4db79",
+      "path": "general/sigma/file_event/file_event_lnx_cloud_init_boothook_written.yml"
+    },
+    {
+      "blob": "35621d09d3a9d6e9737226320302e73e33e19c6d",
+      "path": "general/sigma/file_event/file_event_lnx_ssh_authorized_keys_modified.yml"
+    },
+    {
       "blob": "526ddb3a602022f6eb6302360d9c00ebad77418d",
       "path": "general/sigma/file_event/file_event_win_msimg32_in_templates_folder.yml"
     },
@@ -1375,12 +1575,20 @@
       "path": "general/sigma/process_creation/proc_creation_frp_or_nps_tunnel_client.yml"
     },
     {
+      "blob": "d9e3923b7698bd317fc9827a8f61bca5176d279a",
+      "path": "general/sigma/process_creation/proc_creation_lnx_credential_file_hunting.yml"
+    },
+    {
       "blob": "78ab0c4eacab31731acc42383d836dda0ff1d107",
       "path": "general/sigma/process_creation/proc_creation_lnx_memfd_or_kworker_masquerade.yml"
     },
     {
       "blob": "0792a5a172fbe076a0fe2e3f23fdcbf226492f73",
       "path": "general/sigma/process_creation/proc_creation_lnx_web_service_spawns_shell_or_downloader.yml"
+    },
+    {
+      "blob": "888696ea74def66ae2560ab898ce459ed44fc8b9",
+      "path": "general/sigma/process_creation/proc_creation_lnx_web_user_reads_cloud_credentials.yml"
     },
     {
       "blob": "f49964524a7adacdc4764a0707b35dd6c9d927ea",
@@ -1415,15 +1623,31 @@
       "path": "general/sigma/registry_set/registry_set_win_adaptixc2_updater_run_key.yml"
     },
     {
+      "blob": "e2f5dfbde5cf47ce93d3bd3535cb51baa3785bde",
+      "path": "general/sigma/web/web_encoded_path_traversal.yml"
+    },
+    {
       "blob": "193cd4b02fb2cee5e3699235fc6727cbb39c1abd",
       "path": "general/sigma/web/web_jwt_alg_none_probe.yml"
+    },
+    {
+      "blob": "68535f6fc4ca9a4dc7b88572a769aa4341a3aeb5",
+      "path": "general/sigma/web/web_nextjs_revalidate_or_draft_post.yml"
+    },
+    {
+      "blob": "de70a6e888b42b276d743363456ed07ad64ef720",
+      "path": "general/sigma/web/web_php_executed_from_uploads.yml"
+    },
+    {
+      "blob": "90a1e26a03741d1a79b258d3109444697f7cec1e",
+      "path": "general/sigma/web/web_ssrf_cloud_metadata_in_parameter.yml"
     },
     {
       "blob": "39863f8f778485b6dec8fa3fc0a38acbed9eeffa",
       "path": "general/sigma/web/web_wsus_admin_api_from_internet.yml"
     },
     {
-      "blob": "815e4f69458fe506457ae6786048e565bfd85725",
+      "blob": "a2409c88a7f1f3b5f164350edf02b746b32fd842",
       "path": "iocs/indicators.csv"
     },
     {
@@ -1467,8 +1691,112 @@
       "path": "tests/sigma/fixtures/aws_cognito_signup_artex_artifacts.jsonl"
     },
     {
+      "blob": "6788e334a605a181d326e3d39ace2546472a70e3",
+      "path": "tests/sigma/fixtures/aws_ec2_instance_connect_key_pushed.jsonl"
+    },
+    {
+      "blob": "9590fea2e1a0024f385956272ba4d05108119dbd",
+      "path": "tests/sigma/fixtures/aws_ec2_instance_profile_attached_by_key_or_instance_role.jsonl"
+    },
+    {
+      "blob": "880b1d7b042b1aaf3aba5be3143fe8773dc56eec",
+      "path": "tests/sigma/fixtures/aws_ec2_network_exposure_by_key_or_instance_role.jsonl"
+    },
+    {
+      "blob": "b358d860a27769281bf86761b666334a680263a6",
+      "path": "tests/sigma/fixtures/aws_ec2_user_data_modified.jsonl"
+    },
+    {
+      "blob": "6291ac15f073031e3eaa63e9278a105c281bd4c2",
+      "path": "tests/sigma/fixtures/aws_ec2_user_data_or_console_read_by_key_or_instance_role.jsonl"
+    },
+    {
+      "blob": "15ee78801309609a45c721b011060ad4737d1a1a",
+      "path": "tests/sigma/fixtures/aws_iam_permission_mapping_by_key_or_instance_role.jsonl"
+    },
+    {
+      "blob": "421615d767740967e5df47b343a666eea32361da",
+      "path": "tests/sigma/fixtures/aws_iam_persistence_by_key_or_instance_role.jsonl"
+    },
+    {
+      "blob": "cfc3f24d06bc9cf5f58d0e79acc2edeca50a4fc5",
+      "path": "tests/sigma/fixtures/aws_logging_or_threat_detection_tampered.jsonl"
+    },
+    {
+      "blob": "71250b8e4d9c070e5a489cec43e78379a85d194a",
+      "path": "tests/sigma/fixtures/aws_rds_snapshot_restored_shared_or_public.jsonl"
+    },
+    {
+      "blob": "959a100c46a56dbe11d6403d0d4a3760fbe2d76c",
+      "path": "tests/sigma/fixtures/aws_root_user_activity.jsonl"
+    },
+    {
+      "blob": "42dca3c7414da36523791283043197ab0c559de3",
+      "path": "tests/sigma/fixtures/aws_s3_access_control_loosened.jsonl"
+    },
+    {
+      "blob": "1838c048f5ee1186416eaa5080a3893c3a533f81",
+      "path": "tests/sigma/fixtures/aws_secretsmanager_secret_read_by_key_or_instance_role.jsonl"
+    },
+    {
+      "blob": "ecc7e35589c5ae70037077bd0ec9152966d57bf6",
+      "path": "tests/sigma/fixtures/aws_security_logs_read_by_key_or_instance_role.jsonl"
+    },
+    {
+      "blob": "d0de55b39d4b1de30b0872731d3f5fbf7af353f4",
+      "path": "tests/sigma/fixtures/aws_snapshot_or_table_export_by_key_or_instance_role.jsonl"
+    },
+    {
+      "blob": "f9c7a9a3912397f4eec48a33d60d3c2a8bb7f41f",
+      "path": "tests/sigma/fixtures/aws_sns_topic_or_subscription_by_key_or_instance_role.jsonl"
+    },
+    {
+      "blob": "61d3e87af5c8663766f3903c1cd32e94686520b9",
+      "path": "tests/sigma/fixtures/aws_ssm_command_labelled_as_pentest.jsonl"
+    },
+    {
+      "blob": "158b8230d572fbb8a8bcbbd788941b913d080e28",
+      "path": "tests/sigma/fixtures/aws_ssm_command_or_session_by_key_or_instance_role.jsonl"
+    },
+    {
+      "blob": "a2b84c26efacf9db559cda446ca1c95eeae55dd4",
+      "path": "tests/sigma/fixtures/aws_ssm_parameter_decrypted_by_access_key.jsonl"
+    },
+    {
+      "blob": "20b4ade57b007f9893f61427afed7da3e0ace4a1",
+      "path": "tests/sigma/fixtures/aws_sts_assume_role_denied.jsonl"
+    },
+    {
+      "blob": "a7b0d8ee9746323848ae1cb988309cd50f12d319",
+      "path": "tests/sigma/fixtures/aws_sts_organization_admin_role_assumed.jsonl"
+    },
+    {
+      "blob": "41ae9ab2afb2683d720bca96e9a4bdf6417d8ee9",
+      "path": "tests/sigma/fixtures/aws_sts_session_or_signin_token_from_key.jsonl"
+    },
+    {
       "blob": "d25fe637faee9992c8d9025851f184f37d5e7f2b",
       "path": "tests/sigma/fixtures/azure_activity_arm_validate.jsonl"
+    },
+    {
+      "blob": "26bdd1fa54013f996bee93c056103253fcd70022",
+      "path": "tests/sigma/fixtures/azure_activity_diagnostic_setting_deleted.jsonl"
+    },
+    {
+      "blob": "5e7ac5eaa05baee35db6dd124d1c19d3711861a8",
+      "path": "tests/sigma/fixtures/azure_activity_network_rule_written_by_app.jsonl"
+    },
+    {
+      "blob": "a793fe0fd1c923695c12b0161c48ba1053a8f40b",
+      "path": "tests/sigma/fixtures/azure_activity_publishing_credentials_listed_by_app.jsonl"
+    },
+    {
+      "blob": "c1c4fc66459be04e147f9fdc0b992a6127aaffc7",
+      "path": "tests/sigma/fixtures/azure_activity_storage_keys_or_sas_listed_by_app.jsonl"
+    },
+    {
+      "blob": "3f873714a99326a01d954d8ab14394cad97e6452",
+      "path": "tests/sigma/fixtures/azure_activity_vm_run_command_by_app.jsonl"
     },
     {
       "blob": "95d5cfaf3615985fb0ee98e50869f9172dbf7c39",
@@ -1479,12 +1807,28 @@
       "path": "tests/sigma/fixtures/azure_audit_app_role_assignment_to_sp.jsonl"
     },
     {
+      "blob": "c91cfeec06c4f8284db09a4dd28d0cc0bd6e710b",
+      "path": "tests/sigma/fixtures/azure_keyvault_access_denied_app.jsonl"
+    },
+    {
+      "blob": "578457a21dcbc92268a513af8d6885c1849deceb",
+      "path": "tests/sigma/fixtures/azure_keyvault_scripted_client.jsonl"
+    },
+    {
+      "blob": "00c7f73aad394e1c77e6552054e61ea1100f848d",
+      "path": "tests/sigma/fixtures/azure_keyvault_secret_read_by_app.jsonl"
+    },
+    {
       "blob": "eeefe4187de3883ce0a640ca8b0a1e55a2b66826",
       "path": "tests/sigma/fixtures/azure_signin_artex_user_agent.jsonl"
     },
     {
       "blob": "2d0beb325dd18bd35e09c890b8f266a722b0359a",
       "path": "tests/sigma/fixtures/azure_signin_failure.jsonl"
+    },
+    {
+      "blob": "68f131d37f4134ea1dc56485bb7c04be32ec2bcb",
+      "path": "tests/sigma/fixtures/azure_storage_terraform_state_read_by_other_client.jsonl"
     },
     {
       "blob": "023bd21b7fc2a60d4adc50bddef710fdf92581a1",
@@ -1503,6 +1847,10 @@
       "path": "tests/sigma/fixtures/dns_query_burp_ai_agent_test_domains.jsonl"
     },
     {
+      "blob": "271cb9707d9a7358d8d5ec3d9c46a001ef6af5fa",
+      "path": "tests/sigma/fixtures/dns_query_cai_alias_telemetry_or_gateway.jsonl"
+    },
+    {
       "blob": "4b86e68731d46f98d7cb9f516cfa7f2bd28e9fe2",
       "path": "tests/sigma/fixtures/dns_query_cairn_campaign_skimmer_hosts.jsonl"
     },
@@ -1511,12 +1859,20 @@
       "path": "tests/sigma/fixtures/dns_query_callback_services_from_servers.jsonl"
     },
     {
+      "blob": "6ab48473b63ee3970481183a167256704cff6bb3",
+      "path": "tests/sigma/fixtures/dns_query_cyber_autoagent_dalfox_callback.jsonl"
+    },
+    {
       "blob": "968ef0c6e776a551ec2f11374393509157d05fbf",
       "path": "tests/sigma/fixtures/dns_query_deadend_cli_trace_collector.jsonl"
     },
     {
       "blob": "830dc59de0d5772a8e694db439ee36e6835c61a4",
       "path": "tests/sigma/fixtures/dns_query_lazyown_dns_c2.jsonl"
+    },
+    {
+      "blob": "27f8642d4f74129e018657c1ea3410724f70e9f9",
+      "path": "tests/sigma/fixtures/dns_query_neurosploit_oob_callback.jsonl"
     },
     {
       "blob": "0467d97fb12428f2fbb9f377f40ba6665840674d",
@@ -1567,7 +1923,7 @@
       "path": "tests/sigma/fixtures/file_event_artex_jsp_webshell_names.jsonl"
     },
     {
-      "blob": "7d8620ea309be714dd4614c3e2646b9555a21642",
+      "blob": "b7b87af5ee1670568cf2402427d5cc00d2103965",
       "path": "tests/sigma/fixtures/file_event_artex_probe_artifacts.jsonl"
     },
     {
@@ -1581,6 +1937,10 @@
     {
       "blob": "cd601010d579c9e9cf7b3daa17a5ea4b9237a545",
       "path": "tests/sigma/fixtures/file_event_burp_ai_agent_files.jsonl"
+    },
+    {
+      "blob": "8d71aa68e29c7567af5db1f233704dae5465ad66",
+      "path": "tests/sigma/fixtures/file_event_cai_session_logs_and_state.jsonl"
     },
     {
       "blob": "a7777f65e3ba884d1106460d51fea45cec232d8c",
@@ -1611,6 +1971,14 @@
       "path": "tests/sigma/fixtures/file_event_ctf_agent_files.jsonl"
     },
     {
+      "blob": "91aa96efa19b8e7371d575019d832f4bd738bdba",
+      "path": "tests/sigma/fixtures/file_event_cyber_autoagent_emulation_marker.jsonl"
+    },
+    {
+      "blob": "7b8ac963a26d790aedd1e01b47ce79c4a1872ff0",
+      "path": "tests/sigma/fixtures/file_event_cyber_autoagent_outputs.jsonl"
+    },
+    {
       "blob": "8cf0c501b38371885fe6956b775162a8eeb3c0b1",
       "path": "tests/sigma/fixtures/file_event_cyber_harness_files.jsonl"
     },
@@ -1635,12 +2003,24 @@
       "path": "tests/sigma/fixtures/file_event_kaligpt_install.jsonl"
     },
     {
+      "blob": "a14d23809c0454f4ae89f5ea91bf079168b5c29c",
+      "path": "tests/sigma/fixtures/file_event_lnx_ai_assistant_settings_tampering.jsonl"
+    },
+    {
       "blob": "0de68fe5c938a35539825cf1bee7684cc31c79aa",
       "path": "tests/sigma/fixtures/file_event_lnx_ares_files.jsonl"
     },
     {
       "blob": "b3870b11e8ff4fb20ecfeedfa8b6b920fd5e9b8f",
       "path": "tests/sigma/fixtures/file_event_lnx_autopentester_run_files.jsonl"
+    },
+    {
+      "blob": "3cdc5270e3317e43ba3e745b8ce52dea3fc5772c",
+      "path": "tests/sigma/fixtures/file_event_lnx_cai_cops_systemd_unit.jsonl"
+    },
+    {
+      "blob": "b6b11ded3d0a21630c4c89834868edce9d4763a8",
+      "path": "tests/sigma/fixtures/file_event_lnx_cloud_init_boothook_written.jsonl"
     },
     {
       "blob": "3c73fcc59917d8e0670947a840a00be29ce839d6",
@@ -1679,6 +2059,10 @@
       "path": "tests/sigma/fixtures/file_event_lnx_sage_mythic_state.jsonl"
     },
     {
+      "blob": "9d7ffa4785631c251d68bf05f8351fd77a75e2b5",
+      "path": "tests/sigma/fixtures/file_event_lnx_ssh_authorized_keys_modified.jsonl"
+    },
+    {
       "blob": "7e769e3ff8529fe01a6336a709f21693f5a77aa7",
       "path": "tests/sigma/fixtures/file_event_lnx_vigilo_files.jsonl"
     },
@@ -1687,8 +2071,20 @@
       "path": "tests/sigma/fixtures/file_event_lnx_xalgorix_files.jsonl"
     },
     {
+      "blob": "62e32fade247cb7ce8d15c81982a06bbbc73fa5c",
+      "path": "tests/sigma/fixtures/file_event_macos_ai_assistant_settings_tampering.jsonl"
+    },
+    {
+      "blob": "d4e1e23f5ede51fe222b167fa15eb55ac6943ff1",
+      "path": "tests/sigma/fixtures/file_event_macos_cyberstrikeai_launchagent.jsonl"
+    },
+    {
       "blob": "077569514b8fd65578860d3b16aad4c4e4673b9d",
       "path": "tests/sigma/fixtures/file_event_mapta_files.jsonl"
+    },
+    {
+      "blob": "e82252904950f816d110fec9e1fe59bdb7c360c1",
+      "path": "tests/sigma/fixtures/file_event_mergen_engagement_files.jsonl"
     },
     {
       "blob": "da4f505f29360962455b2ae5657a0c23dbe7ea48",
@@ -1697,6 +2093,10 @@
     {
       "blob": "13a48e7b2df1355601c3038a64369f462041821a",
       "path": "tests/sigma/fixtures/file_event_nebula_files.jsonl"
+    },
+    {
+      "blob": "7819d988fc9699a5d0d09a9799bac5245c98770d",
+      "path": "tests/sigma/fixtures/file_event_neurosploit_files.jsonl"
     },
     {
       "blob": "d7c5f4e44f9ba75e8683bf26a09d8206cc9401c4",
@@ -1749,6 +2149,10 @@
     {
       "blob": "d05d088c800af670edf7330965535c518f0716a6",
       "path": "tests/sigma/fixtures/file_event_virga_files.jsonl"
+    },
+    {
+      "blob": "2ffc4f66002997f5ce4fdeab1c363fe63e1124c2",
+      "path": "tests/sigma/fixtures/file_event_win_ai_assistant_settings_tampering.jsonl"
     },
     {
       "blob": "2b9437f1277be3505ee46710880799747e1f97f9",
@@ -1831,6 +2235,10 @@
       "path": "tests/sigma/fixtures/proc_creation_burp_ai_agent_mcp.jsonl"
     },
     {
+      "blob": "9512d79ca2d16bebd5cfd5e081f4a22b7e64669e",
+      "path": "tests/sigma/fixtures/proc_creation_cai_cli_install_or_container.jsonl"
+    },
+    {
       "blob": "ad19f1da7bc73708e86f06b4daf7c6046e10a03e",
       "path": "tests/sigma/fixtures/proc_creation_cain_agent_cli.jsonl"
     },
@@ -1859,6 +2267,14 @@
       "path": "tests/sigma/fixtures/proc_creation_ctf_agent_solver_docker_exec.jsonl"
     },
     {
+      "blob": "d139c528ee9197a80060b25189f18c2e306deedc",
+      "path": "tests/sigma/fixtures/proc_creation_cyber_autoagent_agent.jsonl"
+    },
+    {
+      "blob": "921d7630382013a493f6f4fffa3dbe19ba096375",
+      "path": "tests/sigma/fixtures/proc_creation_cyber_autoagent_module_tools.jsonl"
+    },
+    {
       "blob": "1fe1261c1d200486bdaa1b1698bfda054e904e81",
       "path": "tests/sigma/fixtures/proc_creation_cyber_harness_agent.jsonl"
     },
@@ -1869,6 +2285,10 @@
     {
       "blob": "af9e711ce65749a7d244029cf5cf61b8f4750ed8",
       "path": "tests/sigma/fixtures/proc_creation_cybermes_mcp_scanner_arguments.jsonl"
+    },
+    {
+      "blob": "697d18397279ba0d1903ae316c9becedb21892f6",
+      "path": "tests/sigma/fixtures/proc_creation_cyberstrikeai_webshell_os_probe.jsonl"
     },
     {
       "blob": "34bc10f02640f79bb13af9cacb23ce608b322de6",
@@ -1959,6 +2379,14 @@
       "path": "tests/sigma/fixtures/proc_creation_lnx_autopentester_agent.jsonl"
     },
     {
+      "blob": "47be840090e5f9decbc92ec88db73deceec47d5d",
+      "path": "tests/sigma/fixtures/proc_creation_lnx_autoredteam_operator_tooling.jsonl"
+    },
+    {
+      "blob": "ebcbd51028571c965fdfb034e54a99ef98e5d0cf",
+      "path": "tests/sigma/fixtures/proc_creation_lnx_autoredteam_samba_payload_on_target.jsonl"
+    },
+    {
       "blob": "32be343b533c06e4d705fec3409dfc4a2859dbd7",
       "path": "tests/sigma/fixtures/proc_creation_lnx_chying_agent_python_exec.jsonl"
     },
@@ -1971,8 +2399,20 @@
       "path": "tests/sigma/fixtures/proc_creation_lnx_coding_agent_bypass_spawns_attack_tool.jsonl"
     },
     {
+      "blob": "ecca570a5fb98aa75d0f31866d87d45faecc59ce",
+      "path": "tests/sigma/fixtures/proc_creation_lnx_credential_file_hunting.jsonl"
+    },
+    {
       "blob": "5e12339c84b5c3b36be685e23cc63ed2e25bf1ef",
       "path": "tests/sigma/fixtures/proc_creation_lnx_ctf_agent_sandbox_command_wrapper.jsonl"
+    },
+    {
+      "blob": "88cf3199f9c370aecea93f39fe20e83e03331964",
+      "path": "tests/sigma/fixtures/proc_creation_lnx_cyberstrikeai_persistence_or_curl_beacon.jsonl"
+    },
+    {
+      "blob": "02d099c47ef1cc9fe029df7af89da940bd8317a7",
+      "path": "tests/sigma/fixtures/proc_creation_lnx_echidna_server_helpers.jsonl"
     },
     {
       "blob": "722949acc4b0b99c6bc29f402e8d5b47082a8ef4",
@@ -2035,6 +2475,10 @@
       "path": "tests/sigma/fixtures/proc_creation_lnx_nebula_core.jsonl"
     },
     {
+      "blob": "5f1ce1ed1d976c29733072bea8bf06447c3ec8a3",
+      "path": "tests/sigma/fixtures/proc_creation_lnx_neurosploit_beacon_persistence.jsonl"
+    },
+    {
       "blob": "02b2551ec3e7664a646f8039da063f2ca1c6319b",
       "path": "tests/sigma/fixtures/proc_creation_lnx_pentest_copilot_agent.jsonl"
     },
@@ -2047,12 +2491,20 @@
       "path": "tests/sigma/fixtures/proc_creation_lnx_sage_mythic_container.jsonl"
     },
     {
+      "blob": "55488759642bfdd8140f84e43525f1b3f247ac14",
+      "path": "tests/sigma/fixtures/proc_creation_lnx_sapper_v2_agents.jsonl"
+    },
+    {
       "blob": "2ee8af07c632550535cadfbf40bcc4a840444f97",
       "path": "tests/sigma/fixtures/proc_creation_lnx_vigilo_platform.jsonl"
     },
     {
       "blob": "4a61b01a4b0e958d088eb2c33fb6da13ec0b9172",
       "path": "tests/sigma/fixtures/proc_creation_lnx_web_service_spawns_shell_or_downloader.jsonl"
+    },
+    {
+      "blob": "1fb1eaa9813a25d27f38368dcecd9d0ea131fd3c",
+      "path": "tests/sigma/fixtures/proc_creation_lnx_web_user_reads_cloud_credentials.jsonl"
     },
     {
       "blob": "74d6f17ec44c510f6ca578e0feed5fdef1b20655",
@@ -2065,6 +2517,10 @@
     {
       "blob": "8d907739a6ad64b710c8427adea13fd3924dfdbf",
       "path": "tests/sigma/fixtures/proc_creation_mapta_sandbox_python_runner.jsonl"
+    },
+    {
+      "blob": "40d2986f821ea67e350585dc3a95df17ef13f7d3",
+      "path": "tests/sigma/fixtures/proc_creation_mergen_cli.jsonl"
     },
     {
       "blob": "78e1cc7cecfe424082ce152456fc5cfacad2d1ae",
@@ -2081,6 +2537,10 @@
     {
       "blob": "cedacbe8e27d2d578a09af4c092645f79d798be2",
       "path": "tests/sigma/fixtures/proc_creation_mitsu_shell_tool.jsonl"
+    },
+    {
+      "blob": "bef7068566242dc2017938ab75591a0bb452e0ac",
+      "path": "tests/sigma/fixtures/proc_creation_neurosploit_harness.jsonl"
     },
     {
       "blob": "46ed6c547de8e67e3b364ab6ecfe5ba0fed005a4",
@@ -2151,8 +2611,16 @@
       "path": "tests/sigma/fixtures/proc_creation_win_ares_mssql_hive_dump.jsonl"
     },
     {
+      "blob": "92c0184f4a13a4b36e8576c721b91eb4fee6cc70",
+      "path": "tests/sigma/fixtures/proc_creation_win_cyberstrikeai_persistence.jsonl"
+    },
+    {
       "blob": "5a23283f3c947ab9bcfce50b11ac51cd5be2f653",
       "path": "tests/sigma/fixtures/proc_creation_win_fake_edge_update_task.jsonl"
+    },
+    {
+      "blob": "4f911ae1cd8c97b9b5e44ead8178328a3475d9b6",
+      "path": "tests/sigma/fixtures/proc_creation_win_neurosploit_nsupdate_persistence.jsonl"
     },
     {
       "blob": "b476d7c37d9a8dde8653571e8d05b12cf72bfbf4",
@@ -2223,7 +2691,7 @@
       "path": "tests/sigma/fixtures/proxy_artex_norma_user_agent.jsonl"
     },
     {
-      "blob": "fe97b829e885b34a802d8b16530354f9c750b3ba",
+      "blob": "c753f42e3ffe18e0978fc8b0ad92c7fec1681535",
       "path": "tests/sigma/fixtures/proxy_artex_user_agent.jsonl"
     },
     {
@@ -2239,6 +2707,10 @@
       "path": "tests/sigma/fixtures/proxy_burp_ai_agent_test_domains.jsonl"
     },
     {
+      "blob": "8e5c4b45fabd026a1ff17301cc06c55a30ea97c3",
+      "path": "tests/sigma/fixtures/proxy_cai_telemetry_upload_or_gateway.jsonl"
+    },
+    {
       "blob": "71ec12ab7fbff4432e92f9e3874dd382081c9766",
       "path": "tests/sigma/fixtures/proxy_clearwing_user_agents.jsonl"
     },
@@ -2251,12 +2723,20 @@
       "path": "tests/sigma/fixtures/proxy_ctf_agent_ctfd_client.jsonl"
     },
     {
+      "blob": "0bce0f1d68bb351c56ec7cd8d637d88d3285d729",
+      "path": "tests/sigma/fixtures/proxy_cyber_autoagent_langfuse.jsonl"
+    },
+    {
       "blob": "cb5e78f2833a47c4bcacd6a9ea2ae6603ba6f05d",
       "path": "tests/sigma/fixtures/proxy_cyber_harness_hub_or_release.jsonl"
     },
     {
       "blob": "d845705f8c9dff04f2c91dcc6baa3e54773423e6",
       "path": "tests/sigma/fixtures/proxy_cybermes_user_agents.jsonl"
+    },
+    {
+      "blob": "ab3791b3669fdea97b5f80bf11eb797680fd6356",
+      "path": "tests/sigma/fixtures/proxy_cyberstrikeai_user_agents.jsonl"
     },
     {
       "blob": "a3f719c54f14bdc61ec380cd56ccd52cc767acd6",
@@ -2305,6 +2785,14 @@
     {
       "blob": "ff17fa19c612f2bbb3addd03e0cc6edf6a2d1a5f",
       "path": "tests/sigma/fixtures/proxy_nebula_user_agents_and_core.jsonl"
+    },
+    {
+      "blob": "89273b5ff3e2bf3c85bda7cc797ba88c903db565",
+      "path": "tests/sigma/fixtures/proxy_neurosploit_oob_callback.jsonl"
+    },
+    {
+      "blob": "cb97165f6aa75192e0f2a8b54d0bbeb54cd4bbdb",
+      "path": "tests/sigma/fixtures/proxy_neurosploit_user_agents.jsonl"
     },
     {
       "blob": "e7df7110cd6ec1e0eee4fe2b44e4021a92aa9c73",
@@ -2371,6 +2859,18 @@
       "path": "tests/sigma/fixtures/proxy_zerosecurity_client_traffic.jsonl"
     },
     {
+      "blob": "84b8eb741579c24f674da867356746a766216b7f",
+      "path": "tests/sigma/fixtures/registry_set_cyber_autoagent_emulation_marker.jsonl"
+    },
+    {
+      "blob": "077d88f01019aee3ba6affd4a6b7a4de52392312",
+      "path": "tests/sigma/fixtures/registry_set_cyberstrikeai_run_key.jsonl"
+    },
+    {
+      "blob": "5c6351fafdcabbf47a558087dacad4b98241ec20",
+      "path": "tests/sigma/fixtures/registry_set_neurosploit_nsupdate_run_key.jsonl"
+    },
+    {
       "blob": "ae9d805e027a54ada34085edb48884724143aa2b",
       "path": "tests/sigma/fixtures/registry_set_win_adaptixc2_updater_run_key.jsonl"
     },
@@ -2399,7 +2899,7 @@
       "path": "tests/sigma/fixtures/web_artex_norma_user_agent.jsonl"
     },
     {
-      "blob": "0e8f86a355fff7d5378c127ef673f32aae0e99b7",
+      "blob": "294a0aae58e0f0c6f20c7b5ed0565c834c4755e6",
       "path": "tests/sigma/fixtures/web_artex_placeholder_probe_paths.jsonl"
     },
     {
@@ -2407,8 +2907,12 @@
       "path": "tests/sigma/fixtures/web_artex_probe_header.jsonl"
     },
     {
-      "blob": "15fcf94ef62e9700ab51acad4519ed62bee5c796",
+      "blob": "97ad92be5d1c566f5004f962148d57e566711476",
       "path": "tests/sigma/fixtures/web_artex_user_agent.jsonl"
+    },
+    {
+      "blob": "1d8f6d615abee8f0e8d9cf05a00c088d73135623",
+      "path": "tests/sigma/fixtures/web_autoredteam_exploit_markers.jsonl"
     },
     {
       "blob": "614b52c1b1ee14c89e597108f58224a2c15dcd4d",
@@ -2423,6 +2927,10 @@
       "path": "tests/sigma/fixtures/web_burp_ai_agent_payload_markers.jsonl"
     },
     {
+      "blob": "d4d1e8fa985e679c3dc39da3de2958001512ac1b",
+      "path": "tests/sigma/fixtures/web_cai_fetch_url_user_agent.jsonl"
+    },
+    {
       "blob": "ed1c6d9797db94d356ae92b44d6c900e65a1a081",
       "path": "tests/sigma/fixtures/web_cain_agent_xss_marker.jsonl"
     },
@@ -2435,12 +2943,28 @@
       "path": "tests/sigma/fixtures/web_clearwing_user_agents.jsonl"
     },
     {
+      "blob": "fbe0c63e3de59a35fa229528876c74f0c89dc1ba",
+      "path": "tests/sigma/fixtures/web_clpz_clpzcode_probe_markers.jsonl"
+    },
+    {
+      "blob": "2121448e25c01e63a9c35df756df931365626bc6",
+      "path": "tests/sigma/fixtures/web_clpz_uri_markers.jsonl"
+    },
+    {
+      "blob": "810f77a1bf94edeb4208152ef99c854162229d0b",
+      "path": "tests/sigma/fixtures/web_clpz_user_agents.jsonl"
+    },
+    {
       "blob": "ba45c955e60d6b0bb533cb88d5cec9363bec83b4",
       "path": "tests/sigma/fixtures/web_container_registry_agent_write_test.jsonl"
     },
     {
       "blob": "e6426ee711a226f48ad5ec152954af50d3301314",
       "path": "tests/sigma/fixtures/web_ctf_agent_ctfd_client.jsonl"
+    },
+    {
+      "blob": "a60be5afa1a9764b90eb1d5d1b651a514afaa1ff",
+      "path": "tests/sigma/fixtures/web_cyber_autoagent_dalfox_callback.jsonl"
     },
     {
       "blob": "043e0b478fa6028a9f2ee6a14d6bb2ae2d5fd717",
@@ -2451,12 +2975,20 @@
       "path": "tests/sigma/fixtures/web_cybermes_user_agents.jsonl"
     },
     {
+      "blob": "e31830ff6461e758351e15f8687e226338130ee6",
+      "path": "tests/sigma/fixtures/web_cyberstrikeai_webshell_manager.jsonl"
+    },
+    {
       "blob": "58d4806ba3728ae781dda6d74281f0564eae3a16",
       "path": "tests/sigma/fixtures/web_darkmoon_probe_markers.jsonl"
     },
     {
       "blob": "8a8c581636400d6037331f05f6a38167cf0eff4e",
       "path": "tests/sigma/fixtures/web_deadend_cli_reflection_marker.jsonl"
+    },
+    {
+      "blob": "62983341652c58717c422f6598d4a460208a0e38",
+      "path": "tests/sigma/fixtures/web_encoded_path_traversal.jsonl"
     },
     {
       "blob": "590124c192fb25fec1fd91174dceff1ce1d3f024",
@@ -2485,6 +3017,14 @@
     {
       "blob": "10799abf0c3e2ae18e93e95d7d2f70e998c84ebe",
       "path": "tests/sigma/fixtures/web_nebula_core_requests.jsonl"
+    },
+    {
+      "blob": "f23400c2c9bd614d7a807ea2e71e896e88c4afc7",
+      "path": "tests/sigma/fixtures/web_neurosploit_scan_markers.jsonl"
+    },
+    {
+      "blob": "c6022bfec9bf8c4b2b32f591a7ad0da24146318e",
+      "path": "tests/sigma/fixtures/web_nextjs_revalidate_or_draft_post.jsonl"
     },
     {
       "blob": "4365c58371318ea94d3a13b6070d59ff34263ffd",
@@ -2527,12 +3067,20 @@
       "path": "tests/sigma/fixtures/web_pentestswarm_probe_markers.jsonl"
     },
     {
+      "blob": "d48e8f9696e5ab9f1c60c3e972dab1f4629c6e48",
+      "path": "tests/sigma/fixtures/web_php_executed_from_uploads.jsonl"
+    },
+    {
       "blob": "8129d8e3430a5981d81dc2bd0f4e1b3287078e2d",
       "path": "tests/sigma/fixtures/web_raptor_scanner_markers.jsonl"
     },
     {
       "blob": "452f62440b39f42e39b135c749c6a70579cd5f4f",
       "path": "tests/sigma/fixtures/web_redamon_scanner_markers.jsonl"
+    },
+    {
+      "blob": "6568e28345915a81462259bf6b888294add2fc51",
+      "path": "tests/sigma/fixtures/web_ssrf_cloud_metadata_in_parameter.jsonl"
     },
     {
       "blob": "9e1df890faf06b64699d1d420e054ed7610faa68",
@@ -2555,9 +3103,9 @@
   "generator_version": "2",
   "license": "MIT",
   "outputs": {
-    "rules/threatdefence-sigma.json": "d3d34f6138c53ffb9ccff97dc7b12d761ead3ff28dc3b47a6b5b370ecce6beda",
-    "rules/upstream/inventory.json": "583e9ca5bd55725ec2df114e2ccde2d102da37c30da19b3a276edd2db16462f2",
-    "rules/upstream/threatdefence-iocs.json": "c08faf86e531ba136454a25caff646177fcda7a0c3307451bb0f779a0a506201"
+    "rules/threatdefence-sigma.json": "027ed6804e7fbe809759b8bacac9989ee71a8b100c38c099c1c3c9c327482ce0",
+    "rules/upstream/inventory.json": "9d578d28baa3a959fa5f5854fbe452c37498a4ad120900cb58f81e92193d6ebc",
+    "rules/upstream/threatdefence-iocs.json": "2b7ab220da215dd3fbcf9a52f292bed3700c46ab52acd64bade85a5a1b354dde"
   },
   "pysigma_version": "2.2.0",
   "pyyaml_version": "6.0.4",

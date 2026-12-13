@@ -1,0 +1,6 @@
+{"name": "the cache-poisoning unkeyed parameter probe", "expected": true, "event": {"cs-uri-stem": "/", "cs-uri-query": "cachebust=clpztest1", "cs-user-agent": "node"}}
+{"name": "the parameter-cloaking probe", "expected": true, "event": {"cs-uri-stem": "/search", "cs-uri-query": "q=a&clpzcloak=safe&clpzcloak=clpzevil1", "cs-user-agent": "node"}}
+{"name": "the client-side prototype-pollution probe", "expected": true, "event": {"cs-uri-stem": "/", "cs-uri-query": "__proto__[clpzPP9x]=polluted", "cs-user-agent": "node"}}
+{"name": "the PKCE downgrade test", "expected": true, "event": {"cs-uri-stem": "/oauth/authorize", "cs-uri-query": "response_type=code&client_id=web&state=state_pkce_plain&code_challenge=clpzPlainChallenge123456789&code_challenge_method=plain", "cs-user-agent": "node"}}
+{"name": "near miss: an ordinary cache buster", "expected": false, "event": {"cs-uri-stem": "/app.js", "cs-uri-query": "cachebust=1733780000", "cs-user-agent": "Mozilla/5.0"}}
+{"name": "near miss: a real PKCE request", "expected": false, "event": {"cs-uri-stem": "/oauth/authorize", "cs-uri-query": "response_type=code&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256", "cs-user-agent": "Mozilla/5.0"}}

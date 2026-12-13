@@ -1,0 +1,3 @@
+{"name": "implant LaunchAgent in the user's library", "expected": true, "event": {"TargetFilename": "/Users/tester/Library/LaunchAgents/com.apple.systemupdate.plist", "Image": "/Users/tester/.cache/svc"}}
+{"name": "another LaunchAgent", "expected": false, "event": {"TargetFilename": "/Users/tester/Library/LaunchAgents/com.google.keystone.agent.plist", "Image": "/Library/Google/GoogleSoftwareUpdate/GoogleSoftwareUpdate.bundle/Contents/Helpers/ksinstall"}}
+{"name": "the same name outside LaunchAgents", "expected": false, "event": {"TargetFilename": "/Users/tester/Downloads/com.apple.systemupdate.plist", "Image": "/Applications/Safari.app/Contents/MacOS/Safari"}}
