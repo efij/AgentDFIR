@@ -217,8 +217,13 @@ func cloudRaw(r *Record, doc map[string]any) {
 		if strings.HasSuffix(strings.ToLower(str(doc, "category")), "signinlogs") {
 			alias(r, "ResultType", leaf(doc, "resultType"))
 			alias(r, "userAgent", str(doc, "properties.userAgent"))
-			alias(r, "UserPrincipalName", str(doc, "properties.userPrincipalName"))
-			alias(r, "IPAddress", firstNonEmpty(str(doc, "properties.ipAddress"), str(doc, "callerIpAddress")))
+			// A record that already has the Log Analytics name keeps only its own value.
+			if doc["UserPrincipalName"] == nil {
+				alias(r, "UserPrincipalName", str(doc, "properties.userPrincipalName"))
+			}
+			if doc["IPAddress"] == nil {
+				alias(r, "IPAddress", firstNonEmpty(str(doc, "properties.ipAddress"), str(doc, "callerIpAddress")))
+			}
 		}
 		if r.Source == "azure-appgw" || r.Source == "azure-frontdoor" {
 			azureWebAlias(r, doc)

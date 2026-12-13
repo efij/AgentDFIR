@@ -80,9 +80,9 @@ func TestV5LogsourceRoutingUnchanged(t *testing.T) {
 	}
 }
 
-// TestLogsourceAzureServices: each Azure resource-log service routes only
-// the records of its own category, which the cloud adapter names as the
-// record's source.
+// TestLogsourceAzureServices: each new Azure service routes only the
+// records of its own category, which the cloud adapter names as the
+// record's source. The v5 services keep every Azure record (below).
 func TestLogsourceAzureServices(t *testing.T) {
 	cases := []struct {
 		svc, src string
@@ -95,8 +95,10 @@ func TestLogsourceAzureServices(t *testing.T) {
 		{"storage", "azure-activity", false},
 		{"storage", "azure-storage", false}, // classic $logs carries no Sigma field names
 		{"storage", "azure-keyvault", false},
-		{"activitylogs", "azure-keyvault", false},
-		{"signinlogs", "azure-storage-log", false},
+		{"applicationgateway", "azure-appgw", true},
+		{"applicationgateway", "azure-frontdoor", false},
+		{"frontdoor", "azure-frontdoor", true},
+		{"frontdoor", "azure-activity", false},
 	}
 	for _, c := range cases {
 		ls := Logsource{Product: "azure", Service: c.svc}
@@ -106,13 +108,39 @@ func TestLogsourceAzureServices(t *testing.T) {
 	}
 	for _, src := range []string{"azure-appgw", "azure-frontdoor"} {
 		web := Logsource{Category: "webserver"}
-		if !LogsourceMatches(&web, endpoint.Record{Kind: "network", Source: src}) {
+		if !LogsourceMatches(&web, endpoint.Record{Kind: "cloud", Source: src}) {
 			t.Errorf("webserver rules must run on %s", src)
 		}
-		for _, svc := range []string{"activitylogs", "keyvault"} {
+	}
+}
+
+// TestV5AzureLogsourcesSeeEveryAzureRecord: on v5.8.0 every Azure
+// diagnostic record was azure-activity, so {product: azure} and the
+// signinlogs, auditlogs and activitylogs services matched all of them.
+// Records of the categories that now have their own source, loaded
+// through the real adapter, must still match every v5 Azure logsource.
+func TestV5AzureLogsourcesSeeEveryAzureRecord(t *testing.T) {
+	var b strings.Builder
+	for _, c := range [][2]string{
+		{"AuditEvent", "SecretGet"}, {"StorageRead", "GetBlob"}, {"StorageWrite", "PutBlob"}, {"StorageDelete", "DeleteBlob"},
+		{"ApplicationGatewayAccessLog", "ApplicationGatewayAccess"}, {"FrontDoorAccessLog", "Microsoft.Cdn/Profiles/AccessLog/Write"},
+		{"SignInLogs", "Sign-in activity"}, {"Administrative", "MICROSOFT.KEYVAULT/VAULTS/DELETE"},
+	} {
+		b.WriteString(`{"time":"2026-12-11T10:00:00Z","resourceId":"/SUBSCRIPTIONS/S/X","category":"` + c[0] + `","operationName":"` + c[1] + `"}` + "\n")
+	}
+	p := filepath.Join(t.TempDir(), "diag.json")
+	if err := os.WriteFile(p, []byte(b.String()), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	res, err := endpoint.Load(p, endpoint.FormatCloud)
+	if err != nil || len(res.Records) != 8 {
+		t.Fatalf("load: %v, %d records, problems %v", err, len(res.Records), res.Problems)
+	}
+	for _, rec := range res.Records {
+		for _, svc := range []string{"", "signinlogs", "auditlogs", "activitylogs"} {
 			ls := Logsource{Product: "azure", Service: svc}
-			if LogsourceMatches(&ls, endpoint.Record{Kind: "network", Source: src}) {
-				t.Errorf("azure/%s must not run on %s", svc, src)
+			if !LogsourceMatches(&ls, rec) {
+				t.Errorf("v5 azure/%q no longer matches a %s record (%s)", svc, rec.Source, rec.Raw["category"])
 			}
 		}
 	}

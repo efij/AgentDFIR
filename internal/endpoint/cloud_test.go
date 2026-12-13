@@ -111,6 +111,14 @@ func TestEntraDiagnosticAliases(t *testing.T) {
 			t.Errorf("LA %s = %q, want [%s]", k, got, want)
 		}
 	}
+	// Both shapes in one record: the top-level value is kept, once.
+	both := `{"records":[{"time":"2026-12-11T10:00:00Z","resourceId":"/tenants/t","operationName":"Sign-in activity","category":"SignInLogs","UserPrincipalName":"bob@contoso.com","IPAddress":"198.51.100.4","callerIpAddress":"198.51.100.4","properties":{"userPrincipalName":"bob@contoso.com","ipAddress":"198.51.100.4"}}]}`
+	r = loadOne(t, both)
+	for k, want := range map[string]string{"UserPrincipalName": "bob@contoso.com", "IPAddress": "198.51.100.4"} {
+		if got := r.Raw[k]; len(got) != 1 || got[0] != want {
+			t.Errorf("both shapes %s = %q, want [%s]", k, got, want)
+		}
+	}
 }
 
 func TestAppGatewayWebAliases(t *testing.T) {

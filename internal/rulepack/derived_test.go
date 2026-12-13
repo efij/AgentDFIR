@@ -8,14 +8,14 @@ import (
 )
 
 func TestDerivedFields(t *testing.T) {
-	rec := func(src, k, v string) *endpoint.Record {
-		r := &endpoint.Record{Source: src}
+	rec := func(src, k, v string) endpoint.Record {
+		r := endpoint.Record{Source: src}
 		r.SetRaw(k, v)
 		return r
 	}
 	cases := []struct {
 		field string
-		rec   *endpoint.Record
+		rec   endpoint.Record
 		want  []string
 	}{
 		{"TargetDirectory", rec("auditd", "TargetFilename", "/var/www/a/1.php"), []string{"/var/www/a"}},
@@ -29,9 +29,9 @@ func TestDerivedFields(t *testing.T) {
 		{"ImageDirectory", rec("auditd", "Image", "/usr/bin/curl"), []string{"/usr/bin"}},
 		{"QueryParent", rec("zeek-dns", "QueryName", "a.b.example.com"), []string{"b.example.com"}},
 		{"QueryParent", rec("zeek-dns", "QueryName", "localhost"), nil},
-		{"TargetDirectory", &endpoint.Record{Source: "auditd"}, nil},
-		{"FileOp", &endpoint.Record{Source: "auditd", FileOp: "delete"}, []string{"delete"}},
-		{"FileOp", &endpoint.Record{Source: "auditd"}, nil},
+		{"TargetDirectory", endpoint.Record{Source: "auditd"}, nil},
+		{"FileOp", endpoint.Record{Source: "auditd", FileOp: "delete"}, []string{"delete"}},
+		{"FileOp", endpoint.Record{Source: "auditd"}, nil},
 	}
 	for _, c := range cases {
 		if got := derivedFields[c.field](c.rec); !slices.Equal(got, c.want) {
@@ -58,7 +58,7 @@ func TestDerivedFields(t *testing.T) {
 func TestDerivedFieldsOnlyWhenNamed(t *testing.T) {
 	calls := 0
 	orig := derivedFields["ImageDirectory"]
-	derivedFields["ImageDirectory"] = func(r *endpoint.Record) []string { calls++; return orig(r) }
+	derivedFields["ImageDirectory"] = func(r endpoint.Record) []string { calls++; return orig(r) }
 	defer func() { derivedFields["ImageDirectory"] = orig }()
 
 	plain := procRule(t, map[string][][]FieldCond{"s": sel(fc("Image", []string{"endswith"}, "/curl"))}, "s")
@@ -73,5 +73,39 @@ func TestDerivedFieldsOnlyWhenNamed(t *testing.T) {
 	}
 	if ok, _ := named.MatchRecord(proc("Image", "/usr/bin/curl")); !ok || calls != 1 {
 		t.Fatalf("derived field: match %v after %d calls, want true after 1", ok, calls)
+	}
+}
+
+// TestMatchRecordDoesNotAllocate guards the hot path: evaluating every
+// embedded rule on a record that matches none must not allocate. A record
+// that escapes to the heap (for example through a derived-field call that
+// takes it by pointer) costs one allocation per rule.
+func TestMatchRecordDoesNotAllocate(t *testing.T) {
+	if raceEnabled {
+		t.Skip("allocation counts need a build without -race (ci.yml runs this test separately)")
+	}
+	packs, _, err := Embedded()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := endpoint.Record{Kind: "network", Source: "webaccess"}
+	rec.SetRaw("cs-method", "GET")
+	rec.SetRaw("cs-uri-stem", "/index.html")
+	rec.SetRaw("cs-user-agent", "Mozilla/5.0")
+	n := 0
+	allocs := testing.AllocsPerRun(20, func() {
+		for _, p := range packs {
+			for _, r := range p.Rules {
+				if ok, _ := r.MatchRecord(rec); ok {
+					n++
+				}
+			}
+		}
+	})
+	if n != 0 {
+		t.Fatalf("benign record matched %d times", n)
+	}
+	if allocs != 0 {
+		t.Fatalf("MatchRecord over the embedded packs: %v allocs per run, want 0", allocs)
 	}
 }

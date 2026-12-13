@@ -49,7 +49,7 @@ type fieldsProg struct {
 
 type condProg struct {
 	field  string
-	derive func(*endpoint.Record) []string // set only for a derived field name
+	derive func(endpoint.Record) []string // set only for a derived field name
 	null   bool
 	all    bool
 	res    []*regexp.Regexp
@@ -120,7 +120,7 @@ func evalSelection(maps [][]condProg, rec *endpoint.Record) bool {
 func (c *condProg) eval(rec *endpoint.Record) bool {
 	vals, present := rec.Raw[c.field]
 	if !present && c.derive != nil {
-		vals = c.derive(rec)
+		vals = c.derive(*rec)
 		present = len(vals) > 0
 	}
 	if c.null {
@@ -555,10 +555,14 @@ var (
 	// accepts every source listed for the product.
 	serviceSources = map[string]map[string][]string{
 		"aws": {"cloudtrail": {"cloudtrail"}},
-		"azure": {"signinlogs": {"azure-activity"}, "auditlogs": {"azure-activity"}, "activitylogs": {"azure-activity"},
-			"keyvault": {"azure-keyvault"}, "storage": {"azure-storage-log"}},
+		"azure": {"signinlogs": azureAll, "auditlogs": azureAll, "activitylogs": azureAll,
+			"keyvault": {"azure-keyvault"}, "storage": {"azure-storage-log"},
+			"applicationgateway": {"azure-appgw"}, "frontdoor": {"azure-frontdoor"}},
 		"okta": {"okta": {"okta"}},
 	}
+	// azureAll: until v6 every Azure diagnostic record was azure-activity,
+	// so the v5 services keep matching the sources split out of it.
+	azureAll = []string{"azure-activity", "azure-keyvault", "azure-storage-log", "azure-appgw", "azure-frontdoor"}
 )
 
 // LogsourceMatches reports whether rec comes from a source that carries
