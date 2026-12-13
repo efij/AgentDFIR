@@ -4,5 +4,5 @@ package fingerprint
 
 const (
 	parse    = "e3fceae81430321d2e922a2ef78fb7681811e7588b22eb987a34afb0bcfb8cf9"
-	analysis = "b88118e703333e4e2e11e98e5aa37ef5605ad0788caa110f232ec31718bac3ef"
+	analysis = "3d89232988546873c5451d18f3d1ab8d986ecae2ce4fe9b123edf9605365bf57"
 )

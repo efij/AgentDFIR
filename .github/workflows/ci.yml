@@ -33,6 +33,9 @@ jobs:
         run: go build -trimpath ./...
       - name: test
         run: go test -race -timeout 30m ./...
+      # -race allocates, so the hot-path allocation guard runs without it.
+      - name: rule evaluation does not allocate
+        run: go test -count=1 -run '^TestMatchRecordDoesNotAllocate$' ./internal/rulepack
       # The junction test skips off Windows; show in the log that it ran here.
       - name: junction test ran (Windows)
         if: runner.os == 'Windows'

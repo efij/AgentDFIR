@@ -2342,6 +2342,194 @@
     },
     {
       "confidence": "low",
+      "description": "Detects Key Vault requests refused with Forbidden for an app-only token. Base rule for the multi-vault denial correlation.",
+      "false_positive_notes": "Applications with a missing access policy or role, which retry against one vault",
+      "id": "TD_AZURE_KEYVAULT_ACCESS_DENIED_APP",
+      "match": {
+        "condition": "selection",
+        "logsource": {
+          "product": "azure",
+          "service": "keyvault"
+        },
+        "selections": {
+          "selection": [
+            [
+              {
+                "field": "resultSignature",
+                "values": [
+                  "Forbidden"
+                ]
+              },
+              {
+                "field": "identity.claim.idtyp",
+                "values": [
+                  "app"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1580",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sigma/cloud/azure/azure_keyvault_access_denied_app.yml",
+        "git-blob:fa6ade59735af4a850b0222da017f0fafc0c7472",
+        "sigma-id:c0b4ab80-09ce-50bf-a684-99ab483960c4",
+        "https://attack.mitre.org/techniques/T1580/"
+      ],
+      "severity": "INFO",
+      "title": "Key Vault Request Refused for an Application Identity"
+    },
+    {
+      "confidence": "low",
+      "description": "One application identity refused on three or more Key Vaults in 30 minutes. A service principal is granted the vaults it needs; one that walks through every vault in the subscription is being used by someone who does not know which it can read. Seen in a real intrusion: an attacker stole a deployment service principal's secret from infrastructure-as-code state and used it from hosts outside the organization's network. It was refused on five vaults within seconds while reading the one it could.",
+      "false_positive_notes": "Cloud posture and inventory scanners that list every vault. Allow them by application id",
+      "id": "TD_AZURE_KEYVAULT_DENIED_ACROSS_VAULTS",
+      "match": {
+        "condition": "selection",
+        "correlation": {
+          "field": "resourceId",
+          "group_by": [
+            "identity.claim.appid"
+          ],
+          "gte": 3,
+          "timespan": "30m",
+          "type": "value_count"
+        },
+        "logsource": {
+          "product": "azure",
+          "service": "keyvault"
+        },
+        "selections": {
+          "selection": [
+            [
+              {
+                "field": "resultSignature",
+                "values": [
+                  "Forbidden"
+                ]
+              },
+              {
+                "field": "identity.claim.idtyp",
+                "values": [
+                  "app"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1580",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sigma/correlations/azure_keyvault_denied_across_vaults.yml",
+        "git-blob:136a62b71e80b6ce59915173510a2e72e5ad2b11",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sigma/cloud/azure/azure_keyvault_access_denied_app.yml",
+        "git-blob:fa6ade59735af4a850b0222da017f0fafc0c7472",
+        "sigma-id:f0ba97c4-13ea-5877-8e94-bbccd1215fd1",
+        "https://attack.mitre.org/techniques/T1580/"
+      ],
+      "severity": "MEDIUM",
+      "title": "One Application Identity Refused on Several Key Vaults"
+    },
+    {
+      "confidence": "low",
+      "description": "One application identity reading 20 or more different secret versions in an hour. An application reads its own few secrets; an intruder with a stolen service principal reads the whole vault. Seen in a real intrusion: an attacker stole a deployment service principal's secret from infrastructure-as-code state and used it from hosts outside the organization's network. It read over a hundred secret versions in 25 minutes.",
+      "false_positive_notes": "Secret sync and backup tools, and pipelines that render every secret into configuration. Baseline before alerting",
+      "id": "TD_AZURE_KEYVAULT_SECRET_HARVEST",
+      "match": {
+        "condition": "selection",
+        "correlation": {
+          "field": "properties.requestUri",
+          "group_by": [
+            "identity.claim.appid"
+          ],
+          "gte": 20,
+          "timespan": "1h",
+          "type": "value_count"
+        },
+        "logsource": {
+          "product": "azure",
+          "service": "keyvault"
+        },
+        "selections": {
+          "selection": [
+            [
+              {
+                "field": "operationName",
+                "values": [
+                  "SecretGet",
+                  "SecretList"
+                ]
+              },
+              {
+                "field": "identity.claim.idtyp",
+                "values": [
+                  "app"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1555.006",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sigma/correlations/azure_keyvault_secret_harvest.yml",
+        "git-blob:7282632c806af8f84785685fb44d8c81a720e0bb",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sigma/cloud/azure/azure_keyvault_secret_read_by_app.yml",
+        "git-blob:f11c3178814c8993841a5dadedf3ce8d82215113",
+        "sigma-id:97602ec4-07ee-5fc2-b210-75dbd5542b8d",
+        "https://attack.mitre.org/techniques/T1555/006/"
+      ],
+      "severity": "HIGH",
+      "title": "Key Vault Secret Harvest by One Application Identity"
+    },
+    {
+      "confidence": "low",
+      "description": "Detects SecretGet and SecretList made with an app-only token (a service principal or managed identity). Base rule for the Key Vault secret harvest correlation.",
+      "false_positive_notes": "Applications reading their own secrets at start-up",
+      "id": "TD_AZURE_KEYVAULT_SECRET_READ_BY_APP",
+      "match": {
+        "condition": "selection",
+        "logsource": {
+          "product": "azure",
+          "service": "keyvault"
+        },
+        "selections": {
+          "selection": [
+            [
+              {
+                "field": "operationName",
+                "values": [
+                  "SecretGet",
+                  "SecretList"
+                ]
+              },
+              {
+                "field": "identity.claim.idtyp",
+                "values": [
+                  "app"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1555.006",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sigma/cloud/azure/azure_keyvault_secret_read_by_app.yml",
+        "git-blob:f11c3178814c8993841a5dadedf3ce8d82215113",
+        "sigma-id:7697a7b6-2a3b-5758-b24d-50a913dd2c98",
+        "https://attack.mitre.org/techniques/T1555/006/"
+      ],
+      "severity": "INFO",
+      "title": "Key Vault Secret Read by an Application Identity"
+    },
+    {
+      "confidence": "low",
       "description": "Failed sign-ins for 20 or more distinct accounts from one address in 30 minutes. Storm-0940 sprayed 327 accounts at a fixed one-second rhythm. The native KQL and SPL hunts also test the rhythm.",
       "false_positive_notes": "Automation and infrastructure-as-code pipelines. Baseline before alerting",
       "id": "TD_AZURE_PASSWORD_SPRAY_ONE_SOURCE",
@@ -2492,6 +2680,65 @@
       ],
       "severity": "INFO",
       "title": "Entra ID Sign-In Failure"
+    },
+    {
+      "confidence": "low",
+      "description": "Detects a .tfstate blob read by a client that is not Terraform. State files hold every secret the configuration touched, including service principal secrets and storage keys. Seen in a real intrusion: an attacker stole a deployment service principal's secret from infrastructure-as-code state and used it from hosts outside the organization's network. The secrets came from state files in a storage account whose key the attacker had already taken.",
+      "false_positive_notes": "Engineers migrating state with the Azure CLI or Storage Explorer",
+      "id": "TD_AZURE_STORAGE_TERRAFORM_STATE_READ_BY_OTHER_CLIENT",
+      "match": {
+        "condition": "selection and not filter_terraform",
+        "logsource": {
+          "product": "azure",
+          "service": "storage"
+        },
+        "selections": {
+          "filter_terraform": [
+            [
+              {
+                "field": "properties.userAgentHeader",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "HashiCorp Terraform"
+                ]
+              }
+            ]
+          ],
+          "selection": [
+            [
+              {
+                "field": "operationName",
+                "values": [
+                  "GetBlob",
+                  "CopyBlob",
+                  "StartCopyBlob"
+                ]
+              },
+              {
+                "field": "properties.objectKey",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  ".tfstate"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1552.001",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sigma/cloud/azure/azure_storage_terraform_state_read_by_other_client.yml",
+        "git-blob:f34eb975f9955e6e12ca5d62f63e2dd88dda9159",
+        "sigma-id:fcea4ceb-2630-5e5a-ae64-a3b05cb161fa",
+        "https://attack.mitre.org/techniques/T1552/001/"
+      ],
+      "severity": "HIGH",
+      "title": "Terraform State Read by a Client Other Than Terraform"
     },
     {
       "confidence": "low",

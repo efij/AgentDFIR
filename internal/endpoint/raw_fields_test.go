@@ -156,7 +156,7 @@ func TestRawCloud(t *testing.T) {
 	})
 	signin := `{"time":"2026-08-30T10:00:00Z","resourceId":"/tenants/t1/providers/Microsoft.aadiam","operationName":"Sign-in activity","category":"SignInLogs","resultType":"50126","properties":{"userAgent":"python-requests/2.32","userPrincipalName":"dev@example.test"}}` + "\n"
 	exactRaw(t, recordAt(t, write(t, "signin.json", signin), FormatCloud, "signin.json record 1"), rawWant{
-		"ResultType": {"50126"}, "userAgent": {"python-requests/2.32"},
+		"ResultType": {"50126"}, "userAgent": {"python-requests/2.32"}, "UserPrincipalName": {"dev@example.test"},
 		"time": {"2026-08-30T10:00:00Z"}, "resourceId": {"/tenants/t1/providers/Microsoft.aadiam"}, "operationName": {"Sign-in activity"},
 		"category": {"SignInLogs"}, "resultType": {"50126"}, "properties.userAgent": {"python-requests/2.32"}, "properties.userPrincipalName": {"dev@example.test"},
 	})

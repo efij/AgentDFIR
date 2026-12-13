@@ -55,3 +55,93 @@ func TestCloudAuditFormatsSniffAndParse(t *testing.T) {
 		t.Fatalf("generic export sniffed as %q", f)
 	}
 }
+
+func loadOne(t *testing.T, body string) Record {
+	t.Helper()
+	lr, err := Load(writeFile(t, "diag.json", body), FormatAuto)
+	if err != nil || len(lr.Records) != 1 {
+		t.Fatalf("%v records=%v problems=%v", err, lr, lr.Problems)
+	}
+	return lr.Records[0]
+}
+
+// Record shapes: Azure diagnostic settings {"records":[…]} with the field
+// names of the Microsoft resource-log schemas; Key Vault and Storage as in
+// the upstream decoys/tests/siem_events.py builders.
+func TestAzureResourceLogSources(t *testing.T) {
+	cases := []struct{ category, op, want string }{
+		{"AuditEvent", "SecretGet", "azure-keyvault"},
+		{"StorageRead", "GetBlob", "azure-storage-log"},
+		{"StorageWrite", "PutBlob", "azure-storage-log"},
+		{"StorageDelete", "DeleteBlob", "azure-storage-log"},
+		{"ApplicationGatewayAccessLog", "ApplicationGatewayAccess", "azure-appgw"},
+		{"FrontDoorAccessLog", "Microsoft.Cdn/Profiles/AccessLog/Write", "azure-frontdoor"},
+		{"FrontdoorAccessLog", "Microsoft.Network/FrontDoor/AccessLog/Write", "azure-frontdoor"},
+		{"SignInLogs", "Sign-in activity", "azure-activity"},
+		{"Administrative", "MICROSOFT.KEYVAULT/VAULTS/DELETE", "azure-activity"},
+		{"SQLSecurityAuditEvents", "AuditEvent", "azure-activity"},
+		{"", "Microsoft.Storage/storageAccounts/delete", "azure-activity"},
+	}
+	for _, c := range cases {
+		r := loadOne(t, `{"records":[{"time":"2026-12-11T10:00:00Z","resourceId":"/SUBSCRIPTIONS/S/X","category":"`+c.category+`","operationName":"`+c.op+`"}]}`)
+		if r.Source != c.want || r.Provider != "azure" || r.Kind != "cloud" {
+			t.Errorf("%s: source %q provider %q kind %q, want %s", c.category, r.Source, r.Provider, r.Kind, c.want)
+		}
+	}
+}
+
+func TestEntraDiagnosticAliases(t *testing.T) {
+	diag := `{"records":[{"time":"2026-12-11T10:00:00Z","resourceId":"/tenants/t/providers/Microsoft.aadiam","operationName":"Sign-in activity","category":"SignInLogs","resultType":"50126","callerIpAddress":"203.0.113.9","identity":"alice","properties":{"userPrincipalName":"alice@contoso.com","ipAddress":"203.0.113.9","userAgent":"python-requests/2.32.3"}}]}`
+	r := loadOne(t, diag)
+	for k, want := range map[string]string{"UserPrincipalName": "alice@contoso.com", "IPAddress": "203.0.113.9", "ResultType": "50126", "userAgent": "python-requests/2.32.3"} {
+		if got := r.Raw[k]; len(got) != 1 || got[0] != want {
+			t.Errorf("%s = %q, want [%s]", k, got, want)
+		}
+	}
+	// No properties.ipAddress: the caller address stands in.
+	r = loadOne(t, strings.Replace(diag, `"ipAddress":"203.0.113.9",`, "", 1))
+	if got := r.Raw["IPAddress"]; len(got) != 1 || got[0] != "203.0.113.9" {
+		t.Errorf("IPAddress from callerIpAddress = %q", got)
+	}
+	// Log Analytics shape: the names are already top level, so no alias doubles them.
+	la := `{"records":[{"time":"2026-12-11T10:00:00Z","resourceId":"/tenants/t","operationName":"Sign-in activity","category":"SignInLogs","UserPrincipalName":"bob@contoso.com","IPAddress":"198.51.100.4","ResultType":"0"}]}`
+	r = loadOne(t, la)
+	for k, want := range map[string]string{"UserPrincipalName": "bob@contoso.com", "IPAddress": "198.51.100.4"} {
+		if got := r.Raw[k]; len(got) != 1 || got[0] != want {
+			t.Errorf("LA %s = %q, want [%s]", k, got, want)
+		}
+	}
+	// Both shapes in one record: the top-level value is kept, once.
+	both := `{"records":[{"time":"2026-12-11T10:00:00Z","resourceId":"/tenants/t","operationName":"Sign-in activity","category":"SignInLogs","UserPrincipalName":"bob@contoso.com","IPAddress":"198.51.100.4","callerIpAddress":"198.51.100.4","properties":{"userPrincipalName":"bob@contoso.com","ipAddress":"198.51.100.4"}}]}`
+	r = loadOne(t, both)
+	for k, want := range map[string]string{"UserPrincipalName": "bob@contoso.com", "IPAddress": "198.51.100.4"} {
+		if got := r.Raw[k]; len(got) != 1 || got[0] != want {
+			t.Errorf("both shapes %s = %q, want [%s]", k, got, want)
+		}
+	}
+}
+
+func TestAppGatewayWebAliases(t *testing.T) {
+	cases := []struct {
+		name, body string
+		want       map[string]string
+	}{
+		{"app gateway v2", `{"records":[{"time":"2026-12-11T10:00:00Z","resourceId":"/SUBSCRIPTIONS/S/RESOURCEGROUPS/RG/PROVIDERS/MICROSOFT.NETWORK/APPLICATIONGATEWAYS/GW1","operationName":"ApplicationGatewayAccess","category":"ApplicationGatewayAccessLog","properties":{"instanceId":"appgw_1","clientIP":"203.0.113.7","clientPort":50123,"httpMethod":"GET","requestUri":"/search","originalRequestUriWithArgs":"/search?q=cainxss7f3a","userAgent":"curl/8.5.0","httpStatus":200,"host":"shop.example.com"}}]}`,
+			map[string]string{"cs-uri-stem": "/search", "cs-uri-query": "q=cainxss7f3a", "c-useragent": "curl/8.5.0", "cs-user-agent": "curl/8.5.0", "c-ip": "203.0.113.7", "sc-status": "200", "cs-method": "GET", "cs-host": "shop.example.com"}},
+		{"front door", `{"records":[{"time":"2026-12-11T10:00:00Z","resourceId":"/SUBSCRIPTIONS/S/RESOURCEGROUPS/RG/PROVIDERS/MICROSOFT.CDN/PROFILES/FD1","operationName":"Microsoft.Cdn/Profiles/AccessLog/Write","category":"FrontDoorAccessLog","properties":{"httpMethod":"POST","requestUri":"https://shop.example.com:443/api/login?next=%2Fhome","hostName":"shop.example.com","userAgent":"python-requests/2.32.3","clientIp":"198.51.100.4","httpStatusCode":"401"}}]}`,
+			map[string]string{"cs-uri-stem": "/api/login", "cs-uri-query": "next=%2Fhome", "c-useragent": "python-requests/2.32.3", "c-ip": "198.51.100.4", "sc-status": "401", "cs-method": "POST", "cs-host": "shop.example.com"}},
+	}
+	for _, c := range cases {
+		r := loadOne(t, c.body)
+		for k, want := range c.want {
+			if got := r.Raw[k]; len(got) != 1 || got[0] != want {
+				t.Errorf("%s: %s = %q, want [%s]", c.name, k, got, want)
+			}
+		}
+	}
+	// A Key Vault record gets no web names.
+	r := loadOne(t, `{"records":[{"time":"2026-12-11T10:00:00Z","resourceId":"/X","operationName":"SecretGet","category":"AuditEvent","properties":{"requestUri":"https://kv1.vault.azure.net/secrets/a","clientInfo":"curl/8.5.0"}}]}`)
+	if _, ok := r.Raw["cs-uri-stem"]; ok {
+		t.Errorf("key vault record got web aliases: %v", r.Raw)
+	}
+}
