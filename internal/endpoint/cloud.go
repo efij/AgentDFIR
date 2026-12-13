@@ -165,11 +165,15 @@ func azureActivity(doc map[string]any) (Record, bool) {
 	if strings.EqualFold(status, "Failed") {
 		r.Failed = firstNonEmpty(str(doc, "subStatus.value"), str(doc, "properties.statusCode"), "Failed")
 	}
+	// Managed HSM logs AuditEvent too; only a vault is the keyvault service.
+	if r.Source == "azure-keyvault" && !strings.Contains(strings.ToUpper(r.Resource), "/MICROSOFT.KEYVAULT/VAULTS/") {
+		r.Source = "azure-activity"
+	}
 	return r, op != ""
 }
 
 // azureSources names the resource-log categories that have their own
-// Sigma routing: Key Vault and Storage logs (services keyvault, storage)
+// Sigma routing: Key Vault vault and Storage logs (services keyvault, storage)
 // and the App Gateway and Front Door access logs, which the web server
 // rules read. Every other Azure record is azure-activity. The storage
 // source is not azure-storage: that is the classic $logs adapter, whose
@@ -235,7 +239,8 @@ func cloudRaw(r *Record, doc map[string]any) {
 // azureWebAlias reads an App Gateway or Front Door access log. App Gateway
 // logs the path (originalRequestUriWithArgs keeps the client's query);
 // Front Door logs the full URL, cut here to path and query like a web
-// server log line.
+// server log line. The path keeps the bytes as logged: url.Parse would read
+// //etc/passwd as host etc and re-escape <, > and spaces.
 func azureWebAlias(r *Record, doc map[string]any) {
 	p := func(k ...string) string {
 		for _, x := range k {
@@ -246,8 +251,16 @@ func azureWebAlias(r *Record, doc map[string]any) {
 		return ""
 	}
 	host, uri := p("host", "hostName"), p("originalRequestUriWithArgs", "requestUri")
-	if u, err := url.Parse(uri); err == nil && u.Host != "" {
-		host, uri = cmp.Or(host, u.Hostname()), u.RequestURI()
+	if scheme, rest, ok := strings.Cut(uri, "://"); ok && scheme != "" && !strings.ContainsAny(scheme, "/?") {
+		auth, path := rest, ""
+		if i := strings.IndexAny(rest, "/?"); i >= 0 {
+			auth, path = rest[:i], rest[i:]
+		}
+		// An authority url.Parse rejects keeps the URI as logged.
+		if u, err := url.Parse(scheme + "://" + auth); err == nil {
+			host = cmp.Or(host, u.Hostname())
+			uri = "/" + strings.TrimPrefix(path, "/") // "" and "?q" get the root path
+		}
 	}
 	httpAlias(r, host, uri, p("httpMethod"), p("userAgent"), "", p("httpStatus", "httpStatusCode"))
 	alias(r, "c-ip", p("clientIP", "clientIp"))

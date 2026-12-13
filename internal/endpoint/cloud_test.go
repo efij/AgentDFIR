@@ -70,7 +70,6 @@ func loadOne(t *testing.T, body string) Record {
 // the upstream decoys/tests/siem_events.py builders.
 func TestAzureResourceLogSources(t *testing.T) {
 	cases := []struct{ category, op, want string }{
-		{"AuditEvent", "SecretGet", "azure-keyvault"},
 		{"StorageRead", "GetBlob", "azure-storage-log"},
 		{"StorageWrite", "PutBlob", "azure-storage-log"},
 		{"StorageDelete", "DeleteBlob", "azure-storage-log"},
@@ -86,6 +85,23 @@ func TestAzureResourceLogSources(t *testing.T) {
 		r := loadOne(t, `{"records":[{"time":"2026-12-11T10:00:00Z","resourceId":"/SUBSCRIPTIONS/S/X","category":"`+c.category+`","operationName":"`+c.op+`"}]}`)
 		if r.Source != c.want || r.Provider != "azure" || r.Kind != "cloud" {
 			t.Errorf("%s: source %q provider %q kind %q, want %s", c.category, r.Source, r.Provider, r.Kind, c.want)
+		}
+	}
+}
+
+// Managed HSM logs category AuditEvent too; only a vault's record is the
+// keyvault service.
+func TestKeyVaultSourceNeedsVaultResource(t *testing.T) {
+	cases := []struct{ resourceID, want string }{
+		{"/SUBSCRIPTIONS/S/RESOURCEGROUPS/RG/PROVIDERS/MICROSOFT.KEYVAULT/VAULTS/KV1", "azure-keyvault"},
+		{"/subscriptions/s/resourceGroups/rg/providers/Microsoft.KeyVault/vaults/kv1", "azure-keyvault"},
+		{"/SUBSCRIPTIONS/S/RESOURCEGROUPS/RG/PROVIDERS/MICROSOFT.KEYVAULT/MANAGEDHSMS/HSM1", "azure-activity"},
+		{"/X", "azure-activity"},
+	}
+	for _, c := range cases {
+		r := loadOne(t, `{"records":[{"time":"2026-12-11T10:00:00Z","resourceId":"`+c.resourceID+`","category":"AuditEvent","operationName":"SecretGet"}]}`)
+		if r.Source != c.want {
+			t.Errorf("%s: source %q, want %s", c.resourceID, r.Source, c.want)
 		}
 	}
 }
@@ -130,6 +146,17 @@ func TestAppGatewayWebAliases(t *testing.T) {
 			map[string]string{"cs-uri-stem": "/search", "cs-uri-query": "q=cainxss7f3a", "c-useragent": "curl/8.5.0", "cs-user-agent": "curl/8.5.0", "c-ip": "203.0.113.7", "sc-status": "200", "cs-method": "GET", "cs-host": "shop.example.com"}},
 		{"front door", `{"records":[{"time":"2026-12-11T10:00:00Z","resourceId":"/SUBSCRIPTIONS/S/RESOURCEGROUPS/RG/PROVIDERS/MICROSOFT.CDN/PROFILES/FD1","operationName":"Microsoft.Cdn/Profiles/AccessLog/Write","category":"FrontDoorAccessLog","properties":{"httpMethod":"POST","requestUri":"https://shop.example.com:443/api/login?next=%2Fhome","hostName":"shop.example.com","userAgent":"python-requests/2.32.3","clientIp":"198.51.100.4","httpStatusCode":"401"}}]}`,
 			map[string]string{"cs-uri-stem": "/api/login", "cs-uri-query": "next=%2Fhome", "c-useragent": "python-requests/2.32.3", "c-ip": "198.51.100.4", "sc-status": "401", "cs-method": "POST", "cs-host": "shop.example.com"}},
+		// The URI is kept as logged: no // read as an authority, no re-escaping.
+		{"app gateway double slash", `{"records":[{"time":"2026-12-11T10:00:00Z","resourceId":"/GW1","operationName":"ApplicationGatewayAccess","category":"ApplicationGatewayAccessLog","properties":{"httpMethod":"GET","requestUri":"//etc/passwd","originalRequestUriWithArgs":"//etc/passwd?a=b c","host":"shop.example.com"}}]}`,
+			map[string]string{"cs-uri-stem": "//etc/passwd", "cs-uri-query": "a=b c", "cs-uri": "//etc/passwd?a=b c", "cs-host": "shop.example.com"}},
+		{"front door raw path", `{"records":[{"time":"2026-12-11T10:00:00Z","resourceId":"/FD1","operationName":"Microsoft.Cdn/Profiles/AccessLog/Write","category":"FrontDoorAccessLog","properties":{"httpMethod":"GET","requestUri":"https://[2001:db8::1]:8443/a b/<script>numasec-xss</script>?q=1"}}]}`,
+			map[string]string{"cs-uri-stem": "/a b/<script>numasec-xss</script>", "cs-uri-query": "q=1", "cs-host": "2001:db8::1"}},
+		{"app gateway url in query", `{"records":[{"time":"2026-12-11T10:00:00Z","resourceId":"/GW1","operationName":"ApplicationGatewayAccess","category":"ApplicationGatewayAccessLog","properties":{"httpMethod":"GET","originalRequestUriWithArgs":"/r?u=https://evil.example/x","host":"shop.example.com"}}]}`,
+			map[string]string{"cs-uri-stem": "/r", "cs-uri-query": "u=https://evil.example/x", "cs-host": "shop.example.com"}},
+		{"front door unparsable url", `{"records":[{"time":"2026-12-11T10:00:00Z","resourceId":"/FD1","operationName":"Microsoft.Cdn/Profiles/AccessLog/Write","category":"FrontDoorAccessLog","properties":{"httpMethod":"GET","requestUri":"https://h\\etc\\passwd","hostName":"shop.example.com"}}]}`,
+			map[string]string{"cs-uri-stem": `https://h\etc\passwd`, "cs-host": "shop.example.com"}},
+		{"front door no path", `{"records":[{"time":"2026-12-11T10:00:00Z","resourceId":"/FD1","operationName":"Microsoft.Cdn/Profiles/AccessLog/Write","category":"FrontDoorAccessLog","properties":{"httpMethod":"GET","requestUri":"https://shop.example.com?q=1","hostName":"shop.example.com"}}]}`,
+			map[string]string{"cs-uri-stem": "/", "cs-uri-query": "q=1", "cs-host": "shop.example.com"}},
 	}
 	for _, c := range cases {
 		r := loadOne(t, c.body)

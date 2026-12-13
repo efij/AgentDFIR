@@ -128,3 +128,19 @@ func TestSuricataNonHTTPMatchesNoWebOrProxyRule(t *testing.T) {
 		t.Errorf("alert record: findings %v, want exactly one EXTERNAL_ALERT", got)
 	}
 }
+
+// App Gateway and Front Door URIs reach the web rules as logged: an
+// overlong-UTF-8 traversal after // is not read as a host, and a Front
+// Door URL keeps its raw query.
+func TestAzureWebLogsReachWebRules(t *testing.T) {
+	const (
+		appgw = `{"records":[{"time":"2026-12-11T10:00:00Z","resourceId":"/GW1","operationName":"ApplicationGatewayAccess","category":"ApplicationGatewayAccessLog","properties":{"clientIP":"203.0.113.7","httpMethod":"GET","originalRequestUriWithArgs":"%s","userAgent":"curl/8.5.0","httpStatus":404,"host":"shop.example.com"}}]}`
+		fd    = `{"records":[{"time":"2026-12-11T10:00:00Z","resourceId":"/FD1","operationName":"Microsoft.Cdn/Profiles/AccessLog/Write","category":"FrontDoorAccessLog","properties":{"httpMethod":"GET","requestUri":"%s","userAgent":"curl/8.5.0","clientIp":"198.51.100.4","httpStatusCode":"200"}}]}`
+	)
+	td := tdPack(t)
+	wantOnce(t, ruleCounts(loadOne(t, endpoint.FormatCloud, fmt.Sprintf(appgw, "//%c0%ae%c0%ae/etc/passwd")), td), "TD_WEB_ENCODED_PATH_TRAVERSAL")
+	wantOnce(t, ruleCounts(loadOne(t, endpoint.FormatCloud, fmt.Sprintf(fd, "https://shop.example.com/a b/x?q=<script>numasec-xss</script>")), td), "TD_WEB_NUMASEC_PROBE_MARKERS")
+	if got := ruleCounts(loadOne(t, endpoint.FormatCloud, fmt.Sprintf(appgw, "//static/etc/app.css")), td); len(got) > 0 {
+		t.Errorf("benign twin fired %v", got)
+	}
+}
