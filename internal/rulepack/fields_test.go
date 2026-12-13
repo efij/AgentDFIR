@@ -417,3 +417,167 @@ func TestFieldsRuleJSONRoundTrip(t *testing.T) {
 		t.Fatalf("compiled state leaked into JSON: %s %v", b, err)
 	}
 }
+
+// matchOne reports whether a one-condition process_creation rule matches a
+// record holding kv.
+func matchOne(t *testing.T, c FieldCond, kv ...string) bool {
+	t.Helper()
+	r := procRule(t, map[string][][]FieldCond{"selection": sel(c)}, "selection")
+	got, _ := r.MatchRecord(proc(kv...))
+	return got
+}
+
+func TestModifierReSubFlags(t *testing.T) {
+	cases := []struct {
+		mods []string
+		re   string
+		val  string
+		want bool
+	}{
+		{[]string{"re", "i"}, "pentest", "PENTEST run", true},
+		{[]string{"re"}, "pentest", "PENTEST run", false},
+		{[]string{"re", "m"}, "^b$", "a\nb", true},
+		{[]string{"re"}, "^b$", "a\nb", false},
+		{[]string{"re", "s"}, "a.b", "a\nb", true},
+		{[]string{"re"}, "a.b", "a\nb", false},
+		{[]string{"re", "i", "m", "s"}, "^X.Y$", "q\nx\ny", true},
+	}
+	for _, c := range cases {
+		if got := matchOne(t, fc("CommandLine", c.mods, c.re), "CommandLine", c.val); got != c.want {
+			t.Errorf("%v %q on %q = %v, want %v", c.mods, c.re, c.val, got, c.want)
+		}
+	}
+}
+
+func TestModifierCased(t *testing.T) {
+	if matchOne(t, fc("CommandLine", []string{"contains", "cased"}, "LuaN1ao"), "CommandLine", "run luan1ao now") {
+		t.Error("contains|cased matched different case")
+	}
+	if !matchOne(t, fc("CommandLine", []string{"contains", "cased"}, "LuaN1ao"), "CommandLine", "run LuaN1ao now") {
+		t.Error("contains|cased missed the exact case")
+	}
+	if !matchOne(t, fc("CommandLine", []string{"contains"}, "LuaN1ao"), "CommandLine", "run luan1ao now") {
+		t.Error("plain contains is no longer case-insensitive")
+	}
+	if matchOne(t, fc("Image", []string{"cased"}, "/usr/bin/NMAP"), "Image", "/usr/bin/nmap") {
+		t.Error("cased equality matched different case")
+	}
+	if !matchOne(t, fc("Image", []string{"endswith", "cased"}, "/nmap"), "Image", "/usr/bin/nmap") {
+		t.Error("endswith|cased missed")
+	}
+}
+
+func TestModifierCIDR(t *testing.T) {
+	c := fc("callerIpAddress", []string{"cidr"}, "92.255.57.0/24", "2001:db8::/32")
+	for val, want := range map[string]bool{
+		"92.255.57.9":        true,
+		" 92.255.57.9 ":      true,
+		"92.255.58.1":        false,
+		"host.example":       false,
+		"":                   false,
+		"::ffff:92.255.57.9": true,
+		"2001:db8::1":        true,
+		"2001:db9::1":        false,
+	} {
+		if got := matchOne(t, c, "callerIpAddress", val); got != want {
+			t.Errorf("cidr on %q = %v, want %v", val, got, want)
+		}
+	}
+	// A prefix written in IPv4-mapped form covers the plain IPv4 address too.
+	if !matchOne(t, fc("callerIpAddress", []string{"cidr"}, "::ffff:92.255.57.0/120"), "callerIpAddress", "92.255.57.9") {
+		t.Error("IPv4-mapped prefix missed the IPv4 address")
+	}
+	r := procRule(t, map[string][][]FieldCond{"selection": sel(c)}, "selection")
+	rec := proc("callerIpAddress", "2001:db9::1") // a miss: a hit allocates the matched-selection list
+	if allocs := testing.AllocsPerRun(50, func() { r.MatchRecord(rec) }); allocs != 0 && !raceEnabled {
+		t.Errorf("cidr match: %v allocs per run, want 0", allocs)
+	}
+}
+
+func TestModifierFieldref(t *testing.T) {
+	c := fc("InitiatedBy.app.servicePrincipalId", []string{"fieldref"}, "TargetResources.id")
+	if !matchOne(t, c, "InitiatedBy.app.servicePrincipalId", "AB-12", "TargetResources.id", "ab-12") {
+		t.Error("equal ids (case-insensitive) missed")
+	}
+	if matchOne(t, c, "InitiatedBy.app.servicePrincipalId", "ab-12", "TargetResources.id", "ab-13") {
+		t.Error("different ids matched")
+	}
+	if matchOne(t, c, "InitiatedBy.app.servicePrincipalId", "ab-12") {
+		t.Error("missing reference field matched")
+	}
+	cased := fc("InitiatedBy.app.servicePrincipalId", []string{"fieldref", "cased"}, "TargetResources.id")
+	if matchOne(t, cased, "InitiatedBy.app.servicePrincipalId", "AB-12", "TargetResources.id", "ab-12") {
+		t.Error("fieldref|cased matched different case")
+	}
+	r := procRule(t, map[string][][]FieldCond{"selection": sel(c)}, "selection")
+	rec := proc("InitiatedBy.app.servicePrincipalId", "ab-12", "TargetResources.id", "ab-13") // a miss, as above
+	if allocs := testing.AllocsPerRun(50, func() { r.MatchRecord(rec) }); allocs != 0 && !raceEnabled {
+		t.Errorf("fieldref match: %v allocs per run, want 0", allocs)
+	}
+}
+
+func TestModifierExpandHomeNet(t *testing.T) {
+	c := fc("SourceIp", []string{"cidr", "expand"}, "%home_net%")
+	r := procRule(t, map[string][][]FieldCond{"selection": sel(c)}, "selection")
+	for ip, want := range map[string]bool{"10.1.2.3": true, "172.17.0.9": true, "192.168.1.1": true, "8.8.8.8": false} {
+		if got, _ := r.MatchRecord(proc("SourceIp", ip)); got != want {
+			t.Errorf("default home_net on %s = %v, want %v", ip, got, want)
+		}
+	}
+	o, err := r.WithPlaceholders(map[string][]string{"home_net": {"172.17.0.3/32"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for ip, want := range map[string]bool{"172.17.0.3": true, "172.17.0.9": false, "10.1.2.3": false} {
+		if got, _ := o.MatchRecord(proc("SourceIp", ip)); got != want {
+			t.Errorf("home_net override on %s = %v, want %v", ip, got, want)
+		}
+	}
+	if got, _ := r.MatchRecord(proc("SourceIp", "10.1.2.3")); !got {
+		t.Error("WithPlaceholders changed the original rule")
+	}
+	// A string value expands in place; each placeholder value is one value.
+	s := procRule(t, map[string][][]FieldCond{"selection": sel(fc("Url", []string{"startswith", "expand"}, "http://%home_net%"))}, "selection")
+	if got, _ := s.MatchRecord(proc("Url", "http://10.0.0.0/8/x")); !got {
+		t.Error("expanded string value missed")
+	}
+	if _, err := r.WithPlaceholders(map[string][]string{"home_net": {"not-a-cidr"}}); err == nil {
+		t.Error("a non-CIDR home_net for a cidr rule must fail")
+	}
+}
+
+func TestBooleanValues(t *testing.T) {
+	c := fc("requestParameters.withDecryption", nil, "true")
+	for val, want := range map[string]bool{"true": true, "True": true, "false": false} {
+		if got := matchOne(t, c, "requestParameters.withDecryption", val); got != want {
+			t.Errorf("bool true on %q = %v, want %v", val, got, want)
+		}
+	}
+}
+
+func TestNewModifierCombinationsRejected(t *testing.T) {
+	bad := map[string]FieldCond{
+		"i without re":               fc("A", []string{"i"}, "x"),
+		"m with contains":            fc("A", []string{"contains", "m"}, "x"),
+		"re with cased":              fc("A", []string{"re", "cased"}, "x"),
+		"num with cased":             fc("A", []string{"num", "cased"}, "1"),
+		"cidr with contains":         fc("A", []string{"cidr", "contains"}, "10.0.0.0/8"),
+		"cidr with re":               fc("A", []string{"cidr", "re"}, "10.0.0.0/8"),
+		"cidr with cased":            fc("A", []string{"cidr", "cased"}, "10.0.0.0/8"),
+		"bad cidr":                   fc("A", []string{"cidr"}, "10.0.0.0/33"),
+		"cidr not a prefix":          fc("A", []string{"cidr"}, "host.example"),
+		"fieldref with endswith":     fc("A", []string{"fieldref", "endswith"}, "B"),
+		"fieldref with cidr":         fc("A", []string{"fieldref", "cidr"}, "B"),
+		"expand with re":             fc("A", []string{"re", "expand"}, "%home_net%"),
+		"expand with fieldref":       fc("A", []string{"fieldref", "expand"}, "%home_net%"),
+		"unknown placeholder":        fc("A", []string{"expand"}, "%nosuch%"),
+		"placeholder no expand cidr": fc("A", []string{"cidr"}, "%home_net%"),
+	}
+	for name, c := range bad {
+		p := Pack{Pack: "t", Version: "1", Rules: []Rule{{ID: "X", Title: "x", Severity: "LOW", FalsePositive: "n",
+			Match: Match{Type: "fields", Logsource: &Logsource{Category: "process_creation"}, Selections: map[string][][]FieldCond{"s": sel(c)}, Condition: "s"}}}}
+		if err := validatePack(&p); err == nil {
+			t.Errorf("%s: want a validation error", name)
+		}
+	}
+}

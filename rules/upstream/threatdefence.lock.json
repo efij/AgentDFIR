@@ -3100,11 +3100,11 @@
     }
   ],
   "generator": "tools/sigma-import/generate.py",
-  "generator_version": "3",
+  "generator_version": "4",
   "license": "MIT",
   "outputs": {
-    "rules/threatdefence-sigma.json": "5377528c41592f89d04f42b5081f7a4b9a8d52264ce4966552a2dd272792a82e",
-    "rules/upstream/inventory.json": "5c367ea0c8ca9d02c295455cb27c7e9c107db2a1468226e1c733b08cb2245d15",
+    "rules/threatdefence-sigma.json": "f87d82b5a4b247673d38edc95050d7b2be545d6b6cc526014925b9920e1b29ef",
+    "rules/upstream/inventory.json": "f4c5f6f2394d9e7bd453db1fb64b40a10f03519f25472fc5cdd2c243653f8d48",
     "rules/upstream/threatdefence-iocs.json": "2b7ab220da215dd3fbcf9a52f292bed3700c46ab52acd64bade85a5a1b354dde"
   },
   "pysigma_version": "2.2.0",

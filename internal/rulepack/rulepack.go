@@ -224,7 +224,7 @@ func validatePack(p *Pack) error {
 			return fmt.Errorf("rule %s: false_positive_notes is mandatory", r.ID)
 		}
 		if r.Match.Type == "fields" {
-			fp, err := compileFields(r.Match)
+			fp, err := compileFields(r.Match, nil)
 			if err != nil {
 				return fmt.Errorf("rule %s: %w", r.ID, err)
 			}

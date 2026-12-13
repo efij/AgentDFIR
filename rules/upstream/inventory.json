@@ -7,10 +7,10 @@
     },
     "by_disposition": {
       "excluded": 4330,
-      "partial": 11,
+      "partial": 12,
       "partial:untested": 46,
-      "supported": 703,
-      "unsupported": 347
+      "supported": 709,
+      "unsupported": 340
     },
     "by_kind": {
       "deployment": 3,
@@ -95,14 +95,13 @@
     "sigma": {
       "by_disposition": {
         "excluded": 5,
-        "partial": 11,
+        "partial": 12,
         "partial:untested": 46,
-        "supported": 345,
-        "unsupported": 7
+        "supported": 351
       },
       "correlations": 11,
       "files": 414,
-      "pack_rules": 402,
+      "pack_rules": 409,
       "proxy_active": 53,
       "retired": 5
     },
@@ -18855,10 +18854,12 @@
     {
       "blob": "4a4bade0982267a777c059837b17c23f9c0a96eb",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "supported",
+      "fixture_events": 4,
       "kind": "sigma",
       "path": "general/sigma/cloud/aws/aws_ec2_network_exposure_by_key_or_instance_role.yml",
-      "reason": "value types ['bool'] with modifiers []",
+      "reason": "Sigma subset; 4 upstream fixture events checked against the pySigma oracle",
+      "rule_id": "TD_AWS_EC2_NETWORK_EXPOSURE_BY_KEY_OR_INSTANCE_ROLE",
       "sigma_id": "b213b8eb-23e9-5710-a946-83e69373a522"
     },
     {
@@ -18919,10 +18920,12 @@
     {
       "blob": "be266791a8d42c2680b1d3fb91ee4ffe0c7ea437",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "supported",
+      "fixture_events": 4,
       "kind": "sigma",
       "path": "general/sigma/cloud/aws/aws_rds_snapshot_restored_shared_or_public.yml",
-      "reason": "value types ['bool'] with modifiers []",
+      "reason": "Sigma subset; 4 upstream fixture events checked against the pySigma oracle",
+      "rule_id": "TD_AWS_RDS_SNAPSHOT_RESTORED_SHARED_OR_PUBLIC",
       "sigma_id": "e0bcb1b2-4a81-5cd1-a099-a425e863433f"
     },
     {
@@ -18994,10 +18997,12 @@
     {
       "blob": "7fcf04e012fe85b4eec96705d67a0ed0f7342a5b",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "supported",
+      "fixture_events": 8,
       "kind": "sigma",
       "path": "general/sigma/cloud/aws/aws_ssm_command_labelled_as_pentest.yml",
-      "reason": "modifier i",
+      "reason": "Sigma subset; 8 upstream fixture events checked against the pySigma oracle",
+      "rule_id": "TD_AWS_SSM_COMMAND_LABELLED_AS_PENTEST",
       "sigma_id": "d3398c6a-a0e8-5428-8865-827ba160e17f"
     },
     {
@@ -19014,10 +19019,12 @@
     {
       "blob": "4317d87b0deb3e1b18e44cf34a55741090e698ab",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "supported",
+      "fixture_events": 3,
       "kind": "sigma",
       "path": "general/sigma/cloud/aws/aws_ssm_parameter_decrypted_by_access_key.yml",
-      "reason": "value types ['bool'] with modifiers []",
+      "reason": "Sigma subset; 3 upstream fixture events checked against the pySigma oracle",
+      "rule_id": "TD_AWS_SSM_PARAMETER_DECRYPTED_BY_ACCESS_KEY",
       "sigma_id": "25d822d3-d15a-5be0-937e-d24e9681fd5c"
     },
     {
@@ -19144,10 +19151,12 @@
     {
       "blob": "4b71d7b34660b7d5e46b2cb45dd5f337d90dca76",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "supported",
+      "fixture_events": 6,
       "kind": "sigma",
       "path": "general/sigma/cloud/azure/azure_keyvault_scripted_client.yml",
-      "reason": "modifier cidr",
+      "reason": "Sigma subset; 6 upstream fixture events checked against the pySigma oracle",
+      "rule_id": "TD_AZURE_KEYVAULT_SCRIPTED_CLIENT",
       "sigma_id": "15f02ded-81d0-55c1-8522-2bad586a61d1"
     },
     {
@@ -19219,10 +19228,12 @@
     {
       "blob": "e7a05f32567449e1e065173853cc673f4b8aa9c2",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "partial",
+      "fixture_events": 0,
       "kind": "sigma-correlation",
       "path": "general/sigma/correlations/aws_ssm_parameter_harvest.yml",
-      "reason": "correlation shape outside event_count/value_count over one converted rule with gte",
+      "reason": "per-key sliding window in rulepack.Correlator (P0.7 stateful windows); the upstream runner does not evaluate correlations, so it is tested by AgentDFIR unit tests only",
+      "rule_id": "TD_AWS_SSM_PARAMETER_HARVEST",
       "sigma_id": "74804ef7-a8b6-54e0-8f63-42309515f8d9"
     },
     {
@@ -19503,10 +19514,12 @@
     {
       "blob": "de70a6e888b42b276d743363456ed07ad64ef720",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "supported",
+      "fixture_events": 4,
       "kind": "sigma",
       "path": "general/sigma/web/web_php_executed_from_uploads.yml",
-      "reason": "modifier i",
+      "reason": "Sigma subset; 4 upstream fixture events checked against the pySigma oracle",
+      "rule_id": "TD_WEB_PHP_EXECUTED_FROM_UPLOADS",
       "sigma_id": "b35adb1f-942d-5f58-9285-b6e6338ba7bd"
     },
     {

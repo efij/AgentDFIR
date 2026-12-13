@@ -89,6 +89,10 @@ exits `2`.
 agentdfir hunt --endpoint proxy.jsonl --format proxy-json --json
 ```
 
+`--home-net <cidr>[,<cidr>…]` sets the networks rules match as
+`%home_net%` (Sigma `expand`). The default is the Suricata default
+`10.0.0.0/8,172.16.0.0/12,192.168.0.0/16`. An invalid CIDR exits `2`.
+
 Zeek `http.log` and Suricata EVE `http` records run the `webserver` and
 the `proxy` rules: a network sensor cannot tell inbound from outbound
 traffic, so one request can raise a `TD_WEB_*` and a `TD_PROXY_*`

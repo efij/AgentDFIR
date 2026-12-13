@@ -587,6 +587,104 @@
     },
     {
       "confidence": "low",
+      "description": "Detects VPC network changes that open a path in or out (internet gateways, default routes, Elastic IPs, egress rules, peering, VPN and NAT, public IP on launch) made with a long-lived IAM user key or with instance-role credentials. Infrastructure changes normally come from pipelines with dedicated roles or from people through SSO. Seen in a real intrusion: a stolen key built an internet gateway and default route and turned on public IPs for a subnet, and a stolen instance role allocated and attached Elastic IPs. Security groups swapped on an instance (ModifyInstanceAttribute with groupSet) were also seen; the group list is an array that CloudTrail field mappings flatten differently, so search for it with a native query.",
+      "false_positive_notes": "Infrastructure-as-code running with an IAM user key. Allowlist by user name",
+      "id": "TD_AWS_EC2_NETWORK_EXPOSURE_BY_KEY_OR_INSTANCE_ROLE",
+      "match": {
+        "condition": "1 of selection_* and 1 of caller_*",
+        "logsource": {
+          "product": "aws",
+          "service": "cloudtrail"
+        },
+        "selections": {
+          "caller_access_key": [
+            [
+              {
+                "field": "userIdentity.type",
+                "values": [
+                  "IAMUser"
+                ]
+              }
+            ]
+          ],
+          "caller_instance_role": [
+            [
+              {
+                "field": "userIdentity.principalId",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  ":i-[0-9a-f]{8,17}$"
+                ]
+              }
+            ]
+          ],
+          "selection_ec2": [
+            [
+              {
+                "field": "eventSource",
+                "values": [
+                  "ec2.amazonaws.com"
+                ]
+              },
+              {
+                "field": "eventName",
+                "values": [
+                  "CreateInternetGateway",
+                  "AttachInternetGateway",
+                  "CreateRoute",
+                  "ReplaceRoute",
+                  "AllocateAddress",
+                  "AssociateAddress",
+                  "AuthorizeSecurityGroupEgress",
+                  "ModifyNetworkInterfaceAttribute",
+                  "CreateVpcPeeringConnection",
+                  "AcceptVpcPeeringConnection",
+                  "CreateNatGateway",
+                  "CreateCustomerGateway",
+                  "CreateVpnConnection"
+                ]
+              }
+            ]
+          ],
+          "selection_public_subnet": [
+            [
+              {
+                "field": "eventSource",
+                "values": [
+                  "ec2.amazonaws.com"
+                ]
+              },
+              {
+                "field": "eventName",
+                "values": [
+                  "ModifySubnetAttribute"
+                ]
+              },
+              {
+                "field": "requestParameters.mapPublicIpOnLaunch.value",
+                "values": [
+                  "true"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1686.001",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sigma/cloud/aws/aws_ec2_network_exposure_by_key_or_instance_role.yml",
+        "git-blob:4a4bade0982267a777c059837b17c23f9c0a96eb",
+        "sigma-id:b213b8eb-23e9-5710-a946-83e69373a522",
+        "https://attack.mitre.org/techniques/T1686/001/"
+      ],
+      "severity": "MEDIUM",
+      "title": "Network Exposure or Egress Path Changed With a Key or Instance Role"
+    },
+    {
+      "confidence": "low",
       "description": "One IAM user key or instance role reading the user data, console output or password data of three or more instances in ten minutes: a sweep for credentials left in boot scripts, not an engineer debugging one server.",
       "false_positive_notes": "Inventory or backup tools that walk every instance with an IAM user key",
       "id": "TD_AWS_EC2_USER_DATA_HARVEST",
@@ -1092,6 +1190,84 @@
       ],
       "severity": "MEDIUM",
       "title": "CloudTrail, CloudWatch Logs or GuardDuty Tampered With"
+    },
+    {
+      "confidence": "low",
+      "description": "Detects RDS snapshot restores, copies, shares and exports, and any database created, restored or modified with publiclyAccessible set to true. Restoring an old snapshot as a public database is a quick way to read a full copy of the data from outside without touching the production instance. Seen in a real intrusion: old database snapshots restored as public instances in an unused region, with a new public DB subnet group, all deleted within the hour.",
+      "false_positive_notes": "Scheduled restore jobs that refresh test databases. Exclude them by role and instance, and never exclude publiclyAccessible true",
+      "id": "TD_AWS_RDS_SNAPSHOT_RESTORED_SHARED_OR_PUBLIC",
+      "match": {
+        "condition": "1 of selection_*",
+        "logsource": {
+          "product": "aws",
+          "service": "cloudtrail"
+        },
+        "selections": {
+          "selection_public": [
+            [
+              {
+                "field": "eventSource",
+                "values": [
+                  "rds.amazonaws.com"
+                ]
+              },
+              {
+                "field": "eventName",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "CreateDBInstance",
+                  "ModifyDBInstance",
+                  "RestoreDB"
+                ]
+              },
+              {
+                "field": "requestParameters.publiclyAccessible",
+                "values": [
+                  "true"
+                ]
+              }
+            ]
+          ],
+          "selection_restore": [
+            [
+              {
+                "field": "eventSource",
+                "values": [
+                  "rds.amazonaws.com"
+                ]
+              },
+              {
+                "field": "eventName",
+                "values": [
+                  "RestoreDBInstanceFromDBSnapshot",
+                  "RestoreDBClusterFromSnapshot",
+                  "RestoreDBInstanceToPointInTime",
+                  "RestoreDBClusterToPointInTime",
+                  "RestoreDBInstanceFromS3",
+                  "CopyDBSnapshot",
+                  "CopyDBClusterSnapshot",
+                  "ModifyDBSnapshotAttribute",
+                  "ModifyDBClusterSnapshotAttribute",
+                  "StartExportTask"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1530",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sigma/cloud/aws/aws_rds_snapshot_restored_shared_or_public.yml",
+        "git-blob:be266791a8d42c2680b1d3fb91ee4ffe0c7ea437",
+        "sigma-id:e0bcb1b2-4a81-5cd1-a099-a425e863433f",
+        "https://attack.mitre.org/techniques/T1578/002/",
+        "https://attack.mitre.org/techniques/T1530/"
+      ],
+      "severity": "HIGH",
+      "title": "RDS Snapshot Restored, Shared or Database Made Public"
     },
     {
       "confidence": "low",
@@ -1658,6 +1834,62 @@
     },
     {
       "confidence": "low",
+      "description": "Detects Systems Manager SendCommand calls whose comment calls the command a pentest, or starts with an iteration tag such as i31200. The comment is free text that only the sender chooses. Operators rarely write it, and patching and inventory tools write their own fixed comments. Seen in a real intrusion: an automated operator labelled several hundred shell commands \"pentest i<number>\" or \"i<number> readonly inspection\", while staff commands had no comment.",
+      "false_positive_notes": "An authorised penetration test that runs SSM commands and says so in the comment",
+      "id": "TD_AWS_SSM_COMMAND_LABELLED_AS_PENTEST",
+      "match": {
+        "condition": "selection and selection_comment",
+        "logsource": {
+          "product": "aws",
+          "service": "cloudtrail"
+        },
+        "selections": {
+          "selection": [
+            [
+              {
+                "field": "eventSource",
+                "values": [
+                  "ssm.amazonaws.com"
+                ]
+              },
+              {
+                "field": "eventName",
+                "values": [
+                  "SendCommand"
+                ]
+              }
+            ]
+          ],
+          "selection_comment": [
+            [
+              {
+                "field": "requestParameters.comment",
+                "mods": [
+                  "re",
+                  "i"
+                ],
+                "values": [
+                  "^(.*[ =])?(pentest|pen-test|redteam|red team|i[0-9]{4,6}([a-z][0-9]*)*)([ ,}].*)?$"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1651",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sigma/cloud/aws/aws_ssm_command_labelled_as_pentest.yml",
+        "git-blob:7fcf04e012fe85b4eec96705d67a0ed0f7342a5b",
+        "sigma-id:d3398c6a-a0e8-5428-8865-827ba160e17f",
+        "https://attack.mitre.org/techniques/T1651/",
+        "https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_SendCommand.html"
+      ],
+      "severity": "HIGH",
+      "title": "SSM Command Labelled as a Pentest or With an Iteration Number"
+    },
+    {
+      "confidence": "low",
       "description": "Detects Systems Manager SendCommand, StartSession and ResumeSession calls made with a long-lived IAM user access key or with instance-role credentials, including calls that were denied. Denied calls carry no requestParameters, so a rule that keys on the document name misses them. Patching and agent updates run under the maintenance-window and SSM service-linked roles, and people use Session Manager through SSO or federated roles; none of those are matched. Seen in a real intrusion: stolen IAM user keys ran hundreds of shell commands across a fleet with AWS-RunShellScript, including one that planted an SSH key on many servers.",
       "false_positive_notes": "Deployment or incident-response tooling that runs commands with an IAM user key. Allowlist it by user name, for the engagement only",
       "id": "TD_AWS_SSM_COMMAND_OR_SESSION_BY_KEY_OR_INSTANCE_ROLE",
@@ -1722,6 +1954,126 @@
       ],
       "severity": "HIGH",
       "title": "SSM Command or Session Started With a Key or Instance Role"
+    },
+    {
+      "confidence": "low",
+      "description": "Detects SecureString parameters read with decryption by a long-lived IAM user access key. Base rule for the parameter harvest correlation. Applications read parameters through their roles.",
+      "false_positive_notes": "Deploy scripts that run with an IAM user key",
+      "id": "TD_AWS_SSM_PARAMETER_DECRYPTED_BY_ACCESS_KEY",
+      "match": {
+        "condition": "selection",
+        "logsource": {
+          "product": "aws",
+          "service": "cloudtrail"
+        },
+        "selections": {
+          "selection": [
+            [
+              {
+                "field": "eventSource",
+                "values": [
+                  "ssm.amazonaws.com"
+                ]
+              },
+              {
+                "field": "eventName",
+                "values": [
+                  "GetParameter",
+                  "GetParameters",
+                  "GetParametersByPath"
+                ]
+              },
+              {
+                "field": "requestParameters.withDecryption",
+                "values": [
+                  "true"
+                ]
+              },
+              {
+                "field": "userIdentity.type",
+                "values": [
+                  "IAMUser"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1555.006",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sigma/cloud/aws/aws_ssm_parameter_decrypted_by_access_key.yml",
+        "git-blob:4317d87b0deb3e1b18e44cf34a55741090e698ab",
+        "sigma-id:25d822d3-d15a-5be0-937e-d24e9681fd5c",
+        "https://attack.mitre.org/techniques/T1555/006/"
+      ],
+      "severity": "INFO",
+      "title": "SSM Parameter Read With Decryption Using an IAM User Key"
+    },
+    {
+      "confidence": "low",
+      "description": "Five or more decrypted parameter reads by one IAM user in an hour. Seen in a real intrusion: stolen keys read dozens of decrypted parameters.",
+      "false_positive_notes": "Deploy scripts that read many parameters with an IAM user key",
+      "id": "TD_AWS_SSM_PARAMETER_HARVEST",
+      "match": {
+        "condition": "selection",
+        "correlation": {
+          "group_by": [
+            "userIdentity.arn"
+          ],
+          "gte": 5,
+          "timespan": "1h",
+          "type": "event_count"
+        },
+        "logsource": {
+          "product": "aws",
+          "service": "cloudtrail"
+        },
+        "selections": {
+          "selection": [
+            [
+              {
+                "field": "eventSource",
+                "values": [
+                  "ssm.amazonaws.com"
+                ]
+              },
+              {
+                "field": "eventName",
+                "values": [
+                  "GetParameter",
+                  "GetParameters",
+                  "GetParametersByPath"
+                ]
+              },
+              {
+                "field": "requestParameters.withDecryption",
+                "values": [
+                  "true"
+                ]
+              },
+              {
+                "field": "userIdentity.type",
+                "values": [
+                  "IAMUser"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1555.006",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sigma/correlations/aws_ssm_parameter_harvest.yml",
+        "git-blob:e7a05f32567449e1e065173853cc673f4b8aa9c2",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sigma/cloud/aws/aws_ssm_parameter_decrypted_by_access_key.yml",
+        "git-blob:4317d87b0deb3e1b18e44cf34a55741090e698ab",
+        "sigma-id:74804ef7-a8b6-54e0-8f63-42309515f8d9",
+        "https://attack.mitre.org/techniques/T1555/006/"
+      ],
+      "severity": "HIGH",
+      "title": "SSM Parameter Store Harvest With an IAM User Key"
     },
     {
       "confidence": "low",
@@ -2432,6 +2784,69 @@
       ],
       "severity": "MEDIUM",
       "title": "One Application Identity Refused on Several Key Vaults"
+    },
+    {
+      "confidence": "low",
+      "description": "Detects Key Vault requests whose client is a bare HTTP library or command-line tool (curl, Python requests or urllib, Go net/http, Postman, Wget) from a public address. Azure SDKs, the CLI, PowerShell and the portal name themselves in clientInfo; a stolen token or secret replayed by hand usually does not. Seen in a real intrusion: an attacker stole a deployment service principal's secret from infrastructure-as-code state and used it from hosts outside the organization's network. Every Key Vault call it made used curl, python-requests or Python-urllib, and staff and pipelines never did. Unauthenticated probes match too.",
+      "false_positive_notes": "Incident responders and cloud posture scanners calling Key Vault with curl. Allow them by application id and address together",
+      "id": "TD_AZURE_KEYVAULT_SCRIPTED_CLIENT",
+      "match": {
+        "condition": "selection and not filter_private",
+        "logsource": {
+          "product": "azure",
+          "service": "keyvault"
+        },
+        "selections": {
+          "filter_private": [
+            [
+              {
+                "field": "callerIpAddress",
+                "mods": [
+                  "cidr"
+                ],
+                "values": [
+                  "10.0.0.0/8",
+                  "172.16.0.0/12",
+                  "192.168.0.0/16",
+                  "100.64.0.0/10",
+                  "127.0.0.0/8",
+                  "169.254.0.0/16",
+                  "::1/128",
+                  "fc00::/7"
+                ]
+              }
+            ]
+          ],
+          "selection": [
+            [
+              {
+                "field": "properties.clientInfo",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "curl/",
+                  "python-requests/",
+                  "Python-urllib/",
+                  "Go-http-client/",
+                  "PostmanRuntime/",
+                  "Wget/"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1555.006",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sigma/cloud/azure/azure_keyvault_scripted_client.yml",
+        "git-blob:4b71d7b34660b7d5e46b2cb45dd5f337d90dca76",
+        "sigma-id:15f02ded-81d0-55c1-8522-2bad586a61d1",
+        "https://attack.mitre.org/techniques/T1555/006/"
+      ],
+      "severity": "HIGH",
+      "title": "Key Vault Called by a Scripted HTTP Client"
     },
     {
       "confidence": "low",
@@ -25533,6 +25948,53 @@
       ],
       "severity": "HIGH",
       "title": "Pentest Harness User Agent in Web Server Logs"
+    },
+    {
+      "confidence": "low",
+      "description": "Detects successful requests for PHP, PHTML or PHAR files under an uploads folder. Upload folders should never execute code; a 200 there is almost always a web shell. Seen in a real intrusion: web shells hidden in subfolders of an uploads folder.",
+      "false_positive_notes": "Applications that keep code under a folder named uploads. Rare",
+      "id": "TD_WEB_PHP_EXECUTED_FROM_UPLOADS",
+      "match": {
+        "condition": "selection",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "selection": [
+            [
+              {
+                "field": "cs-uri-stem",
+                "mods": [
+                  "re",
+                  "i"
+                ],
+                "values": [
+                  "/uploads/.*\\.(?:php[0-9]?|phtml|phar)$"
+                ]
+              },
+              {
+                "field": "sc-status",
+                "mods": [
+                  "num"
+                ],
+                "values": [
+                  "200"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1505.003",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sigma/web/web_php_executed_from_uploads.yml",
+        "git-blob:de70a6e888b42b276d743363456ed07ad64ef720",
+        "sigma-id:b35adb1f-942d-5f58-9285-b6e6338ba7bd",
+        "https://attack.mitre.org/techniques/T1505/003/"
+      ],
+      "severity": "HIGH",
+      "title": "PHP File Executed From an Uploads Folder"
     },
     {
       "confidence": "low",

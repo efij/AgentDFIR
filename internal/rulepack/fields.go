@@ -7,7 +7,12 @@ package rulepack
 //   - a plain value matches the whole field, ignoring case; * and ? are
 //     wildcards, \* \? \\ escape them, any other backslash is literal
 //   - contains / startswith / endswith add wildcards; all ANDs the values
-//   - re is an unanchored, case-sensitive RE2 search
+//   - re is an unanchored, case-sensitive RE2 search; re|i, re|m, re|s set
+//     the (?i), (?m), (?s) flags
+//   - cased makes plain, contains, startswith and endswith case-sensitive
+//   - cidr matches a value that parses as an address inside a prefix
+//   - fieldref matches when the field equals the named field
+//   - expand resolves %name% placeholders at load (only %home_net%)
 //   - windash lets a dash or slash that starts a word be any of - / – — ―
 //   - num (set by the generator for YAML numbers) compares as numbers
 //   - a missing field never matches; null matches only an absent field
@@ -20,8 +25,10 @@ import (
 	"container/list"
 	"fmt"
 	"math"
+	"net/netip"
 	"path"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -37,14 +44,24 @@ const (
 	maxWindash    = 3 // pySigma's own limit per value
 )
 
-var knownMods = map[string]bool{"contains": true, "startswith": true, "endswith": true, "all": true, "re": true, "windash": true, "num": true}
+var knownMods = map[string]bool{"contains": true, "startswith": true, "endswith": true, "all": true, "re": true, "windash": true, "num": true,
+	"i": true, "m": true, "s": true, "cased": true, "cidr": true, "fieldref": true, "expand": true}
+
+// defaultPlaceholders are the expand values when the caller sets none.
+// home_net is the Suricata default HOME_NET, which the upstream rule tests
+// assume.
+var defaultPlaceholders = map[string][]string{"home_net": {"10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"}}
+
+// maxExpanded bounds the values one placeholder-bearing value expands to.
+const maxExpanded = 256
 
 // fieldsProg is a fields rule compiled once: one matcher per value and the
 // parsed condition.
 type fieldsProg struct {
-	sels  map[string][][]condProg
-	names []string // sorted selection names
-	root  *condNode
+	sels   map[string][][]condProg
+	names  []string // sorted selection names
+	root   *condNode
+	expand bool // a value names a placeholder: WithPlaceholders recompiles
 }
 
 type condProg struct {
@@ -52,8 +69,11 @@ type condProg struct {
 	derive func(endpoint.Record) []string // set only for a derived field name
 	null   bool
 	all    bool
+	cased  bool // fieldref: compare exactly
 	res    []*regexp.Regexp
 	nums   []float64
+	nets   []netip.Prefix // cidr, parsed at load
+	refs   []string       // fieldref: the other field names
 }
 
 type condNode struct {
@@ -83,7 +103,7 @@ func (r Rule) matchBase(rec endpoint.Record) (bool, []string) {
 	if p == nil {
 		// Rules built in code skip validatePack; compile per call.
 		var err error
-		if p, err = compileFields(r.Match); err != nil {
+		if p, err = compileFields(r.Match, nil); err != nil {
 			return false, nil
 		}
 	}
@@ -129,11 +149,11 @@ func (c *condProg) eval(rec *endpoint.Record) bool {
 	if !present {
 		return false
 	}
-	n := len(c.res) + len(c.nums)
+	n := len(c.res) + len(c.nums) + len(c.nets) + len(c.refs)
 	for i := 0; i < n; i++ {
 		ok := false
 		for _, v := range vals {
-			if c.one(i, v) {
+			if c.one(i, v, rec) {
 				ok = true
 				break
 			}
@@ -148,12 +168,42 @@ func (c *condProg) eval(rec *endpoint.Record) bool {
 	return c.all
 }
 
-func (c *condProg) one(i int, v string) bool {
-	if c.nums != nil {
+func (c *condProg) one(i int, v string, rec *endpoint.Record) bool {
+	switch {
+	case c.nums != nil:
 		f, err := strconv.ParseFloat(strings.TrimSpace(v), 64)
 		return err == nil && f == c.nums[i]
+	case c.nets != nil:
+		v = strings.TrimSpace(v)
+		if !addrLike(v) {
+			return false // also spares ParseAddr's heap-allocated error
+		}
+		a, err := netip.ParseAddr(v)
+		return err == nil && c.nets[i].Contains(a.Unmap())
+	case c.refs != nil:
+		for _, o := range rec.Raw[c.refs[i]] {
+			if o == v || (!c.cased && strings.EqualFold(o, v)) {
+				return true
+			}
+		}
+		return false
 	}
 	return c.res[i].MatchString(v)
+}
+
+// addrLike reports whether v holds only the characters of an IPv4 or IPv6
+// address without a zone.
+func addrLike(v string) bool {
+	if v == "" {
+		return false
+	}
+	for i := 0; i < len(v); i++ {
+		b := v[i]
+		if !(b >= '0' && b <= '9' || b >= 'a' && b <= 'f' || b >= 'A' && b <= 'F' || b == '.' || b == ':') {
+			return false
+		}
+	}
+	return true
 }
 
 func evalNode(n *condNode, hit map[string]bool) bool {
@@ -179,8 +229,24 @@ func evalNode(n *condNode, hit map[string]bool) bool {
 	}
 }
 
-// compileFields validates and compiles a fields match.
-func compileFields(m Match) (*fieldsProg, error) {
+// WithPlaceholders returns r with its expand values resolved from ph
+// (names without the % signs) over the defaults. A rule without expand is
+// returned as it is.
+func (r Rule) WithPlaceholders(ph map[string][]string) (Rule, error) {
+	if r.Match.Type != "fields" || (r.fprog != nil && !r.fprog.expand) {
+		return r, nil
+	}
+	fp, err := compileFields(r.Match, ph)
+	if err != nil {
+		return r, fmt.Errorf("rule %s: %w", r.ID, err)
+	}
+	r.fprog = fp
+	return r, nil
+}
+
+// compileFields validates and compiles a fields match. ph overrides the
+// default placeholders.
+func compileFields(m Match, ph map[string][]string) (*fieldsProg, error) {
 	if m.Logsource == nil || (m.Logsource.Product == "" && m.Logsource.Category == "" && m.Logsource.Service == "") {
 		return nil, fmt.Errorf("fields match needs a logsource")
 	}
@@ -199,11 +265,12 @@ func compileFields(m Match) (*fieldsProg, error) {
 			}
 			var cs []condProg
 			for _, fc := range conds {
-				c, err := compileCond(fc)
+				c, err := compileCond(fc, ph)
 				if err != nil {
 					return nil, fmt.Errorf("selection %q: %w", name, err)
 				}
 				cs = append(cs, c)
+				p.expand = p.expand || slices.Contains(fc.Mods, "expand")
 			}
 			cm = append(cm, cs)
 		}
@@ -230,13 +297,13 @@ func compileFields(m Match) (*fieldsProg, error) {
 	return p, nil
 }
 
-func compileCond(fc FieldCond) (condProg, error) {
+func compileCond(fc FieldCond, ph map[string][]string) (condProg, error) {
 	c := condProg{field: fc.Field, derive: derivedFields[fc.Field], null: fc.Null}
 	if fc.Field == "" {
 		return c, fmt.Errorf("keyword (field-less) values are not supported")
 	}
-	var re, num, windash bool
-	wild := ""
+	var re, num, windash, cidr, ref, expand bool
+	wild, reFlags := "", ""
 	for _, m := range fc.Mods {
 		if !knownMods[m] {
 			return c, fmt.Errorf("field %s: unsupported modifier %q", fc.Field, m)
@@ -246,10 +313,20 @@ func compileCond(fc FieldCond) (condProg, error) {
 			c.all = true
 		case "re":
 			re = true
+		case "i", "m", "s":
+			reFlags += m
 		case "num":
 			num = true
 		case "windash":
 			windash = true
+		case "cased":
+			c.cased = true
+		case "cidr":
+			cidr = true
+		case "fieldref":
+			ref = true
+		case "expand":
+			expand = true
 		default:
 			wild += m[:1] // c, s, e
 		}
@@ -263,10 +340,35 @@ func compileCond(fc FieldCond) (condProg, error) {
 	if len(fc.Values) == 0 {
 		return c, fmt.Errorf("field %s: no values", fc.Field)
 	}
-	if (re || num) && (wild != "" || windash || (re && num)) {
+	if (re || num) && (wild != "" || windash || (re && num) || c.cased || cidr || ref || expand) {
 		return c, fmt.Errorf("field %s: re and num do not combine with other string modifiers", fc.Field)
 	}
-	for _, v := range fc.Values {
+	if reFlags != "" && !re {
+		return c, fmt.Errorf("field %s: modifiers i, m and s go only with re", fc.Field)
+	}
+	if cidr && (wild != "" || windash || c.cased || ref) {
+		return c, fmt.Errorf("field %s: cidr combines only with all and expand", fc.Field)
+	}
+	if ref && (wild != "" || windash || expand) {
+		return c, fmt.Errorf("field %s: fieldref combines only with all and cased", fc.Field)
+	}
+	vals := fc.Values
+	if expand {
+		vals = nil
+		for _, v := range fc.Values {
+			x, err := expandValue(v, ph)
+			if err != nil {
+				return c, fmt.Errorf("field %s: %w", fc.Field, err)
+			}
+			if vals = append(vals, x...); len(vals) > maxExpanded {
+				return c, fmt.Errorf("field %s: expands to more than %d values", fc.Field, maxExpanded)
+			}
+		}
+		if len(vals) == 0 {
+			return c, fmt.Errorf("field %s: expands to no values", fc.Field)
+		}
+	}
+	for _, v := range vals {
 		if len(v) > maxRegexLen {
 			return c, fmt.Errorf("field %s: value exceeds %d bytes", fc.Field, maxRegexLen)
 		}
@@ -277,14 +379,25 @@ func compileCond(fc FieldCond) (condProg, error) {
 				return c, fmt.Errorf("field %s: %q is not a number", fc.Field, v)
 			}
 			c.nums = append(c.nums, f)
+		case cidr:
+			pfx, err := parseCIDR(v)
+			if err != nil {
+				return c, fmt.Errorf("field %s: %q is not a CIDR", fc.Field, v)
+			}
+			c.nets = append(c.nets, pfx)
+		case ref:
+			c.refs = append(c.refs, v)
 		case re:
+			if reFlags != "" {
+				v = "(?" + reFlags + ")" + v
+			}
 			x, err := regexp.Compile(v)
 			if err != nil {
 				return c, fmt.Errorf("field %s: bad regex: %w", fc.Field, err)
 			}
 			c.res = append(c.res, x)
 		default:
-			pat, err := sigmaPattern(v, wild, windash)
+			pat, err := sigmaPattern(v, wild, windash, c.cased)
 			if err != nil {
 				return c, fmt.Errorf("field %s: %w", fc.Field, err)
 			}
@@ -298,6 +411,58 @@ func compileCond(fc FieldCond) (condProg, error) {
 	return c, nil
 }
 
+// parseCIDR parses a prefix, or a bare address as a one-address prefix (as
+// Python's ip_network does), and stores IPv4-mapped prefixes as IPv4 so
+// they compare with unmapped addresses.
+func parseCIDR(v string) (netip.Prefix, error) {
+	pfx, err := netip.ParsePrefix(v)
+	if err != nil {
+		a, aerr := netip.ParseAddr(v)
+		if aerr != nil || a.Zone() != "" {
+			return pfx, err
+		}
+		pfx = netip.PrefixFrom(a, a.BitLen())
+	}
+	if a := pfx.Addr(); a.Is4In6() && pfx.Bits() >= 96 {
+		pfx = netip.PrefixFrom(a.Unmap(), pfx.Bits()-96)
+	}
+	return pfx.Masked(), nil
+}
+
+// expandValue replaces each %name% in v with every value of placeholder
+// name (ph first, then the defaults); several placeholders multiply.
+func expandValue(v string, ph map[string][]string) ([]string, error) {
+	i := strings.IndexByte(v, '%')
+	if i < 0 {
+		return []string{v}, nil
+	}
+	j := strings.IndexByte(v[i+1:], '%')
+	if j < 0 {
+		return []string{v}, nil
+	}
+	name := v[i+1 : i+1+j]
+	sub, ok := ph[name]
+	if !ok {
+		sub, ok = defaultPlaceholders[name]
+	}
+	if !ok {
+		return nil, fmt.Errorf("unknown placeholder %%%s%%", name)
+	}
+	rest, err := expandValue(v[i+2+j:], ph)
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	for _, s := range sub {
+		for _, r := range rest {
+			if out = append(out, v[:i]+s+r); len(out) > maxExpanded {
+				return nil, fmt.Errorf("expands to more than %d values", maxExpanded)
+			}
+		}
+	}
+	return out, nil
+}
+
 // sigma string parts: literal text, or one of these markers.
 const (
 	partStar = iota + 1
@@ -309,9 +474,10 @@ type sigPart struct {
 	kind int
 }
 
-// sigmaPattern turns a Sigma string value into an anchored, case-insensitive
-// regex, the way pySigma's SigmaString and the reference runner do.
-func sigmaPattern(v, wild string, windash bool) (string, error) {
+// sigmaPattern turns a Sigma string value into an anchored regex,
+// case-insensitive unless cased, the way pySigma's SigmaString and the
+// reference runner do.
+func sigmaPattern(v, wild string, windash, cased bool) (string, error) {
 	var parts []sigPart
 	var acc strings.Builder
 	flush := func() {
@@ -358,7 +524,11 @@ func sigmaPattern(v, wild string, windash bool) (string, error) {
 		}
 	}
 	var b strings.Builder
-	b.WriteString("(?is)^")
+	if cased {
+		b.WriteString("(?s)^")
+	} else {
+		b.WriteString("(?is)^")
+	}
 	dashes := 0
 	for _, p := range parts {
 		switch p.kind {

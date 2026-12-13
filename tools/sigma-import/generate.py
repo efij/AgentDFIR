@@ -28,10 +28,12 @@ from pathlib import Path
 import yaml
 from sigma.rule import SigmaRule
 
-GENERATOR_VERSION = "3"
+GENERATOR_VERSION = "4"
 REPO_URL = "https://github.com/ThreatDefence/agentic-attack-detections"
 PACK = "threatdefence-sigma"
-SUPPORTED_MODS = {"contains", "startswith", "endswith", "all", "re", "windash"}
+# Mirrors knownMods in internal/rulepack/fields.go (num is set here, never
+# read from YAML); the Go loader rejects combinations Sigma forbids.
+SUPPORTED_MODS = {"contains", "startswith", "endswith", "all", "re", "windash", "i", "m", "s", "cased", "cidr", "fieldref", "expand"}
 # Logsources with an AgentDFIR adapter. Mirrors LogsourceMatches in
 # internal/rulepack/fields.go; TestThreatDefencePackLogsources checks that
 # every emitted rule routes to at least one adapter.
@@ -120,6 +122,10 @@ def convert_detection(det):
                     conds.append({"field": field, "mods": mods, "values": vals})
                 elif kinds <= {int, float} and not mods:
                     conds.append({"field": field, "mods": ["num"], "values": [str(v) for v in vals]})
+                elif kinds == {bool} and not mods:
+                    # Adapters store JSON booleans as "true"/"false" (endpoint/raw.go);
+                    # a plain value already compares ignoring case.
+                    conds.append({"field": field, "values": ["true" if v else "false" for v in vals]})
                 else:
                     raise Unsupported(f"value types {sorted(k.__name__ for k in kinds)} with modifiers {mods}")
             for c in conds:

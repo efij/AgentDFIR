@@ -46,8 +46,9 @@ scratch venv as the oracle for the differential check; it is not vendored.
 
 A Sigma rule becomes a `fields` rule when everything it uses is in the
 subset `internal/rulepack/fields.go` evaluates: field selections, the
-`contains`, `startswith`, `endswith`, `all`, `re` and `windash` modifiers,
-numbers, null, and conditions built from selection names, `1 of`, `all of`,
+`contains`, `startswith`, `endswith`, `all`, `re` (with `i`, `m`, `s`),
+`windash`, `cased`, `cidr`, `fieldref` and `expand` (`%home_net%`)
+modifiers, numbers, booleans, null, and conditions built from selection names, `1 of`, `all of`,
 `them`, `and`, `or`, `not` and parentheses. Its logsource must be one an
 AgentDFIR adapter carries. Anything else is listed in the inventory as
 `unsupported` with the reason and is not in the pack. `event_count` and
@@ -86,4 +87,6 @@ rule ID.
 
 Binaries older than the `fields` match type reject a rules directory that
 contains this pack (`invalid match.type "fields"`), so `--rules rules/`
-fails on them.
+fails on them. Binaries before v6 also reject a pack that uses `re|i`,
+`re|m`, `re|s`, `cased`, `cidr`, `fieldref` or `expand`
+(`unsupported modifier`).
