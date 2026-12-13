@@ -62,7 +62,11 @@ class ConvertDetection(unittest.TestCase):
             {"field": "e", "mods": ["fieldref"], "values": ["f"]},
             {"field": "g", "mods": ["contains", "cased"], "values": ["Y"]},
             {"field": "h", "mods": ["cidr", "expand"], "values": ["%home_net%"]}]])
-        for bad in ({"x|contains": True}, {"x": [True, "y"]}, {"x|base64": "y"}):
+        for bad in ({"x|contains": True}, {"x": [True, "y"]}, {"x|base64": "y"},
+                    # combinations internal/rulepack/fields.go compileCond rejects
+                    {"x|fieldref|contains": "y"}, {"x|re|expand": "%home_net%"}, {"x|i": "y"},
+                    {"x|re|cased": "y"}, {"x|cidr|contains": "10.0.0.0/8"}, {"x|cidr": "host.example"},
+                    {"x|expand": "%nosuch%"}, {"x|fieldref|expand": "y"}):
             with self.assertRaises(generate.Unsupported):
                 generate.convert_detection({"sel": bad, "condition": "sel"})
 
