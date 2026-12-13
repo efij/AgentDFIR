@@ -256,10 +256,11 @@ func azureWebAlias(r *Record, doc map[string]any) {
 		if i := strings.IndexAny(rest, "/?"); i >= 0 {
 			auth, path = rest[:i], rest[i:]
 		}
+		// An authority url.Parse rejects keeps the URI as logged.
 		if u, err := url.Parse(scheme + "://" + auth); err == nil {
 			host = cmp.Or(host, u.Hostname())
+			uri = "/" + strings.TrimPrefix(path, "/") // "" and "?q" get the root path
 		}
-		uri = "/" + strings.TrimPrefix(path, "/") // "" and "?q" get the root path
 	}
 	httpAlias(r, host, uri, p("httpMethod"), p("userAgent"), "", p("httpStatus", "httpStatusCode"))
 	alias(r, "c-ip", p("clientIP", "clientIp"))

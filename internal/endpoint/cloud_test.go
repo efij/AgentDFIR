@@ -153,6 +153,8 @@ func TestAppGatewayWebAliases(t *testing.T) {
 			map[string]string{"cs-uri-stem": "/a b/<script>numasec-xss</script>", "cs-uri-query": "q=1", "cs-host": "2001:db8::1"}},
 		{"app gateway url in query", `{"records":[{"time":"2026-12-11T10:00:00Z","resourceId":"/GW1","operationName":"ApplicationGatewayAccess","category":"ApplicationGatewayAccessLog","properties":{"httpMethod":"GET","originalRequestUriWithArgs":"/r?u=https://evil.example/x","host":"shop.example.com"}}]}`,
 			map[string]string{"cs-uri-stem": "/r", "cs-uri-query": "u=https://evil.example/x", "cs-host": "shop.example.com"}},
+		{"front door unparsable url", `{"records":[{"time":"2026-12-11T10:00:00Z","resourceId":"/FD1","operationName":"Microsoft.Cdn/Profiles/AccessLog/Write","category":"FrontDoorAccessLog","properties":{"httpMethod":"GET","requestUri":"https://h\\etc\\passwd","hostName":"shop.example.com"}}]}`,
+			map[string]string{"cs-uri-stem": `https://h\etc\passwd`, "cs-host": "shop.example.com"}},
 		{"front door no path", `{"records":[{"time":"2026-12-11T10:00:00Z","resourceId":"/FD1","operationName":"Microsoft.Cdn/Profiles/AccessLog/Write","category":"FrontDoorAccessLog","properties":{"httpMethod":"GET","requestUri":"https://shop.example.com?q=1","hostName":"shop.example.com"}}]}`,
 			map[string]string{"cs-uri-stem": "/", "cs-uri-query": "q=1", "cs-host": "shop.example.com"}},
 	}
