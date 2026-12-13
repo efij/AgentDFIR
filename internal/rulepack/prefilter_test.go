@@ -128,3 +128,39 @@ func TestPrefilterMatchesRealCase(t *testing.T) {
 	}
 	t.Logf("%d events, %d findings, identical with and without the prefilter", len(events), len(with))
 }
+
+// The literal prefilter is built only from match.regex, never for a fields
+// rule, so a fields rule with a new modifier reaches eval whatever the
+// casing of the record.
+func TestPrefilterKeepsNewModifiers(t *testing.T) {
+	packs, _, err := Embedded()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range packs {
+		for _, r := range p.Rules {
+			if r.Match.Type == "fields" && r.need != nil {
+				t.Errorf("fields rule %s has a literal prefilter", r.ID)
+			}
+		}
+	}
+	cases := []struct {
+		c  FieldCond
+		kv []string
+	}{
+		{fc("CommandLine", []string{"re", "i"}, "pentest"), []string{"CommandLine", "PenTest"}},
+		{fc("A", []string{"fieldref"}, "B"), []string{"A", "Xy", "B", "xY"}},
+		{fc("Ip", []string{"cidr"}, "10.0.0.0/8"), []string{"Ip", "10.9.9.9"}},
+		{fc("Ip", []string{"cidr", "expand"}, "%home_net%"), []string{"Ip", "192.168.0.1"}},
+		{fc("CommandLine", []string{"contains", "cased"}, "AbC"), []string{"CommandLine", "xAbCx"}},
+	}
+	for _, tc := range cases {
+		r := procRule(t, map[string][][]FieldCond{"selection": sel(tc.c)}, "selection")
+		if r.need != nil {
+			t.Errorf("%v: prefilter set", tc.c)
+		}
+		if ok, _ := r.MatchRecord(proc(tc.kv...)); !ok {
+			t.Errorf("%v missed %v", tc.c, tc.kv)
+		}
+	}
+}

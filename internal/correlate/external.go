@@ -53,6 +53,9 @@ type ExternalOptions struct {
 	// finding on such a record also cites the tool call, so chains can use
 	// it as a step, and takes the match's attribution.
 	Corroborated map[string]Corroboration
+	// Placeholders overrides the values of the rules' expand placeholders
+	// (names without the % signs, e.g. "home_net"). Nil keeps the defaults.
+	Placeholders map[string][]string
 }
 
 // Corroboration is the transcript tool call one endpoint record matched.
@@ -157,9 +160,15 @@ func NewExternalEngine(packs []rulepack.Pack, opts ExternalOptions) *ExternalEng
 		dedup: newLRU(opts.MaxDedup), native: map[string]string{}, leads: map[string][]string{}}
 	for _, p := range packs {
 		for _, r := range p.Rules {
-			if r.Match.Type == "fields" {
-				e.rules = append(e.rules, r)
+			if r.Match.Type != "fields" {
+				continue
 			}
+			r, err := r.WithPlaceholders(opts.Placeholders)
+			if err != nil {
+				e.res.Coverage = append(e.res.Coverage, HostRuleCoverage{Rule: r.ID, Missing: err.Error()})
+				continue
+			}
+			e.rules = append(e.rules, r)
 		}
 	}
 	e.seen = make([]bool, len(e.rules))
@@ -293,6 +302,7 @@ func (e *ExternalEngine) Flush() []schema.Finding {
 func (e *ExternalEngine) Result() ExternalResult {
 	r := e.res
 	r.Suppressed = append([]SuppressedMatch(nil), r.Suppressed...)
+	r.Coverage = append([]HostRuleCoverage(nil), r.Coverage...)
 	r.CorrelationLate, r.CorrelationKeys, r.DedupEvicted = e.corr.Late, e.corr.Evicted, e.dedup.evicted
 	for i, rl := range e.rules {
 		if !e.seen[i] {

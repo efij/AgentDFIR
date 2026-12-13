@@ -164,6 +164,32 @@ func TestThreatDefenceSyncedCorrelations(t *testing.T) {
 			}
 		})
 	}
+	// TD_AWS_SSM_PARAMETER_HARVEST (PR 3, once booleans convert) is an
+	// event_count: GTE decrypted reads by one caller fire, one fewer does not.
+	t.Run("TD_AWS_SSM_PARAMETER_HARVEST", func(t *testing.T) {
+		r := rules["TD_AWS_SSM_PARAMETER_HARVEST"]
+		if r.Match.Correlation == nil || r.Match.Correlation.Type != "event_count" {
+			t.Fatal("missing or not an event_count correlation")
+		}
+		run := func(n int, withDecryption string) bool {
+			cor, fired := NewCorrelator(10), false
+			for i := 0; i < n; i++ {
+				rec := ct(i, r.Match.Correlation.GroupBy[0], role, "eventSource", "ssm.amazonaws.com", "eventName", "GetParameter",
+					"requestParameters.withDecryption", withDecryption, "userIdentity.type", "IAMUser")
+				rec.Source = tdRecord(r.Match.Logsource).Source
+				ok, _ := cor.Observe(r, rec)
+				fired = fired || ok
+			}
+			return fired
+		}
+		gte := r.Match.Correlation.GTE
+		if !run(gte, "true") {
+			t.Errorf("%d decrypted reads did not fire", gte)
+		}
+		if run(gte-1, "true") || run(gte, "false") {
+			t.Error("fewer reads, or reads without decryption, fired")
+		}
+	})
 }
 
 // TestAzureSprayFromDiagnosticSignIns: Entra sign-ins exported through

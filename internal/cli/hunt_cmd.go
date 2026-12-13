@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net/netip"
 	"os"
 	"slices"
 	"strings"
@@ -34,12 +35,26 @@ func cmdHunt(args []string) int {
 	fs.Var(&endpointLogs, "endpoint", "run the rule packs' field rules over this OS, network or cloud log, or alert export; no case or transcript needed; repeatable")
 	rulesDir := fs.String("rules", "", "with --endpoint: directory of extra JSON rule packs")
 	format := fs.String("format", "auto", "with --endpoint: log format (auto sniffs it; same names as correlate --format)")
+	homeNet := fs.String("home-net", "", "with --endpoint: comma-separated CIDRs for the rules' %home_net% (default 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16)")
 	pkg, rest := splitPositional(args)
 	if err := fs.Parse(rest); err != nil {
 		return 2
 	}
 	if pkg == "" && fs.NArg() == 1 {
 		pkg = fs.Arg(0)
+	}
+	var ph map[string][]string
+	if *homeNet != "" {
+		var nets []string
+		for _, n := range strings.Split(*homeNet, ",") {
+			n = strings.TrimSpace(n)
+			if _, err := netip.ParsePrefix(n); err != nil {
+				fmt.Fprintf(os.Stderr, "hunt: --home-net: invalid CIDR %q\n", n)
+				return 2
+			}
+			nets = append(nets, n)
+		}
+		ph = map[string][]string{"home_net": nets}
 	}
 	ids := []string{}
 	if *incident != "" && *incident != "all" {
@@ -55,7 +70,7 @@ func cmdHunt(args []string) int {
 	var ext *correlate.ExternalResult
 	var recs []endpoint.Record
 	if len(endpointLogs) > 0 {
-		r, rs, err := huntEndpoint(endpointLogs, *rulesDir, endpoint.Format(*format))
+		r, rs, err := huntEndpoint(endpointLogs, *rulesDir, endpoint.Format(*format), ph)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "error:", err)
 			return 2
@@ -271,8 +286,9 @@ func printHunt(pkg string, vs []ioc.Verdict, notes []string) {
 
 // huntEndpoint evaluates the embedded packs (plus --rules) over endpoint
 // logs with no case: the transcript-free path of hunt. f is the log
-// format (auto sniffs each file). It also returns the loaded records.
-func huntEndpoint(files []string, rulesDir string, f endpoint.Format) (*correlate.ExternalResult, []endpoint.Record, error) {
+// format (auto sniffs each file); ph overrides the rules' placeholders. It
+// also returns the loaded records.
+func huntEndpoint(files []string, rulesDir string, f endpoint.Format, ph map[string][]string) (*correlate.ExternalResult, []endpoint.Record, error) {
 	files, err := expandEndpointDirs(files)
 	if err != nil {
 		return nil, nil, err
@@ -298,7 +314,7 @@ func huntEndpoint(files []string, rulesDir string, f endpoint.Format) (*correlat
 		fmt.Fprintf(os.Stderr, "endpoint log %s: %s, %d record(s), %d skipped\n", sanitize.Terminal(p), lr.Format, len(lr.Records), lr.Skipped)
 		recs = append(recs, lr.Records...)
 	}
-	res := correlate.EvaluateExternal(recs, packs, correlate.ExternalOptions{})
+	res := correlate.EvaluateExternal(recs, packs, correlate.ExternalOptions{Placeholders: ph})
 	return &res, recs, nil
 }
 

@@ -18,6 +18,7 @@ import argparse
 import csv
 import hashlib
 import io
+import ipaddress
 import json
 import re
 import subprocess
@@ -28,10 +29,12 @@ from pathlib import Path
 import yaml
 from sigma.rule import SigmaRule
 
-GENERATOR_VERSION = "3"
+GENERATOR_VERSION = "4"
 REPO_URL = "https://github.com/ThreatDefence/agentic-attack-detections"
 PACK = "threatdefence-sigma"
-SUPPORTED_MODS = {"contains", "startswith", "endswith", "all", "re", "windash"}
+# Mirrors knownMods in internal/rulepack/fields.go (num is set here, never
+# read from YAML); the Go loader rejects combinations Sigma forbids.
+SUPPORTED_MODS = {"contains", "startswith", "endswith", "all", "re", "windash", "i", "m", "s", "cased", "cidr", "fieldref", "expand"}
 # Logsources with an AgentDFIR adapter. Mirrors LogsourceMatches in
 # internal/rulepack/fields.go; TestThreatDefencePackLogsources checks that
 # every emitted rule routes to at least one adapter.
@@ -83,6 +86,37 @@ class Unsupported(Exception):
     pass
 
 
+PLACEHOLDERS = {"home_net"}  # defaultPlaceholders in internal/rulepack/fields.go
+
+
+def check_mods(mods, vals):
+    """Raise Unsupported for what compileCond in internal/rulepack/fields.go
+    rejects, so one such rule is listed instead of breaking the pack load."""
+    m = set(mods)
+    wild = m & {"contains", "startswith", "endswith", "windash"}
+    if "re" in m and (wild or m & {"cased", "cidr", "fieldref", "expand"}):
+        raise Unsupported(f"modifier combination {'|'.join(mods)}")
+    if m & {"i", "m", "s"} and "re" not in m:
+        raise Unsupported(f"modifier combination {'|'.join(mods)}")
+    if "cidr" in m and (wild or m & {"cased", "fieldref"}):
+        raise Unsupported(f"modifier combination {'|'.join(mods)}")
+    if "fieldref" in m and (wild or "expand" in m):
+        raise Unsupported(f"modifier combination {'|'.join(mods)}")
+    if "expand" in m:
+        for v in vals:
+            for name in re.findall(r"%([^%]*)%", v):
+                if name not in PLACEHOLDERS:
+                    raise Unsupported(f"placeholder %{name}%")
+    if "cidr" in m:
+        for v in vals:
+            if "expand" in m and "%" in v:
+                continue
+            try:
+                ipaddress.ip_network(v, strict=False)
+            except ValueError:
+                raise Unsupported(f"cidr value {v!r} is not a CIDR")
+
+
 def convert_detection(det):
     """Sigma detection -> (selections, condition). Raises Unsupported."""
     if "timeframe" in det:
@@ -117,9 +151,14 @@ def convert_detection(det):
                     continue
                 kinds = {type(v) for v in vals}
                 if kinds == {str}:
+                    check_mods(mods, vals)
                     conds.append({"field": field, "mods": mods, "values": vals})
                 elif kinds <= {int, float} and not mods:
                     conds.append({"field": field, "mods": ["num"], "values": [str(v) for v in vals]})
+                elif kinds == {bool} and not mods:
+                    # Adapters store JSON booleans as "true"/"false" (endpoint/raw.go);
+                    # a plain value already compares ignoring case.
+                    conds.append({"field": field, "values": ["true" if v else "false" for v in vals]})
                 else:
                     raise Unsupported(f"value types {sorted(k.__name__ for k in kinds)} with modifiers {mods}")
             for c in conds:

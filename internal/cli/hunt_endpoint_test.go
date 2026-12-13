@@ -2,6 +2,7 @@ package cli
 
 import (
 	"encoding/json"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -150,4 +151,53 @@ func TestHuntListShowsOptIn(t *testing.T) {
 		}
 	}
 	t.Errorf("no td-artex opt-in line:\n%s", out)
+}
+
+// hunt --home-net reaches the rules' %home_net% placeholder; an invalid
+// CIDR exits 2.
+func TestHuntHomeNetFlag(t *testing.T) {
+	dir := t.TempDir()
+	log := filepath.Join(dir, "access.log")
+	_ = os.WriteFile(log, []byte(strings.Replace(xssHit, "203.0.113.7", "172.17.0.3", 1)), 0o600)
+	rules := filepath.Join(dir, "rules")
+	_ = os.Mkdir(rules, 0o700)
+	pack := `{"pack":"home","version":"1","rules":[{"id":"T_FROM_HOME_NET","title":"from home net","severity":"LOW",
+	  "false_positive_notes":"test","match":{"type":"fields","logsource":{"category":"webserver"},
+	  "selections":{"s":[[{"field":"c-ip","mods":["cidr","expand"],"values":["%home_net%"]}]]},"condition":"s"}}]}`
+	_ = os.WriteFile(filepath.Join(rules, "home.json"), []byte(pack), 0o600)
+	fired := func(args ...string) bool {
+		t.Helper()
+		_, out := capture(t, append([]string{"hunt", "--endpoint", log, "--rules", rules, "--json"}, args...)...)
+		var got struct {
+			Endpoint correlate.ExternalResult `json:"endpoint"`
+		}
+		if err := json.Unmarshal([]byte(out), &got); err != nil {
+			t.Fatalf("%v:\n%s", err, out)
+		}
+		for _, f := range got.Endpoint.Findings {
+			if f.RuleID == "T_FROM_HOME_NET" {
+				return true
+			}
+		}
+		return false
+	}
+	if !fired() {
+		t.Error("default home_net (172.16.0.0/12) missed 172.17.0.3")
+	}
+	if !fired("--home-net", "172.17.0.3/32") {
+		t.Error("--home-net 172.17.0.3/32 missed 172.17.0.3")
+	}
+	if fired("--home-net", "10.0.0.0/8, 192.168.0.0/16") {
+		t.Error("--home-net without 172.17.0.3 still matched it")
+	}
+	old := os.Stderr
+	r, w, _ := os.Pipe()
+	os.Stderr = w
+	code, _ := capture(t, "hunt", "--endpoint", log, "--home-net", "x")
+	w.Close()
+	os.Stderr = old
+	msg, _ := io.ReadAll(r)
+	if code != 2 || !strings.Contains(string(msg), `hunt: --home-net: invalid CIDR "x"`) {
+		t.Fatalf("invalid CIDR: exit %d, stderr %q", code, msg)
+	}
 }

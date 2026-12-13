@@ -45,6 +45,32 @@ class Deterministic(unittest.TestCase):
             print(sha, rel)
 
 
+class ConvertDetection(unittest.TestCase):
+    def test_v6_modifiers_and_booleans(self):
+        sys.path.insert(0, str(HERE))
+        import generate
+        sels, cond = generate.convert_detection({
+            "sel": {"a|re|i": "x", "b|cidr": ["10.0.0.0/8"], "c": True, "d": [False, True], "e|fieldref": "f",
+                    "g|contains|cased": "Y", "h|cidr|expand": "%home_net%"},
+            "condition": "sel"})
+        self.assertEqual(cond, "sel")
+        self.assertEqual(sels["sel"], [[
+            {"field": "a", "mods": ["re", "i"], "values": ["x"]},
+            {"field": "b", "mods": ["cidr"], "values": ["10.0.0.0/8"]},
+            {"field": "c", "values": ["true"]},
+            {"field": "d", "values": ["false", "true"]},
+            {"field": "e", "mods": ["fieldref"], "values": ["f"]},
+            {"field": "g", "mods": ["contains", "cased"], "values": ["Y"]},
+            {"field": "h", "mods": ["cidr", "expand"], "values": ["%home_net%"]}]])
+        for bad in ({"x|contains": True}, {"x": [True, "y"]}, {"x|base64": "y"},
+                    # combinations internal/rulepack/fields.go compileCond rejects
+                    {"x|fieldref|contains": "y"}, {"x|re|expand": "%home_net%"}, {"x|i": "y"},
+                    {"x|re|cased": "y"}, {"x|cidr|contains": "10.0.0.0/8"}, {"x|cidr": "host.example"},
+                    {"x|expand": "%nosuch%"}, {"x|fieldref|expand": "y"}):
+            with self.assertRaises(generate.Unsupported):
+                generate.convert_detection({"sel": bad, "condition": "sel"})
+
+
 class IOCOverrides(unittest.TestCase):
     def test_overrides_lower_and_drop(self):
         sys.path.insert(0, str(HERE))
