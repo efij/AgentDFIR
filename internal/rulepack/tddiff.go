@@ -2,6 +2,7 @@ package rulepack
 
 import (
 	"bufio"
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -48,7 +49,8 @@ func tdRecord(ls *Logsource) endpoint.Record {
 	case ls.Product == "aws":
 		return endpoint.Record{Kind: "cloud", Source: "cloudtrail"}
 	case ls.Product == "azure":
-		return endpoint.Record{Kind: "cloud", Source: "azure-activity"}
+		src := map[string]string{"keyvault": "azure-keyvault", "storage": "azure-storage-log"}[ls.Service]
+		return endpoint.Record{Kind: "cloud", Source: cmp.Or(src, "azure-activity")}
 	case ls.Product == "okta":
 		return endpoint.Record{Source: "okta"}
 	case ls.Category == "webserver":

@@ -48,11 +48,12 @@ type fieldsProg struct {
 }
 
 type condProg struct {
-	field string
-	null  bool
-	all   bool
-	res   []*regexp.Regexp
-	nums  []float64
+	field  string
+	derive func(*endpoint.Record) []string // set only for a derived field name
+	null   bool
+	all    bool
+	res    []*regexp.Regexp
+	nums   []float64
 }
 
 type condNode struct {
@@ -89,7 +90,7 @@ func (r Rule) matchBase(rec endpoint.Record) (bool, []string) {
 	hit := make(map[string]bool, len(p.names))
 	var matched []string
 	for _, n := range p.names {
-		if evalSelection(p.sels[n], rec.Raw) {
+		if evalSelection(p.sels[n], &rec) {
 			hit[n] = true
 			matched = append(matched, n)
 		}
@@ -100,11 +101,11 @@ func (r Rule) matchBase(rec endpoint.Record) (bool, []string) {
 	return true, matched
 }
 
-func evalSelection(maps [][]condProg, raw map[string][]string) bool {
+func evalSelection(maps [][]condProg, rec *endpoint.Record) bool {
 	for _, m := range maps {
 		ok := true
 		for i := range m {
-			if !m[i].eval(raw) {
+			if !m[i].eval(rec) {
 				ok = false
 				break
 			}
@@ -116,8 +117,12 @@ func evalSelection(maps [][]condProg, raw map[string][]string) bool {
 	return false
 }
 
-func (c *condProg) eval(raw map[string][]string) bool {
-	vals, present := raw[c.field]
+func (c *condProg) eval(rec *endpoint.Record) bool {
+	vals, present := rec.Raw[c.field]
+	if !present && c.derive != nil {
+		vals = c.derive(rec)
+		present = len(vals) > 0
+	}
 	if c.null {
 		return !present
 	}
@@ -226,7 +231,7 @@ func compileFields(m Match) (*fieldsProg, error) {
 }
 
 func compileCond(fc FieldCond) (condProg, error) {
-	c := condProg{field: fc.Field, null: fc.Null}
+	c := condProg{field: fc.Field, derive: derivedFields[fc.Field], null: fc.Null}
 	if fc.Field == "" {
 		return c, fmt.Errorf("keyword (field-less) values are not supported")
 	}
@@ -535,9 +540,10 @@ var (
 		"registry_set":     "registry",
 	}
 	// A network sensor cannot tell inbound from outbound, so its http
-	// records carry both logsources.
+	// records carry both logsources. Azure App Gateway and Front Door
+	// access logs are the web server's own record of a request.
 	categorySources = map[string][]string{
-		"webserver": {"webaccess", "zeek-http", "suricata"},
+		"webserver": {"webaccess", "zeek-http", "suricata", "azure-appgw", "azure-frontdoor"},
 		"proxy":     {"squid", "proxy-json", "zeek-http", "suricata"},
 	}
 	productSources = map[string][]string{
@@ -548,9 +554,10 @@ var (
 	// Cloud and identity products are matched by service; an empty service
 	// accepts every source listed for the product.
 	serviceSources = map[string]map[string][]string{
-		"aws":   {"cloudtrail": {"cloudtrail"}},
-		"azure": {"signinlogs": {"azure-activity"}, "auditlogs": {"azure-activity"}, "activitylogs": {"azure-activity"}},
-		"okta":  {"okta": {"okta"}},
+		"aws": {"cloudtrail": {"cloudtrail"}},
+		"azure": {"signinlogs": {"azure-activity"}, "auditlogs": {"azure-activity"}, "activitylogs": {"azure-activity"},
+			"keyvault": {"azure-keyvault"}, "storage": {"azure-storage-log"}},
+		"okta": {"okta": {"okta"}},
 	}
 )
 

@@ -28,7 +28,7 @@ from pathlib import Path
 import yaml
 from sigma.rule import SigmaRule
 
-GENERATOR_VERSION = "2"
+GENERATOR_VERSION = "3"
 REPO_URL = "https://github.com/ThreatDefence/agentic-attack-detections"
 PACK = "threatdefence-sigma"
 SUPPORTED_MODS = {"contains", "startswith", "endswith", "all", "re", "windash"}
@@ -41,7 +41,7 @@ SUPPORTED_LOGSOURCES = {
     ("linux", "file_event", None), ("macos", "file_event", None), (None, "dns_query", None),
     ("windows", "registry_set", None), (None, "webserver", None), (None, "proxy", None),
     ("aws", None, "cloudtrail"), ("azure", None, "signinlogs"), ("azure", None, "auditlogs"),
-    ("azure", None, "activitylogs"), ("okta", None, "okta"),
+    ("azure", None, "activitylogs"), ("azure", None, "keyvault"), ("azure", None, "storage"), ("okta", None, "okta"),
 }
 LEVELS = {"informational": "INFO", "low": "LOW", "medium": "MEDIUM", "high": "HIGH", "critical": "CRITICAL"}
 # Sigma status -> rule confidence. Every upstream rule is experimental today.

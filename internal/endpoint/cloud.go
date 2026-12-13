@@ -2,10 +2,12 @@ package endpoint
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"sort"
 	"strings"
@@ -154,7 +156,7 @@ func azureActivity(doc map[string]any) (Record, bool) {
 	op := firstNonEmpty(str(doc, "operationName.value"), str(doc, "operationName"))
 	status := firstNonEmpty(str(doc, "status.value"), str(doc, "resultType"), str(doc, "status"))
 	r := Record{
-		Time: t, Kind: "cloud", Provider: "azure", Source: "azure-activity",
+		Time: t, Kind: "cloud", Provider: "azure", Source: cmp.Or(azureSources[strings.ToLower(str(doc, "category"))], "azure-activity"),
 		Operation: strings.ToLower(op),
 		Resource:  firstNonEmpty(str(doc, "resourceId"), str(doc, "resourceUri")),
 		User:      firstNonEmpty(str(doc, "caller"), str(doc, "identity.claims.name"), str(doc, "identity.claims.appid")),
@@ -164,6 +166,21 @@ func azureActivity(doc map[string]any) (Record, bool) {
 		r.Failed = firstNonEmpty(str(doc, "subStatus.value"), str(doc, "properties.statusCode"), "Failed")
 	}
 	return r, op != ""
+}
+
+// azureSources names the resource-log categories that have their own
+// Sigma routing: Key Vault and Storage logs (services keyvault, storage)
+// and the App Gateway and Front Door access logs, which the web server
+// rules read. Every other Azure record is azure-activity. The storage
+// source is not azure-storage: that is the classic $logs adapter, whose
+// records carry no Sigma field names.
+var azureSources = map[string]string{
+	"auditevent":                  "azure-keyvault",
+	"storageread":                 "azure-storage-log",
+	"storagewrite":                "azure-storage-log",
+	"storagedelete":               "azure-storage-log",
+	"applicationgatewayaccesslog": "azure-appgw",
+	"frontdooraccesslog":          "azure-frontdoor", // classic Front Door spells it FrontdoorAccessLog
 }
 
 func gcpAudit(doc map[string]any) (Record, bool) {
@@ -189,18 +206,46 @@ func gcpAudit(doc map[string]any) (Record, bool) {
 // (CloudTrail eventName, userIdentity.arn, requestParameters.*; GCP
 // protoPayload.*; Azure operationName, properties.*). Azure aliases for
 // the Sigma names, only where the source holds the value: operationName
-// from operationName.value when the CLI/REST shape nests it, and for
-// Entra sign-in records (category *SignInLogs) ResultType from
-// resultType and userAgent from properties.userAgent.
+// from operationName.value when the CLI/REST shape nests it; for Entra
+// sign-in records (category *SignInLogs) the Log Analytics names
+// ResultType, UserPrincipalName and IPAddress, and userAgent from
+// properties.userAgent; for App Gateway and Front Door access logs the
+// web server names (cs-uri-stem, c-useragent, sc-status, c-ip …).
 func cloudRaw(r *Record, doc map[string]any) {
 	if r.Provider == "azure" {
 		alias(r, "operationName", str(doc, "operationName.value"))
 		if strings.HasSuffix(strings.ToLower(str(doc, "category")), "signinlogs") {
 			alias(r, "ResultType", leaf(doc, "resultType"))
 			alias(r, "userAgent", str(doc, "properties.userAgent"))
+			alias(r, "UserPrincipalName", str(doc, "properties.userPrincipalName"))
+			alias(r, "IPAddress", firstNonEmpty(str(doc, "properties.ipAddress"), str(doc, "callerIpAddress")))
+		}
+		if r.Source == "azure-appgw" || r.Source == "azure-frontdoor" {
+			azureWebAlias(r, doc)
 		}
 	}
 	rawJSON(r, "", doc)
+}
+
+// azureWebAlias reads an App Gateway or Front Door access log. App Gateway
+// logs the path (originalRequestUriWithArgs keeps the client's query);
+// Front Door logs the full URL, cut here to path and query like a web
+// server log line.
+func azureWebAlias(r *Record, doc map[string]any) {
+	p := func(k ...string) string {
+		for _, x := range k {
+			if v := leaf(doc, "properties."+x); v != "" {
+				return v
+			}
+		}
+		return ""
+	}
+	host, uri := p("host", "hostName"), p("originalRequestUriWithArgs", "requestUri")
+	if u, err := url.Parse(uri); err == nil && u.Host != "" {
+		host, uri = cmp.Or(host, u.Hostname()), u.RequestURI()
+	}
+	httpAlias(r, host, uri, p("httpMethod"), p("userAgent"), "", p("httpStatus", "httpStatusCode"))
+	alias(r, "c-ip", p("clientIP", "clientIp"))
 }
 
 // resourceNames pulls resource identifiers out of CloudTrail

@@ -7,10 +7,10 @@
     },
     "by_disposition": {
       "excluded": 4330,
-      "partial": 9,
+      "partial": 11,
       "partial:untested": 46,
-      "supported": 700,
-      "unsupported": 352
+      "supported": 703,
+      "unsupported": 347
     },
     "by_kind": {
       "deployment": 3,
@@ -95,14 +95,14 @@
     "sigma": {
       "by_disposition": {
         "excluded": 5,
-        "partial": 9,
+        "partial": 11,
         "partial:untested": 46,
-        "supported": 342,
-        "unsupported": 12
+        "supported": 345,
+        "unsupported": 7
       },
       "correlations": 11,
       "files": 414,
-      "pack_rules": 397,
+      "pack_rules": 402,
       "proxy_active": 53,
       "retired": 5
     },
@@ -19133,10 +19133,12 @@
     {
       "blob": "fa6ade59735af4a850b0222da017f0fafc0c7472",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "supported",
+      "fixture_events": 3,
       "kind": "sigma",
       "path": "general/sigma/cloud/azure/azure_keyvault_access_denied_app.yml",
-      "reason": "no AgentDFIR adapter carries logsource ('azure', None, 'keyvault')",
+      "reason": "Sigma subset; 3 upstream fixture events checked against the pySigma oracle",
+      "rule_id": "TD_AZURE_KEYVAULT_ACCESS_DENIED_APP",
       "sigma_id": "c0b4ab80-09ce-50bf-a684-99ab483960c4"
     },
     {
@@ -19145,16 +19147,18 @@
       "disposition": "unsupported",
       "kind": "sigma",
       "path": "general/sigma/cloud/azure/azure_keyvault_scripted_client.yml",
-      "reason": "no AgentDFIR adapter carries logsource ('azure', None, 'keyvault')",
+      "reason": "modifier cidr",
       "sigma_id": "15f02ded-81d0-55c1-8522-2bad586a61d1"
     },
     {
       "blob": "f11c3178814c8993841a5dadedf3ce8d82215113",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "supported",
+      "fixture_events": 4,
       "kind": "sigma",
       "path": "general/sigma/cloud/azure/azure_keyvault_secret_read_by_app.yml",
-      "reason": "no AgentDFIR adapter carries logsource ('azure', None, 'keyvault')",
+      "reason": "Sigma subset; 4 upstream fixture events checked against the pySigma oracle",
+      "rule_id": "TD_AZURE_KEYVAULT_SECRET_READ_BY_APP",
       "sigma_id": "7697a7b6-2a3b-5758-b24d-50a913dd2c98"
     },
     {
@@ -19171,10 +19175,12 @@
     {
       "blob": "f34eb975f9955e6e12ca5d62f63e2dd88dda9159",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "supported",
+      "fixture_events": 4,
       "kind": "sigma",
       "path": "general/sigma/cloud/azure/azure_storage_terraform_state_read_by_other_client.yml",
-      "reason": "no AgentDFIR adapter carries logsource ('azure', None, 'storage')",
+      "reason": "Sigma subset; 4 upstream fixture events checked against the pySigma oracle",
+      "rule_id": "TD_AZURE_STORAGE_TERRAFORM_STATE_READ_BY_OTHER_CLIENT",
       "sigma_id": "fcea4ceb-2630-5e5a-ae64-a3b05cb161fa"
     },
     {
@@ -19222,19 +19228,23 @@
     {
       "blob": "136a62b71e80b6ce59915173510a2e72e5ad2b11",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "partial",
+      "fixture_events": 0,
       "kind": "sigma-correlation",
       "path": "general/sigma/correlations/azure_keyvault_denied_across_vaults.yml",
-      "reason": "correlation shape outside event_count/value_count over one converted rule with gte",
+      "reason": "per-key sliding window in rulepack.Correlator (P0.7 stateful windows); the upstream runner does not evaluate correlations, so it is tested by AgentDFIR unit tests only",
+      "rule_id": "TD_AZURE_KEYVAULT_DENIED_ACROSS_VAULTS",
       "sigma_id": "f0ba97c4-13ea-5877-8e94-bbccd1215fd1"
     },
     {
       "blob": "7282632c806af8f84785685fb44d8c81a720e0bb",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "partial",
+      "fixture_events": 0,
       "kind": "sigma-correlation",
       "path": "general/sigma/correlations/azure_keyvault_secret_harvest.yml",
-      "reason": "correlation shape outside event_count/value_count over one converted rule with gte",
+      "reason": "per-key sliding window in rulepack.Correlator (P0.7 stateful windows); the upstream runner does not evaluate correlations, so it is tested by AgentDFIR unit tests only",
+      "rule_id": "TD_AZURE_KEYVAULT_SECRET_HARVEST",
       "sigma_id": "97602ec4-07ee-5fc2-b210-75dbd5542b8d"
     },
     {

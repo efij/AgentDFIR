@@ -1,0 +1,200 @@
+package rulepack
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"testing"
+
+	"github.com/efij/AgentDFIR/v5/internal/endpoint"
+)
+
+// v5Logsources are the logsources the v5.8.0 packs and code knew, plus
+// product-only and unknown forms that exercise the fallbacks.
+var v5Logsources = []Logsource{
+	{Category: "process_creation"}, {Product: "windows", Category: "process_creation"},
+	{Product: "linux", Category: "process_creation"}, {Product: "macos", Category: "process_creation"},
+	{Category: "file_event"}, {Product: "windows", Category: "file_event"},
+	{Product: "linux", Category: "file_event"}, {Product: "macos", Category: "file_event"},
+	{Category: "dns_query"}, {Product: "windows", Category: "registry_set"},
+	{Category: "webserver"}, {Category: "proxy"}, {Product: "linux", Category: "webserver"},
+	{Product: "aws", Service: "cloudtrail"}, {Product: "aws"}, {Product: "aws", Service: "s3"},
+	{Product: "azure", Service: "signinlogs"}, {Product: "azure", Service: "auditlogs"},
+	{Product: "azure", Service: "activitylogs"}, {Product: "azure"}, {Product: "azure", Category: "process_creation"},
+	{Product: "okta", Service: "okta"}, {Product: "okta"},
+	{Product: "windows"},
+	{Category: "unknown_thing"},
+}
+
+// v5Sources are the adapter source names of v5.8.0 (grep Source: in
+// internal/endpoint), each with the record kinds a rule can route on.
+var v5Sources = []string{
+	"auditd", "authlog", "azure-activity", "azure-storage", "bind", "bpftrace", "cloudtrail", "docker-events",
+	"eslogger", "eventlog", "export", "falco", "gcp-audit", "gcs-usage", "github-audit", "gitlab-audit", "journald",
+	"k8s-audit", "okta", "otlp", "pihole", "plaso", "podman-events", "powershell", "proxy-json", "s3-access",
+	"security", "squid", "suricata", "sysmon", "system", "tetragon", "unbound", "unifiedlog", "wazuh-alert",
+	"webaccess", "windows-dns", "yara", "zeek-dns", "zeek-http", "zeek-ssl",
+}
+
+func v5RoutingRecords() []endpoint.Record {
+	var out []endpoint.Record
+	for _, s := range v5Sources {
+		for _, k := range []string{"process", "file", "dns", "registry", "network", "cloud", "auth"} {
+			out = append(out, endpoint.Record{Source: s, Kind: k})
+		}
+	}
+	linux := endpoint.Record{Source: "sysmon", Kind: "process", Raw: map[string][]string{"Channel": {"Linux-Sysmon/Operational"}}}
+	return append(out, linux)
+}
+
+func routeKey(ls Logsource, rec endpoint.Record) string {
+	os := ""
+	if len(rec.Raw["Channel"]) > 0 {
+		os = "/linux"
+	}
+	return ls.Product + "|" + ls.Category + "|" + ls.Service + " " + rec.Source + os + "/" + rec.Kind
+}
+
+// TestV5LogsourceRoutingUnchanged pins the v5.8.0 routing: every pair of
+// a v5 logsource and a v5 adapter record that matched on main at 25eb82e
+// (256 pairs; sorted routeKeys joined by "\n", hashed) matches the same
+// way now. New sources and services may add pairs, never change these.
+func TestV5LogsourceRoutingUnchanged(t *testing.T) {
+	var got []string
+	for _, ls := range v5Logsources {
+		for _, rec := range v5RoutingRecords() {
+			l := ls
+			if LogsourceMatches(&l, rec) {
+				got = append(got, routeKey(ls, rec))
+			}
+		}
+	}
+	sort.Strings(got)
+	sum := sha256.Sum256([]byte(strings.Join(got, "\n")))
+	if len(got) != 256 || hex.EncodeToString(sum[:]) != "3c623545350cad1a95ead4836d85430e35bee6bad32914e553b64e0241116cba" {
+		t.Fatalf("v5 routing changed: %d pairs\n%s", len(got), strings.Join(got, "\n"))
+	}
+}
+
+// TestLogsourceAzureServices: each Azure resource-log service routes only
+// the records of its own category, which the cloud adapter names as the
+// record's source.
+func TestLogsourceAzureServices(t *testing.T) {
+	cases := []struct {
+		svc, src string
+		want     bool
+	}{
+		{"keyvault", "azure-keyvault", true},
+		{"keyvault", "azure-activity", false},
+		{"keyvault", "azure-storage-log", false},
+		{"storage", "azure-storage-log", true},
+		{"storage", "azure-activity", false},
+		{"storage", "azure-storage", false}, // classic $logs carries no Sigma field names
+		{"storage", "azure-keyvault", false},
+		{"activitylogs", "azure-keyvault", false},
+		{"signinlogs", "azure-storage-log", false},
+	}
+	for _, c := range cases {
+		ls := Logsource{Product: "azure", Service: c.svc}
+		if got := LogsourceMatches(&ls, endpoint.Record{Kind: "cloud", Source: c.src}); got != c.want {
+			t.Errorf("azure/%s on %s = %v, want %v", c.svc, c.src, got, c.want)
+		}
+	}
+	for _, src := range []string{"azure-appgw", "azure-frontdoor"} {
+		web := Logsource{Category: "webserver"}
+		if !LogsourceMatches(&web, endpoint.Record{Kind: "network", Source: src}) {
+			t.Errorf("webserver rules must run on %s", src)
+		}
+		for _, svc := range []string{"activitylogs", "keyvault"} {
+			ls := Logsource{Product: "azure", Service: svc}
+			if LogsourceMatches(&ls, endpoint.Record{Kind: "network", Source: src}) {
+				t.Errorf("azure/%s must not run on %s", svc, src)
+			}
+		}
+	}
+}
+
+// TestEveryEmittedLogsourceRoutes: every logsource a fields rule of an
+// embedded pack uses is reached by at least one upstream positive fixture
+// event that a rule with that logsource matches. A logsource with no such
+// event names a rule that can never be shown to fire.
+func TestEveryEmittedLogsourceRoutes(t *testing.T) {
+	packs, _, err := Embedded()
+	if err != nil {
+		t.Fatal(err)
+	}
+	fires := map[Logsource]bool{}
+	for _, p := range packs {
+		for _, r := range p.Rules {
+			if r.Match.Type != "fields" {
+				continue
+			}
+			f := filepath.Join(tdFixtures, strings.ToLower(strings.TrimPrefix(r.ID, "TD_"))+".jsonl")
+			for _, ev := range positiveEvents(t, f) {
+				rec := tdRecord(r.Match.Logsource)
+				for k, v := range ev {
+					rec.SetRaw(k, v...)
+				}
+				if ok, _ := r.matchBase(rec); ok {
+					fires[*r.Match.Logsource] = true
+				}
+			}
+		}
+	}
+	for _, p := range packs {
+		for _, r := range p.Rules {
+			if r.Match.Type == "fields" && !fires[*r.Match.Logsource] {
+				t.Errorf("%s/%s: logsource %+v has no positive fixture that fires", p.Pack, r.ID, *r.Match.Logsource)
+			}
+		}
+	}
+}
+
+// positiveEvents reads the expected-true events of an upstream fixture
+// file as string fields; a missing file has none.
+func positiveEvents(t *testing.T, path string) []map[string][]string {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if os.IsNotExist(err) {
+		return nil
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out []map[string][]string
+	for _, line := range strings.Split(string(data), "\n") {
+		if strings.TrimSpace(line) == "" {
+			continue
+		}
+		var c struct {
+			Expected bool           `json:"expected"`
+			Event    map[string]any `json:"event"`
+		}
+		dec := json.NewDecoder(strings.NewReader(line))
+		dec.UseNumber()
+		if err := dec.Decode(&c); err != nil {
+			t.Fatalf("%s: %v", path, err)
+		}
+		if !c.Expected {
+			continue
+		}
+		ev := map[string][]string{}
+		for k, v := range c.Event {
+			vals := []any{v}
+			if l, ok := v.([]any); ok {
+				vals = l
+			}
+			for _, x := range vals {
+				if s, err := pyStr(x); err == nil {
+					ev[k] = append(ev[k], s)
+				}
+			}
+		}
+		out = append(out, ev)
+	}
+	return out
+}
