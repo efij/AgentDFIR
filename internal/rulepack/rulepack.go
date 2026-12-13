@@ -102,13 +102,25 @@ type FieldCond struct {
 	Null   bool     `json:"null,omitempty"`
 }
 
-// Correlation counts matches per GroupBy key within Timespan.
+// Correlation is a Sigma 2.1.0 correlation per GroupBy key within
+// Timespan. Without Rules it counts the rule's own selection (v5). With
+// Rules it is fed the matches of those rules of the same pack, fields rules
+// or correlations, and has no logsource or selection of its own.
 type Correlation struct {
-	Type     string   `json:"type,omitempty"` // event_count | value_count
+	Type     string   `json:"type,omitempty"`  // event_count value_count temporal temporal_ordered value_sum value_avg value_percentile
+	Rules    []string `json:"rules,omitempty"` // referenced rule IDs
 	GroupBy  []string `json:"group_by,omitempty"`
 	Timespan string   `json:"timespan,omitempty"`
-	Field    string   `json:"field,omitempty"` // value_count: the field whose distinct values are counted
-	GTE      int      `json:"gte,omitempty"`
+	// Field is the counted or aggregated field. "_rule" (value_count with
+	// Rules, an AgentDFIR extension) is the ID of the referenced rule that
+	// matched, so the count is of distinct rules.
+	Field string `json:"field,omitempty"`
+	GTE   int    `json:"gte,omitempty"` // v5 form of Condition {"gte": GTE}
+	// Condition maps gt gte lt lte eq neq to a threshold; several are ANDed.
+	Condition  map[string]float64 `json:"condition,omitempty"`
+	Percentile float64            `json:"percentile,omitempty"` // value_percentile, 0 < p <= 100
+	// Aliases: alias name (used in GroupBy) -> referenced rule ID -> field.
+	Aliases map[string]map[string]string `json:"aliases,omitempty"`
 }
 
 // Pack is a versioned collection of rules.
@@ -262,6 +274,46 @@ func validatePack(p *Pack) error {
 		}
 		if r.Match.Scope != "" && r.Match.Scope != "shell" && r.Match.Scope != "no_heredoc" {
 			return fmt.Errorf("rule %s: invalid match.scope %q", r.ID, r.Match.Scope)
+		}
+	}
+	return checkCorrelationRefs(p)
+}
+
+// checkCorrelationRefs requires every correlation's rules to name fields
+// rules of the same pack, and the references to be acyclic, so chaining
+// terminates.
+func checkCorrelationRefs(p *Pack) error {
+	byID := map[string]*Rule{}
+	for i := range p.Rules {
+		byID[p.Rules[i].ID] = &p.Rules[i]
+	}
+	state := map[string]int{} // 1 on the DFS path, 2 done
+	var visit func(id string) error
+	visit = func(id string) error {
+		switch state[id] {
+		case 1:
+			return fmt.Errorf("rule %s: correlation rules form a cycle", id)
+		case 2:
+			return nil
+		}
+		state[id] = 1
+		if c := byID[id].Match.Correlation; c != nil {
+			for _, ref := range c.Rules {
+				t, ok := byID[ref]
+				if !ok || t.Match.Type != "fields" {
+					return fmt.Errorf("rule %s: correlation references %q, which is not a fields rule in pack %s", id, ref, p.Pack)
+				}
+				if err := visit(ref); err != nil {
+					return err
+				}
+			}
+		}
+		state[id] = 2
+		return nil
+	}
+	for i := range p.Rules {
+		if err := visit(p.Rules[i].ID); err != nil {
+			return err
 		}
 	}
 	return nil

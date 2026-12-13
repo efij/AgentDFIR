@@ -126,6 +126,13 @@ type ExternalResult struct {
 	CorrelationLate int                `json:"correlation_late"` // older than their group's window
 	CorrelationKeys int                `json:"correlation_evicted"`
 	DedupEvicted    int                `json:"dedup_evicted"`
+	// CorrelationTimeless counts records a correlation would have read but
+	// that carry no event time, or whose time is a scan's output time
+	// (YARA): they are kept out of time windows.
+	CorrelationTimeless int `json:"correlation_timeless,omitempty"`
+	// CorrelationTruncated counts values a value_sum/avg/percentile group
+	// dropped at its cap; its aggregate is then over the newest values.
+	CorrelationTruncated int `json:"correlation_truncated,omitempty"`
 }
 
 // ExternalEngine evaluates records one at a time. Not safe for concurrent
@@ -136,6 +143,7 @@ type ExternalEngine struct {
 	seen   []bool // rule index -> a record carrying its logsource was loaded
 	byCls  map[string][]int
 	corr   *rulepack.Correlator
+	refBy  [][]int // rule index -> the correlations that list it in rules
 	dedup  *lru
 	native map[string]string   // underlying event (or "lin:"+lineage) -> native finding ref
 	leads  map[string][]string // native finding ref -> alerts that are leads for it
@@ -149,6 +157,7 @@ type heldRec struct {
 	rec  endpoint.Record
 	recv time.Time
 	cls  []int
+	refs []int // rules that matched and that correlations reference
 }
 
 const maxClassCache = 1024
@@ -172,6 +181,20 @@ func NewExternalEngine(packs []rulepack.Pack, opts ExternalOptions) *ExternalEng
 		}
 	}
 	e.seen = make([]bool, len(e.rules))
+	e.refBy = make([][]int, len(e.rules))
+	idx := map[string]int{}
+	for i, r := range e.rules {
+		idx[r.ID] = i
+	}
+	for i, r := range e.rules {
+		if c := r.Match.Correlation; c != nil {
+			for _, ref := range c.Rules {
+				if j, ok := idx[ref]; ok {
+					e.refBy[j] = append(e.refBy[j], i)
+				}
+			}
+		}
+	}
 	e.res.Rules = len(e.rules)
 	return e
 }
@@ -235,6 +258,7 @@ func (e *ExternalEngine) Feed(rec endpoint.Record, recv time.Time) []schema.Find
 	var out []schema.Finding
 	id := eventIdentity(rec)
 	hasCorr := false
+	var refs []int
 	for _, i := range cls {
 		r := e.rules[i]
 		if r.Match.Correlation != nil {
@@ -245,12 +269,18 @@ func (e *ExternalEngine) Feed(rec endpoint.Record, recv time.Time) []schema.Find
 		if !ok {
 			continue
 		}
+		if len(e.refBy[i]) > 0 {
+			refs = append(refs, i)
+		}
 		f := e.native1(r, rec, recv, "Matched selection(s): "+strings.Join(sels, ", ")+".")
 		if e.keep(r.ID, id, rec) {
 			out = append(out, f)
 		}
 	}
-	if hasCorr && !rec.Time.IsZero() {
+	hasCorr = hasCorr || refs != nil
+	if hasCorr && (rec.Time.IsZero() || rec.Source == "yara" || rec.Source == "yara-native") {
+		e.res.CorrelationTimeless++
+	} else if hasCorr {
 		if !e.mark.IsZero() && rec.Time.Before(e.mark) {
 			e.res.Late++
 		}
@@ -258,7 +288,7 @@ func (e *ExternalEngine) Feed(rec endpoint.Record, recv time.Time) []schema.Find
 		at := sort.Search(len(e.held), func(i int) bool { return e.held[i].rec.Time.After(rec.Time) })
 		e.held = append(e.held, heldRec{})
 		copy(e.held[at+1:], e.held[at:])
-		e.held[at] = heldRec{rec: rec, recv: recv, cls: cls}
+		e.held[at] = heldRec{rec: rec, recv: recv, cls: cls, refs: refs}
 		if rec.Time.After(e.maxT) {
 			e.maxT = rec.Time
 		}
@@ -304,8 +334,21 @@ func (e *ExternalEngine) Result() ExternalResult {
 	r.Suppressed = append([]SuppressedMatch(nil), r.Suppressed...)
 	r.Coverage = append([]HostRuleCoverage(nil), r.Coverage...)
 	r.CorrelationLate, r.CorrelationKeys, r.DedupEvicted = e.corr.Late, e.corr.Evicted, e.dedup.evicted
+	r.CorrelationTruncated = e.corr.Truncated
+	// A correlation over rules is evaluated when a rule it lists is.
+	seen := append([]bool(nil), e.seen...)
+	for changed := true; changed; {
+		changed = false
+		for i, c := range e.refBy {
+			for _, j := range c {
+				if seen[i] && !seen[j] {
+					seen[j], changed = true, true
+				}
+			}
+		}
+	}
 	for i, rl := range e.rules {
-		if !e.seen[i] {
+		if !seen[i] {
 			r.Coverage = append(r.Coverage, HostRuleCoverage{Rule: rl.ID, Missing: "no loaded source carries logsource " + logsourceText(rl.Match.Logsource)})
 		}
 	}
@@ -329,23 +372,84 @@ func (e *ExternalEngine) releaseFirst() []schema.Finding {
 		e.mark = h.rec.Time
 	}
 	var out []schema.Finding
-	id := eventIdentity(h.rec)
 	for _, i := range h.cls {
-		r := e.rules[i]
-		if r.Match.Correlation == nil {
+		if e.rules[i].Match.Correlation == nil {
 			continue
 		}
-		ok, key := e.corr.Observe(r, h.rec)
-		if !ok {
-			continue
+		if hit, ok := e.corr.ObserveRef(e.rules[i], "", h.rec); ok {
+			out = append(out, e.fired(i, hit, h)...)
 		}
-		c := r.Match.Correlation
-		f := e.native1(r, h.rec, h.recv, fmt.Sprintf("Correlation %s reached %d within %s for group %s.", c.Type, c.GTE, c.Timespan, trim(key, 200)))
-		if e.keep(r.ID, id, h.rec) {
-			out = append(out, f)
+	}
+	for _, i := range h.refs {
+		out = append(out, e.feedRefs(i, h.rec, h)...)
+	}
+	return out
+}
+
+// feedRefs gives a match of rule src (a record, or a fired correlation's
+// record) to the correlations that list src. Packs are acyclic
+// (validatePack), so the recursion ends.
+func (e *ExternalEngine) feedRefs(src int, rec endpoint.Record, h heldRec) []schema.Finding {
+	var out []schema.Finding
+	for _, i := range e.refBy[src] {
+		if hit, ok := e.corr.ObserveRef(e.rules[i], e.rules[src].ID, rec); ok {
+			out = append(out, e.fired(i, hit, h)...)
 		}
 	}
 	return out
+}
+
+// fired reports correlation i, cited by the record that completed it, and
+// feeds it to the correlations that reference it.
+func (e *ExternalEngine) fired(i int, hit rulepack.Hit, h heldRec) []schema.Finding {
+	r := e.rules[i]
+	var out []schema.Finding
+	f := e.native1(r, h.rec, h.recv, corrDetail(r.Match.Correlation, hit))
+	if e.keep(r.ID, eventIdentity(h.rec), h.rec) {
+		out = append(out, f)
+	}
+	return append(out, e.feedRefs(i, hit.Rec, h)...)
+}
+
+// corrDetail says what a correlation reached. v5 rules (no rules list, no
+// condition) keep their v5 text byte for byte.
+func corrDetail(c *rulepack.Correlation, hit rulepack.Hit) string {
+	key := trim(hit.Key, 200)
+	if len(c.Rules) == 0 && c.Condition == nil && (c.Type == "event_count" || c.Type == "value_count") {
+		return fmt.Sprintf("Correlation %s reached %d within %s for group %s.", c.Type, c.GTE, c.Timespan, key)
+	}
+	cond := []string{}
+	if c.GTE > 0 {
+		cond = append(cond, fmt.Sprintf("gte %d", c.GTE))
+	}
+	for _, op := range []string{"gt", "gte", "lt", "lte", "eq", "neq"} {
+		if t, ok := c.Condition[op]; ok {
+			cond = append(cond, fmt.Sprintf("%s %g", op, t))
+		}
+	}
+	var what string
+	switch c.Type {
+	case "temporal":
+		what = fmt.Sprintf("%g of rules %s matched", hit.Value, strings.Join(c.Rules, ", "))
+	case "temporal_ordered":
+		what = "rules " + strings.Join(c.Rules, ", ") + " matched in that order"
+	case "value_percentile":
+		what = fmt.Sprintf("percentile %g of %s was %g", c.Percentile, c.Field, hit.Value)
+	case "value_sum", "value_avg":
+		what = fmt.Sprintf("%s of %s was %g", strings.TrimPrefix(c.Type, "value_"), c.Field, hit.Value)
+	case "value_count":
+		what = fmt.Sprintf("%g distinct values of %s", hit.Value, c.Field)
+	default:
+		what = fmt.Sprintf("%g events", hit.Value)
+	}
+	if len(cond) > 0 {
+		what += " (condition " + strings.Join(cond, ", ") + ")"
+	}
+	s := fmt.Sprintf("Correlation %s: %s within %s for group %s.", c.Type, what, c.Timespan, key)
+	if hit.Truncated {
+		s += " Computed on the newest 4096 values; older values in the window were dropped at the cap."
+	}
+	return s
 }
 
 // classRules returns the rules whose logsource the record's source
