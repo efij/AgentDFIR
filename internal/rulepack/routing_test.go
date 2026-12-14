@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -194,6 +195,7 @@ func TestEveryEmittedLogsourceRoutes(t *testing.T) {
 		}
 		recs = append(recs, eve.Records...)
 	}
+	recs = append(recs, extraFixtureRecords(t)...)
 	for _, rec := range recs {
 		for _, p := range packs {
 			for _, r := range p.Rules {
@@ -328,4 +330,43 @@ func TestEngineSources(t *testing.T) {
 	if IsEngineSource("suricata", "webaccess") || IsEngineSource("yara", "sysmon") {
 		t.Error("a category or foreign source counted as the engine's")
 	}
+}
+
+// extraFixtureRecords loads the Zeek and EVE lines of the extra network
+// fixtures (Zeek ports, intel, datasets, JA4) through the real adapters.
+func extraFixtureRecords(t *testing.T) []endpoint.Record {
+	t.Helper()
+	data, err := os.ReadFile("../../testdata/upstream/threatdefence/network/extra.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var recs []endpoint.Record
+	for i, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
+		var fx struct {
+			Lines []struct {
+				Log string
+				Doc map[string]any
+			}
+		}
+		if err := json.Unmarshal([]byte(line), &fx); err != nil {
+			t.Fatal(err)
+		}
+		for j, l := range fx.Lines {
+			b, _ := json.Marshal(l.Doc)
+			name, format := l.Log+".log", endpoint.FormatZeek
+			if l.Log == "eve" {
+				name, format = "eve.json", endpoint.FormatSuricata
+			}
+			p := filepath.Join(t.TempDir(), fmt.Sprintf("%d-%d-%s", i, j, name))
+			if err := os.WriteFile(p, append(b, '\n'), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			res, err := endpoint.Load(p, format)
+			if err != nil {
+				t.Fatal(err)
+			}
+			recs = append(recs, res.Records...)
+		}
+	}
+	return recs
 }

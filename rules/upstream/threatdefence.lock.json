@@ -71,12 +71,92 @@
       "path": "behaviors/suricata/rates-and-sequences.rules"
     },
     {
+      "blob": "1e9564c71be63e9f7c1dfdbc86c280653ce178c1",
+      "path": "behaviors/zeek/agentic-behaviors/ai-stack-probes.zeek"
+    },
+    {
+      "blob": "47d54615489744849659930aa125a224f484338b",
+      "path": "behaviors/zeek/agentic-behaviors/callback-to-prober.zeek"
+    },
+    {
+      "blob": "4dd8f1ae5d4ae4f58ed2aac05a2e3201f663ba18",
+      "path": "behaviors/zeek/agentic-behaviors/config-backup-and-wsus.zeek"
+    },
+    {
+      "blob": "b7c2928b63dbcafc8d6672e10fcdc4137386fbe3",
+      "path": "behaviors/zeek/agentic-behaviors/console-auth-realm.zeek"
+    },
+    {
+      "blob": "294af8da5a0c55ced9998f70da07b106e3e17c91",
+      "path": "behaviors/zeek/agentic-behaviors/frameworks/artex/main.zeek"
+    },
+    {
+      "blob": "44ed4c4bfff3de6e0abc9ffd986ecabac28b076f",
+      "path": "behaviors/zeek/agentic-behaviors/frameworks/autocve/main.zeek"
+    },
+    {
+      "blob": "21f92a3062d1fda365c8d9caca6286be0e0e42ae",
+      "path": "behaviors/zeek/agentic-behaviors/frameworks/cairn/main.zeek"
+    },
+    {
+      "blob": "027f8efefc04a3a3fe40141639b9d89418dd9f24",
+      "path": "behaviors/zeek/agentic-behaviors/frameworks/cyberstrikeai/main.zeek"
+    },
+    {
+      "blob": "a5e4c50360ec5e607c7c42dbcf001b39c86ab7c0",
+      "path": "behaviors/zeek/agentic-behaviors/frameworks/hermes/main.zeek"
+    },
+    {
+      "blob": "9513a4dec6b0cc72e9776ca10c36954f578f2464",
+      "path": "behaviors/zeek/agentic-behaviors/frameworks/hexstrike/main.zeek"
+    },
+    {
+      "blob": "46580f793d93e8748457b301449ee1805097a9bb",
+      "path": "behaviors/zeek/agentic-behaviors/frameworks/luan1aoagent/main.zeek"
+    },
+    {
+      "blob": "15378ea4a8bdfa06c72804d0082f190c8d7e1d8c",
+      "path": "behaviors/zeek/agentic-behaviors/kerberos-enum-and-fan-out.zeek"
+    },
+    {
+      "blob": "43cc18428e29364c56184c20ee5a1f4ef60cb3ca",
+      "path": "behaviors/zeek/agentic-behaviors/main.zeek"
+    },
+    {
+      "blob": "1051f7a78a7514c8420c4490a9ec3aa857560655",
+      "path": "behaviors/zeek/agentic-behaviors/model-api-from-servers.zeek"
+    },
+    {
+      "blob": "b4dc880424d1c33c20683f1dd009534404c975e2",
+      "path": "behaviors/zeek/agentic-behaviors/out-of-band-lookups.zeek"
+    },
+    {
+      "blob": "80d0d049af4d81143af0f550dc99df9b90d9e250",
+      "path": "behaviors/zeek/agentic-behaviors/page-reader-with-attack-traffic.zeek"
+    },
+    {
+      "blob": "0d2aa45aa51ffb261a93da9d06931cb22a99dd5a",
+      "path": "behaviors/zeek/agentic-behaviors/rotating-proxy-probing.zeek"
+    },
+    {
       "blob": "1a9c2ba1ba8c2cc416921a6007d74ef1f1bda0ce",
       "path": "behaviors/zeek/tests/behaviors-sample.pcap"
     },
     {
+      "blob": "d66cfb62efd81d22d24f6d2c5021af9fff5248ad",
+      "path": "exposure/artex-proxy-pool.csv"
+    },
+    {
       "blob": "dc5d01daf74ae958d0a4c0305a0b5a8525b1ca63",
       "path": "exposure/consoles.csv"
+    },
+    {
+      "blob": "d3351319f74befadc82d75026d4b61351ac9a3de",
+      "path": "feeds/suricata/agentic-datasets.rules"
+    },
+    {
+      "blob": "6a3ddd6d7f594290adc16eaf183ca2d5eb438ad3",
+      "path": "feeds/suricata/td-ipv4.lst"
     },
     {
       "blob": "337934d57c1d97e363b179b46358e4691e17bd38",
@@ -93,6 +173,10 @@
     {
       "blob": "22e39263e4e07fe4b295eab5f11ac26b0dbefa54",
       "path": "frameworks/agent-zero/yara/agent-zero.yar"
+    },
+    {
+      "blob": "d6e58e0b9297ad070292a9b744df3ff35d021b29",
+      "path": "frameworks/agent-zero/zeek/intel/agent-zero.intel"
     },
     {
       "blob": "9711a1fc5019b6d2583c503fa65b8f6dd1b7572b",
@@ -129,6 +213,10 @@
     {
       "blob": "c00900a623a63b3fd924a7b53874a2217ffdbba5",
       "path": "frameworks/agentic-bug-hunter/yara/agentic-bug-hunter.yar"
+    },
+    {
+      "blob": "1cc9bbf6b3a05b49ada3224addb329e8bb68a8e2",
+      "path": "frameworks/agentic-bug-hunter/zeek/intel/agentic-bug-hunter.intel"
     },
     {
       "blob": "3b815922c14fda9dfaccd9fe6e8248c3d91b2b72",
@@ -169,6 +257,10 @@
     {
       "blob": "7be87f5a9f264c13b917c6aaec088e9636dcc9f6",
       "path": "frameworks/apex/yara/apex.yar"
+    },
+    {
+      "blob": "73032f318f822622a19c0c372b01949044c0cd6d",
+      "path": "frameworks/apex/zeek/intel/apex.intel"
     },
     {
       "blob": "39f5829026f62c4825a0e01cda8471e1051dd792",
@@ -247,6 +339,10 @@
       "path": "frameworks/aria-x/yara/aria-x.yar"
     },
     {
+      "blob": "5bf371d5d3cd2a52e3729a8246d366f5c369cea2",
+      "path": "frameworks/aria-x/zeek/intel/aria-x.intel"
+    },
+    {
       "blob": "463eced150bb2b87968384350a3edb32f3d737a4",
       "path": "frameworks/artemis/sigma/file_event/file_event_artemis_session_files.yml"
     },
@@ -281,6 +377,10 @@
     {
       "blob": "1a2f6a31604499e81839e24210d9b62cafabc7df",
       "path": "frameworks/artemis/yara/artemis.yar"
+    },
+    {
+      "blob": "4faeb2fa33ce72083f781d1f39cac9bd1d487f25",
+      "path": "frameworks/artemis/zeek/intel/artemis.intel"
     },
     {
       "blob": "7e85b48141f80930b9744a6111bfa9b45120a856",
@@ -355,6 +455,10 @@
       "path": "frameworks/artex/sigma/web/web_oauth_callback_probe.yml"
     },
     {
+      "blob": "321df00416f5d29488016236ae2dc502a179fd30",
+      "path": "frameworks/artex/source-code-signals.md"
+    },
+    {
       "blob": "ed2760a2b2d98af98ce12af2b4173df4846a01df",
       "path": "frameworks/artex/suricata/artex-ip.rules"
     },
@@ -375,6 +479,14 @@
       "path": "frameworks/artex/yara/artex.yar"
     },
     {
+      "blob": "391db747fbfe376e60c7fe012c8e78bd7436d3fb",
+      "path": "frameworks/artex/zeek/artex/main.zeek"
+    },
+    {
+      "blob": "caeca8348fa4c9fcff97a79d80b28a19f09617c1",
+      "path": "frameworks/artex/zeek/intel/artex.intel"
+    },
+    {
       "blob": "cfd77c68604d8b4b3015a82dbd629409f2ca0322",
       "path": "frameworks/autocve/suricata/autocve-ip.rules"
     },
@@ -385,6 +497,10 @@
     {
       "blob": "ad20ae100dd7b082d515fc4c0f3e1dac90ae6171",
       "path": "frameworks/autocve/tests/autocve-sample.pcap"
+    },
+    {
+      "blob": "18ef8c7f54a72f46291844fff50bb2c3f3eb3008",
+      "path": "frameworks/autocve/zeek/autocve/main.zeek"
     },
     {
       "blob": "8de47f2f025c3fdac261eef83da675349bd68a1f",
@@ -433,6 +549,10 @@
     {
       "blob": "84894923b179b8aada770c6319dd1e2fded05c52",
       "path": "frameworks/autopt/yara/autopt.yar"
+    },
+    {
+      "blob": "e2a2f2102f30e1e9339890d4118198bbe4770779",
+      "path": "frameworks/autopt/zeek/intel/autopt.intel"
     },
     {
       "blob": "770e144b368ebaebaacddb5b89f60d6c8695ea6b",
@@ -489,6 +609,10 @@
     {
       "blob": "71272225b1820f297042b445e0eb251b412828f9",
       "path": "frameworks/blitzstrike/yara/blitzstrike.yar"
+    },
+    {
+      "blob": "b36c2326b89aac6cc5ad8d4ca7cc79b2744a7202",
+      "path": "frameworks/blitzstrike/zeek/intel/blitzstrike.intel"
     },
     {
       "blob": "4d9708da2f0f2b76c6efddd1dee5049429cb304f",
@@ -595,6 +719,10 @@
       "path": "frameworks/cai/yara/cai.yar"
     },
     {
+      "blob": "c2a8884bba5190e06eebc300633a5be5b68a0711",
+      "path": "frameworks/cai/zeek/intel/cai.intel"
+    },
+    {
       "blob": "6037f72cba1614e06f78d568f3f9318d71fa5bee",
       "path": "frameworks/cain/sigma/file_event/file_event_cain_agent_workspace.yml"
     },
@@ -649,6 +777,14 @@
     {
       "blob": "a7c49f4c2620cbcb86a1defc557df1f90b8661fe",
       "path": "frameworks/cairn/yara/cairn.yar"
+    },
+    {
+      "blob": "461f39d78db04b2b18f8b25b6842ac2c8d7d9b49",
+      "path": "frameworks/cairn/zeek/cairn/main.zeek"
+    },
+    {
+      "blob": "da70268a9961ce588d5553bd069b7012ae9ea32c",
+      "path": "frameworks/cairn/zeek/intel/cairn.intel"
     },
     {
       "blob": "e749fea120e98e8019a548c91f41243381e9df6f",
@@ -711,6 +847,10 @@
       "path": "frameworks/clearwing/yara/clearwing.yar"
     },
     {
+      "blob": "40acec4aa9712187bae728cef0080d4e2f6a56c0",
+      "path": "frameworks/clearwing/zeek/intel/clearwing.intel"
+    },
+    {
       "blob": "6834802dbfce8018a89f21a10043409b98c5df7a",
       "path": "frameworks/clpz/sigma/web/web_clpz_clpzcode_probe_markers.yml"
     },
@@ -725,6 +865,10 @@
     {
       "blob": "38e2223d2ad9d67d380cbe3da5a0cf81ef1a4db6",
       "path": "frameworks/clpz/suricata/clpz-ip.rules"
+    },
+    {
+      "blob": "a3a51a7edf82e962df429c91a9da851d8c54a70b",
+      "path": "frameworks/clpz/zeek/intel/clpz.intel"
     },
     {
       "blob": "1e1075e6fb2d35de0e8386af29a11a3d922b2a9f",
@@ -785,6 +929,10 @@
     {
       "blob": "f267407ec2e1cf4a2daf771216b04195798a414a",
       "path": "frameworks/ctf-agent/yara/ctf-agent.yar"
+    },
+    {
+      "blob": "e733f213704e413c931c3fce9abd7fb72051674d",
+      "path": "frameworks/ctf-agent/zeek/intel/ctf-agent.intel"
     },
     {
       "blob": "33904579309bcb25ee5a7b020337fec204c47d73",
@@ -859,6 +1007,10 @@
       "path": "frameworks/cyber-harness/yara/cyber-harness.yar"
     },
     {
+      "blob": "0a6f578f5434c50c1b2e6970a41661ad6d26add6",
+      "path": "frameworks/cyber-harness/zeek/intel/cyber-harness.intel"
+    },
+    {
       "blob": "8ae0482bacd5faec6cb08300ec26bb02f3db8650",
       "path": "frameworks/cybermes/sigma/file_event/file_event_cybermes_files.yml"
     },
@@ -889,6 +1041,10 @@
     {
       "blob": "cb304fe61cecd9203f845b36d2ac503fb9dcb578",
       "path": "frameworks/cybermes/yara/cybermes.yar"
+    },
+    {
+      "blob": "cf6569edadc9180adcd2d43a7600448c69b102da",
+      "path": "frameworks/cybermes/zeek/intel/cybermes.intel"
     },
     {
       "blob": "382557d0e90b86547bc110371d274e42a35ff2a0",
@@ -939,6 +1095,14 @@
       "path": "frameworks/cyberstrikeai/yara/cyberstrikeai.yar"
     },
     {
+      "blob": "77eef95678206befa45af5788c1b1ea8cd7e4cf4",
+      "path": "frameworks/cyberstrikeai/zeek/cyberstrikeai/main.zeek"
+    },
+    {
+      "blob": "b8c39b2db6d1fb609e223c29fec6c961192a1e04",
+      "path": "frameworks/cyberstrikeai/zeek/intel/cyberstrikeai.intel"
+    },
+    {
       "blob": "4615b30bc7b35419a223718451ed1976ef10265e",
       "path": "frameworks/darkmoon/sigma/file_event/file_event_lnx_darkmoon_files.yml"
     },
@@ -965,6 +1129,10 @@
     {
       "blob": "e83459e38c46d26dd58c0c8e4f1f0d05f8cd0edb",
       "path": "frameworks/darkmoon/yara/darkmoon.yar"
+    },
+    {
+      "blob": "c117538f1b6be68ffa41f2d8853eac074af9dfbe",
+      "path": "frameworks/darkmoon/zeek/intel/darkmoon.intel"
     },
     {
       "blob": "f78fbf1f0d03c666b9301645c42d40f445da7746",
@@ -1033,6 +1201,10 @@
     {
       "blob": "a4ab68f9df64c48bef4ef6008ddebdfc72679520",
       "path": "frameworks/decepticon/yara/decepticon.yar"
+    },
+    {
+      "blob": "1733e1774d80583bdb9281f8d85bdfd3a8d5e3ce",
+      "path": "frameworks/decepticon/zeek/intel/decepticon.intel"
     },
     {
       "blob": "368d31b0f096ffef9d211b5f902842848025e43a",
@@ -1117,6 +1289,10 @@
     {
       "blob": "3206c576231bf52d6116d06a8f68d9e47138cca4",
       "path": "frameworks/guardian/yara/guardian.yar"
+    },
+    {
+      "blob": "517fcdcc7eef64a1fe9b31bf5ca78142abf06605",
+      "path": "frameworks/guardian/zeek/intel/guardian.intel"
     },
     {
       "blob": "c3b9120ce9a709507d61bd92420759671cf47752",
@@ -1231,6 +1407,14 @@
       "path": "frameworks/hermes/yara/hermes.yar"
     },
     {
+      "blob": "f9508d886772b211bb68879fc74ea9e24baea7d2",
+      "path": "frameworks/hermes/zeek/hermes/main.zeek"
+    },
+    {
+      "blob": "6771024348b5a4250d3bb66fdd5fc3f41daebd72",
+      "path": "frameworks/hermes/zeek/intel/hermes.intel"
+    },
+    {
       "blob": "832cb5701cc56d31ec3536fdd10268a304cde85e",
       "path": "frameworks/hexstrike-redteam/sigma/file_event/file_event_lnx_hexstrike_redteam_boaz_output.yml"
     },
@@ -1259,6 +1443,10 @@
       "path": "frameworks/hexstrike-redteam/yara/hexstrike-redteam.yar"
     },
     {
+      "blob": "ca66a2b349b9b5a7bf6818a8e4a54b28a93c44d5",
+      "path": "frameworks/hexstrike-redteam/zeek/intel/hexstrike-redteam.intel"
+    },
+    {
       "blob": "6b5719d0a73e2b10369d0216867977d6b4bc1bdc",
       "path": "frameworks/hexstrike/sigma/process_creation/proc_creation_lnx_hexstrike_server_or_mcp_client.yml"
     },
@@ -1285,6 +1473,10 @@
     {
       "blob": "720c811b5d4777ad12e1e581b5f57bfd0054079c",
       "path": "frameworks/hexstrike/yara/hexstrike.yar"
+    },
+    {
+      "blob": "bd3a66ba8e6fad240829139f5c77729251c24040",
+      "path": "frameworks/hexstrike/zeek/hexstrike/main.zeek"
     },
     {
       "blob": "ab04fc79dce56b8eb4179a0101ff41bd113f34b4",
@@ -1359,6 +1551,10 @@
       "path": "frameworks/kaligpt/yara/kaligpt.yar"
     },
     {
+      "blob": "b96b22ff17534727ae591f748331b2f85a88b97b",
+      "path": "frameworks/kaligpt/zeek/intel/kaligpt.intel"
+    },
+    {
       "blob": "5012d4453a3b65d8239dbc10065d1fe4e458804a",
       "path": "frameworks/lazyown/sigma/dns_query/dns_query_lazyown_dns_c2.yml"
     },
@@ -1391,6 +1587,10 @@
       "path": "frameworks/lazyown/yara/lazyown.yar"
     },
     {
+      "blob": "e2e70a283fc3b029dea9064fceab10ad0dbc7fec",
+      "path": "frameworks/lazyown/zeek/intel/lazyown.intel"
+    },
+    {
       "blob": "0645604579badc746a6c020cc014b0ff3bf45e1c",
       "path": "frameworks/luan1aoagent/suricata/luan1aoagent-ip.rules"
     },
@@ -1401,6 +1601,10 @@
     {
       "blob": "bb8f8c1e10b1806bbca2e8d73c234b9151941bbb",
       "path": "frameworks/luan1aoagent/tests/luan1aoagent-sample.pcap"
+    },
+    {
+      "blob": "e5b7235686d7be82ead97cece9e2dba85d59bf03",
+      "path": "frameworks/luan1aoagent/zeek/luan1aoagent/main.zeek"
     },
     {
       "blob": "48770c5f159f6698293b4e3a09e0a396966e1bde",
@@ -1455,6 +1659,10 @@
       "path": "frameworks/mergen/yara/mergen.yar"
     },
     {
+      "blob": "7829f41d21b153204ed492d2c65feada80100576",
+      "path": "frameworks/mergen/zeek/intel/mergen.intel"
+    },
+    {
       "blob": "7cb4090747a6ee6e8cfa7a82736cb3815d86754b",
       "path": "frameworks/mitsu/sigma/file_event/file_event_mitsu_files.yml"
     },
@@ -1495,6 +1703,10 @@
       "path": "frameworks/mitsu/yara/mitsu.yar"
     },
     {
+      "blob": "f92fcda61683ffe35e804a610814fad873c33088",
+      "path": "frameworks/mitsu/zeek/intel/mitsu.intel"
+    },
+    {
       "blob": "a3bd8cd65c76f9c1b72cce01f9997d446f9f07d7",
       "path": "frameworks/nebula/sigma/file_event/file_event_nebula_files.yml"
     },
@@ -1525,6 +1737,10 @@
     {
       "blob": "7f7ca45a5d251b92785d199b6d9cae20454f87b9",
       "path": "frameworks/nebula/yara/nebula.yar"
+    },
+    {
+      "blob": "14b83b92a8044ad611f095bc8219c8927635d9d5",
+      "path": "frameworks/nebula/zeek/intel/nebula.intel"
     },
     {
       "blob": "e4cc945284d9f39e20b64a2b06017851ec9c6adc",
@@ -1575,6 +1791,10 @@
       "path": "frameworks/neurosploit/yara/neurosploit.yar"
     },
     {
+      "blob": "aa4523295f4ecd3c4b6495d2702236b37c8e6b7e",
+      "path": "frameworks/neurosploit/zeek/intel/neurosploit.intel"
+    },
+    {
       "blob": "7ae03f0c03640fecc29f91c940415c2004853fc5",
       "path": "frameworks/numasec/sigma/file_event/file_event_numasec_files.yml"
     },
@@ -1607,6 +1827,10 @@
       "path": "frameworks/numasec/yara/numasec.yar"
     },
     {
+      "blob": "adcf688e748f0fc3abbf6eb6fbd729b5f69f5ffe",
+      "path": "frameworks/numasec/zeek/intel/numasec.intel"
+    },
+    {
       "blob": "137f31b879edc93b78301f6701e5336f74c9ac38",
       "path": "frameworks/nyxstrike/sigma/file_event/file_event_lnx_nyxstrike_data.yml"
     },
@@ -1633,6 +1857,10 @@
     {
       "blob": "9ebd4119f11bcce2ab4443e72805869dac00e643",
       "path": "frameworks/nyxstrike/yara/nyxstrike.yar"
+    },
+    {
+      "blob": "791901b770bf3e08ac9853463c67495c423cf26d",
+      "path": "frameworks/nyxstrike/zeek/intel/nyxstrike.intel"
     },
     {
       "blob": "bf3a6ba8a007cda92c1d6697ac310e7648feb6ba",
@@ -1683,6 +1911,10 @@
       "path": "frameworks/openhack/yara/openhack.yar"
     },
     {
+      "blob": "8a98066180b73eaa7afd3c79410debaf3b08a86e",
+      "path": "frameworks/openhack/zeek/intel/openhack.intel"
+    },
+    {
       "blob": "c69c04ba8f8ff4f6b41105ffaccbad30ae74937b",
       "path": "frameworks/pentagi/sigma/dns_query/dns_query_pentagi_update_service.yml"
     },
@@ -1705,6 +1937,10 @@
     {
       "blob": "b0cc0b14fa6cfd4abba3d727d84adfa9845c1aec",
       "path": "frameworks/pentagi/yara/pentagi.yar"
+    },
+    {
+      "blob": "3079573e2cd2789a2bd1c207714fb89f87913d7b",
+      "path": "frameworks/pentagi/zeek/intel/pentagi.intel"
     },
     {
       "blob": "a575aff51c78c26b268a52527cc783a2f7c258bd",
@@ -1739,6 +1975,10 @@
       "path": "frameworks/pentest-agent-suite/yara/pentest-agent-suite.yar"
     },
     {
+      "blob": "be70246a745ade50a9ab5e4c8bf42ebd4cadd4bb",
+      "path": "frameworks/pentest-agent-suite/zeek/intel/pentest-agent-suite.intel"
+    },
+    {
       "blob": "f9f30531787a741016ed10ac648c9422f47afe7b",
       "path": "frameworks/pentest-ai/sigma/dns_query/dns_query_pentest_ai_services.yml"
     },
@@ -1771,6 +2011,10 @@
       "path": "frameworks/pentest-ai/yara/pentest-ai.yar"
     },
     {
+      "blob": "d3f06361f02e505a5186f66db65bf679924510ef",
+      "path": "frameworks/pentest-ai/zeek/intel/pentest-ai.intel"
+    },
+    {
       "blob": "194d9425d8b107a8d5670c0708432176f9289f3b",
       "path": "frameworks/pentest-copilot/sigma/file_event/file_event_lnx_pentest_copilot_files.yml"
     },
@@ -1799,6 +2043,10 @@
       "path": "frameworks/pentest-copilot/yara/pentest-copilot.yar"
     },
     {
+      "blob": "e2c9932fe7038b4b00760281ee6b3554ec005ac7",
+      "path": "frameworks/pentest-copilot/zeek/intel/pentest-copilot.intel"
+    },
+    {
       "blob": "8394c6f08b95f331f821da70ff7f04f5027bb118",
       "path": "frameworks/pentest-harness/sigma/file_event/file_event_pentest_harness_home_files.yml"
     },
@@ -1825,6 +2073,10 @@
     {
       "blob": "3037d13aa0358721b9bc2dde6a9b99d4d799d00a",
       "path": "frameworks/pentest-harness/yara/pentest-harness.yar"
+    },
+    {
+      "blob": "4e9a100db0773c6a29574696427ef313ed319d55",
+      "path": "frameworks/pentest-harness/zeek/intel/pentest-harness.intel"
     },
     {
       "blob": "4b5cd2bec3ac05a0b0ae499087dc362dff8f2e5b",
@@ -1887,6 +2139,10 @@
       "path": "frameworks/pentestcode/yara/pentestcode.yar"
     },
     {
+      "blob": "cd302ce8ecfc1b7bb17729d3bf5bf2496ea624e3",
+      "path": "frameworks/pentestcode/zeek/intel/pentestcode.intel"
+    },
+    {
       "blob": "c8bf3a7b0fcc3f5a05bd569293d3e8b95c35fafb",
       "path": "frameworks/pentesterflow/sigma/file_event/file_event_pentesterflow_files.yml"
     },
@@ -1913,6 +2169,10 @@
     {
       "blob": "0d130c795b0684efe1519441db3a9e8528ebd9e3",
       "path": "frameworks/pentesterflow/yara/pentesterflow.yar"
+    },
+    {
+      "blob": "3750bed4e1f9a302d7c2607a3ac4e88da7bee48a",
+      "path": "frameworks/pentesterflow/zeek/intel/pentesterflow.intel"
     },
     {
       "blob": "a6b750eae73537e089cfee8f1dd4d7898ae29fab",
@@ -1963,6 +2223,10 @@
       "path": "frameworks/pentestswarm/yara/pentestswarm.yar"
     },
     {
+      "blob": "3ca53255e323121e8617fb9a28cf7e2eb8d4530f",
+      "path": "frameworks/pentestswarm/zeek/intel/pentestswarm.intel"
+    },
+    {
       "blob": "3acb9c2ca901e9901b9413e66890716b8101b030",
       "path": "frameworks/prompt-packs/sigma/file_event/file_event_claude_red_offensive_skills.yml"
     },
@@ -1985,6 +2249,10 @@
     {
       "blob": "42b517ebb037a3e7d3c77932a3015c358509459a",
       "path": "frameworks/prompt-packs/yara/prompt-packs.yar"
+    },
+    {
+      "blob": "16362ae1b43a5b5511581ecfe8b57526757b042c",
+      "path": "frameworks/prompt-packs/zeek/intel/prompt-packs.intel"
     },
     {
       "blob": "5a69de282671460847619d942ec4a22c1466c379",
@@ -2013,6 +2281,10 @@
     {
       "blob": "5dd4f75bc434d5c91408f4fe74472fdde7a2c661",
       "path": "frameworks/raptor/yara/raptor.yar"
+    },
+    {
+      "blob": "999d7e401fa242dd0ffaf972b5ba217790b08a5d",
+      "path": "frameworks/raptor/zeek/intel/raptor.intel"
     },
     {
       "blob": "21515125b225671ee765d666115a91ea19ab4492",
@@ -2053,6 +2325,10 @@
     {
       "blob": "ee1bd635ed6628722d148015618bfdda719526dc",
       "path": "frameworks/redamon/yara/redamon.yar"
+    },
+    {
+      "blob": "5bc2b8a6127d4ca3e1f7dee5108f738b89fde975",
+      "path": "frameworks/redamon/zeek/intel/redamon.intel"
     },
     {
       "blob": "a1bbebcd8cd063fbfd2adc22b04a5bee35a2df41",
@@ -2203,6 +2479,10 @@
       "path": "frameworks/vigilo/yara/vigilo.yar"
     },
     {
+      "blob": "fa7e1f5db64289252ba2e17a9b6c1ffef234c342",
+      "path": "frameworks/vigilo/zeek/intel/vigilo.intel"
+    },
+    {
       "blob": "018cf2d4a789af466670413ce48aaf1ee9d94207",
       "path": "frameworks/virga/sigma/file_event/file_event_virga_files.yml"
     },
@@ -2229,6 +2509,10 @@
     {
       "blob": "a240511cd93a2b96d86abed4b8573bc41e92bf45",
       "path": "frameworks/virga/yara/virga.yar"
+    },
+    {
+      "blob": "bf8a8a8009e1ffcf4acebdf8a8b7fc296076d7c0",
+      "path": "frameworks/virga/zeek/intel/virga.intel"
     },
     {
       "blob": "b7bb19b83b539da816ac77f4bf4e609c3d054e82",
@@ -2287,6 +2571,10 @@
       "path": "frameworks/xalgorix/yara/xalgorix.yar"
     },
     {
+      "blob": "21bc48f03bf22e0769a7431bcc8ea226b73077de",
+      "path": "frameworks/xalgorix/zeek/intel/xalgorix.intel"
+    },
+    {
       "blob": "25ac33b7c793c3c91094059fb16440e132a35cca",
       "path": "frameworks/z3r0/suricata/z3r0-ip.rules"
     },
@@ -2329,6 +2617,10 @@
     {
       "blob": "62003871b88ea32a15ae6c3fc9fa0a951e9f1bd8",
       "path": "frameworks/zerosecurity/yara/zerosecurity.yar"
+    },
+    {
+      "blob": "41ceadeeb368a779dc7577ee2d623d3489995a8b",
+      "path": "frameworks/zerosecurity/zeek/intel/zerosecurity.intel"
     },
     {
       "blob": "5b49bc57618a83f0791d9a2e20c2333acca2a08a",
@@ -2615,6 +2907,10 @@
       "path": "retired/mapta/suricata/mapta-ip.rules"
     },
     {
+      "blob": "afbc879f21df41713c6ef8c1daa43acb729e6e7c",
+      "path": "retired/mapta/zeek/intel/mapta.intel"
+    },
+    {
       "blob": "9574a51370e80e08ef9a75369e3434ad2facddbe",
       "path": "retired/mcp-for-security/sigma/process_creation/proc_creation_lnx_mcp_for_security_tool_child.yml"
     },
@@ -2633,6 +2929,10 @@
     {
       "blob": "806bf5f31f4a585ff84e459f7eec36bdd9b7b772",
       "path": "retired/mcp-for-security/suricata/mcp-for-security.rules"
+    },
+    {
+      "blob": "3f10e8e8cc4132db76cab89c2aea22d280854a9b",
+      "path": "retired/mcp-for-security/zeek/intel/mcp-for-security.intel"
     },
     {
       "blob": "669317cae3aa40530ac8bc6f6114515eda18f799",
@@ -4068,14 +4368,16 @@
     }
   ],
   "generator": "tools/sigma-import/generate.py",
-  "generator_version": "6",
+  "generator_version": "7",
   "license": "MIT",
   "outputs": {
-    "rules/threatdefence-network.json": "6b3251ce0c3b8267d3a77b50f8195bd7e0b1f26e7b93c48556a08f0f971830f8",
+    "rules/threatdefence-network.json": "676d07b0fa2681d74aff2f828016d820b8a9bd24a94ae5cb4f097d3f55d3a31c",
     "rules/threatdefence-sigma.json": "f87d82b5a4b247673d38edc95050d7b2be545d6b6cc526014925b9920e1b29ef",
     "rules/threatdefence-yara.json": "17422527cd6a57b448bf81506a603472c219ccf694c666ec1b0dbafc94181708",
-    "rules/upstream/inventory.json": "1fafb48c3ca57037ec01a647638ccff8100b44c4935bcf66f48df0657b80d9c3",
+    "rules/upstream/inventory.json": "02aa51406af94e3d3c0dd595f80a205ce8e9025132e514fde96bd1855dae4278",
+    "rules/upstream/ja4-labels.json": "6aee9fc7833e0ec30190e8b4df9b447f24dbdc5aa73c0cf318abe3a3ec197374",
     "rules/upstream/threatdefence-iocs.json": "9b05556e40b340298ee48578a363962f3730597e39e7e551839e58d1a81884df",
+    "testdata/upstream/threatdefence/network/extra.jsonl": "ed207fd5bb9fa025e135f8157bdce693ab4939c0cf647002659c73ac9ad71af0",
     "testdata/upstream/threatdefence/network/native-eve.jsonl": "ba9ea49e94e0651131d704a5340459fa4818f92feed13ae6d341426525abe287"
   },
   "pysigma_version": "2.2.0",

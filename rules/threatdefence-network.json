@@ -4,7 +4,7 @@
     "copyright": "Copyright (c) 2026 ThreatDefence Pty Ltd and contributors",
     "license": "MIT",
     "name": "ThreatDefence agentic-attack-detections",
-    "notice": "Rules naming ThreatDefence Suricata signatures (vendored unchanged in rules/upstream/suricata/) under the MIT License. See THIRD_PARTY_NOTICES.",
+    "notice": "Rules from ThreatDefence content under the MIT License: Suricata signatures (vendored unchanged in rules/upstream/suricata/) as imported-alert and native rules, ports of the Zeek scripts, Zeek intel rows, the Suricata IPv4 dataset, JA4 values and the ARTEX proxy header. See THIRD_PARTY_NOTICES.",
     "repository": "https://github.com/ThreatDefence/agentic-attack-detections",
     "snapshot_date": "2026-12-13"
   },
@@ -66229,6 +66229,2784 @@
       ],
       "severity": "HIGH",
       "title": "TD RAPTOR cve-diff or cve-env client user agent"
+    },
+    {
+      "confidence": "medium",
+      "description": "Port of the ThreatDefence dataset rules sids 3801070/3801071 (ip.dst/ip.src dataset:isset over td-ipv4.lst, flow:to_server): an inside client talking to a listed address, or a listed address opening a connection to an inside host. Upstream rates both sids confidence Medium (classtype trojan-activity, priority 1).",
+      "false_positive_notes": "Reported addresses can be reassigned. Check the traffic and the report in iocs/indicators.csv.",
+      "id": "TD_DS_IPV4",
+      "match": {
+        "condition": "dataset",
+        "logsource": {
+          "category": "network",
+          "product": "suricata"
+        },
+        "selections": {
+          "dataset": [
+            [
+              {
+                "field": "src_ip",
+                "mods": [
+                  "cidr",
+                  "expand"
+                ],
+                "values": [
+                  "%home_net%"
+                ]
+              },
+              {
+                "field": "dest_ip",
+                "mods": [
+                  "cidr"
+                ],
+                "values": [
+                  "101.53.80.20",
+                  "102.216.154.102",
+                  "102.220.160.54",
+                  "102.220.160.56",
+                  "102.220.160.65",
+                  "103.158.45.246",
+                  "103.229.52.185",
+                  "103.248.148.84",
+                  "103.27.108.213",
+                  "103.54.154.32",
+                  "103.54.154.40",
+                  "103.72.98.156",
+                  "103.97.0.57",
+                  "104.192.80.202",
+                  "104.194.150.21",
+                  "104.234.26.163",
+                  "109.120.37.30",
+                  "109.123.250.22",
+                  "109.237.233.52",
+                  "112.120.34.17",
+                  "118.107.222.232",
+                  "121.143.99.191",
+                  "122.117.135.202",
+                  "122.45.170.63",
+                  "124.155.252.63",
+                  "128.0.182.166",
+                  "132.243.238.34",
+                  "138.199.58.34",
+                  "138.199.58.40",
+                  "138.36.34.190",
+                  "141.147.178.203",
+                  "144.172.64.128",
+                  "144.172.64.60",
+                  "144.172.64.99",
+                  "146.70.100.98",
+                  "146.70.143.155",
+                  "146.70.163.214",
+                  "146.70.248.4",
+                  "149.102.251.162",
+                  "149.102.251.167",
+                  "149.102.251.169",
+                  "149.255.35.138",
+                  "15.235.160.67",
+                  "151.237.57.129",
+                  "154.12.61.65",
+                  "154.201.79.246",
+                  "154.26.214.22",
+                  "154.26.214.75",
+                  "154.36.136.197",
+                  "154.36.136.23",
+                  "154.64.252.77",
+                  "155.254.22.215",
+                  "156.240.236.18",
+                  "158.220.83.23",
+                  "162.217.248.165",
+                  "167.250.91.129",
+                  "167.88.172.97",
+                  "168.138.192.210",
+                  "169.128.55.214",
+                  "172.245.224.188",
+                  "172.245.89.137",
+                  "172.82.66.119",
+                  "172.86.84.225",
+                  "176.121.7.75",
+                  "176.226.140.53",
+                  "176.62.228.82",
+                  "176.62.229.206",
+                  "176.65.144.71",
+                  "177.104.169.18",
+                  "177.129.204.54",
+                  "177.52.118.155",
+                  "177.74.185.216",
+                  "178.16.54.129",
+                  "178.72.246.229",
+                  "178.77.217.52",
+                  "181.188.202.22",
+                  "185.152.181.15",
+                  "185.160.21.61",
+                  "185.186.245.144",
+                  "185.19.2.152",
+                  "185.19.40.39",
+                  "185.25.249.207",
+                  "185.38.142.63",
+                  "185.52.173.122",
+                  "185.67.78.178",
+                  "185.74.60.80",
+                  "185.90.164.218",
+                  "185.90.164.4",
+                  "185.93.93.158",
+                  "187.103.56.47",
+                  "187.15.92.155",
+                  "187.15.95.47",
+                  "188.120.212.214",
+                  "188.130.130.111",
+                  "188.75.131.212",
+                  "188.75.152.58",
+                  "189.1.185.123",
+                  "190.211.124.187",
+                  "190.47.106.10",
+                  "191.187.225.252",
+                  "192.121.47.20",
+                  "192.241.102.190",
+                  "193.19.205.125",
+                  "193.228.206.214",
+                  "193.86.97.133",
+                  "193.86.97.83",
+                  "193.86.97.86",
+                  "193.86.97.89",
+                  "194.1.227.97",
+                  "197.204.234.171",
+                  "197.248.143.246",
+                  "199.19.95.66",
+                  "199.19.95.67",
+                  "199.19.95.68",
+                  "199.247.25.25",
+                  "199.247.27.2",
+                  "2.56.127.146",
+                  "202.126.93.163",
+                  "202.181.27.115",
+                  "202.61.160.141",
+                  "202.61.160.143",
+                  "202.61.160.146",
+                  "203.160.133.172",
+                  "203.160.86.12",
+                  "204.194.50.136",
+                  "204.194.54.78",
+                  "205.214.59.31",
+                  "207.180.249.248",
+                  "209.126.4.170",
+                  "209.209.85.38",
+                  "209.38.44.23",
+                  "211.21.221.71",
+                  "211.73.189.137",
+                  "211.73.189.140",
+                  "211.75.35.49",
+                  "212.158.152.157",
+                  "212.158.152.61",
+                  "212.49.22.46",
+                  "212.81.208.106",
+                  "213.136.79.115",
+                  "213.136.83.197",
+                  "213.184.245.27",
+                  "213.191.117.153",
+                  "213.21.239.62",
+                  "213.81.174.19",
+                  "216.105.143.146",
+                  "216.183.125.200",
+                  "216.183.125.201",
+                  "217.76.54.42",
+                  "220.117.140.186",
+                  "220.132.193.35",
+                  "220.133.207.128",
+                  "220.134.98.202",
+                  "220.174.100.46",
+                  "220.83.251.183",
+                  "23.158.220.98",
+                  "23.227.197.229",
+                  "23.227.198.206",
+                  "23.248.249.90",
+                  "31.31.226.238",
+                  "31.56.206.187",
+                  "31.56.209.81",
+                  "31.59.92.155",
+                  "31.77.229.35",
+                  "34.156.218.56",
+                  "36.50.135.20",
+                  "38.244.50.120",
+                  "43.240.29.11",
+                  "43.246.208.207",
+                  "45.142.140.104",
+                  "45.142.193.132",
+                  "45.145.228.25",
+                  "45.148.10.14",
+                  "45.153.126.223",
+                  "45.161.237.184",
+                  "45.172.90.130",
+                  "45.5.45.97",
+                  "45.71.45.246",
+                  "45.79.183.61",
+                  "46.167.234.222",
+                  "46.175.172.34",
+                  "46.23.55.118",
+                  "46.23.55.171",
+                  "46.33.102.18",
+                  "46.8.227.73",
+                  "47.79.4.33",
+                  "49.238.57.250",
+                  "50.236.159.26",
+                  "59.126.49.238",
+                  "60.249.180.219",
+                  "64.44.24.195",
+                  "64.90.7.157",
+                  "66.165.246.73",
+                  "69.61.200.104",
+                  "77.42.39.177",
+                  "8.208.101.210",
+                  "8.217.226.218",
+                  "80.250.56.25",
+                  "80.253.237.154",
+                  "80.78.226.43",
+                  "80.78.28.250",
+                  "80.78.28.36",
+                  "80.78.28.37",
+                  "80.78.28.40",
+                  "81.177.186.247",
+                  "82.158.88.233",
+                  "83.229.121.12",
+                  "84.245.108.83",
+                  "85.11.167.52",
+                  "85.11.168.45",
+                  "85.189.58.207",
+                  "87.229.96.242",
+                  "87.255.201.8",
+                  "88.229.22.232",
+                  "89.117.145.158",
+                  "89.117.41.70",
+                  "89.203.148.103",
+                  "89.28.166.14",
+                  "89.40.206.70",
+                  "89.46.234.50",
+                  "91.103.248.111",
+                  "91.205.93.210",
+                  "91.234.162.115",
+                  "91.92.103.116",
+                  "91.92.240.238",
+                  "91.99.195.164",
+                  "93.183.128.31",
+                  "94.183.184.254",
+                  "94.183.184.98",
+                  "95.133.168.226",
+                  "95.182.99.112"
+                ]
+              }
+            ],
+            [
+              {
+                "field": "src_ip",
+                "mods": [
+                  "cidr"
+                ],
+                "values": [
+                  "101.53.80.20",
+                  "102.216.154.102",
+                  "102.220.160.54",
+                  "102.220.160.56",
+                  "102.220.160.65",
+                  "103.158.45.246",
+                  "103.229.52.185",
+                  "103.248.148.84",
+                  "103.27.108.213",
+                  "103.54.154.32",
+                  "103.54.154.40",
+                  "103.72.98.156",
+                  "103.97.0.57",
+                  "104.192.80.202",
+                  "104.194.150.21",
+                  "104.234.26.163",
+                  "109.120.37.30",
+                  "109.123.250.22",
+                  "109.237.233.52",
+                  "112.120.34.17",
+                  "118.107.222.232",
+                  "121.143.99.191",
+                  "122.117.135.202",
+                  "122.45.170.63",
+                  "124.155.252.63",
+                  "128.0.182.166",
+                  "132.243.238.34",
+                  "138.199.58.34",
+                  "138.199.58.40",
+                  "138.36.34.190",
+                  "141.147.178.203",
+                  "144.172.64.128",
+                  "144.172.64.60",
+                  "144.172.64.99",
+                  "146.70.100.98",
+                  "146.70.143.155",
+                  "146.70.163.214",
+                  "146.70.248.4",
+                  "149.102.251.162",
+                  "149.102.251.167",
+                  "149.102.251.169",
+                  "149.255.35.138",
+                  "15.235.160.67",
+                  "151.237.57.129",
+                  "154.12.61.65",
+                  "154.201.79.246",
+                  "154.26.214.22",
+                  "154.26.214.75",
+                  "154.36.136.197",
+                  "154.36.136.23",
+                  "154.64.252.77",
+                  "155.254.22.215",
+                  "156.240.236.18",
+                  "158.220.83.23",
+                  "162.217.248.165",
+                  "167.250.91.129",
+                  "167.88.172.97",
+                  "168.138.192.210",
+                  "169.128.55.214",
+                  "172.245.224.188",
+                  "172.245.89.137",
+                  "172.82.66.119",
+                  "172.86.84.225",
+                  "176.121.7.75",
+                  "176.226.140.53",
+                  "176.62.228.82",
+                  "176.62.229.206",
+                  "176.65.144.71",
+                  "177.104.169.18",
+                  "177.129.204.54",
+                  "177.52.118.155",
+                  "177.74.185.216",
+                  "178.16.54.129",
+                  "178.72.246.229",
+                  "178.77.217.52",
+                  "181.188.202.22",
+                  "185.152.181.15",
+                  "185.160.21.61",
+                  "185.186.245.144",
+                  "185.19.2.152",
+                  "185.19.40.39",
+                  "185.25.249.207",
+                  "185.38.142.63",
+                  "185.52.173.122",
+                  "185.67.78.178",
+                  "185.74.60.80",
+                  "185.90.164.218",
+                  "185.90.164.4",
+                  "185.93.93.158",
+                  "187.103.56.47",
+                  "187.15.92.155",
+                  "187.15.95.47",
+                  "188.120.212.214",
+                  "188.130.130.111",
+                  "188.75.131.212",
+                  "188.75.152.58",
+                  "189.1.185.123",
+                  "190.211.124.187",
+                  "190.47.106.10",
+                  "191.187.225.252",
+                  "192.121.47.20",
+                  "192.241.102.190",
+                  "193.19.205.125",
+                  "193.228.206.214",
+                  "193.86.97.133",
+                  "193.86.97.83",
+                  "193.86.97.86",
+                  "193.86.97.89",
+                  "194.1.227.97",
+                  "197.204.234.171",
+                  "197.248.143.246",
+                  "199.19.95.66",
+                  "199.19.95.67",
+                  "199.19.95.68",
+                  "199.247.25.25",
+                  "199.247.27.2",
+                  "2.56.127.146",
+                  "202.126.93.163",
+                  "202.181.27.115",
+                  "202.61.160.141",
+                  "202.61.160.143",
+                  "202.61.160.146",
+                  "203.160.133.172",
+                  "203.160.86.12",
+                  "204.194.50.136",
+                  "204.194.54.78",
+                  "205.214.59.31",
+                  "207.180.249.248",
+                  "209.126.4.170",
+                  "209.209.85.38",
+                  "209.38.44.23",
+                  "211.21.221.71",
+                  "211.73.189.137",
+                  "211.73.189.140",
+                  "211.75.35.49",
+                  "212.158.152.157",
+                  "212.158.152.61",
+                  "212.49.22.46",
+                  "212.81.208.106",
+                  "213.136.79.115",
+                  "213.136.83.197",
+                  "213.184.245.27",
+                  "213.191.117.153",
+                  "213.21.239.62",
+                  "213.81.174.19",
+                  "216.105.143.146",
+                  "216.183.125.200",
+                  "216.183.125.201",
+                  "217.76.54.42",
+                  "220.117.140.186",
+                  "220.132.193.35",
+                  "220.133.207.128",
+                  "220.134.98.202",
+                  "220.174.100.46",
+                  "220.83.251.183",
+                  "23.158.220.98",
+                  "23.227.197.229",
+                  "23.227.198.206",
+                  "23.248.249.90",
+                  "31.31.226.238",
+                  "31.56.206.187",
+                  "31.56.209.81",
+                  "31.59.92.155",
+                  "31.77.229.35",
+                  "34.156.218.56",
+                  "36.50.135.20",
+                  "38.244.50.120",
+                  "43.240.29.11",
+                  "43.246.208.207",
+                  "45.142.140.104",
+                  "45.142.193.132",
+                  "45.145.228.25",
+                  "45.148.10.14",
+                  "45.153.126.223",
+                  "45.161.237.184",
+                  "45.172.90.130",
+                  "45.5.45.97",
+                  "45.71.45.246",
+                  "45.79.183.61",
+                  "46.167.234.222",
+                  "46.175.172.34",
+                  "46.23.55.118",
+                  "46.23.55.171",
+                  "46.33.102.18",
+                  "46.8.227.73",
+                  "47.79.4.33",
+                  "49.238.57.250",
+                  "50.236.159.26",
+                  "59.126.49.238",
+                  "60.249.180.219",
+                  "64.44.24.195",
+                  "64.90.7.157",
+                  "66.165.246.73",
+                  "69.61.200.104",
+                  "77.42.39.177",
+                  "8.208.101.210",
+                  "8.217.226.218",
+                  "80.250.56.25",
+                  "80.253.237.154",
+                  "80.78.226.43",
+                  "80.78.28.250",
+                  "80.78.28.36",
+                  "80.78.28.37",
+                  "80.78.28.40",
+                  "81.177.186.247",
+                  "82.158.88.233",
+                  "83.229.121.12",
+                  "84.245.108.83",
+                  "85.11.167.52",
+                  "85.11.168.45",
+                  "85.189.58.207",
+                  "87.229.96.242",
+                  "87.255.201.8",
+                  "88.229.22.232",
+                  "89.117.145.158",
+                  "89.117.41.70",
+                  "89.203.148.103",
+                  "89.28.166.14",
+                  "89.40.206.70",
+                  "89.46.234.50",
+                  "91.103.248.111",
+                  "91.205.93.210",
+                  "91.234.162.115",
+                  "91.92.103.116",
+                  "91.92.240.238",
+                  "91.99.195.164",
+                  "93.183.128.31",
+                  "94.183.184.254",
+                  "94.183.184.98",
+                  "95.133.168.226",
+                  "95.182.99.112"
+                ]
+              },
+              {
+                "field": "dest_ip",
+                "mods": [
+                  "cidr",
+                  "expand"
+                ],
+                "values": [
+                  "%home_net%"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1071.001",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/feeds/suricata/td-ipv4.lst",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/feeds/suricata/agentic-datasets.rules",
+        "git-blob:6a3ddd6d7f594290adc16eaf183ca2d5eb438ad3",
+        "git-blob:d3351319f74befadc82d75026d4b61351ac9a3de",
+        "upstream:feeds/suricata/td-ipv4.lst",
+        "upstream:feeds/suricata/agentic-datasets.rules:18-19"
+      ],
+      "severity": "HIGH",
+      "title": "Reported agentic framework address from the ThreatDefence IPv4 dataset (231 entries)"
+    },
+    {
+      "confidence": "medium",
+      "description": "Port of the ThreatDefence dataset rules sids 3801070/3801071 (ip.dst/ip.src dataset:isset over td-ipv4.lst, flow:to_server): an inside client talking to a listed address, or a listed address opening a connection to an inside host. Upstream rates both sids confidence Medium (classtype trojan-activity, priority 1).",
+      "false_positive_notes": "Reported addresses can be reassigned. Check the traffic and the report in iocs/indicators.csv.",
+      "id": "TD_DS_IPV4_CIDR",
+      "match": {
+        "condition": "dataset",
+        "logsource": {
+          "category": "network",
+          "product": "suricata"
+        },
+        "selections": {
+          "dataset": [
+            [
+              {
+                "field": "src_ip",
+                "mods": [
+                  "cidr",
+                  "expand"
+                ],
+                "values": [
+                  "%home_net%"
+                ]
+              },
+              {
+                "field": "dest_ip",
+                "mods": [
+                  "cidr"
+                ],
+                "values": [
+                  "92.255.57.0/24"
+                ]
+              }
+            ],
+            [
+              {
+                "field": "src_ip",
+                "mods": [
+                  "cidr"
+                ],
+                "values": [
+                  "92.255.57.0/24"
+                ]
+              },
+              {
+                "field": "dest_ip",
+                "mods": [
+                  "cidr",
+                  "expand"
+                ],
+                "values": [
+                  "%home_net%"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1071.001",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/feeds/suricata/td-ipv4.lst",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/feeds/suricata/agentic-datasets.rules",
+        "git-blob:6a3ddd6d7f594290adc16eaf183ca2d5eb438ad3",
+        "git-blob:d3351319f74befadc82d75026d4b61351ac9a3de",
+        "upstream:feeds/suricata/td-ipv4.lst",
+        "upstream:feeds/suricata/agentic-datasets.rules:18-19"
+      ],
+      "severity": "HIGH",
+      "title": "Reported agentic framework address from the ThreatDefence IPv4 dataset (1 entry)"
+    },
+    {
+      "confidence": "medium",
+      "description": "Passive counterpart of the upstream exposure list: a server answering with X-Artex-Proxy is an ARTEX proxy node.",
+      "false_positive_notes": "Seen only where the response headers are logged (EVE dump-all-headers, pcap).",
+      "id": "TD_EXP_ARTEX_PROXY_HEADER",
+      "match": {
+        "condition": "header",
+        "logsource": {
+          "category": "network",
+          "product": "suricata"
+        },
+        "selections": {
+          "header": [
+            [
+              {
+                "field": "http.response_header",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(?im)^x-artex-proxy:"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1090",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/exposure/artex-proxy-pool.csv",
+        "git-blob:d66cfb62efd81d22d24f6d2c5021af9fff5248ad",
+        "upstream:exposure/artex-proxy-pool.csv"
+      ],
+      "severity": "HIGH",
+      "title": "Response carries the X-Artex-Proxy header of the ARTEX proxy pool"
+    },
+    {
+      "confidence": "low",
+      "description": "The three JA4 values upstream recorded for ARTEX's proxy legs (WebFetch, curl and Python through go-mitmproxy).",
+      "false_positive_notes": "Go's crypto/tls gives every Go client the same third JA4 part, and these values are any Go client with the same cipher list and ALPN: a lead, never proof alone.",
+      "id": "TD_JA4_ARTEX_DOC",
+      "match": {
+        "condition": "ja4",
+        "logsource": {
+          "category": "network",
+          "product": "suricata"
+        },
+        "selections": {
+          "ja4": [
+            [
+              {
+                "field": "tls.ja4",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "t13d111100_df48822fadde_ab7e3b40a677",
+                  "t13d131100_f57a46bbacb6_ab7e3b40a677",
+                  "t13d2012h2_314f1408a5a6_ab7e3b40a677"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1090",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/source-code-signals.md",
+        "git-blob:321df00416f5d29488016236ae2dc502a179fd30",
+        "upstream:frameworks/artex/source-code-signals.md:21"
+      ],
+      "severity": "LOW",
+      "title": "TLS client JA4 of ARTEX's recording proxy (go-mitmproxy) upstream legs"
+    },
+    {
+      "confidence": "medium",
+      "description": "Port of the ThreatDefence Zeek script frameworks/artex/zeek/artex/main.zeek:85,111-125 as a fields rule (hand-ported data, not run).",
+      "false_positive_notes": "The upstream script's own conditions; Zeek's local networks are --home-net (default RFC 1918). EVE header fields need dump-all-headers.",
+      "id": "TD_ZEEK_ARTEX_AUTH",
+      "match": {
+        "condition": "auth",
+        "logsource": {
+          "category": "network",
+          "product": "suricata"
+        },
+        "selections": {
+          "auth": [
+            [
+              {
+                "field": "http.response_header",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(?im)^(?:www-authenticate: [^\\r\\n]*realm=\\x22artex[\\x22 ]|x-artex-auth:)"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1071.001",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/zeek/artex/main.zeek",
+        "git-blob:391db747fbfe376e60c7fe012c8e78bd7436d3fb",
+        "upstream:frameworks/artex/zeek/artex/main.zeek:85,111-125"
+      ],
+      "severity": "MEDIUM",
+      "title": "ARTEX console Basic auth realm or X-Artex-Auth header served"
+    },
+    {
+      "confidence": "medium",
+      "description": "Port of the ThreatDefence Zeek script frameworks/artex/zeek/artex/main.zeek:49-51,101-102 as a fields rule (hand-ported data, not run).",
+      "false_positive_notes": "The upstream script's own conditions; Zeek's local networks are --home-net (default RFC 1918). EVE header fields need dump-all-headers.",
+      "id": "TD_ZEEK_ARTEX_PROBEPATH",
+      "match": {
+        "condition": "probe",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "probe": [
+            [
+              {
+                "field": "cs-uri",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(?i:zzz-nonexistent)|(?i:zzz_nonexistent)|Notexist-xyz|code=AAAA&state=notvalidb64!!"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/zeek/artex/main.zeek",
+        "git-blob:391db747fbfe376e60c7fe012c8e78bd7436d3fb",
+        "upstream:frameworks/artex/zeek/artex/main.zeek:49-51,101-102"
+      ],
+      "severity": "MEDIUM",
+      "title": "ARTEX placeholder probe path in a request URI"
+    },
+    {
+      "confidence": "medium",
+      "description": "Port of the ThreatDefence Zeek script behaviors/zeek/agentic-behaviors/config-backup-and-wsus.zeek:29-32,44-56,87-100 as a fields rule (hand-ported data, not run).",
+      "false_positive_notes": "The upstream script's own conditions; Zeek's local networks are --home-net (default RFC 1918). EVE header fields need dump-all-headers.",
+      "id": "TD_ZEEK_B_BACKUP_SERVED",
+      "match": {
+        "condition": "request and size and not inside and not page and not archive_text",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "archive_text": [
+            [
+              {
+                "field": "cs-uri",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(?i:\\.(zip|tar|gz|tgz|bz2|7z|rar)($|\\?))"
+                ]
+              },
+              {
+                "field": "resp_mime_types[0]",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "^text/"
+                ]
+              }
+            ],
+            [
+              {
+                "field": "cs-uri",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(?i:\\.(zip|tar|gz|tgz|bz2|7z|rar)($|\\?))"
+                ]
+              },
+              {
+                "field": "http.http_content_type",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "^text/"
+                ]
+              }
+            ]
+          ],
+          "inside": [
+            [
+              {
+                "field": "id.orig_h",
+                "mods": [
+                  "cidr",
+                  "expand"
+                ],
+                "values": [
+                  "%home_net%"
+                ]
+              }
+            ],
+            [
+              {
+                "field": "src_ip",
+                "mods": [
+                  "cidr",
+                  "expand"
+                ],
+                "values": [
+                  "%home_net%"
+                ]
+              }
+            ]
+          ],
+          "page": [
+            [
+              {
+                "field": "resp_mime_types[0]",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "^(text/html|application/xhtml\\+xml|text/json|application/json)"
+                ]
+              }
+            ],
+            [
+              {
+                "field": "http.http_content_type",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "^(text/html|application/xhtml\\+xml|text/json|application/json)"
+                ]
+              }
+            ]
+          ],
+          "request": [
+            [
+              {
+                "field": "cs-uri",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "/\\.git/(HEAD|config)|/\\.env(\\.bak|\\.old|\\.backup|\\.local)?($|\\?)|/\\.hg/|/\\.svn/|(?i:backup\\.(zip|tar|tar\\.gz|sql))|(?i:db_back)|(?i:database\\.sql)|(?i:dump\\.sql)|(?i:wp-config\\.php\\.(bak|old|save))|(?i:web\\.config\\.(bak|old))"
+                ]
+              },
+              {
+                "field": "sc-status",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "^(200|206)$"
+                ]
+              }
+            ]
+          ],
+          "size": [
+            [
+              {
+                "field": "response_body_len",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "^(1[6-9]|[2-9][0-9]|[1-9][0-9]{2,})$"
+                ]
+              }
+            ],
+            [
+              {
+                "field": "http.length",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "^(1[6-9]|[2-9][0-9]|[1-9][0-9]{2,})$"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1552.001",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/zeek/agentic-behaviors/config-backup-and-wsus.zeek",
+        "git-blob:4dd8f1ae5d4ae4f58ed2aac05a2e3201f663ba18",
+        "upstream:behaviors/zeek/agentic-behaviors/config-backup-and-wsus.zeek:29-32,44-56,87-100"
+      ],
+      "severity": "HIGH",
+      "title": "Configuration or backup file served to an outside address"
+    },
+    {
+      "confidence": "medium",
+      "description": "Port of the ThreatDefence Zeek script behaviors/zeek/agentic-behaviors/config-backup-and-wsus.zeek:29-32,40-41,59-85 as a fields rule (hand-ported data, not run).",
+      "false_positive_notes": "The upstream script's own conditions; Zeek's local networks are --home-net (default RFC 1918). EVE header fields need dump-all-headers.",
+      "id": "TD_ZEEK_B_BACKUP_SWEEP",
+      "match": {
+        "condition": "request and not inside",
+        "correlation": {
+          "field": "uri",
+          "group_by": [
+            "id.orig_h"
+          ],
+          "gte": 5,
+          "timespan": "1h",
+          "type": "value_count"
+        },
+        "logsource": {
+          "category": "network",
+          "product": "zeek"
+        },
+        "selections": {
+          "inside": [
+            [
+              {
+                "field": "id.orig_h",
+                "mods": [
+                  "cidr",
+                  "expand"
+                ],
+                "values": [
+                  "%home_net%"
+                ]
+              }
+            ]
+          ],
+          "request": [
+            [
+              {
+                "field": "uri",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "/\\.git/(HEAD|config)|/\\.env(\\.bak|\\.old|\\.backup|\\.local)?($|\\?)|/\\.hg/|/\\.svn/|(?i:backup\\.(zip|tar|tar\\.gz|sql))|(?i:db_back)|(?i:database\\.sql)|(?i:dump\\.sql)|(?i:wp-config\\.php\\.(bak|old|save))|(?i:web\\.config\\.(bak|old))"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.003",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/zeek/agentic-behaviors/config-backup-and-wsus.zeek",
+        "git-blob:4dd8f1ae5d4ae4f58ed2aac05a2e3201f663ba18",
+        "upstream:behaviors/zeek/agentic-behaviors/config-backup-and-wsus.zeek:29-32,40-41,59-85"
+      ],
+      "severity": "MEDIUM",
+      "title": "One outside address asked for five or more configuration or backup paths in an hour"
+    },
+    {
+      "confidence": "medium",
+      "description": "Port of the ThreatDefence Zeek script behaviors/zeek/agentic-behaviors/model-api-from-servers.zeek:25-42,60-73 as a fields rule (hand-ported data, not run).",
+      "false_positive_notes": "The upstream script's own conditions; Zeek's local networks are --home-net (default RFC 1918). EVE header fields need dump-all-headers.",
+      "id": "TD_ZEEK_B_MODEL_API",
+      "match": {
+        "condition": "sni",
+        "logsource": {
+          "category": "network",
+          "product": "zeek"
+        },
+        "selections": {
+          "sni": [
+            [
+              {
+                "field": "server_name",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(?i)(?:^|\\.)(?:api\\.deepseek\\.com|dashscope\\.aliyuncs\\.com|dashscope\\-intl\\.aliyuncs\\.com|dashscope\\-us\\.aliyuncs\\.com|open\\.bigmodel\\.cn|api\\.z\\.ai|api\\.moonshot\\.cn|api\\.moonshot\\.ai|api\\.kimi\\.com|code\\.kimi\\.com|api\\.kimi\\.ai|api\\.minimax\\.io|api\\.minimax\\.cn|api\\.minimaxi\\.com|ark\\.cn\\-beijing\\.volces\\.com|api\\.siliconflow\\.cn|api\\.siliconflow\\.com|api\\.stepfun\\.com|api\\.stepfun\\.ai|tokenhub\\.tencentmaas\\.com|api\\.lkeap\\.cloud\\.tencent\\.com|api\\.hunyuan\\.cloud\\.tencent\\.com|qianfan\\.baidubce\\.com|api\\.xiaomimimo\\.com|api\\-inference\\.modelscope\\.cn|openrouter\\.ai|api\\.novita\\.ai|zenmux\\.ai|api\\.ofox\\.ai|api\\.together\\.xyz|api\\.groq\\.com|api\\.tensorx\\.ai|api\\.openai\\.com|api\\.anthropic\\.com|generativelanguage\\.googleapis\\.com|api\\.mistral\\.ai|api\\.x\\.ai)\\z"
+                ]
+              },
+              {
+                "field": "id.orig_h",
+                "mods": [
+                  "cidr",
+                  "expand"
+                ],
+                "values": [
+                  "%home_net%"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1588.007",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/zeek/agentic-behaviors/model-api-from-servers.zeek",
+        "git-blob:1051f7a78a7514c8420c4490a9ec3aa857560655",
+        "upstream:behaviors/zeek/agentic-behaviors/model-api-from-servers.zeek:25-42,60-73"
+      ],
+      "severity": "LOW",
+      "title": "Inside host opened TLS to a model API or model gateway"
+    },
+    {
+      "confidence": "medium",
+      "description": "Port of the ThreatDefence Zeek script behaviors/zeek/agentic-behaviors/console-auth-realm.zeek:23-38 as a fields rule (hand-ported data, not run).",
+      "false_positive_notes": "The upstream script's own conditions; Zeek's local networks are --home-net (default RFC 1918). EVE header fields need dump-all-headers.",
+      "id": "TD_ZEEK_B_REALM",
+      "match": {
+        "condition": "realm",
+        "logsource": {
+          "category": "network",
+          "product": "suricata"
+        },
+        "selections": {
+          "realm": [
+            [
+              {
+                "field": "http.response_header",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(?im)^www-authenticate: [^\\r\\n]*realm=\\x22(?:cairn|pentagi|cyberstrikeai|cyberstrike|hexstrike|redamon|decepticon|open-kritt|kritt|t3mp3st|pojun|antifox)[\\x22 ]"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1071.001",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/zeek/agentic-behaviors/console-auth-realm.zeek",
+        "git-blob:b7c2928b63dbcafc8d6672e10fcdc4137386fbe3",
+        "upstream:behaviors/zeek/agentic-behaviors/console-auth-realm.zeek:23-38"
+      ],
+      "severity": "MEDIUM",
+      "title": "Basic auth realm naming an agentic attack framework"
+    },
+    {
+      "confidence": "medium",
+      "description": "Port of the ThreatDefence Zeek script behaviors/zeek/agentic-behaviors/config-backup-and-wsus.zeek:37,102-107 as a fields rule (hand-ported data, not run).",
+      "false_positive_notes": "The upstream script's own conditions; Zeek's local networks are --home-net (default RFC 1918). EVE header fields need dump-all-headers.",
+      "id": "TD_ZEEK_B_WSUS_PORT",
+      "match": {
+        "condition": "conn and not inside",
+        "logsource": {
+          "category": "network",
+          "product": "zeek"
+        },
+        "selections": {
+          "conn": [
+            [
+              {
+                "field": "proto",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "tcp"
+                ]
+              },
+              {
+                "field": "id.resp_p",
+                "mods": [
+                  "num"
+                ],
+                "values": [
+                  "8530",
+                  "8531"
+                ]
+              },
+              {
+                "field": "conn_state",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "S1",
+                  "S2",
+                  "S3",
+                  "SF",
+                  "RSTO",
+                  "RSTR"
+                ]
+              },
+              {
+                "field": "id.resp_h",
+                "mods": [
+                  "cidr",
+                  "expand"
+                ],
+                "values": [
+                  "%home_net%"
+                ]
+              }
+            ]
+          ],
+          "inside": [
+            [
+              {
+                "field": "id.orig_h",
+                "mods": [
+                  "cidr",
+                  "expand"
+                ],
+                "values": [
+                  "%home_net%"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/zeek/agentic-behaviors/config-backup-and-wsus.zeek",
+        "git-blob:4dd8f1ae5d4ae4f58ed2aac05a2e3201f663ba18",
+        "upstream:behaviors/zeek/agentic-behaviors/config-backup-and-wsus.zeek:37,102-107"
+      ],
+      "severity": "MEDIUM",
+      "title": "Outside address connected to a WSUS port (8530 or 8531)"
+    },
+    {
+      "confidence": "medium",
+      "description": "Port of the ThreatDefence Zeek script frameworks/cyberstrikeai/zeek/cyberstrikeai/main.zeek:57,133-140 as a fields rule (hand-ported data, not run).",
+      "false_positive_notes": "The upstream script's own conditions; Zeek's local networks are --home-net (default RFC 1918). EVE header fields need dump-all-headers.",
+      "id": "TD_ZEEK_CSAI_CERT",
+      "match": {
+        "condition": "cert",
+        "logsource": {
+          "category": "network",
+          "product": "zeek"
+        },
+        "selections": {
+          "cert": [
+            [
+              {
+                "field": "certificate.subject",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(^|,)CN=CyberStrikeAI(,|$)"
+                ]
+              },
+              {
+                "field": "certificate.issuer",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(^|,)CN=CyberStrikeAI(,|$)"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1071.001",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/cyberstrikeai/zeek/cyberstrikeai/main.zeek",
+        "git-blob:77eef95678206befa45af5788c1b1ea8cd7e4cf4",
+        "upstream:frameworks/cyberstrikeai/zeek/cyberstrikeai/main.zeek:57,133-140"
+      ],
+      "severity": "HIGH",
+      "title": "CyberStrikeAI console certificate (subject and issuer CN=CyberStrikeAI)"
+    },
+    {
+      "confidence": "medium",
+      "description": "Port of the ThreatDefence Zeek script frameworks/hexstrike/zeek/hexstrike/main.zeek:41-44,66-68 as a fields rule (hand-ported data, not run).",
+      "false_positive_notes": "The upstream script's own conditions; Zeek's local networks are --home-net (default RFC 1918). EVE header fields need dump-all-headers.",
+      "id": "TD_ZEEK_HEX_TOOLAPI",
+      "match": {
+        "condition": "request and port",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "port": [
+            [
+              {
+                "field": "id.resp_p",
+                "mods": [
+                  "num"
+                ],
+                "values": [
+                  "8888"
+                ]
+              }
+            ],
+            [
+              {
+                "field": "dest_port",
+                "mods": [
+                  "num"
+                ],
+                "values": [
+                  "8888"
+                ]
+              }
+            ]
+          ],
+          "request": [
+            [
+              {
+                "field": "cs-method",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "POST"
+                ]
+              },
+              {
+                "field": "cs-uri",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "^/api/command(\\?|$)|^/api/tools/[^/?]+"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1059",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/hexstrike/zeek/hexstrike/main.zeek",
+        "git-blob:bd3a66ba8e6fad240829139f5c77729251c24040",
+        "upstream:frameworks/hexstrike/zeek/hexstrike/main.zeek:41-44,66-68"
+      ],
+      "severity": "HIGH",
+      "title": "HexStrike tool API request (POST /api/command or /api/tools/<tool> to port 8888)"
+    },
+    {
+      "confidence": "medium",
+      "description": "Port of the ThreatDefence Zeek script frameworks/luan1aoagent/zeek/luan1aoagent/main.zeek:38,65-67 as a fields rule (hand-ported data, not run).",
+      "false_positive_notes": "The upstream script's own conditions; Zeek's local networks are --home-net (default RFC 1918). EVE header fields need dump-all-headers.",
+      "id": "TD_ZEEK_LUAN_COOKIE",
+      "match": {
+        "condition": "cookie",
+        "logsource": {
+          "category": "network",
+          "product": "suricata"
+        },
+        "selections": {
+          "cookie": [
+            [
+              {
+                "field": "http.response_cookie",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(?:\\A|, )luanniao_csrf="
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1071.001",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/luan1aoagent/zeek/luan1aoagent/main.zeek",
+        "git-blob:e5b7235686d7be82ead97cece9e2dba85d59bf03",
+        "upstream:frameworks/luan1aoagent/zeek/luan1aoagent/main.zeek:38,65-67"
+      ],
+      "severity": "HIGH",
+      "title": "LuaN1aoAgent workbench CSRF cookie set by a server"
+    },
+    {
+      "confidence": "medium",
+      "description": "Port of the ThreatDefence Zeek script frameworks/luan1aoagent/zeek/luan1aoagent/main.zeek:29-32,57-62 as a fields rule (hand-ported data, not run).",
+      "false_positive_notes": "The upstream script's own conditions; Zeek's local networks are --home-net (default RFC 1918). EVE header fields need dump-all-headers.",
+      "id": "TD_ZEEK_LUAN_UA",
+      "match": {
+        "condition": "tool or browser",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "browser": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/124.0 Safari/537.36"
+                ]
+              }
+            ]
+          ],
+          "tool": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "^LuaN1aoAgent/"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/luan1aoagent/zeek/luan1aoagent/main.zeek",
+        "git-blob:e5b7235686d7be82ead97cece9e2dba85d59bf03",
+        "upstream:frameworks/luan1aoagent/zeek/luan1aoagent/main.zeek:29-32,57-62"
+      ],
+      "severity": "MEDIUM",
+      "title": "LuaN1aoAgent research or fetch tool user agent"
+    },
+    {
+      "confidence": "medium",
+      "description": "A Zeek notice.log line whose note is one of the 45 notice types the ThreatDefence Zeek packages define. The notice is Zeek's verdict; the finding stays an external-alert lead.",
+      "false_positive_notes": "Zeek's own verdict, from the upstream scripts and their redef settings. Check the traffic.",
+      "id": "TD_ZEEK_META_NOTICE",
+      "match": {
+        "condition": "note",
+        "logsource": {
+          "category": "external_alert",
+          "product": "zeek-notice"
+        },
+        "selections": {
+          "note": [
+            [
+              {
+                "field": "note",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "ARTEX::Console_Auth",
+                  "ARTEX::Console_Page",
+                  "ARTEX::JWT_Alg_None",
+                  "ARTEX::Probe_Marker",
+                  "ARTEX::Probe_Path",
+                  "ARTEX::User_Agent",
+                  "AgenticBehaviors::AI_Agent_Attacking_Site",
+                  "AgenticBehaviors::AI_Assistant_File_Requested",
+                  "AgenticBehaviors::AI_Assistant_File_Served",
+                  "AgenticBehaviors::Agent_Console_Realm",
+                  "AgenticBehaviors::Backup_File_Served",
+                  "AgenticBehaviors::Backup_Path_Sweep",
+                  "AgenticBehaviors::Callback_To_Prober",
+                  "AgenticBehaviors::Kerberos_Enumeration",
+                  "AgenticBehaviors::MCP_Attack_Tool_Called",
+                  "AgenticBehaviors::MCP_Attack_Tools_Listed",
+                  "AgenticBehaviors::MCP_Server_Open_To_Outside",
+                  "AgenticBehaviors::Model_API_From_Server",
+                  "AgenticBehaviors::Model_Server_Open_To_Outside",
+                  "AgenticBehaviors::Out_Of_Band_Lookup",
+                  "AgenticBehaviors::Rotating_Proxy_Probing",
+                  "AgenticBehaviors::SMB_WinRM_Fan_Out",
+                  "AgenticBehaviors::WSUS_Admin_From_Internet",
+                  "AgenticBehaviors::WSUS_Port_From_Internet",
+                  "AutoCVE::API_Exposed",
+                  "AutoCVE::Console_Page",
+                  "Cairn::Console_Page",
+                  "Cairn::Server_Exposed",
+                  "CyberStrikeAI::Console_Certificate",
+                  "CyberStrikeAI::Console_User_Agent",
+                  "CyberStrikeAI::Implant_Checkin",
+                  "CyberStrikeAI::Implant_User_Agent",
+                  "CyberStrikeAI::OS_Probe",
+                  "CyberStrikeAI::OS_Probe_Answered",
+                  "CyberStrikeAI::TCP_Implant",
+                  "CyberStrikeAI::Webshell_Manager",
+                  "Hermes::Console_Page",
+                  "HexStrike::Exploit_User_Agent",
+                  "HexStrike::Server_Exposed",
+                  "HexStrike::Tool_API_Request",
+                  "HexStrike::User_Agent",
+                  "HexStrike::XSS_Probe",
+                  "LuaN1aoAgent::Browser_Imitation",
+                  "LuaN1aoAgent::Console_Page",
+                  "LuaN1aoAgent::User_Agent"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/zeek/agentic-behaviors/main.zeek",
+        "git-blob:43cc18428e29364c56184c20ee5a1f4ef60cb3ca",
+        "upstream:behaviors/zeek/agentic-behaviors/main.zeek:62-65"
+      ],
+      "severity": "MEDIUM",
+      "title": "Zeek notice raised by a ThreatDefence Zeek package"
+    },
+    {
+      "confidence": "high",
+      "description": "The Intel::ADDR rows the ThreatDefence frameworks/*/zeek/intel files rate high (meta.desc), matched as the Zeek Intel framework sees them: a completed TCP connection from or to the address (conn.log, established states), or the address as the HTTP Host header. Rows rated low are context, listed in the inventory, not matched.",
+      "false_positive_notes": "Reported indicators can be reassigned or shared (hosting, CDNs, common libraries). Check the traffic and the report it came from (meta.url in the intel file).",
+      "id": "TD_ZINTEL_FRAMEWORKS_ADDR_HIGH",
+      "match": {
+        "condition": "intel",
+        "logsource": {
+          "category": "network",
+          "product": "zeek"
+        },
+        "selections": {
+          "intel": [
+            [
+              {
+                "field": "conn_state",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "S1",
+                  "S2",
+                  "S3",
+                  "SF",
+                  "RSTO",
+                  "RSTR"
+                ]
+              },
+              {
+                "field": "id.orig_h",
+                "mods": [
+                  "cidr"
+                ],
+                "values": [
+                  "146.70.163.214",
+                  "149.102.251.162",
+                  "149.102.251.169",
+                  "193.19.205.125",
+                  "216.105.143.146",
+                  "45.142.140.104",
+                  "45.148.10.14",
+                  "69.61.200.104",
+                  "80.78.28.250",
+                  "80.78.28.36",
+                  "80.78.28.37",
+                  "80.78.28.40"
+                ]
+              }
+            ],
+            [
+              {
+                "field": "conn_state",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "S1",
+                  "S2",
+                  "S3",
+                  "SF",
+                  "RSTO",
+                  "RSTR"
+                ]
+              },
+              {
+                "field": "id.resp_h",
+                "mods": [
+                  "cidr"
+                ],
+                "values": [
+                  "146.70.163.214",
+                  "149.102.251.162",
+                  "149.102.251.169",
+                  "193.19.205.125",
+                  "216.105.143.146",
+                  "45.142.140.104",
+                  "45.148.10.14",
+                  "69.61.200.104",
+                  "80.78.28.250",
+                  "80.78.28.36",
+                  "80.78.28.37",
+                  "80.78.28.40"
+                ]
+              }
+            ],
+            [
+              {
+                "field": "host",
+                "mods": [
+                  "cidr"
+                ],
+                "values": [
+                  "146.70.163.214",
+                  "149.102.251.162",
+                  "149.102.251.169",
+                  "193.19.205.125",
+                  "216.105.143.146",
+                  "45.142.140.104",
+                  "45.148.10.14",
+                  "69.61.200.104",
+                  "80.78.28.250",
+                  "80.78.28.36",
+                  "80.78.28.37",
+                  "80.78.28.40"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1071.001",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/clpz/zeek/intel/clpz.intel",
+        "git-blob:a3a51a7edf82e962df429c91a9da851d8c54a70b",
+        "upstream:frameworks/clpz/zeek/intel/clpz.intel"
+      ],
+      "severity": "HIGH",
+      "title": "Zeek intel addr rated high in the ThreatDefence frameworks feeds (12 value(s))"
+    },
+    {
+      "confidence": "medium",
+      "description": "The Intel::ADDR rows the ThreatDefence frameworks/*/zeek/intel files rate medium (meta.desc), matched as the Zeek Intel framework sees them: a completed TCP connection from or to the address (conn.log, established states), or the address as the HTTP Host header. Rows rated low are context, listed in the inventory, not matched.",
+      "false_positive_notes": "Reported indicators can be reassigned or shared (hosting, CDNs, common libraries). Check the traffic and the report it came from (meta.url in the intel file).",
+      "id": "TD_ZINTEL_FRAMEWORKS_ADDR_MEDIUM",
+      "match": {
+        "condition": "intel",
+        "logsource": {
+          "category": "network",
+          "product": "zeek"
+        },
+        "selections": {
+          "intel": [
+            [
+              {
+                "field": "conn_state",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "S1",
+                  "S2",
+                  "S3",
+                  "SF",
+                  "RSTO",
+                  "RSTR"
+                ]
+              },
+              {
+                "field": "id.orig_h",
+                "mods": [
+                  "cidr"
+                ],
+                "values": [
+                  "101.53.80.20",
+                  "102.216.154.102",
+                  "102.220.160.54",
+                  "102.220.160.56",
+                  "102.220.160.65",
+                  "103.158.45.246",
+                  "103.229.52.185",
+                  "103.248.148.84",
+                  "103.27.108.213",
+                  "103.54.154.32",
+                  "103.54.154.40",
+                  "103.72.98.156",
+                  "103.97.0.57",
+                  "104.192.80.202",
+                  "104.194.150.21",
+                  "104.234.26.163",
+                  "109.120.37.30",
+                  "109.123.250.22",
+                  "109.237.233.52",
+                  "112.120.34.17",
+                  "118.107.222.232",
+                  "121.143.99.191",
+                  "122.117.135.202",
+                  "122.45.170.63",
+                  "124.155.252.63",
+                  "128.0.182.166",
+                  "132.243.238.34",
+                  "138.199.58.34",
+                  "138.199.58.40",
+                  "138.36.34.190",
+                  "141.147.178.203",
+                  "144.172.64.128",
+                  "144.172.64.60",
+                  "144.172.64.99",
+                  "146.70.100.98",
+                  "146.70.143.155",
+                  "146.70.248.4",
+                  "149.102.251.167",
+                  "149.255.35.138",
+                  "15.235.160.67",
+                  "151.237.57.129",
+                  "154.12.61.65",
+                  "154.201.79.246",
+                  "154.26.214.22",
+                  "154.26.214.75",
+                  "154.36.136.197",
+                  "154.36.136.23",
+                  "154.64.252.77",
+                  "155.254.22.215",
+                  "156.240.236.18",
+                  "158.220.83.23",
+                  "162.217.248.165",
+                  "167.250.91.129",
+                  "167.88.172.97",
+                  "168.138.192.210",
+                  "169.128.55.214",
+                  "172.245.224.188",
+                  "172.245.89.137",
+                  "172.82.66.119",
+                  "172.86.84.225",
+                  "176.121.7.75",
+                  "176.226.140.53",
+                  "176.62.228.82",
+                  "176.62.229.206",
+                  "176.65.144.71",
+                  "177.104.169.18",
+                  "177.129.204.54",
+                  "177.52.118.155",
+                  "177.74.185.216",
+                  "178.16.54.129",
+                  "178.72.246.229",
+                  "178.77.217.52",
+                  "181.188.202.22",
+                  "185.152.181.15",
+                  "185.160.21.61",
+                  "185.186.245.144",
+                  "185.19.2.152",
+                  "185.19.40.39",
+                  "185.25.249.207",
+                  "185.38.142.63",
+                  "185.52.173.122",
+                  "185.67.78.178",
+                  "185.74.60.80",
+                  "185.90.164.218",
+                  "185.90.164.4",
+                  "185.93.93.158",
+                  "187.103.56.47",
+                  "187.15.92.155",
+                  "187.15.95.47",
+                  "188.120.212.214",
+                  "188.130.130.111",
+                  "188.75.131.212",
+                  "188.75.152.58",
+                  "189.1.185.123",
+                  "190.211.124.187",
+                  "190.47.106.10",
+                  "191.187.225.252",
+                  "192.121.47.20",
+                  "192.241.102.190",
+                  "193.228.206.214",
+                  "193.86.97.133",
+                  "193.86.97.83",
+                  "193.86.97.86",
+                  "193.86.97.89",
+                  "194.1.227.97",
+                  "197.204.234.171",
+                  "197.248.143.246",
+                  "199.19.95.66",
+                  "199.19.95.67",
+                  "199.19.95.68",
+                  "199.247.25.25",
+                  "199.247.27.2",
+                  "2.56.127.146",
+                  "202.126.93.163",
+                  "202.181.27.115",
+                  "202.61.160.141",
+                  "202.61.160.143",
+                  "202.61.160.146",
+                  "203.160.133.172",
+                  "203.160.86.12",
+                  "204.194.50.136",
+                  "204.194.54.78",
+                  "205.214.59.31",
+                  "207.180.249.248",
+                  "209.126.4.170",
+                  "209.209.85.38",
+                  "209.38.44.23",
+                  "211.21.221.71",
+                  "211.73.189.137",
+                  "211.73.189.140",
+                  "211.75.35.49",
+                  "212.158.152.157",
+                  "212.158.152.61",
+                  "212.49.22.46",
+                  "212.81.208.106",
+                  "213.136.79.115",
+                  "213.136.83.197",
+                  "213.184.245.27",
+                  "213.191.117.153",
+                  "213.21.239.62",
+                  "213.81.174.19",
+                  "216.183.125.200",
+                  "216.183.125.201",
+                  "217.76.54.42",
+                  "220.117.140.186",
+                  "220.132.193.35",
+                  "220.133.207.128",
+                  "220.134.98.202",
+                  "220.174.100.46",
+                  "220.83.251.183",
+                  "23.158.220.98",
+                  "23.227.197.229",
+                  "23.227.198.206",
+                  "23.248.249.90",
+                  "31.31.226.238",
+                  "31.56.206.187",
+                  "31.56.209.81",
+                  "31.59.92.155",
+                  "31.77.229.35",
+                  "34.156.218.56",
+                  "36.50.135.20",
+                  "38.244.50.120",
+                  "43.240.29.11",
+                  "43.246.208.207",
+                  "45.142.193.132",
+                  "45.145.228.25",
+                  "45.153.126.223",
+                  "45.161.237.184",
+                  "45.172.90.130",
+                  "45.5.45.97",
+                  "45.71.45.246",
+                  "45.79.183.61",
+                  "46.167.234.222",
+                  "46.175.172.34",
+                  "46.23.55.118",
+                  "46.23.55.171",
+                  "46.33.102.18",
+                  "46.8.227.73",
+                  "47.79.4.33",
+                  "49.238.57.250",
+                  "50.236.159.26",
+                  "59.126.49.238",
+                  "60.249.180.219",
+                  "64.44.24.195",
+                  "64.90.7.157",
+                  "66.165.246.73",
+                  "77.42.39.177",
+                  "8.208.101.210",
+                  "8.217.226.218",
+                  "80.250.56.25",
+                  "80.253.237.154",
+                  "80.78.226.43",
+                  "81.177.186.247",
+                  "82.158.88.233",
+                  "83.229.121.12",
+                  "84.245.108.83",
+                  "85.11.167.52",
+                  "85.11.168.45",
+                  "85.189.58.207",
+                  "87.229.96.242",
+                  "87.255.201.8",
+                  "88.229.22.232",
+                  "89.117.145.158",
+                  "89.117.41.70",
+                  "89.203.148.103",
+                  "89.28.166.14",
+                  "89.40.206.70",
+                  "89.46.234.50",
+                  "91.103.248.111",
+                  "91.205.93.210",
+                  "91.234.162.115",
+                  "91.92.103.116",
+                  "91.92.240.238",
+                  "91.99.195.164",
+                  "93.183.128.31",
+                  "94.183.184.254",
+                  "94.183.184.98",
+                  "95.133.168.226",
+                  "95.182.99.112"
+                ]
+              }
+            ],
+            [
+              {
+                "field": "conn_state",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "S1",
+                  "S2",
+                  "S3",
+                  "SF",
+                  "RSTO",
+                  "RSTR"
+                ]
+              },
+              {
+                "field": "id.resp_h",
+                "mods": [
+                  "cidr"
+                ],
+                "values": [
+                  "101.53.80.20",
+                  "102.216.154.102",
+                  "102.220.160.54",
+                  "102.220.160.56",
+                  "102.220.160.65",
+                  "103.158.45.246",
+                  "103.229.52.185",
+                  "103.248.148.84",
+                  "103.27.108.213",
+                  "103.54.154.32",
+                  "103.54.154.40",
+                  "103.72.98.156",
+                  "103.97.0.57",
+                  "104.192.80.202",
+                  "104.194.150.21",
+                  "104.234.26.163",
+                  "109.120.37.30",
+                  "109.123.250.22",
+                  "109.237.233.52",
+                  "112.120.34.17",
+                  "118.107.222.232",
+                  "121.143.99.191",
+                  "122.117.135.202",
+                  "122.45.170.63",
+                  "124.155.252.63",
+                  "128.0.182.166",
+                  "132.243.238.34",
+                  "138.199.58.34",
+                  "138.199.58.40",
+                  "138.36.34.190",
+                  "141.147.178.203",
+                  "144.172.64.128",
+                  "144.172.64.60",
+                  "144.172.64.99",
+                  "146.70.100.98",
+                  "146.70.143.155",
+                  "146.70.248.4",
+                  "149.102.251.167",
+                  "149.255.35.138",
+                  "15.235.160.67",
+                  "151.237.57.129",
+                  "154.12.61.65",
+                  "154.201.79.246",
+                  "154.26.214.22",
+                  "154.26.214.75",
+                  "154.36.136.197",
+                  "154.36.136.23",
+                  "154.64.252.77",
+                  "155.254.22.215",
+                  "156.240.236.18",
+                  "158.220.83.23",
+                  "162.217.248.165",
+                  "167.250.91.129",
+                  "167.88.172.97",
+                  "168.138.192.210",
+                  "169.128.55.214",
+                  "172.245.224.188",
+                  "172.245.89.137",
+                  "172.82.66.119",
+                  "172.86.84.225",
+                  "176.121.7.75",
+                  "176.226.140.53",
+                  "176.62.228.82",
+                  "176.62.229.206",
+                  "176.65.144.71",
+                  "177.104.169.18",
+                  "177.129.204.54",
+                  "177.52.118.155",
+                  "177.74.185.216",
+                  "178.16.54.129",
+                  "178.72.246.229",
+                  "178.77.217.52",
+                  "181.188.202.22",
+                  "185.152.181.15",
+                  "185.160.21.61",
+                  "185.186.245.144",
+                  "185.19.2.152",
+                  "185.19.40.39",
+                  "185.25.249.207",
+                  "185.38.142.63",
+                  "185.52.173.122",
+                  "185.67.78.178",
+                  "185.74.60.80",
+                  "185.90.164.218",
+                  "185.90.164.4",
+                  "185.93.93.158",
+                  "187.103.56.47",
+                  "187.15.92.155",
+                  "187.15.95.47",
+                  "188.120.212.214",
+                  "188.130.130.111",
+                  "188.75.131.212",
+                  "188.75.152.58",
+                  "189.1.185.123",
+                  "190.211.124.187",
+                  "190.47.106.10",
+                  "191.187.225.252",
+                  "192.121.47.20",
+                  "192.241.102.190",
+                  "193.228.206.214",
+                  "193.86.97.133",
+                  "193.86.97.83",
+                  "193.86.97.86",
+                  "193.86.97.89",
+                  "194.1.227.97",
+                  "197.204.234.171",
+                  "197.248.143.246",
+                  "199.19.95.66",
+                  "199.19.95.67",
+                  "199.19.95.68",
+                  "199.247.25.25",
+                  "199.247.27.2",
+                  "2.56.127.146",
+                  "202.126.93.163",
+                  "202.181.27.115",
+                  "202.61.160.141",
+                  "202.61.160.143",
+                  "202.61.160.146",
+                  "203.160.133.172",
+                  "203.160.86.12",
+                  "204.194.50.136",
+                  "204.194.54.78",
+                  "205.214.59.31",
+                  "207.180.249.248",
+                  "209.126.4.170",
+                  "209.209.85.38",
+                  "209.38.44.23",
+                  "211.21.221.71",
+                  "211.73.189.137",
+                  "211.73.189.140",
+                  "211.75.35.49",
+                  "212.158.152.157",
+                  "212.158.152.61",
+                  "212.49.22.46",
+                  "212.81.208.106",
+                  "213.136.79.115",
+                  "213.136.83.197",
+                  "213.184.245.27",
+                  "213.191.117.153",
+                  "213.21.239.62",
+                  "213.81.174.19",
+                  "216.183.125.200",
+                  "216.183.125.201",
+                  "217.76.54.42",
+                  "220.117.140.186",
+                  "220.132.193.35",
+                  "220.133.207.128",
+                  "220.134.98.202",
+                  "220.174.100.46",
+                  "220.83.251.183",
+                  "23.158.220.98",
+                  "23.227.197.229",
+                  "23.227.198.206",
+                  "23.248.249.90",
+                  "31.31.226.238",
+                  "31.56.206.187",
+                  "31.56.209.81",
+                  "31.59.92.155",
+                  "31.77.229.35",
+                  "34.156.218.56",
+                  "36.50.135.20",
+                  "38.244.50.120",
+                  "43.240.29.11",
+                  "43.246.208.207",
+                  "45.142.193.132",
+                  "45.145.228.25",
+                  "45.153.126.223",
+                  "45.161.237.184",
+                  "45.172.90.130",
+                  "45.5.45.97",
+                  "45.71.45.246",
+                  "45.79.183.61",
+                  "46.167.234.222",
+                  "46.175.172.34",
+                  "46.23.55.118",
+                  "46.23.55.171",
+                  "46.33.102.18",
+                  "46.8.227.73",
+                  "47.79.4.33",
+                  "49.238.57.250",
+                  "50.236.159.26",
+                  "59.126.49.238",
+                  "60.249.180.219",
+                  "64.44.24.195",
+                  "64.90.7.157",
+                  "66.165.246.73",
+                  "77.42.39.177",
+                  "8.208.101.210",
+                  "8.217.226.218",
+                  "80.250.56.25",
+                  "80.253.237.154",
+                  "80.78.226.43",
+                  "81.177.186.247",
+                  "82.158.88.233",
+                  "83.229.121.12",
+                  "84.245.108.83",
+                  "85.11.167.52",
+                  "85.11.168.45",
+                  "85.189.58.207",
+                  "87.229.96.242",
+                  "87.255.201.8",
+                  "88.229.22.232",
+                  "89.117.145.158",
+                  "89.117.41.70",
+                  "89.203.148.103",
+                  "89.28.166.14",
+                  "89.40.206.70",
+                  "89.46.234.50",
+                  "91.103.248.111",
+                  "91.205.93.210",
+                  "91.234.162.115",
+                  "91.92.103.116",
+                  "91.92.240.238",
+                  "91.99.195.164",
+                  "93.183.128.31",
+                  "94.183.184.254",
+                  "94.183.184.98",
+                  "95.133.168.226",
+                  "95.182.99.112"
+                ]
+              }
+            ],
+            [
+              {
+                "field": "host",
+                "mods": [
+                  "cidr"
+                ],
+                "values": [
+                  "101.53.80.20",
+                  "102.216.154.102",
+                  "102.220.160.54",
+                  "102.220.160.56",
+                  "102.220.160.65",
+                  "103.158.45.246",
+                  "103.229.52.185",
+                  "103.248.148.84",
+                  "103.27.108.213",
+                  "103.54.154.32",
+                  "103.54.154.40",
+                  "103.72.98.156",
+                  "103.97.0.57",
+                  "104.192.80.202",
+                  "104.194.150.21",
+                  "104.234.26.163",
+                  "109.120.37.30",
+                  "109.123.250.22",
+                  "109.237.233.52",
+                  "112.120.34.17",
+                  "118.107.222.232",
+                  "121.143.99.191",
+                  "122.117.135.202",
+                  "122.45.170.63",
+                  "124.155.252.63",
+                  "128.0.182.166",
+                  "132.243.238.34",
+                  "138.199.58.34",
+                  "138.199.58.40",
+                  "138.36.34.190",
+                  "141.147.178.203",
+                  "144.172.64.128",
+                  "144.172.64.60",
+                  "144.172.64.99",
+                  "146.70.100.98",
+                  "146.70.143.155",
+                  "146.70.248.4",
+                  "149.102.251.167",
+                  "149.255.35.138",
+                  "15.235.160.67",
+                  "151.237.57.129",
+                  "154.12.61.65",
+                  "154.201.79.246",
+                  "154.26.214.22",
+                  "154.26.214.75",
+                  "154.36.136.197",
+                  "154.36.136.23",
+                  "154.64.252.77",
+                  "155.254.22.215",
+                  "156.240.236.18",
+                  "158.220.83.23",
+                  "162.217.248.165",
+                  "167.250.91.129",
+                  "167.88.172.97",
+                  "168.138.192.210",
+                  "169.128.55.214",
+                  "172.245.224.188",
+                  "172.245.89.137",
+                  "172.82.66.119",
+                  "172.86.84.225",
+                  "176.121.7.75",
+                  "176.226.140.53",
+                  "176.62.228.82",
+                  "176.62.229.206",
+                  "176.65.144.71",
+                  "177.104.169.18",
+                  "177.129.204.54",
+                  "177.52.118.155",
+                  "177.74.185.216",
+                  "178.16.54.129",
+                  "178.72.246.229",
+                  "178.77.217.52",
+                  "181.188.202.22",
+                  "185.152.181.15",
+                  "185.160.21.61",
+                  "185.186.245.144",
+                  "185.19.2.152",
+                  "185.19.40.39",
+                  "185.25.249.207",
+                  "185.38.142.63",
+                  "185.52.173.122",
+                  "185.67.78.178",
+                  "185.74.60.80",
+                  "185.90.164.218",
+                  "185.90.164.4",
+                  "185.93.93.158",
+                  "187.103.56.47",
+                  "187.15.92.155",
+                  "187.15.95.47",
+                  "188.120.212.214",
+                  "188.130.130.111",
+                  "188.75.131.212",
+                  "188.75.152.58",
+                  "189.1.185.123",
+                  "190.211.124.187",
+                  "190.47.106.10",
+                  "191.187.225.252",
+                  "192.121.47.20",
+                  "192.241.102.190",
+                  "193.228.206.214",
+                  "193.86.97.133",
+                  "193.86.97.83",
+                  "193.86.97.86",
+                  "193.86.97.89",
+                  "194.1.227.97",
+                  "197.204.234.171",
+                  "197.248.143.246",
+                  "199.19.95.66",
+                  "199.19.95.67",
+                  "199.19.95.68",
+                  "199.247.25.25",
+                  "199.247.27.2",
+                  "2.56.127.146",
+                  "202.126.93.163",
+                  "202.181.27.115",
+                  "202.61.160.141",
+                  "202.61.160.143",
+                  "202.61.160.146",
+                  "203.160.133.172",
+                  "203.160.86.12",
+                  "204.194.50.136",
+                  "204.194.54.78",
+                  "205.214.59.31",
+                  "207.180.249.248",
+                  "209.126.4.170",
+                  "209.209.85.38",
+                  "209.38.44.23",
+                  "211.21.221.71",
+                  "211.73.189.137",
+                  "211.73.189.140",
+                  "211.75.35.49",
+                  "212.158.152.157",
+                  "212.158.152.61",
+                  "212.49.22.46",
+                  "212.81.208.106",
+                  "213.136.79.115",
+                  "213.136.83.197",
+                  "213.184.245.27",
+                  "213.191.117.153",
+                  "213.21.239.62",
+                  "213.81.174.19",
+                  "216.183.125.200",
+                  "216.183.125.201",
+                  "217.76.54.42",
+                  "220.117.140.186",
+                  "220.132.193.35",
+                  "220.133.207.128",
+                  "220.134.98.202",
+                  "220.174.100.46",
+                  "220.83.251.183",
+                  "23.158.220.98",
+                  "23.227.197.229",
+                  "23.227.198.206",
+                  "23.248.249.90",
+                  "31.31.226.238",
+                  "31.56.206.187",
+                  "31.56.209.81",
+                  "31.59.92.155",
+                  "31.77.229.35",
+                  "34.156.218.56",
+                  "36.50.135.20",
+                  "38.244.50.120",
+                  "43.240.29.11",
+                  "43.246.208.207",
+                  "45.142.193.132",
+                  "45.145.228.25",
+                  "45.153.126.223",
+                  "45.161.237.184",
+                  "45.172.90.130",
+                  "45.5.45.97",
+                  "45.71.45.246",
+                  "45.79.183.61",
+                  "46.167.234.222",
+                  "46.175.172.34",
+                  "46.23.55.118",
+                  "46.23.55.171",
+                  "46.33.102.18",
+                  "46.8.227.73",
+                  "47.79.4.33",
+                  "49.238.57.250",
+                  "50.236.159.26",
+                  "59.126.49.238",
+                  "60.249.180.219",
+                  "64.44.24.195",
+                  "64.90.7.157",
+                  "66.165.246.73",
+                  "77.42.39.177",
+                  "8.208.101.210",
+                  "8.217.226.218",
+                  "80.250.56.25",
+                  "80.253.237.154",
+                  "80.78.226.43",
+                  "81.177.186.247",
+                  "82.158.88.233",
+                  "83.229.121.12",
+                  "84.245.108.83",
+                  "85.11.167.52",
+                  "85.11.168.45",
+                  "85.189.58.207",
+                  "87.229.96.242",
+                  "87.255.201.8",
+                  "88.229.22.232",
+                  "89.117.145.158",
+                  "89.117.41.70",
+                  "89.203.148.103",
+                  "89.28.166.14",
+                  "89.40.206.70",
+                  "89.46.234.50",
+                  "91.103.248.111",
+                  "91.205.93.210",
+                  "91.234.162.115",
+                  "91.92.103.116",
+                  "91.92.240.238",
+                  "91.99.195.164",
+                  "93.183.128.31",
+                  "94.183.184.254",
+                  "94.183.184.98",
+                  "95.133.168.226",
+                  "95.182.99.112"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1071.001",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/zeek/intel/artex.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/cairn/zeek/intel/cairn.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/clpz/zeek/intel/clpz.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/cyberstrikeai/zeek/intel/cyberstrikeai.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/hermes/zeek/intel/hermes.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/pentagi/zeek/intel/pentagi.intel",
+        "git-blob:caeca8348fa4c9fcff97a79d80b28a19f09617c1",
+        "git-blob:da70268a9961ce588d5553bd069b7012ae9ea32c",
+        "git-blob:a3a51a7edf82e962df429c91a9da851d8c54a70b",
+        "git-blob:b8c39b2db6d1fb609e223c29fec6c961192a1e04",
+        "git-blob:6771024348b5a4250d3bb66fdd5fc3f41daebd72",
+        "git-blob:3079573e2cd2789a2bd1c207714fb89f87913d7b",
+        "upstream:frameworks/artex/zeek/intel/artex.intel",
+        "upstream:frameworks/cairn/zeek/intel/cairn.intel",
+        "upstream:frameworks/clpz/zeek/intel/clpz.intel",
+        "upstream:frameworks/cyberstrikeai/zeek/intel/cyberstrikeai.intel",
+        "upstream:frameworks/hermes/zeek/intel/hermes.intel",
+        "upstream:frameworks/pentagi/zeek/intel/pentagi.intel"
+      ],
+      "severity": "MEDIUM",
+      "title": "Zeek intel addr rated medium in the ThreatDefence frameworks feeds (219 value(s))"
+    },
+    {
+      "confidence": "high",
+      "description": "The Intel::SOFTWARE rows the ThreatDefence frameworks/*/zeek/intel files rate high (meta.desc), matched as the Zeek Intel framework sees them: the whole HTTP User-Agent value, case ignored (Intel::SOFTWARE, http-headers.zeek). Rows rated low are context, listed in the inventory, not matched.",
+      "false_positive_notes": "Reported indicators can be reassigned or shared (hosting, CDNs, common libraries). Check the traffic and the report it came from (meta.url in the intel file).",
+      "id": "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH",
+      "match": {
+        "condition": "intel",
+        "logsource": {
+          "category": "network",
+          "product": "zeek"
+        },
+        "selections": {
+          "intel": [
+            [
+              {
+                "field": "user_agent",
+                "mods": [],
+                "values": [
+                  "0security-audit-sink",
+                  "@0/cli/update-check",
+                  "ARIA-X/0.1 (authorized security research)",
+                  "ARIA-X/0.2.1 (authorized security research)",
+                  "ARIA-X/0.3.0 (authorized security research)",
+                  "ARTEX-worker/1.0",
+                  "CLPZ-ESC2/1.0",
+                  "CLPZ-IDOR/1.0",
+                  "CLPZ-PROF/1.0",
+                  "Claude-User (claude-code/99.0.0; +https://github.com/clpzbug/clpzcode)",
+                  "CyberStrikeAI/1.0",
+                  "CyberStrikeAI/1.7.4",
+                  "Cybermes-AIGateway-Auditor/1.0",
+                  "Cybermes-ExamAuditor/1.0",
+                  "Guardian-CLI/4 (security testing; +authorized engagement)",
+                  "HackerX WebRequestFramework/1.0",
+                  "HexStrike-BrowserAgent/1.0",
+                  "HexStrike-BrowserAgent/1.0 (Security Testing)",
+                  "HexStrike-HTTP-Framework/1.0",
+                  "HexStrike-HTTP-Framework/1.0 (Advanced Security Testing)",
+                  "LazyOwn/1.0",
+                  "Mitsu updater",
+                  "Mitsu/0.1 (terminal assistant; public search)",
+                  "Mozilla/5.0 (Linux; LAzyOwnRedTeam 66_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.0 Safari/605.1.15",
+                  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Bug-Bounty-Research",
+                  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ARTeX-authorized-pentest",
+                  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Cybermes/2.1 (Recon Crawler)",
+                  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Cybermes/2.1 (Security Assessment)",
+                  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Cybermes/3.2 (API Fuzzer)",
+                  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Cybermes/3.2 (Subdomain Recon)",
+                  "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Clearwing/1.0",
+                  "Mozilla/5.0 (X11; Linux x86_64) Intigriti-MCP/1.0",
+                  "Mozilla/5.0 (X11; Linux x86_64) artex-verify/1.0",
+                  "Mozilla/5.0 (blitzstrike cache probe)",
+                  "Mozilla/5.0 (blitzstrike oracle probe)",
+                  "Mozilla/5.0 (blitzstrike precedence probe)",
+                  "Mozilla/5.0 (blitzstrike race probe)",
+                  "Mozilla/5.0 (blitzstrike)",
+                  "Mozilla/5.0 (compatible; ArtExVerify/1.0)",
+                  "Mozilla/5.0 (compatible; BlitzStrike/2.4)",
+                  "Mozilla/5.0 (compatible; CyberStrikeAI-WebShell/1.0)",
+                  "Mozilla/5.0 (compatible; NeuroSploit-WebShell/1.0)",
+                  "Mozilla/5.0 (compatible; PensarBot/1.0; +https://pensar.dev)",
+                  "Mozilla/5.0 (compatible; RedAmon-JsRecon/1.0)",
+                  "Mozilla/5.0 (compatible; RedAmon/4.7)",
+                  "Mozilla/5.0 (compatible; aiscan/1.0; +https://github.com/chainreactors/aiscan)",
+                  "Mozilla/5.0 (compatible; cyber/1.0; +https://github.com/chainreactors/cyber-harness)",
+                  "Mozilla/5.0 (compatible; waf-response-analyzer/1.0)",
+                  "Mozilla/5.0 (spa-api-recon spider)",
+                  "Mozilla/5.0 (spa-api-recon)",
+                  "Mozilla/5.0 ARTeX",
+                  "Mozilla/5.0 Clearwing/1.0",
+                  "Mozilla/5.0 pentesterflow/0.1",
+                  "Mozilla/5.0 pentesterflow/0.1 (+research)",
+                  "Nebula-Terminal/1",
+                  "Nebula/3 knowledge-source-fetcher",
+                  "Nebula/3 knowledge-source-renderer",
+                  "NeuroSploit/4.4.3",
+                  "NyxStrike/1.0",
+                  "PentestCopilot/1.0",
+                  "RAPTOR Security Scanner (Authorized Testing)",
+                  "RedAmon-AISurfaceRecon/1.0",
+                  "RedAmon-CachePoison/1.0",
+                  "Security-BrowserAgent/1.0 (Security Testing)",
+                  "Security-HTTP-Framework/1.0 (Advanced Security Testing)",
+                  "Vigilo-Greybox/1 (authorised security test)",
+                  "Vigilo-Preflight/1.0",
+                  "agentic-bug-hunter/breach_checker",
+                  "agentic-bug-hunter/cors_scanner",
+                  "agentic-bug-hunter/crlf_scanner",
+                  "agentic-bug-hunter/dom_xss_harness",
+                  "agentic-bug-hunter/llm_redteam",
+                  "agentic-bug-hunter/nosqli_scanner",
+                  "agentic-bug-hunter/poc_bundler",
+                  "agentic-bug-hunter/verifier",
+                  "antifox-enrich/1.0",
+                  "antifox-selfupdate",
+                  "artex-agent",
+                  "artex-audit/1.0",
+                  "artex-auth-pentest",
+                  "artex-canary-",
+                  "artex-enrich/1.0",
+                  "artex-i21861-canary",
+                  "artex-judge-r121",
+                  "artex-pentest/1.0",
+                  "artex-readonly/1.0",
+                  "artex-spawn/1",
+                  "artex-update-check",
+                  "artex-verify/1.0",
+                  "blitzstrike/1.0",
+                  "blitzstrike/2",
+                  "clearwing (aiohttp openai fallback)",
+                  "clearwing-asm/0.5",
+                  "clearwing-asm/0.5 (+https://github.com/Lazarus-AI/clearwing)",
+                  "clpz-diag/1",
+                  "clpz-estado/1.0",
+                  "clpz-limpeza/1.0",
+                  "codex_cli_rs/0.0.0 (clearwing)",
+                  "cyber",
+                  "cybermes-mcp-updater/",
+                  "decepticon-http-sandbox/1",
+                  "decepticon-roe/1",
+                  "decepticon-telemetry/1.0",
+                  "lazyown-depconfuse/1.0",
+                  "mergen",
+                  "mergen/",
+                  "numasec-appsec-probe/1.2",
+                  "numasec-knowledge-broker/1.2",
+                  "pensar-apex",
+                  "pentest-ai-telemetry/1.0",
+                  "pentest-ai/1.6.2",
+                  "pentest-ai/authscan (+https://pentestai.xyz)",
+                  "pentest-harness/0.0.1 (+https://github.com/S1N6H/pentest-harness)",
+                  "pentest-harness/0.1.1-rc.2 (+https://github.com/S1N6H/pentest-harness)",
+                  "pentestcode",
+                  "pentestcode/",
+                  "pentesterflow/0.1",
+                  "ptai-api-discovery/1.6.2",
+                  "raptor-sca/0.1 (+https://github.com/gadievron/raptor)",
+                  "raptor/0.1 (+https://github.com/gadievron/raptor)",
+                  "scopeweaver",
+                  "vibe-pentest-deserialization-payload/1.0",
+                  "xalgorix-origin-calibration/1"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1071.001",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/agentic-bug-hunter/zeek/intel/agentic-bug-hunter.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/apex/zeek/intel/apex.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/aria-x/zeek/intel/aria-x.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/zeek/intel/artex.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/blitzstrike/zeek/intel/blitzstrike.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/clearwing/zeek/intel/clearwing.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/clpz/zeek/intel/clpz.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/cyber-harness/zeek/intel/cyber-harness.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/cybermes/zeek/intel/cybermes.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/cyberstrikeai/zeek/intel/cyberstrikeai.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/decepticon/zeek/intel/decepticon.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/guardian/zeek/intel/guardian.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/hexstrike-redteam/zeek/intel/hexstrike-redteam.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/kaligpt/zeek/intel/kaligpt.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/lazyown/zeek/intel/lazyown.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/mergen/zeek/intel/mergen.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/mitsu/zeek/intel/mitsu.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/nebula/zeek/intel/nebula.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/neurosploit/zeek/intel/neurosploit.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/numasec/zeek/intel/numasec.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/nyxstrike/zeek/intel/nyxstrike.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/pentest-agent-suite/zeek/intel/pentest-agent-suite.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/pentest-ai/zeek/intel/pentest-ai.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/pentest-copilot/zeek/intel/pentest-copilot.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/pentest-harness/zeek/intel/pentest-harness.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/pentestcode/zeek/intel/pentestcode.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/pentesterflow/zeek/intel/pentesterflow.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/prompt-packs/zeek/intel/prompt-packs.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/raptor/zeek/intel/raptor.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/redamon/zeek/intel/redamon.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/vigilo/zeek/intel/vigilo.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/xalgorix/zeek/intel/xalgorix.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/zerosecurity/zeek/intel/zerosecurity.intel",
+        "git-blob:1cc9bbf6b3a05b49ada3224addb329e8bb68a8e2",
+        "git-blob:73032f318f822622a19c0c372b01949044c0cd6d",
+        "git-blob:5bf371d5d3cd2a52e3729a8246d366f5c369cea2",
+        "git-blob:caeca8348fa4c9fcff97a79d80b28a19f09617c1",
+        "git-blob:b36c2326b89aac6cc5ad8d4ca7cc79b2744a7202",
+        "git-blob:40acec4aa9712187bae728cef0080d4e2f6a56c0",
+        "git-blob:a3a51a7edf82e962df429c91a9da851d8c54a70b",
+        "git-blob:0a6f578f5434c50c1b2e6970a41661ad6d26add6",
+        "git-blob:cf6569edadc9180adcd2d43a7600448c69b102da",
+        "git-blob:b8c39b2db6d1fb609e223c29fec6c961192a1e04",
+        "git-blob:1733e1774d80583bdb9281f8d85bdfd3a8d5e3ce",
+        "git-blob:517fcdcc7eef64a1fe9b31bf5ca78142abf06605",
+        "git-blob:ca66a2b349b9b5a7bf6818a8e4a54b28a93c44d5",
+        "git-blob:b96b22ff17534727ae591f748331b2f85a88b97b",
+        "git-blob:e2e70a283fc3b029dea9064fceab10ad0dbc7fec",
+        "git-blob:7829f41d21b153204ed492d2c65feada80100576",
+        "git-blob:f92fcda61683ffe35e804a610814fad873c33088",
+        "git-blob:14b83b92a8044ad611f095bc8219c8927635d9d5",
+        "git-blob:aa4523295f4ecd3c4b6495d2702236b37c8e6b7e",
+        "git-blob:adcf688e748f0fc3abbf6eb6fbd729b5f69f5ffe",
+        "git-blob:791901b770bf3e08ac9853463c67495c423cf26d",
+        "git-blob:be70246a745ade50a9ab5e4c8bf42ebd4cadd4bb",
+        "git-blob:d3f06361f02e505a5186f66db65bf679924510ef",
+        "git-blob:e2c9932fe7038b4b00760281ee6b3554ec005ac7",
+        "git-blob:4e9a100db0773c6a29574696427ef313ed319d55",
+        "git-blob:cd302ce8ecfc1b7bb17729d3bf5bf2496ea624e3",
+        "git-blob:3750bed4e1f9a302d7c2607a3ac4e88da7bee48a",
+        "git-blob:16362ae1b43a5b5511581ecfe8b57526757b042c",
+        "git-blob:999d7e401fa242dd0ffaf972b5ba217790b08a5d",
+        "git-blob:5bc2b8a6127d4ca3e1f7dee5108f738b89fde975",
+        "git-blob:fa7e1f5db64289252ba2e17a9b6c1ffef234c342",
+        "git-blob:21bc48f03bf22e0769a7431bcc8ea226b73077de",
+        "git-blob:41ceadeeb368a779dc7577ee2d623d3489995a8b",
+        "upstream:frameworks/agentic-bug-hunter/zeek/intel/agentic-bug-hunter.intel",
+        "upstream:frameworks/apex/zeek/intel/apex.intel",
+        "upstream:frameworks/aria-x/zeek/intel/aria-x.intel",
+        "upstream:frameworks/artex/zeek/intel/artex.intel",
+        "upstream:frameworks/blitzstrike/zeek/intel/blitzstrike.intel",
+        "upstream:frameworks/clearwing/zeek/intel/clearwing.intel",
+        "upstream:frameworks/clpz/zeek/intel/clpz.intel",
+        "upstream:frameworks/cyber-harness/zeek/intel/cyber-harness.intel",
+        "upstream:frameworks/cybermes/zeek/intel/cybermes.intel",
+        "upstream:frameworks/cyberstrikeai/zeek/intel/cyberstrikeai.intel",
+        "upstream:frameworks/decepticon/zeek/intel/decepticon.intel",
+        "upstream:frameworks/guardian/zeek/intel/guardian.intel",
+        "upstream:frameworks/hexstrike-redteam/zeek/intel/hexstrike-redteam.intel",
+        "upstream:frameworks/kaligpt/zeek/intel/kaligpt.intel",
+        "upstream:frameworks/lazyown/zeek/intel/lazyown.intel",
+        "upstream:frameworks/mergen/zeek/intel/mergen.intel",
+        "upstream:frameworks/mitsu/zeek/intel/mitsu.intel",
+        "upstream:frameworks/nebula/zeek/intel/nebula.intel",
+        "upstream:frameworks/neurosploit/zeek/intel/neurosploit.intel",
+        "upstream:frameworks/numasec/zeek/intel/numasec.intel",
+        "upstream:frameworks/nyxstrike/zeek/intel/nyxstrike.intel",
+        "upstream:frameworks/pentest-agent-suite/zeek/intel/pentest-agent-suite.intel",
+        "upstream:frameworks/pentest-ai/zeek/intel/pentest-ai.intel",
+        "upstream:frameworks/pentest-copilot/zeek/intel/pentest-copilot.intel",
+        "upstream:frameworks/pentest-harness/zeek/intel/pentest-harness.intel",
+        "upstream:frameworks/pentestcode/zeek/intel/pentestcode.intel",
+        "upstream:frameworks/pentesterflow/zeek/intel/pentesterflow.intel",
+        "upstream:frameworks/prompt-packs/zeek/intel/prompt-packs.intel",
+        "upstream:frameworks/raptor/zeek/intel/raptor.intel",
+        "upstream:frameworks/redamon/zeek/intel/redamon.intel",
+        "upstream:frameworks/vigilo/zeek/intel/vigilo.intel",
+        "upstream:frameworks/xalgorix/zeek/intel/xalgorix.intel",
+        "upstream:frameworks/zerosecurity/zeek/intel/zerosecurity.intel"
+      ],
+      "severity": "HIGH",
+      "title": "Zeek intel software rated high in the ThreatDefence frameworks feeds (123 value(s))"
+    },
+    {
+      "confidence": "medium",
+      "description": "The Intel::SOFTWARE rows the ThreatDefence frameworks/*/zeek/intel files rate medium (meta.desc), matched as the Zeek Intel framework sees them: the whole HTTP User-Agent value, case ignored (Intel::SOFTWARE, http-headers.zeek). Rows rated low are context, listed in the inventory, not matched.",
+      "false_positive_notes": "Reported indicators can be reassigned or shared (hosting, CDNs, common libraries). Check the traffic and the report it came from (meta.url in the intel file).",
+      "id": "TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM",
+      "match": {
+        "condition": "intel",
+        "logsource": {
+          "category": "network",
+          "product": "zeek"
+        },
+        "selections": {
+          "intel": [
+            [
+              {
+                "field": "user_agent",
+                "mods": [],
+                "values": [
+                  "0security",
+                  "ARTEX-Assessment/1.0",
+                  "ArtEx/1.0",
+                  "AutoPT/1.0",
+                  "Claude-User (claude-code/2.1.98; +https://support.anthropic.com/)",
+                  "CyberStrikeAI-Docker-build",
+                  "CyberStrikeAI/1.7.11",
+                  "Cybermes-Security-Auditor/1.0",
+                  "Decepticon/1.0",
+                  "LocalScraper/1.0",
+                  "Mozilla/5.0 (ARTEX)",
+                  "Mozilla/5.0 (Compatible Exploit)",
+                  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0 Safari/537.36",
+                  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Firefox/120.0",
+                  "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+                  "Mozilla/5.0 (compatible; Decepticon/1.0)",
+                  "Mozilla/5.0 (recon-agent)",
+                  "ReconProbe/1.0",
+                  "agentic-bug-hunter/2.1",
+                  "aiscan",
+                  "azure-toolkit/1.0",
+                  "codex_cli_rs/0.0.0 (Unknown 0; unknown) unknown",
+                  "commonhuman-core/openapi-discover",
+                  "cve-env/0.1 (agentic CVE env builder)",
+                  "deepseek-harness/0.0.1",
+                  "dm-edge",
+                  "nebula-chat",
+                  "neurosploit-logship/4.4",
+                  "norma/0.4",
+                  "numasec",
+                  "numasec/",
+                  "openhack",
+                  "pentestswarm-cli",
+                  "pentestswarm-webhook/1.0",
+                  "raptor-container-evidence/1",
+                  "raptor-env-verify/0.1",
+                  "raptor-nvd/0.1",
+                  "raptor-sca",
+                  "raptor-uv-provenance/1"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1071.001",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/agentic-bug-hunter/zeek/intel/agentic-bug-hunter.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/zeek/intel/artex.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/autopt/zeek/intel/autopt.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/blitzstrike/zeek/intel/blitzstrike.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/cai/zeek/intel/cai.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/cairn/zeek/intel/cairn.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/cyber-harness/zeek/intel/cyber-harness.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/cybermes/zeek/intel/cybermes.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/cyberstrikeai/zeek/intel/cyberstrikeai.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/darkmoon/zeek/intel/darkmoon.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/decepticon/zeek/intel/decepticon.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/hexstrike-redteam/zeek/intel/hexstrike-redteam.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/kaligpt/zeek/intel/kaligpt.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/lazyown/zeek/intel/lazyown.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/nebula/zeek/intel/nebula.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/neurosploit/zeek/intel/neurosploit.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/numasec/zeek/intel/numasec.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/nyxstrike/zeek/intel/nyxstrike.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/openhack/zeek/intel/openhack.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/pentest-harness/zeek/intel/pentest-harness.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/pentestswarm/zeek/intel/pentestswarm.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/raptor/zeek/intel/raptor.intel",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/zerosecurity/zeek/intel/zerosecurity.intel",
+        "git-blob:1cc9bbf6b3a05b49ada3224addb329e8bb68a8e2",
+        "git-blob:caeca8348fa4c9fcff97a79d80b28a19f09617c1",
+        "git-blob:e2a2f2102f30e1e9339890d4118198bbe4770779",
+        "git-blob:b36c2326b89aac6cc5ad8d4ca7cc79b2744a7202",
+        "git-blob:c2a8884bba5190e06eebc300633a5be5b68a0711",
+        "git-blob:da70268a9961ce588d5553bd069b7012ae9ea32c",
+        "git-blob:0a6f578f5434c50c1b2e6970a41661ad6d26add6",
+        "git-blob:cf6569edadc9180adcd2d43a7600448c69b102da",
+        "git-blob:b8c39b2db6d1fb609e223c29fec6c961192a1e04",
+        "git-blob:c117538f1b6be68ffa41f2d8853eac074af9dfbe",
+        "git-blob:1733e1774d80583bdb9281f8d85bdfd3a8d5e3ce",
+        "git-blob:ca66a2b349b9b5a7bf6818a8e4a54b28a93c44d5",
+        "git-blob:b96b22ff17534727ae591f748331b2f85a88b97b",
+        "git-blob:e2e70a283fc3b029dea9064fceab10ad0dbc7fec",
+        "git-blob:14b83b92a8044ad611f095bc8219c8927635d9d5",
+        "git-blob:aa4523295f4ecd3c4b6495d2702236b37c8e6b7e",
+        "git-blob:adcf688e748f0fc3abbf6eb6fbd729b5f69f5ffe",
+        "git-blob:791901b770bf3e08ac9853463c67495c423cf26d",
+        "git-blob:8a98066180b73eaa7afd3c79410debaf3b08a86e",
+        "git-blob:4e9a100db0773c6a29574696427ef313ed319d55",
+        "git-blob:3ca53255e323121e8617fb9a28cf7e2eb8d4530f",
+        "git-blob:999d7e401fa242dd0ffaf972b5ba217790b08a5d",
+        "git-blob:41ceadeeb368a779dc7577ee2d623d3489995a8b",
+        "upstream:frameworks/agentic-bug-hunter/zeek/intel/agentic-bug-hunter.intel",
+        "upstream:frameworks/artex/zeek/intel/artex.intel",
+        "upstream:frameworks/autopt/zeek/intel/autopt.intel",
+        "upstream:frameworks/blitzstrike/zeek/intel/blitzstrike.intel",
+        "upstream:frameworks/cai/zeek/intel/cai.intel",
+        "upstream:frameworks/cairn/zeek/intel/cairn.intel",
+        "upstream:frameworks/cyber-harness/zeek/intel/cyber-harness.intel",
+        "upstream:frameworks/cybermes/zeek/intel/cybermes.intel",
+        "upstream:frameworks/cyberstrikeai/zeek/intel/cyberstrikeai.intel",
+        "upstream:frameworks/darkmoon/zeek/intel/darkmoon.intel",
+        "upstream:frameworks/decepticon/zeek/intel/decepticon.intel",
+        "upstream:frameworks/hexstrike-redteam/zeek/intel/hexstrike-redteam.intel",
+        "upstream:frameworks/kaligpt/zeek/intel/kaligpt.intel",
+        "upstream:frameworks/lazyown/zeek/intel/lazyown.intel",
+        "upstream:frameworks/nebula/zeek/intel/nebula.intel",
+        "upstream:frameworks/neurosploit/zeek/intel/neurosploit.intel",
+        "upstream:frameworks/numasec/zeek/intel/numasec.intel",
+        "upstream:frameworks/nyxstrike/zeek/intel/nyxstrike.intel",
+        "upstream:frameworks/openhack/zeek/intel/openhack.intel",
+        "upstream:frameworks/pentest-harness/zeek/intel/pentest-harness.intel",
+        "upstream:frameworks/pentestswarm/zeek/intel/pentestswarm.intel",
+        "upstream:frameworks/raptor/zeek/intel/raptor.intel",
+        "upstream:frameworks/zerosecurity/zeek/intel/zerosecurity.intel"
+      ],
+      "severity": "MEDIUM",
+      "title": "Zeek intel software rated medium in the ThreatDefence frameworks feeds (39 value(s))"
+    },
+    {
+      "confidence": "medium",
+      "description": "The Intel::SUBNET rows the ThreatDefence frameworks/*/zeek/intel files rate medium (meta.desc), matched as the Zeek Intel framework sees them: a completed TCP connection from or to the address (conn.log, established states), or the address as the HTTP Host header. Rows rated low are context, listed in the inventory, not matched.",
+      "false_positive_notes": "Reported indicators can be reassigned or shared (hosting, CDNs, common libraries). Check the traffic and the report it came from (meta.url in the intel file).",
+      "id": "TD_ZINTEL_FRAMEWORKS_SUBNET_MEDIUM",
+      "match": {
+        "condition": "intel",
+        "logsource": {
+          "category": "network",
+          "product": "zeek"
+        },
+        "selections": {
+          "intel": [
+            [
+              {
+                "field": "conn_state",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "S1",
+                  "S2",
+                  "S3",
+                  "SF",
+                  "RSTO",
+                  "RSTR"
+                ]
+              },
+              {
+                "field": "id.orig_h",
+                "mods": [
+                  "cidr"
+                ],
+                "values": [
+                  "92.255.57.0/24"
+                ]
+              }
+            ],
+            [
+              {
+                "field": "conn_state",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "S1",
+                  "S2",
+                  "S3",
+                  "SF",
+                  "RSTO",
+                  "RSTR"
+                ]
+              },
+              {
+                "field": "id.resp_h",
+                "mods": [
+                  "cidr"
+                ],
+                "values": [
+                  "92.255.57.0/24"
+                ]
+              }
+            ],
+            [
+              {
+                "field": "host",
+                "mods": [
+                  "cidr"
+                ],
+                "values": [
+                  "92.255.57.0/24"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1071.001",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/zeek/intel/artex.intel",
+        "git-blob:caeca8348fa4c9fcff97a79d80b28a19f09617c1",
+        "upstream:frameworks/artex/zeek/intel/artex.intel"
+      ],
+      "severity": "MEDIUM",
+      "title": "Zeek intel subnet rated medium in the ThreatDefence frameworks feeds (1 value(s))"
     }
   ],
   "version": "2026-12-13-093444b"

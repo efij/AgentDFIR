@@ -76,6 +76,14 @@ var derivedFields = map[string]func(endpoint.Record) []string{
 		}
 		return r.Raw["http.redirect"] // EVE without dump-all-headers
 	},
+	// Zeek's first sniffed response type (resp_mime_types[0]); a set column
+	// is split into several Raw values in order.
+	"resp_mime_types[0]": func(r endpoint.Record) []string {
+		if v := r.Raw["resp_mime_types"]; len(v) > 0 {
+			return v[:1]
+		}
+		return nil
+	},
 	// dns.query is the name as queried (EVE dns.rrname, or dns.queries[].rrname in version 3).
 	"dns.query": func(r endpoint.Record) []string {
 		if v := r.Raw["dns.rrname"]; len(v) > 0 {

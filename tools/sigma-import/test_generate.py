@@ -23,7 +23,8 @@ INPUTS = ["rules/starter-pack.json", "rules/community-pack.json", "internal/cata
           "internal/mitre/data/attack-enterprise.json"]
 OUTPUTS = ["rules/threatdefence-sigma.json", "rules/threatdefence-yara.json", "rules/threatdefence-network.json",
            "rules/upstream/threatdefence-iocs.json", "rules/upstream/inventory.json", "rules/upstream/threatdefence.lock.json",
-           "testdata/upstream/threatdefence/network/native-eve.jsonl"]
+           "testdata/upstream/threatdefence/network/native-eve.jsonl", "testdata/upstream/threatdefence/network/extra.jsonl",
+           "rules/upstream/ja4-labels.json"]
 
 
 def outputs(root):
@@ -351,6 +352,42 @@ class SuricataNative(unittest.TestCase):
             self.assertEqual(kind, "superset")
             self.assertTrue(re.search(orig, both, re.I | re.S) and re.search(port, both, re.I | re.S), sid)
             self.assertTrue(re.search(port, only_port, re.I | re.S) and not re.search(orig, only_port, re.I | re.S), sid)
+
+
+class NetworkExtra(unittest.TestCase):
+    def test_extra_rules_cover_ledger(self):
+        """The ledger's ZEEK-*, ZINTEL-*, DS-IPV4-* and JA-* rule ids for 4d-2 (td-audit-data/ledger.tsv)."""
+        want = {"TD_ZEEK_B_BACKUP_SERVED", "TD_ZEEK_B_BACKUP_SWEEP", "TD_ZEEK_B_REALM", "TD_ZEEK_ARTEX_PROBEPATH", "TD_ZEEK_ARTEX_AUTH",
+                "TD_ZEEK_HEX_TOOLAPI", "TD_ZEEK_LUAN_UA", "TD_ZEEK_LUAN_COOKIE", "TD_ZEEK_B_MODEL_API", "TD_ZEEK_B_WSUS_PORT",
+                "TD_ZEEK_META_NOTICE", "TD_ZEEK_CSAI_CERT", "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH", "TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM",
+                "TD_ZINTEL_FRAMEWORKS_ADDR_HIGH", "TD_ZINTEL_FRAMEWORKS_ADDR_MEDIUM", "TD_ZINTEL_FRAMEWORKS_SUBNET_MEDIUM",
+                "TD_DS_IPV4", "TD_DS_IPV4_CIDR", "TD_JA4_ARTEX_DOC"}
+        rules = json.loads((REPO / "rules/threatdefence-network.json").read_text())["rules"]
+        ids = {r["id"] for r in rules}
+        self.assertEqual(sorted(want - ids), [])
+        # Intel rows upstream rates low (all retired rows, stock browser UAs, exposed consoles)
+        # are inventory context, never a rule value.
+        inv = json.loads((REPO / "rules/upstream/inventory.json").read_text())
+        ctx = {v: why for it in inv["items"] for v, why in it.get("context_only", {}).items()}
+        chrome = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+        for v in (chrome, "axios/1.8.4", "api.mail.tm"):
+            self.assertIn(v, ctx)
+        values = {x for r in rules if r["id"].startswith("TD_ZINTEL") for m in r["match"]["selections"].values() for cs in m for c in cs for x in c["values"]}
+        self.assertFalse(values & set(ctx), "a low-rated intel value is a rule value")
+        self.assertTrue(all(r["severity"] == r["id"].rsplit("_", 1)[1] for r in rules if r["id"].startswith("TD_ZINTEL")))
+        labels = json.loads((REPO / "rules/upstream/ja4-labels.json").read_text())["labels"]
+        self.assertEqual(len(labels), 68)  # fingerprints.csv rows at 093444b
+        self.assertTrue(all(set(l) == {"ja4", "stack", "client", "client_versions", "runtime", "tls_library", "alpn", "user_agent"} for l in labels))
+
+    def test_values_are_checked(self):
+        g = gen()
+        for bad in (["10.1.2.3"], ["192.168.0.0/16"], ["127.0.0.1"], ["not-an-ip"]):
+            with self.assertRaises(SystemExit, msg=bad):
+                g.ip_list(bad, "t")
+        self.assertEqual(g.ip_list(["8.8.8.8", "2001:4860::/32"], "t"), ["8.8.8.8", "2001:4860::/32"])
+        for bad in (["a\x00b"], ["é"], [""], ["x" * 513]):
+            with self.assertRaises(SystemExit, msg=bad):
+                g.text_values(bad, "t")
 
 
 if __name__ == "__main__":

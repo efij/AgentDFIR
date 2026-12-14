@@ -930,6 +930,8 @@ var (
 		"macos":   {"eslogger", "export"},
 		// Network sensors: only their alert records route by kind today.
 		"suricata": {"suricata"},
+		// Zeek notice.log lines are alerts too (endpoint/zeek.go).
+		"zeek-notice": {"zeek-notice"},
 	}
 	// Cloud, identity and SaaS products are matched by service; an empty
 	// service accepts every source listed for the product. For an OS
@@ -949,10 +951,11 @@ var (
 		// own YARA subset scanner (endpoint/yaranative.go).
 		"yara": {"": {"yara", "yara-native"}},
 	}
-	// networkSources route category "network" rules (TD_SURI_<sid>_NATIVE)
-	// by product to a sensor's traffic records, never to its alerts, which
-	// TD_SURI_<sid> names.
-	networkSources = map[string][]string{"suricata": {"suricata", "pcap"}}
+	// networkSources route category "network" rules (TD_SURI_<sid>_NATIVE,
+	// the Zeek ports) by product to a sensor's traffic records, never to its
+	// alerts (TD_SURI_<sid>, TD_ZEEK_META_NOTICE name those).
+	networkSources = map[string][]string{"suricata": {"suricata", "pcap"},
+		"zeek": {"zeek-conn", "zeek-http", "zeek-dns", "zeek-ssl", "zeek-x509", "zeek-files", "zeek-ssh", "zeek-kerberos"}}
 	// azureAll: until v6 every Azure diagnostic record was azure-activity,
 	// so the v5 services keep matching the sources split out of it.
 	azureAll = []string{"azure-activity", "azure-keyvault", "azure-storage-log", "azure-appgw", "azure-frontdoor"}

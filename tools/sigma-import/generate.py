@@ -33,7 +33,7 @@ from pathlib import Path
 import yaml
 from sigma.rule import SigmaRule
 
-GENERATOR_VERSION = "6"
+GENERATOR_VERSION = "7"
 REPO_URL = "https://github.com/ThreatDefence/agentic-attack-detections"
 PACK = "threatdefence-sigma"
 # Mirrors knownMods in internal/rulepack/fields.go (num is set here, never
@@ -1477,6 +1477,369 @@ def native_fixtures(r, proto):
     raise Unsupported("fixture: no negative event")
 
 
+# ---------------------------------------------------------------- Zeek behaviours, intel, datasets, JA4 (PR 4d-2b)
+# Hand ports of upstream Zeek scripts and data files to fields rules in the
+# network pack. Each port names the .zeek lines it follows and an anchor:
+# text that must still be in that file, so an upstream edit stops the
+# generator instead of shipping a stale port. Fixtures (one positive and
+# one negative set of log lines per rule) go to EXTRA_FIXTURES and are
+# proved in Go by correlate.TestNetworkExtraFixtures through the real Zeek
+# and EVE adapters and the hunt engine.
+EXTRA_FIXTURES = "testdata/upstream/threatdefence/network/extra.jsonl"
+JA4_LABELS = "rules/upstream/ja4-labels.json"
+ZB = "behaviors/zeek/agentic-behaviors/"
+HOME = ["%home_net%"]
+ESTABLISHED = ["S1", "S2", "S3", "SF", "RSTO", "RSTR"]  # Zeek conn_state after connection_established
+BACKUP_URI = (r"/\.git/(HEAD|config)|/\.env(\.bak|\.old|\.backup|\.local)?($|\?)|/\.hg/|/\.svn/|(?i:backup\.(zip|tar|tar\.gz|sql))"
+              r"|(?i:db_back)|(?i:database\.sql)|(?i:dump\.sql)|(?i:wp-config\.php\.(bak|old|save))|(?i:web\.config\.(bak|old))")
+MODEL_HOSTS = ("api.deepseek.com dashscope.aliyuncs.com dashscope-intl.aliyuncs.com dashscope-us.aliyuncs.com open.bigmodel.cn api.z.ai "
+               "api.moonshot.cn api.moonshot.ai api.kimi.com code.kimi.com api.kimi.ai api.minimax.io api.minimax.cn api.minimaxi.com "
+               "ark.cn-beijing.volces.com api.siliconflow.cn api.siliconflow.com api.stepfun.com api.stepfun.ai tokenhub.tencentmaas.com "
+               "api.lkeap.cloud.tencent.com api.hunyuan.cloud.tencent.com qianfan.baidubce.com api.xiaomimimo.com api-inference.modelscope.cn "
+               "openrouter.ai api.novita.ai zenmux.ai api.ofox.ai api.together.xyz api.groq.com api.tensorx.ai "
+               "api.openai.com api.anthropic.com generativelanguage.googleapis.com api.mistral.ai api.x.ai").split()
+REALMS = "cairn|pentagi|cyberstrikeai|cyberstrike|hexstrike|redamon|decepticon|open-kritt|kritt|t3mp3st|pojun|antifox"
+
+
+def c(field, mods, *values):
+    return {"field": field, "mods": list(mods), "values": list(values)}
+
+
+def zdoc(log, tag, **f):
+    """A Zeek JSON log line (dotted keys as Zeek writes them)."""
+    base = {"ts": "2026-12-13T10:00:00.000000Z", "uid": tag, "id.orig_h": "203.0.113.10", "id.orig_p": 50000,
+            "id.resp_h": "10.0.0.5", "id.resp_p": 80}
+    base.update({k.replace("__", "."): v for k, v in f.items()})
+    return {"log": log, "doc": base}
+
+
+def edoc(tag, http=None, **f):
+    base = {"timestamp": "2026-12-13T10:00:00.000000+0000", "event_type": "http", "src_ip": "203.0.113.10", "src_port": 50000,
+            "dest_ip": "10.0.0.5", "dest_port": 80, "proto": "TCP", "fixture": tag}
+    base.update(f)
+    if http is not None:
+        base["http"] = http
+    return {"log": "eve", "doc": base}
+
+
+def resp_headers(*pairs):
+    return {"hostname": "h.test", "url": "/", "http_method": "GET", "status": 401,
+            "response_headers": [{"name": n, "value": v} for n, v in pairs]}
+
+
+def zeek_ports():
+    """The hand-ported Zeek behaviour units (ledger ZEEK-*)."""
+    web = {"category": "webserver"}
+    zeek = {"product": "zeek", "category": "network"}
+    suri = {"product": "suricata", "category": "network"}
+    tool_uri = r"^/api/command(\?|$)|^/api/tools/[^/?]+"
+    out = [
+        dict(id="TD_ZEEK_ARTEX_PROBEPATH", title="ARTEX placeholder probe path in a request URI",
+             ref="frameworks/artex/zeek/artex/main.zeek:49-51,101-102", anchor="/Notexist-xyz/", sev="MEDIUM", attack="T1595.002",
+             ls=web, sels={"probe": [[c("cs-uri", ["re"], r"(?i:zzz-nonexistent)|(?i:zzz_nonexistent)|Notexist-xyz|code=AAAA&state=notvalidb64!!")]]},
+             cond="probe",
+             pos=[zdoc("http", "p", method="GET", host="h.test", uri="/zzz-nonexistent-xyz123", status_code=404)],
+             neg=[zdoc("http", "n", method="GET", host="h.test", uri="/zzz-existent-xyz123", status_code=404)]),
+        dict(id="TD_ZEEK_HEX_TOOLAPI", title="HexStrike tool API request (POST /api/command or /api/tools/<tool> to port 8888)",
+             ref="frameworks/hexstrike/zeek/hexstrike/main.zeek:41-44,66-68", anchor="api_ports: set[port] = { 8888/tcp }",
+             sev="HIGH", attack="T1059",
+             ls=web, sels={"request": [[c("cs-method", ["cased"], "POST"), c("cs-uri", ["re"], tool_uri)]],
+                           "port": [[c("id.resp_p", ["num"], "8888")], [c("dest_port", ["num"], "8888")]]},
+             cond="request and port",
+             pos=[zdoc("http", "p", **{"id.resp_p": 8888}, method="POST", host="h.test", uri="/api/tools/nmap", status_code=200)],
+             neg=[zdoc("http", "n", **{"id.resp_p": 8080}, method="POST", host="h.test", uri="/api/tools/nmap", status_code=200)]),
+        dict(id="TD_ZEEK_LUAN_UA", title="LuaN1aoAgent research or fetch tool user agent",
+             ref="frameworks/luan1aoagent/zeek/luan1aoagent/main.zeek:29-32,57-62", anchor="/^LuaN1aoAgent\\//", sev="MEDIUM",
+             attack="T1595.002", ls=web,
+             sels={"tool": [[c("cs-user-agent", ["re"], r"^LuaN1aoAgent/")]],
+                   "browser": [[c("cs-user-agent", ["cased"], "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/124.0 Safari/537.36")]]},
+             cond="tool or browser",
+             pos=[zdoc("http", "p", method="GET", host="h.test", uri="/", user_agent="LuaN1aoAgent/1.2")],
+             neg=[zdoc("http", "n", method="GET", host="h.test", uri="/", user_agent="xLuaN1aoAgent/1.2")]),
+        dict(id="TD_ZEEK_LUAN_COOKIE", title="LuaN1aoAgent workbench CSRF cookie set by a server",
+             ref="frameworks/luan1aoagent/zeek/luan1aoagent/main.zeek:38,65-67", anchor="/^luanniao_csrf=/", sev="HIGH",
+             attack="T1071.001", ls=suri, sels={"cookie": [[c("http.response_cookie", ["re"], r"(?:\A|, )luanniao_csrf=")]]},
+             cond="cookie",
+             pos=[edoc("p", resp_headers(("Set-Cookie", "luanniao_csrf=abc; Path=/")))],
+             neg=[edoc("n", resp_headers(("Set-Cookie", "session=1; luanniao_csrf=abc")))]),
+        dict(id="TD_ZEEK_B_REALM", title="Basic auth realm naming an agentic attack framework",
+             ref=ZB + "console-auth-realm.zeek:23-38", anchor="open-kritt|kritt|t3mp3st|pojun|antifox", sev="MEDIUM",
+             attack="T1071.001", ls=suri,
+             sels={"realm": [[c("http.response_header", ["re"], r"(?im)^www-authenticate: [^\r\n]*realm=\x22(?:" + REALMS + r")[\x22 ]")]]},
+             cond="realm",
+             pos=[edoc("p", resp_headers(("WWW-Authenticate", 'Basic realm="Cairn Console"')))],
+             neg=[edoc("n", resp_headers(("WWW-Authenticate", 'Basic realm="Cairns"')))]),
+        dict(id="TD_ZEEK_ARTEX_AUTH", title="ARTEX console Basic auth realm or X-Artex-Auth header served",
+             ref="frameworks/artex/zeek/artex/main.zeek:85,111-125", anchor='r$name == "X-ARTEX-AUTH"', sev="MEDIUM",
+             attack="T1071.001", ls=suri,
+             sels={"auth": [[c("http.response_header", ["re"], r"(?im)^(?:www-authenticate: [^\r\n]*realm=\x22artex[\x22 ]|x-artex-auth:)")]]},
+             cond="auth",
+             pos=[edoc("p", resp_headers(("WWW-Authenticate", 'Basic realm="ARTEX Gateway"')))],
+             neg=[edoc("n", resp_headers(("WWW-Authenticate", 'Basic realm="Artexa"')))]),
+        dict(id="TD_ZEEK_B_BACKUP_SERVED", title="Configuration or backup file served to an outside address",
+             ref=ZB + "config-backup-and-wsus.zeek:29-32,44-56,87-100", anchor="const backup_min_bytes: count = 16", sev="HIGH",
+             attack="T1552.001", ls=web,
+             sels={"request": [[c("cs-uri", ["re"], BACKUP_URI), c("sc-status", ["re"], r"^(200|206)$")]],
+                   "inside": [[c("id.orig_h", ["cidr", "expand"], *HOME)], [c("src_ip", ["cidr", "expand"], *HOME)]],
+                   "size": [[c("response_body_len", ["re"], r"^(1[6-9]|[2-9][0-9]|[1-9][0-9]{2,})$")],
+                            [c("http.length", ["re"], r"^(1[6-9]|[2-9][0-9]|[1-9][0-9]{2,})$")]],
+                   "page": [[c("resp_mime_types[0]", ["re"], r"^(text/html|application/xhtml\+xml|text/json|application/json)")],
+                            [c("http.http_content_type", ["re"], r"^(text/html|application/xhtml\+xml|text/json|application/json)")]],
+                   "archive_text": [[c("cs-uri", ["re"], r"(?i:\.(zip|tar|gz|tgz|bz2|7z|rar)($|\?))"), c("resp_mime_types[0]", ["re"], r"^text/")],
+                                    [c("cs-uri", ["re"], r"(?i:\.(zip|tar|gz|tgz|bz2|7z|rar)($|\?))"), c("http.http_content_type", ["re"], r"^text/")]]},
+             cond="request and size and not inside and not page and not archive_text",
+             pos=[zdoc("http", "p", method="GET", host="h.test", uri="/.git/HEAD", status_code=200, response_body_len=23,
+                       resp_mime_types=["text/plain", "text/html"])],  # only the first type counts
+             neg=[zdoc("http", "n", method="GET", host="h.test", uri="/.git/HEAD", status_code=200, response_body_len=23,
+                       resp_mime_types=["text/html"])]),
+        dict(id="TD_ZEEK_B_BACKUP_SWEEP", title="One outside address asked for five or more configuration or backup paths in an hour",
+             ref=ZB + "config-backup-and-wsus.zeek:29-32,40-41,59-85", anchor="const backup_sweep_paths: count = 5", sev="MEDIUM",
+             attack="T1595.003", ls=zeek,
+             sels={"request": [[c("uri", ["re"], BACKUP_URI)]], "inside": [[c("id.orig_h", ["cidr", "expand"], *HOME)]]},
+             cond="request and not inside",
+             corr={"type": "value_count", "group_by": ["id.orig_h"], "field": "uri", "timespan": "1h", "gte": 5},
+             pos=[zdoc("http", f"p{i}", ts=f"2026-12-13T10:0{i}:00.000000Z", method="GET", host="h.test", uri=u)
+                  for i, u in enumerate(["/.git/HEAD", "/.env", "/backup.zip", "/dump.sql", "/.svn/entries"])],
+             neg=[zdoc("http", f"n{i}", ts=f"2026-12-13T10:0{i}:00.000000Z", method="GET", host="h.test", uri=u)
+                  for i, u in enumerate(["/.git/HEAD", "/.env", "/backup.zip", "/dump.sql", "/.git/HEAD"])]),
+        dict(id="TD_ZEEK_B_WSUS_PORT", title="Outside address connected to a WSUS port (8530 or 8531)",
+             ref=ZB + "config-backup-and-wsus.zeek:37,102-107", anchor="const wsus_ports: set[port] = { 8530/tcp, 8531/tcp }",
+             sev="MEDIUM", attack="T1595.002", ls=zeek,
+             sels={"conn": [[c("proto", ["cased"], "tcp"), c("id.resp_p", ["num"], "8530", "8531"), c("conn_state", ["cased"], *ESTABLISHED),
+                             c("id.resp_h", ["cidr", "expand"], *HOME)]],
+                   "inside": [[c("id.orig_h", ["cidr", "expand"], *HOME)]]},
+             cond="conn and not inside",
+             pos=[zdoc("conn", "p", **{"id.resp_p": 8530}, proto="tcp", conn_state="SF", history="ShADadFf")],
+             neg=[zdoc("conn", "n", **{"id.resp_p": 8530}, proto="tcp", conn_state="S0", history="S")]),
+        dict(id="TD_ZEEK_B_MODEL_API", title="Inside host opened TLS to a model API or model gateway",
+             ref=ZB + "model-api-from-servers.zeek:25-42,60-73", anchor='"api.openai.com", "api.anthropic.com"', sev="LOW",
+             attack="T1588.007", ls=zeek,
+             sels={"sni": [[c("server_name", ["re"], r"(?i)(?:^|\.)(?:" + "|".join(re.escape(h) for h in MODEL_HOSTS) + r")\z"),
+                            c("id.orig_h", ["cidr", "expand"], *HOME)]]},
+             cond="sni",
+             pos=[zdoc("ssl", "p", **{"id.orig_h": "10.0.0.7", "id.resp_h": "203.0.113.20", "id.resp_p": 443}, server_name="eu.api.openai.com")],
+             neg=[zdoc("ssl", "n", **{"id.orig_h": "10.0.0.7", "id.resp_h": "203.0.113.20", "id.resp_p": 443}, server_name="api.openai.com.evil.test")]),
+        dict(id="TD_ZEEK_CSAI_CERT", title="CyberStrikeAI console certificate (subject and issuer CN=CyberStrikeAI)",
+             ref="frameworks/cyberstrikeai/zeek/cyberstrikeai/main.zeek:57,133-140", anchor="/(^|,)CN=CyberStrikeAI(,|$)/",
+             sev="HIGH", attack="T1071.001", ls=zeek,
+             sels={"cert": [[c("certificate.subject", ["re"], r"(^|,)CN=CyberStrikeAI(,|$)"), c("certificate.issuer", ["re"], r"(^|,)CN=CyberStrikeAI(,|$)")]]},
+             cond="cert",
+             pos=[zdoc("x509", "p", **{"certificate.subject": "CN=CyberStrikeAI,O=Lab", "certificate.issuer": "CN=CyberStrikeAI,O=Lab", "certificate.serial": "01"})],
+             neg=[zdoc("x509", "n", **{"certificate.subject": "CN=CyberStrikeAI,O=Lab", "certificate.issuer": "CN=Lab CA", "certificate.serial": "01"})]),
+    ]
+    return out
+
+
+def zeek_notices(td, tracked):
+    """Every Notice::Type the upstream Zeek packages raise, as module::name."""
+    names, files = set(), []
+    for rel in sorted(p for p in tracked if p.endswith(".zeek") and (p.startswith("frameworks/") or p.startswith("behaviors/"))):
+        s = (td / rel).read_text(encoding="utf-8")
+        mods = re.findall(r"^module\s+([A-Za-z0-9_]+);", s, re.M)
+        for m in re.finditer(r"redef enum Notice::Type \+= \{(.*?)\};", s, re.S):
+            if len(mods) != 1:
+                sys.exit(f"{rel}: notice types without one module")
+            for n in re.sub(r"##[^\n]*", "", m.group(1)).split(","):
+                if n.strip():
+                    if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", n.strip()):
+                        sys.exit(f"{rel}: notice name {n.strip()!r}")
+                    names.add(f"{mods[0]}::{n.strip()}")
+            files.append(rel)
+    return sorted(names), sorted(set(files))
+
+
+def intel_rows(td, tracked, scope):
+    rows = []
+    for rel in sorted(p for p in tracked if p.startswith(scope + "/") and p.endswith(".intel")):
+        for n, line in enumerate((td / rel).read_text(encoding="utf-8").splitlines(), 1):
+            if not line.strip() or line.startswith("#"):
+                continue
+            f = line.split("\t")
+            if len(f) < 3:
+                sys.exit(f"{rel}:{n}: intel line with {len(f)} fields")
+            lvl = re.search(r"\b(high|medium|low)\b:", f[3] if len(f) > 3 else "")
+            if not lvl:
+                sys.exit(f"{rel}:{n}: intel row without a high/medium/low level in meta.desc")
+            rows.append((rel, f[0], f[1], lvl.group(1), f[3]))
+    return rows
+
+
+def ip_list(values, where):
+    out = []
+    for v in values:
+        try:
+            net = ipaddress.ip_network(v, strict=True)
+        except ValueError:
+            sys.exit(f"{where}: {v!r} is not an address")
+        if not net.is_global:
+            sys.exit(f"{where}: {v} is not a global address: a rule on it would match ordinary internal traffic")
+        out.append(v)
+    return out
+
+
+def text_values(values, where):
+    for v in values:
+        if not v or len(v) > 512 or any(ord(ch) < 0x20 or ord(ch) > 0x7e for ch in v):
+            sys.exit(f"{where}: value {v[:40]!r} is empty, long or not printable ASCII")
+    return values
+
+
+def convert_extra(td, tracked, blobs, td_commit, valid_attack):
+    """Zeek behaviour ports, Zeek intel, the Suricata IPv4 dataset, the ARTEX
+    JA4 values and the X-Artex-Proxy header: rules, fixtures, JA4 labels,
+    consumed files."""
+    rules, fixtures, consumed, uses, context = [], [], set(), {}, {}
+
+    def add(p, refs, desc, fp, conf="medium"):
+        for r in refs:
+            uses.setdefault(r.split(":")[0], []).append(p["id"])
+        m = {"type": "fields", "logsource": p["ls"], "selections": p["sels"], "condition": p["cond"]}
+        if p.get("corr"):
+            m["correlation"] = p["corr"]
+        rules.append({"id": p["id"], "title": p["title"], "description": desc, "severity": p["sev"], "confidence": conf,
+                      "false_positive_notes": fp, "mitre_attack": p["attack"] if p["attack"] in valid_attack else "",
+                      "references": [f"{REPO_URL}/blob/{td_commit}/{r.split(':')[0]}" for r in refs]
+                      + [f"git-blob:{blobs[r.split(':')[0]]}" for r in refs] + [f"upstream:{r}" for r in refs],
+                      "match": m})
+        for kind, docs in (("match", p["pos"]), ("nomatch", p["neg"])):
+            fixtures.append({"rule": p["id"], "expect": kind, "lines": docs})
+
+    for p in zeek_ports():
+        path = p["ref"].split(":")[0]
+        if path not in blobs or p["anchor"] not in (td / path).read_text(encoding="utf-8"):
+            sys.exit(f"{p['id']}: {p['ref']} no longer holds {p['anchor']!r}; re-port it")
+        consumed.add(path)
+        add(p, [p["ref"]], f"Port of the ThreatDefence Zeek script {p['ref']} as a fields rule (hand-ported data, not run).",
+            "The upstream script's own conditions; Zeek's local networks are --home-net (default RFC 1918). EVE header fields need dump-all-headers.")
+
+    notes, nfiles = zeek_notices(td, tracked)
+    add(dict(id="TD_ZEEK_META_NOTICE", title="Zeek notice raised by a ThreatDefence Zeek package", sev="MEDIUM", attack="",
+             ls={"product": "zeek-notice", "category": "external_alert"},
+             sels={"note": [[c("note", ["cased"], *notes)]]}, cond="note",
+             pos=[zdoc("notice", "p", note="AgenticBehaviors::Backup_File_Served", msg="m")],
+             neg=[zdoc("notice", "n", note="Scan::Port_Scan", msg="m")]),
+        [ZB + "main.zeek:62-65"], f"A Zeek notice.log line whose note is one of the {len(notes)} notice types the ThreatDefence Zeek packages define. The notice is Zeek's verdict; the finding stays an external-alert lead.",
+        "Zeek's own verdict, from the upstream scripts and their redef settings. Check the traffic.")
+
+    zeek = {"product": "zeek", "category": "network"}
+    established = [c("conn_state", ["cased"], *ESTABLISHED)]
+    level_rank = {"low": 0, "medium": 1, "high": 2}
+    for scope, kind in (("frameworks", "ADDR"), ("frameworks", "SUBNET"), ("frameworks", "SOFTWARE"),
+                        ("retired", "SOFTWARE"), ("retired", "DOMAIN"), ("retired", "URL")):
+        rows = [r for r in intel_rows(td, tracked, scope) if r[2] == "Intel::" + kind]
+        if not rows:
+            sys.exit(f"{scope} Intel::{kind}: no rows")
+        consumed |= {r[0] for r in rows}
+        best = {}  # value -> (level, file, desc): a value listed twice keeps its highest level
+        for rel, v, _, lvl, desc in rows:
+            if v not in best or level_rank[lvl] > level_rank[best[v][0]]:
+                best[v] = (lvl, rel, desc)
+        # Upstream's level (meta.desc "<framework> high|medium|low:"): low rows, and the
+        # "context only" ones among them, are context for an analyst, not detections.
+        for v, (lvl, rel, desc) in best.items():
+            if lvl == "low":
+                context.setdefault(rel, {})[v] = "upstream level low" + (", context only" if "context only" in desc.lower() else "") + f" (Intel::{kind})"
+        where = f"{scope} Intel::{kind}"
+        for lvl in ("high", "medium"):
+            vals = sorted(v for v, (l, _, _) in best.items() if l == lvl)
+            if not vals:
+                continue
+            files = sorted({best[v][1] for v in vals})
+            rid = f"TD_ZINTEL_{scope.upper()}_{kind}_{lvl.upper()}"
+            if kind in ("ADDR", "SUBNET"):
+                vals = ip_list(vals, where)
+                first = str(next(iter(ipaddress.ip_network(vals[0]).hosts()), ipaddress.ip_network(vals[0]).network_address))
+                # Zeek: connection_established (both sides), and an IP in the Host header (http-headers.zeek).
+                sels = {"intel": [established + [c("id.orig_h", ["cidr"], *vals)], established + [c("id.resp_h", ["cidr"], *vals)],
+                                  [c("host", ["cidr"], *vals)]]}
+                pos = [zdoc("conn", "p", **{"id.resp_h": first}, proto="tcp", conn_state="SF", history="ShADadFf")]
+                neg = [zdoc("conn", "n", **{"id.resp_h": first}, proto="tcp", conn_state="S0", history="S")]
+                how = "a completed TCP connection from or to the address (conn.log, established states), or the address as the HTTP Host header"
+            elif kind == "SOFTWARE":
+                vals = text_values(vals, where)
+                # Intel lowercases indicator and value: a caseless whole-value match on the User-Agent header.
+                sels = {"intel": [[c("user_agent", [], *(sigma_lit(v) for v in vals))]]}
+                pos = [zdoc("http", "p", method="GET", host="h.test", uri="/", user_agent=vals[0].upper())]
+                neg = [zdoc("http", "n", method="GET", host="h.test", uri="/", user_agent=vals[0] + " x")]
+                how = "the whole HTTP User-Agent value, case ignored (Intel::SOFTWARE, http-headers.zeek)"
+            else:
+                sys.exit(f"{where}: {len(vals)} {lvl} row(s) now; port Intel::{kind} before shipping them")
+            add(dict(id=rid, title=f"Zeek intel {kind.lower()} rated {lvl} in the ThreatDefence {scope} feeds ({len(vals)} value(s))",
+                     sev=lvl.upper(), attack="T1071.001", ls=zeek, sels=sels, cond="intel", pos=pos, neg=neg), files,
+                f"The Intel::{kind} rows the ThreatDefence {scope}/*/zeek/intel files rate {lvl} (meta.desc), matched as the Zeek Intel framework sees them: {how}. Rows rated low are context, listed in the inventory, not matched.",
+                "Reported indicators can be reassigned or shared (hosting, CDNs, common libraries). Check the traffic and the report it came from (meta.url in the intel file).",
+                conf=lvl)
+
+    # feeds/suricata/agentic-datasets.rules sids 3801070/71 over td-ipv4.lst.
+    lst = "feeds/suricata/td-ipv4.lst"
+    ips = ip_list([l.strip() for l in (td / lst).read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")], lst)
+    by24 = {}
+    for v in ips:
+        by24.setdefault(".".join(v.split(".")[:3]), []).append(v)
+    full = sorted(k + ".0/24" for k, vs in by24.items() if len(set(vs)) == 256)
+    single = sorted(v for k, vs in by24.items() if len(set(vs)) != 256 for v in vs)
+    consumed |= {lst, "feeds/suricata/agentic-datasets.rules"}
+    suri = {"product": "suricata", "category": "network"}
+    for rid, vals in (("TD_DS_IPV4", single), ("TD_DS_IPV4_CIDR", full)):
+        if not vals:
+            sys.exit(f"{rid}: no values")
+        first = str(next(iter(ipaddress.ip_network(vals[0]).hosts()), ipaddress.ip_network(vals[0]).network_address))
+        flow = {"event_type": "flow", "proto": "TCP", "flow": {"pkts_toserver": 3}}
+        add(dict(id=rid, title=f"Reported agentic framework address from the ThreatDefence IPv4 dataset ({len(vals)} entr{'y' if len(vals) == 1 else 'ies'})",
+                 sev="HIGH", attack="T1071.001", ls=suri,
+                 sels={"dataset": [[c("src_ip", ["cidr", "expand"], *HOME), c("dest_ip", ["cidr"], *vals)],
+                                   [c("src_ip", ["cidr"], *vals), c("dest_ip", ["cidr", "expand"], *HOME)]]},
+                 cond="dataset",
+                 pos=[edoc("p", **flow, src_ip="10.0.0.5", dest_ip=first)], neg=[edoc("n", **flow, src_ip="10.0.0.5", dest_ip="203.0.113.10")]),
+            [lst, "feeds/suricata/agentic-datasets.rules:18-19"],
+            "Port of the ThreatDefence dataset rules sids 3801070/3801071 (ip.dst/ip.src dataset:isset over td-ipv4.lst, flow:to_server): an inside client talking to a listed address, or a listed address opening a connection to an inside host. Upstream rates both sids confidence Medium (classtype trojan-activity, priority 1).",
+            "Reported addresses can be reassigned. Check the traffic and the report in iocs/indicators.csv.")
+
+    # JA-ARTEX-DOC: the JA4 of ARTEX's recording proxy legs (frameworks/artex/source-code-signals.md:21).
+    md = "frameworks/artex/source-code-signals.md"
+    ja = sorted(set(re.findall(r"\bt1[23]d[0-9a-z]{6}_[0-9a-f]{12}_[0-9a-f]{12}\b", (td / md).read_text(encoding="utf-8").splitlines()[20])))
+    if len(ja) != 3:
+        sys.exit(f"{md}:21: expected 3 JA4 values, found {ja}")
+    consumed.add(md)
+    add(dict(id="TD_JA4_ARTEX_DOC", title="TLS client JA4 of ARTEX's recording proxy (go-mitmproxy) upstream legs", sev="LOW", attack="T1090",
+             ls=suri, sels={"ja4": [[c("tls.ja4", ["cased"], *ja)]]}, cond="ja4",
+             pos=[edoc("p", event_type="tls", tls={"sni": "example.test", "ja4": ja[0]})],
+             neg=[edoc("n", event_type="tls", tls={"sni": "example.test", "ja4": ja[0][:-1] + "0"})]),
+        [md + ":21"], "The three JA4 values upstream recorded for ARTEX's proxy legs (WebFetch, curl and Python through go-mitmproxy).",
+        "Go's crypto/tls gives every Go client the same third JA4 part, and these values are any Go client with the same cipher list and ALPN: a lead, never proof alone.", conf="low")
+
+    # Passive counterpart of EXP-artex-proxy-pool: the header the ARTEX proxy pool answers with.
+    pool = "exposure/artex-proxy-pool.csv"
+    heads = sorted({r["header"].split(":", 1)[0].strip() for r in csv.DictReader(io.StringIO((td / pool).read_text(encoding="utf-8")))})
+    if heads != ["X-Artex-Proxy"]:
+        sys.exit(f"{pool}: header names {heads}")
+    consumed.add(pool)
+    add(dict(id="TD_EXP_ARTEX_PROXY_HEADER", title="Response carries the X-Artex-Proxy header of the ARTEX proxy pool", sev="HIGH", attack="T1090",
+             ls=suri, sels={"header": [[c("http.response_header", ["re"], r"(?im)^x-artex-proxy:")]]}, cond="header",
+             pos=[edoc("p", resp_headers(("X-Artex-Proxy", "artex-0.4.6")))], neg=[edoc("n", resp_headers(("X-Artex-Proxied", "artex-0.4.6")))]),
+        [pool], "Passive counterpart of the upstream exposure list: a server answering with X-Artex-Proxy is an ARTEX proxy node.",
+        "Seen only where the response headers are logged (EVE dump-all-headers, pcap).")
+
+    # JA-LAB: the lab's JA4 table as enrichment data, not a rule.
+    fp = "lab/tls-fingerprints/fingerprints.csv"
+    keep = ("ja4", "stack", "client", "client_versions", "runtime", "tls_library", "alpn", "user_agent")
+    labels = []
+    for r in csv.DictReader(io.StringIO((td / fp).read_text(encoding="utf-8"))):
+        if not re.fullmatch(r"t1[23][di][0-9]{4}[0-9a-z]{2}_[0-9a-f]{12}_[0-9a-f]{12}", r["ja4"]):
+            sys.exit(f"{fp}: JA4 {r['ja4']!r}")
+        labels.append({k: text_values([r[k]], fp)[0] if r[k] else "" for k in keep})
+    labels.sort(key=lambda x: (x["ja4"], x["stack"], x["client"], x["client_versions"]))
+    consumed.add(fp)
+    ja4_doc = {"source": f"{REPO_URL}/blob/{td_commit}/{fp}", "blob": blobs[fp], "license": "MIT",
+               "note": "JA4 (TLS client) labels of HTTP client libraries recorded in the upstream lab. Reference data: one fingerprint is shared by every client of the same library build, so a label names a library, never a tool.",
+               "labels": labels}
+    uses.update({f: uses.get(f, []) + ["TD_ZEEK_META_NOTICE"] for f in nfiles})
+    rules.sort(key=lambda r: r["id"])
+    for rel in context:
+        uses.setdefault(rel, [])
+    return rules, fixtures, ja4_doc, {f: sorted(set(ids)) for f, ids in uses.items()}, context
+
+
 def convert_yara(td, commit, commit_date, blobs, valid_attack, taken, copyright_line):
     """(pack, {vendored path: bytes}, {upstream path: [rule ids]})."""
     rules, vendored, ids_by_file = [], {}, {}
@@ -1569,7 +1932,7 @@ def convert_suricata(td, tracked, blobs, td_commit, valid_attack, version, attri
     sid_of = lambda r: int(r["id"].split("_")[2])
     rules = sorted(rules + natives, key=lambda r: (sid_of(r), r["id"]))
     pack = {"pack": SURI_PACK, "version": version,
-            "attribution": dict(attribution, notice="Rules naming ThreatDefence Suricata signatures (vendored unchanged in rules/upstream/suricata/) under the MIT License. See THIRD_PARTY_NOTICES."),
+            "attribution": dict(attribution, notice="Rules from ThreatDefence content under the MIT License: Suricata signatures (vendored unchanged in rules/upstream/suricata/) as imported-alert and native rules, ports of the Zeek scripts, Zeek intel rows, the Suricata IPv4 dataset, JA4 values and the ARTEX proxy header. See THIRD_PARTY_NOTICES."),
             "rules": rules}
     by_kw = {}
     for why in unsupported.values():
@@ -1699,6 +2062,18 @@ def main():
     if suri_dup:
         sys.exit(f"rule ID collision: {suri_dup}")
     items.update(suri_items)
+    extra_rules, extra_fix, ja4_doc, extra_uses, extra_context = convert_extra(td, tracked, blobs, commit, valid_attack)
+    extra_dup = sorted({r["id"] for r in extra_rules} & (taken | set(ids) | {r["id"] for r in suri_pack["rules"]}))
+    if extra_dup:
+        sys.exit(f"rule ID collision: {extra_dup}")
+    suri_pack["rules"] += extra_rules
+    for rel, rids in sorted(extra_uses.items()):
+        cls, kind, _, _ = classify(rel)
+        items[rel] = {"path": rel, "blob": blobs[rel], "class": cls, "kind": kind, "disposition": "partial",
+                      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (" + ", ".join(rids) + "); the upstream engine is not run",
+                      "rule_ids": rids}
+        if rel in extra_context:
+            items[rel]["context_only"] = dict(sorted(extra_context[rel].items()))
 
     for rel in tracked:
         if rel in items:
@@ -1738,6 +2113,7 @@ def main():
         },
         "iocs": ioc_counts,
         "suricata": suri_counts,
+        "network_extra": {"rules": len(extra_rules), "ja4_labels": len(ja4_doc["labels"])},
     }
     inventory = {"upstream": {"repository": REPO_URL, "commit": commit, "commit_date": commit_date},
                  "dispositions": "supported | partial | partial:untested | unsupported | excluded",
@@ -1750,12 +2126,14 @@ def main():
         "rules/upstream/inventory.json": dump(inventory),
         "rules/" + SURI_PACK + ".json": dump(suri_pack),
         NATIVE_FIXTURES: suri_fixtures,
+        EXTRA_FIXTURES: b"".join(dump_line(e) for e in extra_fix),
+        JA4_LABELS: dump(ja4_doc),
     }
     # The pcaps and captures.jsonl are vendored unchanged as test data under
     # internal/endpoint/testdata/ (pcap reader, JA4 vectors).
     vendored = {p for p in tracked if p.endswith(".pcap")} | {"lab/tls-fingerprints/captures.jsonl"}
     consumed = sorted({it["path"] for it in sig} | {"LICENSE", "iocs/indicators.csv", "exposure/consoles.csv"}
-                      | {f"tests/sigma/fixtures/{s}.jsonl" for s in fixtures} | set(yara_ids) | set(suri_items) | vendored)
+                      | {f"tests/sigma/fixtures/{s}.jsonl" for s in fixtures} | set(yara_ids) | set(suri_items) | vendored | set(extra_uses))
     lock = {
         "repository": REPO_URL, "commit": commit, "commit_date": commit_date, "license": "MIT",
         "generator": "tools/sigma-import/generate.py", "generator_version": GENERATOR_VERSION,
