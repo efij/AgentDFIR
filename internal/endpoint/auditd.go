@@ -14,6 +14,13 @@ import (
 // records sharing msg=audit(<epoch>.<ms>:<serial>): SYSCALL (pid/ppid/exe/
 // uid/success), EXECVE (argv, hex-encoded when it has spaces/specials),
 // CWD, PATH (nametype=CREATE/DELETE/NORMAL), SOCKADDR (saddr hex).
+//
+// An open/openat that is not a write gives a read record (FileOp "read")
+// only when its SYSCALL carries a watch key (key=), so only audited files
+// yield reads; without PATH records (an exclude rule drops them) the
+// record has the key and no path. TTY and USER_TTY records (kernel TTY
+// auditing, pam_tty_audit) give kind "tty" with the keystrokes in Raw
+// "data", hex-decoded, never in a printed field: they hold control bytes.
 
 var (
 	auditHdrRe = regexp.MustCompile(`^type=(\S+) msg=audit\((\d+)\.(\d+):(\d+)\):\s*(.*)$`)
@@ -28,9 +35,15 @@ type auditEvent struct {
 	cwd      string
 	paths    []map[string]string
 	saddr    string
+	ttys     []auditTTY
 	contid   string // container id: CONTAINER_ID/CONTAINER_OP contid=, or a cgroup= field
 	contAuth bool   // contid came from contid= and overrides a cgroup= value
 	line     int
+}
+
+type auditTTY struct {
+	typ    string
+	fields map[string]string
 }
 
 func loadAuditd(path string) (*LoadResult, error) {
@@ -72,6 +85,8 @@ func loadAuditd(path string) (*LoadResult, error) {
 			ev.paths = append(ev.paths, fields)
 		case "SOCKADDR":
 			ev.saddr = fields["saddr"]
+		case "TTY", "USER_TTY":
+			ev.ttys = append(ev.ttys, auditTTY{typ, fields})
 		}
 	})
 	if err != nil {
@@ -131,6 +146,8 @@ func loadAuditd(path string) (*LoadResult, error) {
 				case "NORMAL":
 					if ev.syscall["syscall"] != "" && isWriteSyscall(ev.syscall) {
 						op = "modify"
+					} else if auditReadKey(ev.syscall) != "" {
+						op = "read"
 					}
 				}
 				if op == "" {
@@ -143,6 +160,14 @@ func loadAuditd(path string) (*LoadResult, error) {
 				res.Records = append(res.Records, Record{Time: ev.ts, Kind: "file", PID: pid, PPID: ppid, Exe: exe,
 					Cmdline: unq(ev.syscall["comm"]), FilePath: name, FileOp: op, User: user, ContainerID: ev.contid, Source: "auditd", Ref: ref})
 			}
+		case auditReadKey(ev.syscall) != "":
+			res.Records = append(res.Records, Record{Time: ev.ts, Kind: "file", PID: pid, PPID: ppid, Exe: exe,
+				Cmdline: unq(ev.syscall["comm"]), FileOp: "read", User: user, ContainerID: ev.contid, Source: "auditd", Ref: ref})
+		}
+		for _, tt := range ev.ttys {
+			r := Record{Time: ev.ts, Kind: "tty", User: firstOf(tt.fields["uid"], tt.fields["auid"]), Source: "auditd", Ref: ref}
+			r.PID, _ = strconv.Atoi(tt.fields["pid"])
+			res.Records = append(res.Records, r)
 		}
 		for i := n0; i < len(res.Records); i++ {
 			auditRaw(&res.Records[i], ev)
@@ -173,6 +198,13 @@ func auditRaw(r *Record, ev *auditEvent) {
 		alias(r, "CurrentDirectory", ev.cwd)
 	case "file":
 		alias(r, "TargetFilename", r.FilePath)
+		if r.FileOp == "read" {
+			alias(r, "key", auditReadKey(ev.syscall))
+		}
+	case "tty":
+		for _, tt := range ev.ttys {
+			alias(r, "data", decodeAuditArg(tt.fields["data"]))
+		}
 	}
 	put := func(typ string, m map[string]string, dec bool) {
 		keys := make([]string, 0, len(m))
@@ -193,6 +225,9 @@ func auditRaw(r *Record, ev *auditEvent) {
 	alias(r, "CWD.cwd", ev.cwd)
 	for _, p := range ev.paths {
 		put("PATH", p, false)
+	}
+	for _, tt := range ev.ttys {
+		put(tt.typ, tt.fields, false)
 	}
 	alias(r, "SOCKADDR.saddr", ev.saddr)
 }
@@ -236,21 +271,35 @@ func auditContainerID(typ string, fields map[string]string) (id string, authorit
 
 // isWriteSyscall: open/openat with write flags (a1/a2 contain O_WRONLY|O_RDWR|O_CREAT|O_TRUNC).
 func isWriteSyscall(sc map[string]string) bool {
-	name := sc["syscall"]
+	v, ok := openFlags(sc)
+	return ok && (v&0x3 != 0 || v&0x40 != 0 || v&0x200 != 0) // O_WRONLY/O_RDWR, O_CREAT, O_TRUNC
+}
+
+// openFlags reads the flags argument of an open/openat/openat2 SYSCALL
+// (x86_64 numbers or names); ok is false for any other syscall.
+func openFlags(sc map[string]string) (uint64, bool) {
 	flagsHex := ""
-	switch name {
+	switch sc["syscall"] {
 	case "2", "open":
 		flagsHex = sc["a1"]
 	case "257", "openat", "437", "openat2":
 		flagsHex = sc["a2"]
 	default:
-		return false
+		return 0, false
 	}
 	v, err := strconv.ParseUint(strings.TrimPrefix(flagsHex, "0x"), 16, 64)
-	if err != nil {
-		return false
+	return v, err == nil
+}
+
+// auditReadKey is the watch key of an open that is not a write, or "".
+func auditReadKey(sc map[string]string) string {
+	if _, ok := openFlags(sc); !ok || isWriteSyscall(sc) {
+		return ""
 	}
-	return v&0x3 != 0 || v&0x40 != 0 || v&0x200 != 0 // O_WRONLY/O_RDWR, O_CREAT, O_TRUNC
+	if k := decodeAuditArg(sc["key"]); k != "(null)" {
+		return k
+	}
+	return ""
 }
 
 func parseKV(body string) map[string]string {

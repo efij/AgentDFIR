@@ -15,6 +15,7 @@ import (
 
 // Generic process/network/file event exports: JSON lines (Velociraptor,
 // osquery, evtx_dump, macOS eslogger) or CSV (Velociraptor/EDR exports).
+// osquery result logs keep their own shape (addOsquery).
 // Nested JSON is flattened to dot paths and matched against field aliases,
 // so a vendor's naming rarely needs a hand-written adapter.
 
@@ -123,6 +124,9 @@ func (res *LoadResult) add(flat map[string]string, doc map[string]any, ref strin
 		}
 		return ""
 	}
+	if doc != nil && res.addOsquery(doc, ref) {
+		return
+	}
 	// evtx_dump (and Velociraptor's parsed-evtx) output of a Windows
 	// context event goes through the shared event-log mapping; everything
 	// else keeps the alias mapping below.
@@ -221,6 +225,48 @@ func (res *LoadResult) add(flat map[string]string, doc map[string]any, ref strin
 		rawMap(&rec, flat)
 	}
 	res.Records = append(res.Records, rec)
+}
+
+// addOsquery reads one osquery result log line (osqueryd.results.log): a
+// differential row ("columns", action added or removed) or a snapshot
+// ("snapshot", one element per row). Each row is a record whose Raw holds
+// the row's columns and "osquery.query" the scheduled query's name. It
+// reports false for any other document.
+func (res *LoadResult) addOsquery(doc map[string]any, ref string) bool {
+	name := anyStr(doc["name"])
+	if name == "" || doc["hostIdentifier"] == nil {
+		return false
+	}
+	var rows []any
+	switch cols, snap := doc["columns"], doc["snapshot"]; {
+	case cols != nil:
+		rows = []any{cols}
+	case snap != nil:
+		rows, _ = snap.([]any)
+	default:
+		return false
+	}
+	t, ok := parseTime(anyStr(doc["unixTime"]))
+	if !ok {
+		res.problem(ref + ": no recognizable timestamp")
+		return true
+	}
+	for i, row := range rows {
+		cols, ok := row.(map[string]any)
+		if !ok {
+			res.problem(fmt.Sprintf("%s: osquery row %d is not an object", ref, i+1))
+			continue
+		}
+		r := Record{Time: t, Kind: "osquery", Source: "osquery", Host: anyStr(doc["hostIdentifier"]),
+			Operation: anyStr(doc["action"]), Resource: name, Ref: ref}
+		if doc["snapshot"] != nil {
+			r.Ref = fmt.Sprintf("%s row %d", ref, i+1)
+		}
+		rawJSON(&r, "", cols)
+		r.SetRaw("osquery.query", name)
+		res.Records = append(res.Records, r)
+	}
+	return true
 }
 
 // flatWinEvent rebuilds a Windows event from a flattened evtx_dump

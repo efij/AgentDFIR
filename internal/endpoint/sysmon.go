@@ -175,6 +175,10 @@ func (res *LoadResult) winRaw(n int, s evtx.System, d map[string]string) {
 			alias(r, "Image", d["NewProcessName"])
 			alias(r, "ParentImage", d["ParentProcessName"])
 		}
+		if r.Source == "security" && s.EventID == "4663" {
+			alias(r, "TargetFilename", d["ObjectName"])
+			alias(r, "Image", d["ProcessName"])
+		}
 		alias(r, "EventID", strings.TrimSpace(s.EventID))
 		alias(r, "Channel", s.Channel)
 		alias(r, "Provider_Name", s.Provider)

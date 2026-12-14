@@ -240,3 +240,38 @@ func TestAzureSprayFromDiagnosticSignIns(t *testing.T) {
 		t.Error("19 accounts fired")
 	}
 }
+
+// TestIISRecordsRunWebserverRules (U35): an IIS W3C record, loaded
+// through the adapter, runs the existing webserver rules the same way as
+// an Apache or Nginx access-log line.
+func TestIISRecordsRunWebserverRules(t *testing.T) {
+	packs, _, err := Embedded()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rule Rule
+	for _, p := range packs {
+		for _, r := range p.Rules {
+			if r.ID == "TD_WEB_CAIN_AGENT_XSS_MARKER" {
+				rule = r
+			}
+		}
+	}
+	log := "#Software: Microsoft Internet Information Services 10.0\n#Fields: date time cs-method cs-uri-stem cs-uri-query c-ip cs(User-Agent) sc-status\n" +
+		"2026-12-01 10:00:01 GET /search q=cainxss7f3a 203.0.113.7 curl/8.5.0 200\n" +
+		"2026-12-01 10:00:02 GET /search q=cain+xss 203.0.113.7 curl/8.5.0 200\n"
+	p := filepath.Join(t.TempDir(), "u_ex261201.log")
+	if err := os.WriteFile(p, []byte(log), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	res, err := endpoint.Load(p, endpoint.FormatAuto)
+	if err != nil || len(res.Records) != 2 || rule.ID == "" {
+		t.Fatalf("load: %v, %+v, rule %q", err, res, rule.ID)
+	}
+	if ok, _ := rule.MatchRecord(res.Records[0]); !ok {
+		t.Error("the marker did not fire on the IIS record")
+	}
+	if ok, _ := rule.MatchRecord(res.Records[1]); ok {
+		t.Error("the near miss fired")
+	}
+}

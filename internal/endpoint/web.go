@@ -21,16 +21,23 @@ import (
 // proxy names as keys, or the common alternatives in proxyAliases. Both
 // see only the requests that reached them, and only metadata: an HTTPS
 // body or header the log does not write is not visible.
+//
+// iis-w3c reads IIS logs in the W3C extended format: "#Fields:" names the
+// space-separated columns (a later "#Fields:" line redefines them), "-" is
+// an empty value, and IIS writes a space inside a value as "+". date and
+// time are UTC by the format's definition, whatever the server's zone.
+// Columns get the webaccess names, so the webserver rules read both.
 
 const (
 	FormatWebAccess Format = "webaccess"
 	FormatProxyJSON Format = "proxy-json"
+	FormatIIS       Format = "iis-w3c"
 )
 
 var webAccessRe = regexp.MustCompile(`^(?:(\S+?)(?::(\d+))? )?(\S+) (\S+) (\S+) \[([^\]]+)\] "((?:[^"\\]|\\.)*)" (\d{3}) (\S+)(.*)$`)
 
 func init() {
-	for _, s := range []string{"webaccess", "proxy-json"} {
+	for _, s := range []string{"webaccess", "proxy-json", "iis-w3c"} {
 		sightingSources[s] = true
 	}
 }
@@ -85,6 +92,63 @@ func loadWebAccess(path string) (*LoadResult, error) {
 		if tl := webTailRe.FindStringSubmatch(m[10]); tl != nil {
 			alias(&r, "cs-referer", dash(unescapeLog(tl[1])))
 			alias(&r, "cs-user-agent", dash(unescapeLog(tl[2])))
+		}
+		res.Records = append(res.Records, r)
+	})
+	return res, err
+}
+
+// iisNames maps the IIS column names that differ from the webaccess ones.
+var iisNames = map[string]string{"cs(User-Agent)": "cs-user-agent", "cs(Referer)": "cs-referer"}
+
+func loadIIS(path string) (*LoadResult, error) {
+	res := &LoadResult{}
+	base := baseName(path)
+	var fields []string
+	err := scanLines(path, res, func(line string, n int) {
+		at := fmt.Sprintf("%s:%d", base, n)
+		if strings.HasPrefix(line, "#") {
+			if f, ok := strings.CutPrefix(line, "#Fields:"); ok {
+				fields = strings.Fields(f)
+			}
+			return
+		}
+		vals := strings.Fields(line)
+		if len(vals) == 0 {
+			return
+		}
+		if len(vals) != len(fields) {
+			res.problem(fmt.Sprintf("%s: %d values for %d #Fields columns", at, len(vals), len(fields)))
+			return
+		}
+		get := map[string]string{}
+		r := Record{Kind: "network", Source: "iis-w3c", Ref: at}
+		for i, k := range fields {
+			v := dash(vals[i])
+			get[k] = v
+			alias(&r, k, v)
+			if name, ok := iisNames[k]; ok {
+				if k == "cs(User-Agent)" {
+					v = strings.ReplaceAll(v, "+", " ")
+				}
+				alias(&r, name, v)
+			}
+		}
+		t, err := time.Parse("2006-01-02 15:04:05", get["date"]+" "+get["time"])
+		if err != nil {
+			res.problem(at + ": unreadable date/time")
+			return
+		}
+		r.Time, r.SourceIP, r.User, r.Operation = t, get["c-ip"], get["cs-username"], get["cs-method"]
+		r.DestHost = strings.ToLower(get["cs-host"])
+		r.DestPort, _ = strconv.Atoi(get["s-port"])
+		r.URL = get["cs-uri-stem"]
+		if q := get["cs-uri-query"]; q != "" {
+			r.URL += "?" + q
+		}
+		alias(&r, "cs-uri", r.URL)
+		if s, _ := strconv.Atoi(get["sc-status"]); s >= 400 {
+			r.Failed = "HTTP " + get["sc-status"]
 		}
 		res.Records = append(res.Records, r)
 	})

@@ -22,7 +22,7 @@ const (
 	FormatYARA     Format = "yara-match"
 	FormatOTLP     Format = "otlp-json"
 
-	externalFormatList = "webaccess|proxy-json|suricata-eve|okta|wazuh-alert|yara-match|otlp-json|external-alert-v1"
+	externalFormatList = "webaccess|iis-w3c|proxy-json|suricata-eve|okta|wazuh-alert|yara-match|otlp-json|external-alert-v1"
 
 	// KindIdentity is an identity-provider event (Okta System Log).
 	KindIdentity = "identity"
@@ -44,6 +44,8 @@ func loadExternal(path string, f Format) (*LoadResult, bool, error) {
 		res, err = loadWebAccess(path)
 	case FormatProxyJSON:
 		res, err = loadProxyJSON(path)
+	case FormatIIS:
+		res, err = loadIIS(path)
 	case FormatSuricata:
 		res, err = loadSuricata(path)
 	case FormatOkta:

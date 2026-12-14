@@ -19,6 +19,10 @@ import (
 //	                                     12 / 13 / 14 registry          → registry
 //	Microsoft-Windows-Security-Auditing  4689 process exited            → process-exit
 //	                                     4625 / 4648 / 4672             → auth
+//	                                     4624 (logon types 3 and 10)    → auth (Operation "logon")
+//	                                     4768 / 4769 / 4771 Kerberos    → auth
+//	                                     4662 directory object access   → auth
+//	                                     4663 file read                 → file (FileOp "read")
 //	                                     4697 service installed         → service + operator notice
 //	Microsoft-Windows-PowerShell         4103 module logging            → script (Operation "module")
 //	Microsoft-Windows-TaskScheduler      106 / 140 / 141 / 200 / 201    → scheduled-task (106, 140, 141 also an operator notice)
@@ -32,8 +36,13 @@ import (
 // 4103 records are script records and go through the same strict
 // script-block matching as 4104.
 //
-// Security 4624 (successful logon) is not mapped: it is the most
-// frequent Security event and says nothing about what an agent did.
+// Security 4624 is mapped only for network (3) and remote interactive
+// (10) logons; other logon types stay unmapped. 4624 is the most frequent
+// Security event, so it is capped in its own bucket ("auth/logon", at
+// most maxContextPerKind = 100,000 records per file), and
+// 4662/4768/4769/4771 in theirs ("auth/kerberos", same cap): a busy domain
+// controller cannot push out the 4625/4648/4672 records the built-in
+// rules read, which keep the "auth" bucket (contextBucket).
 
 const (
 	KindProcessExit   = "process-exit"
@@ -47,8 +56,8 @@ const (
 	maxContextDetail = 4 << 10
 )
 
-// maxContextPerKind bounds the context records kept per kind and input
-// file; later ones are counted as skipped with one note. A variable so
+// maxContextPerKind bounds the context records kept per cap bucket
+// (contextBucket) and input file; later ones are counted as skipped with one note. A variable so
 // tests can lower it.
 var maxContextPerKind = 100_000
 
@@ -72,7 +81,11 @@ func isContextEvent(provider, id string) bool {
 	case "microsoft-windows-sysmon":
 		return id == "5" || id == "12" || id == "13" || id == "14"
 	case "microsoft-windows-security-auditing":
-		return id == "4689" || id == "4625" || id == "4648" || id == "4672" || id == "4697"
+		switch id {
+		case "4689", "4625", "4648", "4672", "4697", "4624", "4662", "4663", "4768", "4769", "4771":
+			return true
+		}
+		return false
 	case "microsoft-windows-powershell":
 		return id == "4103"
 	case "microsoft-windows-taskscheduler":
@@ -88,7 +101,7 @@ func isContextEvent(provider, id string) bool {
 // Security.evtx, offset 73728", "export.jsonl:12").
 func (res *LoadResult) addWinContext(ev *evtx.Event, at string) bool {
 	s, d := ev.System, ev.Data
-	if !isContextEvent(s.Provider, s.EventID) {
+	if !isContextEvent(s.Provider, s.EventID) || skipSecurityEvent(s, d) {
 		return false
 	}
 	if d == nil {
@@ -175,6 +188,8 @@ func (res *LoadResult) addWinContext(ev *evtx.Event, at string) bool {
 			r.Ref = ref(prefix, "service "+d["ServiceName"])
 			res.noticeOf(noticeService, fmt.Sprintf("%s service %q installed: %s (account %s, by %s) [%s]", ts.Format("2006-01-02T15:04:05Z"), d["ServiceName"],
 				bound(d["ServiceFileName"]), d["ServiceAccount"], firstOf(subject, "unknown user"), r.Ref))
+		case "4663":
+			r.Kind, r.FileOp, r.FilePath, r.User = "file", "read", d["ObjectName"], subject
 		default:
 			r.Kind = KindAuth
 			r.SubjectUser = subject
@@ -194,6 +209,18 @@ func (res *LoadResult) addWinContext(ev *evtx.Event, at string) bool {
 				r.Operation = "special-privileges"
 				r.User, r.SubjectUser = subject, ""
 				r.Details = bound(strings.Join(strings.Fields(d["PrivilegeList"]), " "))
+			case "4624":
+				r.Operation = "logon"
+			case "4768", "4769", "4771":
+				r.Operation = map[string]string{"4768": "kerberos-tgt", "4769": "kerberos-service-ticket", "4771": "kerberos-preauth-failed"}[s.EventID]
+				r.Resource = d["ServiceName"]
+				if st := d["Status"]; st != "" && st != "0x0" && st != "0" {
+					r.Failed = st
+				}
+			case "4662":
+				r.Operation, r.User, r.SubjectUser = "directory-access", subject, ""
+				r.Resource = d["ObjectName"]
+				r.Details = bound(d["Properties"])
 			}
 		}
 	case "microsoft-windows-powershell":
@@ -256,15 +283,48 @@ func (res *LoadResult) addWinContext(ev *evtx.Event, at string) bool {
 				boundN(d["CONSUMER"], 200), firstOf(d["Namespace"], "?"), r.Ref))
 		}
 	}
-	if !RuleActionable(r) && !res.keepContext(r.Kind) {
+	if !RuleActionable(r) && !res.keepContext(contextBucket(r.Kind, prov, s.EventID)) {
 		return true
 	}
 	res.Records = append(res.Records, r)
 	return true
 }
 
+// skipSecurityEvent reports a Security event isContextEvent names but
+// this mapping leaves unmapped, as before it was mapped: 4624 other than
+// a network (3) or remote interactive (10) logon, and 4663 other than a
+// read of a file.
+func skipSecurityEvent(s evtx.System, d map[string]string) bool {
+	if !strings.EqualFold(s.Provider, "microsoft-windows-security-auditing") {
+		return false
+	}
+	switch s.EventID {
+	case "4624":
+		return d["LogonType"] != "3" && d["LogonType"] != "10"
+	case "4663":
+		mask, err := strconv.ParseUint(strings.TrimPrefix(strings.ToLower(d["AccessMask"]), "0x"), 16, 32)
+		// ReadData only: WriteData (0x2), AppendData (0x4) and DELETE (0x10000) are not reads.
+		return d["ObjectType"] != "File" || err != nil || mask&0x1 == 0 || mask&0x10006 != 0
+	}
+	return false
+}
+
+// contextBucket is the cap bucket of a context record: its kind, except
+// the high-volume Security events, which get their own.
+func contextBucket(kind, prov, id string) string {
+	if prov == "microsoft-windows-security-auditing" {
+		switch id {
+		case "4624":
+			return KindAuth + "/logon"
+		case "4662", "4768", "4769", "4771":
+			return KindAuth + "/kerberos"
+		}
+	}
+	return kind
+}
+
 // keepContext enforces maxContextPerKind; a record past the bound is
-// counted as skipped and noted once per kind.
+// counted as skipped and noted once per cap bucket.
 func (res *LoadResult) keepContext(kind string) bool {
 	if res.ctxKept == nil {
 		res.ctxKept, res.ctxNoted = map[string]int{}, map[string]bool{}

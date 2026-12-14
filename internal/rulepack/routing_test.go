@@ -243,3 +243,39 @@ func TestZeekV6SourcesRouteNowhere(t *testing.T) {
 		}
 	}
 }
+
+// TestLogsourceHostAndSaaSSources: the v6 host and SaaS adapters route
+// through serviceSources and categorySources only. A Windows service is
+// consulted only when the rule names one, so {product: windows} and its
+// categories route exactly as in v5 (TestV5LogsourceRoutingUnchanged).
+func TestLogsourceHostAndSaaSSources(t *testing.T) {
+	cases := []struct {
+		ls   Logsource
+		rec  endpoint.Record
+		want bool
+	}{
+		{Logsource{Product: "windows", Service: "security"}, endpoint.Record{Kind: "auth", Source: "security"}, true},
+		{Logsource{Product: "windows", Service: "security"}, endpoint.Record{Kind: "file", Source: "security", FileOp: "read"}, true},
+		{Logsource{Product: "windows", Service: "security"}, endpoint.Record{Kind: "process", Source: "sysmon"}, false},
+		{Logsource{Product: "windows", Service: "sysmon"}, endpoint.Record{Kind: "process", Source: "sysmon"}, false},
+		{Logsource{Product: "windows"}, endpoint.Record{Kind: "auth", Source: "security"}, false},
+		{Logsource{Product: "windows", Category: "process_creation"}, endpoint.Record{Kind: "process", Source: "security"}, true},
+		// A read is not a file_event (Sigma: file creation); v5 "open" records keep their routing.
+		{Logsource{Category: "file_event"}, endpoint.Record{Kind: "file", Source: "security", FileOp: "read"}, false},
+		{Logsource{Product: "linux", Category: "file_event"}, endpoint.Record{Kind: "file", Source: "auditd", FileOp: "read"}, false},
+		{Logsource{Product: "linux", Category: "file_event"}, endpoint.Record{Kind: "file", Source: "bpftrace", FileOp: "open"}, true},
+		{Logsource{Product: "m365", Service: "audit"}, endpoint.Record{Kind: "cloud", Source: "m365"}, true},
+		{Logsource{Product: "m365"}, endpoint.Record{Kind: "cloud", Source: "m365"}, true},
+		{Logsource{Product: "azure"}, endpoint.Record{Kind: "cloud", Source: "m365"}, false},
+		{Logsource{Product: "osquery"}, endpoint.Record{Kind: "osquery", Source: "osquery"}, true},
+		{Logsource{Product: "osquery"}, endpoint.Record{Kind: "process", Source: "export"}, false},
+		{Logsource{Category: "webserver"}, endpoint.Record{Kind: "network", Source: "iis-w3c"}, true},
+		{Logsource{Category: "proxy"}, endpoint.Record{Kind: "network", Source: "iis-w3c"}, false},
+	}
+	for _, c := range cases {
+		l := c.ls
+		if got := LogsourceMatches(&l, c.rec); got != c.want {
+			t.Errorf("%+v on %s/%s/%s = %v, want %v", c.ls, c.rec.Source, c.rec.Kind, c.rec.FileOp, got, c.want)
+		}
+	}
+}

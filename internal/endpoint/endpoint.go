@@ -26,7 +26,7 @@ import (
 // Record is one endpoint observation.
 type Record struct {
 	Time      time.Time `json:"time"`
-	Kind      string    `json:"kind"` // process | network | file | cloud | dns | auth | process-image | script | service | log-clear | process-exit | registry | scheduled-task | wmi (evtx) | syscall | container (linux) | process-fork | persistence | tcc | av | ipc | signal | log (macOS)
+	Kind      string    `json:"kind"` // process | network | file | cloud | dns | auth | process-image | script | service | log-clear | process-exit | registry | scheduled-task | wmi (evtx) | syscall | container | tty (linux) | osquery | process-fork | persistence | tcc | av | ipc | signal | log (macOS)
 	PID       int       `json:"pid,omitempty"`
 	PPID      int       `json:"ppid,omitempty"`
 	Exe       string    `json:"exe,omitempty"`
@@ -37,7 +37,7 @@ type Record struct {
 	DestPort  int       `json:"dest_port,omitempty"`
 	DestHost  string    `json:"dest_host,omitempty"`
 	FilePath  string    `json:"file_path,omitempty"`
-	FileOp    string    `json:"file_op,omitempty"` // create | delete | modify | open
+	FileOp    string    `json:"file_op,omitempty"` // create | delete | modify | open | read (an audited read: Security 4663, auditd with a watch key)
 	URL       string    `json:"url,omitempty"`     // proxy/HTTP records: the requested URL (kind network)
 	Answers   string    `json:"answers,omitempty"` // DNS records: space-separated answers, when the log has them
 	// Cloud control-plane records (kind cloud): who did what to which
@@ -182,7 +182,8 @@ type LoadResult struct {
 	// cleared, a service installed). Shown to the operator; no rule.
 	Notices []string
 
-	// ContextDropped counts, per kind, Windows context records past the
+	// ContextDropped counts, per cap bucket (the kind, or "auth/logon" and
+	// "auth/kerberos"; evtxkinds.go), Windows context records past the
 	// per-file bound: coverage of that kind is incomplete.
 	ContextDropped map[string]int
 

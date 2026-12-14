@@ -279,7 +279,8 @@ func (r *LoadResult) health(path string) *SourceHealth {
 	h.Drops = append(h.Drops, r.drops...)
 	h.DropsOmitted = r.dropsOmitted
 	for _, k := range sortedKeysInt(r.ContextDropped) {
-		h.Drops = append(h.Drops, DropSignal{Signal: "context-bound", Count: r.ContextDropped[k], Kinds: []string{k},
+		kind, _, _ := strings.Cut(k, "/") // a cap bucket ("auth/logon") names its record kind first
+		h.Drops = append(h.Drops, DropSignal{Signal: "context-bound", Count: r.ContextDropped[k], Kinds: []string{kind},
 			Detail: fmt.Sprintf("%d %s record(s) past the per-file bound were not kept: coverage of that kind is incomplete", r.ContextDropped[k], k)})
 	}
 	finishHealth(h, r.Records)

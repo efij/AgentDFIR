@@ -793,9 +793,10 @@ var (
 	}
 	// A network sensor cannot tell inbound from outbound, so its http
 	// records carry both logsources. Azure App Gateway and Front Door
-	// access logs are the web server's own record of a request.
+	// access logs and IIS W3C logs are the web server's own record of a
+	// request.
 	categorySources = map[string][]string{
-		"webserver": {"webaccess", "zeek-http", "suricata", "azure-appgw", "azure-frontdoor"},
+		"webserver": {"webaccess", "zeek-http", "suricata", "azure-appgw", "azure-frontdoor", "iis-w3c"},
 		"proxy":     {"squid", "proxy-json", "zeek-http", "suricata"},
 	}
 	productSources = map[string][]string{
@@ -803,14 +804,20 @@ var (
 		"linux":   {"auditd", "linux-sysmon", "tetragon", "falco", "bpftrace", "export"},
 		"macos":   {"eslogger", "export"},
 	}
-	// Cloud and identity products are matched by service; an empty service
-	// accepts every source listed for the product.
+	// Cloud, identity and SaaS products are matched by service; an empty
+	// service accepts every source listed for the product. For an OS
+	// product (productSources) a service is consulted only when the rule
+	// names one, so its product-only and category routing stay as above.
+	// osquery result logs name no service.
 	serviceSources = map[string]map[string][]string{
 		"aws": {"cloudtrail": {"cloudtrail"}},
 		"azure": {"signinlogs": azureAll, "auditlogs": azureAll, "activitylogs": azureAll,
 			"keyvault": {"azure-keyvault"}, "storage": {"azure-storage-log"},
 			"applicationgateway": {"azure-appgw"}, "frontdoor": {"azure-frontdoor"}},
-		"okta": {"okta": {"okta"}},
+		"okta":    {"okta": {"okta"}},
+		"windows": {"security": {"security"}},
+		"m365":    {"audit": {"m365"}},
+		"osquery": {"": {"osquery"}},
 	}
 	// azureAll: until v6 every Azure diagnostic record was azure-activity,
 	// so the v5 services keep matching the sources split out of it.
@@ -823,7 +830,7 @@ func LogsourceMatches(ls *Logsource, rec endpoint.Record) bool {
 	if ls == nil {
 		return false
 	}
-	if svc, ok := serviceSources[ls.Product]; ok {
+	if svc, ok := serviceSources[ls.Product]; ok && (ls.Service != "" || productSources[ls.Product] == nil) {
 		if ls.Category != "" {
 			return false
 		}
@@ -844,7 +851,9 @@ func LogsourceMatches(ls *Logsource, rec endpoint.Record) bool {
 		return ls.Product == "" && contains(srcs, rec.Source)
 	}
 	kind, ok := categoryKinds[ls.Category]
-	if !ok || rec.Kind != kind {
+	// A read (Security 4663, auditd read-open) is not a file_event, which
+	// Sigma defines as a file creation.
+	if !ok || rec.Kind != kind || rec.FileOp == "read" {
 		return false
 	}
 	if rec.Source == "zeek-files" { // a transfer the sensor saw, not a host file_event

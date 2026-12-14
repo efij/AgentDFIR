@@ -83,6 +83,14 @@ func subject(sid, user, domain string, logonID uint64) []KV {
 	return []KV{F("SubjectUserSid", SID(sid)), F("SubjectUserName", String(user)), F("SubjectDomainName", String(domain)), F("SubjectLogonId", Hex64(logonID))}
 }
 
+// Security is any Security-Auditing event with the given EventData
+// fields, in manifest order (4624, 4662, 4663, 4768, 4769, 4771).
+func (h Host) Security(rec uint64, id uint16, at time.Time, fields ...KV) Event {
+	e := h.security(id, 0, 0, at, rec)
+	e.Data = fields
+	return e
+}
+
 // Security4689 is "A process has exited".
 func (h Host) Security4689(rec uint64, at time.Time, sid, user, domain string, pid uint64, image string, status uint32) Event {
 	e := h.security(4689, 0, 13313, at, rec)
