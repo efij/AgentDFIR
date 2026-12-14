@@ -68,6 +68,12 @@ func TestCorrelationChaining(t *testing.T) {
 			t.Fatalf("a correlation over loaded rules reported as not evaluated: %+v", c)
 		}
 	}
+	res = EvaluateExternal([]endpoint.Record{{Time: t0, Kind: "cloud", Source: "cloudtrail"}}, packs, ExternalOptions{})
+	for _, c := range res.Coverage {
+		if c.Rule == "BURST" && c.Missing != "no loaded source carries a rule it correlates: FAIL" {
+			t.Fatalf("coverage note %q", c.Missing)
+		}
+	}
 }
 
 // Records of one sequence in two files, file2 handed over first: merged by

@@ -304,8 +304,8 @@ func TestCorrelationValuesBounded(t *testing.T) {
 		c.ObserveRef(r, "A", ct(i, "k", "x", "v", fmt.Sprint(i)))
 	}
 	k := c.keys["C\x00x"].Value.(*corrKey)
-	if len(k.nums) != maxValuesPerKey || len(k.sorted) != maxValuesPerKey || c.Truncated != 10 || !k.trunc {
-		t.Fatalf("nums %d sorted %d truncated %d", len(k.nums), len(k.sorted), c.Truncated)
+	if len(k.evs) != maxValuesPerKey || len(k.sorted) != maxValuesPerKey || c.Truncated != 10 || !k.trunc {
+		t.Fatalf("evs %d sorted %d truncated %d", len(k.evs), len(k.sorted), c.Truncated)
 	}
 	if k.sorted[0] != 10 {
 		t.Fatalf("oldest kept %g, want 10: the oldest values go first", k.sorted[0])
@@ -363,17 +363,18 @@ func TestCorrelationPackValidation(t *testing.T) {
 		rules []Rule
 		want  string
 	}{
-		"cycle":         {[]Rule{ctRule("A", "a"), corr("X", ec("A", "Y")), corr("Y", ec("X"))}, "cycle"},
-		"self":          {[]Rule{corr("X", ec("X"))}, "cycle"},
-		"unknown ref":   {[]Rule{corr("X", ec("NOPE"))}, `references "NOPE"`},
-		"gte+condition": {[]Rule{ctRule("A", "a"), corr("X", &Correlation{Type: "event_count", Rules: []string{"A"}, GroupBy: []string{"k"}, Timespan: "1h", GTE: 2, Condition: map[string]float64{"gt": 1}})}, "not both"},
-		"bad op":        {[]Rule{ctRule("A", "a"), corr("X", &Correlation{Type: "event_count", Rules: []string{"A"}, GroupBy: []string{"k"}, Timespan: "1h", Condition: map[string]float64{"ge": 1}})}, `operator "ge"`},
-		"bad type":      {[]Rule{ctRule("A", "a"), corr("X", &Correlation{Type: "value_median", Rules: []string{"A"}, GroupBy: []string{"k"}, Timespan: "1h", GTE: 1})}, "unsupported"},
-		"temporal 1":    {[]Rule{ctRule("A", "a"), corr("X", &Correlation{Type: "temporal", Rules: []string{"A"}, GroupBy: []string{"k"}, Timespan: "1h"})}, "at least 2 rules"},
-		"no percentile": {[]Rule{ctRule("A", "a"), corr("X", &Correlation{Type: "value_percentile", Rules: []string{"A"}, GroupBy: []string{"k"}, Field: "v", Timespan: "1h", GTE: 1})}, "percentile"},
-		"rule field":    {[]Rule{ctRule("A", "a"), corr("X", &Correlation{Type: "value_sum", Rules: []string{"A"}, GroupBy: []string{"k"}, Field: "_rule", Timespan: "1h", GTE: 1})}, "_rule"},
-		"alias rule":    {[]Rule{ctRule("A", "a"), ctRule("B", "b"), corr("X", &Correlation{Type: "temporal", Rules: []string{"A", "B"}, GroupBy: []string{"p"}, Timespan: "1h", Aliases: map[string]map[string]string{"p": {"Z": "f"}}})}, "not in rules"},
-		"own and rules": {[]Rule{ctRule("A", "a"), func() Rule { r := ctRule("X", "x"); r.Match.Correlation = ec("A"); return r }()}, "no logsource"},
+		"cycle":          {[]Rule{ctRule("A", "a"), corr("X", ec("A", "Y")), corr("Y", ec("X"))}, "cycle"},
+		"self":           {[]Rule{corr("X", ec("X"))}, "cycle"},
+		"unknown ref":    {[]Rule{corr("X", ec("NOPE"))}, `references "NOPE"`},
+		"gte+condition":  {[]Rule{ctRule("A", "a"), corr("X", &Correlation{Type: "event_count", Rules: []string{"A"}, GroupBy: []string{"k"}, Timespan: "1h", GTE: 2, Condition: map[string]float64{"gt": 1}})}, "not both"},
+		"bad op":         {[]Rule{ctRule("A", "a"), corr("X", &Correlation{Type: "event_count", Rules: []string{"A"}, GroupBy: []string{"k"}, Timespan: "1h", Condition: map[string]float64{"ge": 1}})}, `operator "ge"`},
+		"bad type":       {[]Rule{ctRule("A", "a"), corr("X", &Correlation{Type: "value_median", Rules: []string{"A"}, GroupBy: []string{"k"}, Timespan: "1h", GTE: 1})}, "unsupported"},
+		"temporal 1":     {[]Rule{ctRule("A", "a"), corr("X", &Correlation{Type: "temporal", Rules: []string{"A"}, GroupBy: []string{"k"}, Timespan: "1h"})}, "at least 2 rules"},
+		"no percentile":  {[]Rule{ctRule("A", "a"), corr("X", &Correlation{Type: "value_percentile", Rules: []string{"A"}, GroupBy: []string{"k"}, Field: "v", Timespan: "1h", GTE: 1})}, "percentile"},
+		"neg percentile": {[]Rule{ctRule("A", "a"), corr("X", &Correlation{Type: "value_sum", Rules: []string{"A"}, GroupBy: []string{"k"}, Field: "v", Timespan: "1h", GTE: 1, Percentile: -5})}, "percentile"},
+		"rule field":     {[]Rule{ctRule("A", "a"), corr("X", &Correlation{Type: "value_sum", Rules: []string{"A"}, GroupBy: []string{"k"}, Field: "_rule", Timespan: "1h", GTE: 1})}, "_rule"},
+		"alias rule":     {[]Rule{ctRule("A", "a"), ctRule("B", "b"), corr("X", &Correlation{Type: "temporal", Rules: []string{"A", "B"}, GroupBy: []string{"p"}, Timespan: "1h", Aliases: map[string]map[string]string{"p": {"Z": "f"}}})}, "not in rules"},
+		"own and rules":  {[]Rule{ctRule("A", "a"), func() Rule { r := ctRule("X", "x"); r.Match.Correlation = ec("A"); return r }()}, "no logsource"},
 	} {
 		p := Pack{Pack: "t", Version: "1", Rules: c.rules}
 		err := validatePack(&p)
@@ -385,5 +386,52 @@ func TestCorrelationPackValidation(t *testing.T) {
 	p := Pack{Pack: "t", Version: "1", Rules: []Rule{ctRule("A", "a"), corr("X", ec("A")), corr("Y", &Correlation{Type: "temporal_ordered", Rules: []string{"X", "A"}, GroupBy: []string{"k"}, Timespan: "1h"})}}
 	if err := validatePack(&p); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// A condition that is never met keeps no more than maxValuesPerKey events
+// per key, and stays fast: 20,000 events on one key.
+func TestCorrelationConditionKeysBounded(t *testing.T) {
+	for _, typ := range []string{"event_count", "value_count"} {
+		cr := &Correlation{Type: typ, Rules: []string{"A"}, GroupBy: []string{"k"}, Timespan: "1d", Condition: map[string]float64{"gt": 3, "lt": 2}}
+		if typ == "value_count" {
+			cr.Field = "v"
+		}
+		r := refPack(t, cr, ctRule("A", "a"))
+		c := NewCorrelator(10)
+		start := time.Now()
+		for i := 0; i < 20_000; i++ {
+			if _, ok := c.ObserveRef(r, "A", ct(i, "k", "x", "v", fmt.Sprint(i))); ok {
+				t.Fatal("an unmeetable condition fired")
+			}
+		}
+		k := c.keys["C\x00x"].Value.(*corrKey)
+		if len(k.evs) != maxValuesPerKey || len(k.cnt) > maxValuesPerKey || c.Truncated != 20_000-maxValuesPerKey || c.stored != maxValuesPerKey {
+			t.Fatalf("%s: evs %d cnt %d truncated %d stored %d", typ, len(k.evs), len(k.cnt), c.Truncated, c.stored)
+		}
+		if d := time.Since(start); d > 5*time.Second {
+			t.Fatalf("%s: 20,000 events took %s", typ, d)
+		}
+	}
+}
+
+// Past the total budget the least recently updated key goes, and counts.
+func TestCorrelationStoredBudget(t *testing.T) {
+	r := refPack(t, &Correlation{Type: "value_sum", Rules: []string{"A"}, GroupBy: []string{"k"}, Field: "v", Timespan: "1d",
+		Condition: map[string]float64{"lt": 0}}, ctRule("A", "a"))
+	c := NewCorrelator(100)
+	c.maxStored = 1000
+	for i := 0; i < 5000; i++ {
+		c.ObserveRef(r, "A", ct(i, "k", fmt.Sprint(i/400), "v", "1"))
+		if c.stored > c.maxStored {
+			t.Fatalf("stored %d over the budget at %d", c.stored, i)
+		}
+	}
+	held := 0
+	for _, el := range c.keys {
+		held += len(el.Value.(*corrKey).evs)
+	}
+	if held != c.stored || c.Evicted == 0 || c.Keys() > 3 {
+		t.Fatalf("held %d stored %d evicted %d keys %d", held, c.stored, c.Evicted, c.Keys())
 	}
 }

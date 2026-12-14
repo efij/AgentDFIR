@@ -184,7 +184,9 @@ func NewExternalEngine(packs []rulepack.Pack, opts ExternalOptions) *ExternalEng
 	e.refBy = make([][]int, len(e.rules))
 	idx := map[string]int{}
 	for i, r := range e.rules {
-		idx[r.ID] = i
+		if _, ok := idx[r.ID]; !ok { // the first, as rulepack.Dedupe keeps
+			idx[r.ID] = i
+		}
 	}
 	for i, r := range e.rules {
 		if c := r.Match.Correlation; c != nil {
@@ -349,7 +351,11 @@ func (e *ExternalEngine) Result() ExternalResult {
 	}
 	for i, rl := range e.rules {
 		if !seen[i] {
-			r.Coverage = append(r.Coverage, HostRuleCoverage{Rule: rl.ID, Missing: "no loaded source carries logsource " + logsourceText(rl.Match.Logsource)})
+			why := "no loaded source carries logsource " + logsourceText(rl.Match.Logsource)
+			if c := rl.Match.Correlation; c != nil && len(c.Rules) > 0 {
+				why = "no loaded source carries a rule it correlates: " + strings.Join(c.Rules, ", ")
+			}
+			r.Coverage = append(r.Coverage, HostRuleCoverage{Rule: rl.ID, Missing: why})
 		}
 	}
 	return r
