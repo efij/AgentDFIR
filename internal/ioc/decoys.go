@@ -1,8 +1,11 @@
 package ioc
 
 import (
+	"bytes"
+	"cmp"
 	"encoding/csv"
 	"fmt"
+	"io"
 	"os"
 	"path"
 	"slices"
@@ -31,6 +34,10 @@ type decoyKind struct {
 	fields   []string
 	children bool // the key is a parent: resource id, secret URI
 	skip     func(endpoint.Record) bool
+	// The planting run's own records, by upstream macro (macros.conf:71-77):
+	// afterPlanting drops every record until an hour after PlantedOn
+	// (decoys_after_planting); notPlanter only the planter's (decoys_not_planter).
+	afterPlanting, notPlanter bool
 }
 
 // raw is the first Raw value of a source field.
@@ -58,25 +65,44 @@ func sqlLogin(r endpoint.Record) bool {
 	return a != "DBAF" && a != "DBAS"
 }
 
+// storageOps: on the activity log only key listing, key rotation and SAS
+// creation touch a storage decoy (honey-storage-accessed.spl:2-5).
+func storageOps(r endpoint.Record) bool {
+	if r.Source == "azure-storage-log" {
+		return false
+	}
+	for _, op := range []string{"storageaccounts/listkeys", "storageaccounts/regeneratekey", "storageaccounts/listaccountsas", "storageaccounts/listservicesas"} {
+		if strings.Contains(r.Operation, op) {
+			return false
+		}
+	}
+	return true
+}
+
 var decoyKinds = map[string]decoyKind{
-	"entra_user":     {fields: []string{"UserPrincipalName", "properties.userPrincipalName", "UserId"}},
-	"entra_app":      {fields: []string{"AppId", "properties.appId"}},
-	"entra_object":   {fields: []string{"targetResources.id", "properties.targetResources.id", "Target.ID", "RequestUri"}},
+	"entra_user": {fields: []string{"UserPrincipalName", "properties.userPrincipalName", "UserId"}},
+	"entra_app":  {fields: []string{"AppId", "properties.appId"}},
+	// Reads are not changes (honey-directory-object-changed.spl:2-3).
+	"entra_object": {fields: []string{"targetResources.id", "properties.targetResources.id", "Target.ID", "RequestUri"}, afterPlanting: true,
+		skip: func(r endpoint.Record) bool {
+			op := cmp.Or(raw(r, "operationName"), raw(r, "activityDisplayName"), raw(r, "properties.activityDisplayName"))
+			return strings.Contains(op, "_Get") || strings.Contains(op, "_List")
+		}},
 	"aws_access_key": {fields: []string{"userIdentity.accessKeyId"}},
 	// IAM changes to the user; its reads are not.
-	"aws_iam_user": {fields: []string{"requestParameters.userName"}, skip: func(r endpoint.Record) bool {
+	"aws_iam_user": {fields: []string{"requestParameters.userName"}, afterPlanting: true, skip: func(r endpoint.Record) bool {
 		n := raw(r, "eventName")
 		return strings.HasPrefix(n, "Get") || strings.HasPrefix(n, "List")
 	}},
 	// Vault* calls come from Azure itself; Authentication is the 401 challenge every client gets first.
-	"azure_keyvault": {fields: []string{"resourceId"}, children: true, skip: func(r endpoint.Record) bool {
+	"azure_keyvault": {fields: []string{"resourceId"}, children: true, notPlanter: true, skip: func(r endpoint.Record) bool {
 		op := raw(r, "operationName")
 		return strings.HasPrefix(op, "Vault") || op == "Authentication"
 	}},
-	"azure_keyvault_secret": {fields: []string{"properties.requestUri", "properties.id"}, children: true},
+	"azure_keyvault_secret": {fields: []string{"properties.requestUri", "properties.id"}, children: true, notPlanter: true},
 	"azure_sql":             {fields: []string{"resourceId"}, children: true, skip: sqlLogin},
 	"sql_login":             {fields: []string{"properties.server_principal_name"}, skip: sqlLogin},
-	"azure_storage":         {fields: []string{"resourceId"}, children: true},
+	"azure_storage":         {fields: []string{"resourceId"}, children: true, notPlanter: true, skip: storageOps},
 	// The upload is the planting.
 	"m365_document": {fields: []string{"SourceFileName"}, skip: func(r endpoint.Record) bool {
 		return raw(r, "Operation") == "FileUploaded"
@@ -91,11 +117,19 @@ var planterFields = []string{"identity.claim.upn", "identity.claim.appid", "iden
 	"identity.claims.http://schemas.xmlsoap.org/ws/2005/05/identity/claims/upn",
 	"properties.initiatedBy.user.userPrincipalName", "UserId", "caller"}
 
-// byPlanter: the planting run writes the secrets, uploads the documents and
-// changes the objects, so the planter's own actions until an hour after
-// PlantedOn are not hits (upstream decoys/README.md).
-func (ind Indicator) byPlanter(r endpoint.Record) bool {
-	if ind.planter == "" || ind.plantedAt.IsZero() || r.Time.IsZero() || !r.Time.Before(ind.plantedAt.Add(time.Hour)) {
+// inPlanting: the planting run writes the secrets, uploads the blobs and
+// changes the objects. afterPlanting kinds drop every record until an hour
+// after PlantedOn, inclusive; notPlanter kinds (planter set) drop the
+// planter's own records before then.
+func (ind Indicator) inPlanting(r endpoint.Record) bool {
+	if ind.plantedAt.IsZero() || r.Time.IsZero() {
+		return false
+	}
+	end := ind.plantedAt.Add(time.Hour)
+	if ind.afterPlanting {
+		return !r.Time.After(end)
+	}
+	if ind.planter == "" || !r.Time.Before(end) {
 		return false
 	}
 	actors := []string{r.User, r.SubjectUser}
@@ -120,7 +154,14 @@ func LoadDecoys(p string) ([]Indicator, error) {
 		return nil, err
 	}
 	defer f.Close()
-	cr := csv.NewReader(f)
+	b, err := io.ReadAll(io.LimitReader(f, MaxFileBytes+1)) // a FIFO has no size to stat
+	if err != nil {
+		return nil, err
+	}
+	if len(b) > MaxFileBytes {
+		return nil, fmt.Errorf("%s: exceeds the %d-byte limit", p, MaxFileBytes)
+	}
+	cr := csv.NewReader(bytes.NewReader(b))
 	cr.FieldsPerRecord = len(decoyHeaders[0])
 	rows, err := cr.ReadAll()
 	if err != nil {
@@ -141,7 +182,10 @@ func LoadDecoys(p string) ([]Indicator, error) {
 		}
 		ind := Indicator{Kind: KindField, Value: key, Fields: k.fields, Confidence: "high",
 			Note:   sanitize.Terminal(fmt.Sprintf("decoy %s %q (%s, chain %s); nobody has a reason to touch it", id, name, kind, chain)),
-			Source: "decoy_assets.csv", children: k.children, skip: k.skip, planter: strings.TrimSpace(by)}
+			Source: "decoy_assets.csv", children: k.children, skip: k.skip, afterPlanting: k.afterPlanting}
+		if k.notPlanter {
+			ind.planter = strings.TrimSpace(by)
+		}
 		if on != "" {
 			if ind.plantedAt, err = time.Parse(time.RFC3339, on); err != nil {
 				return nil, fmt.Errorf("%s: line %d: PlantedOn %q is not RFC 3339", p, i+2, on)

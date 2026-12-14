@@ -283,26 +283,117 @@ func TestDecoysEveryKind(t *testing.T) {
 	}
 }
 
-// TestDecoysPlanterAfterAnHour: the planter's own action is a hit once
-// the hour after planting has passed.
-func TestDecoysPlanterAfterAnHour(t *testing.T) {
-	inds, err := LoadDecoys(writeDecoys(t, decoyHeader, [][]string{decoyRows[3]}))
+// decoyHits hunts one record against one decoy row.
+func decoyHits(t *testing.T, row []string, r endpoint.Record) int {
+	t.Helper()
+	inds, err := LoadDecoys(writeDecoys(t, decoyHeader, [][]string{row}))
 	if err != nil {
 		t.Fatal(err)
 	}
-	r := endpoint.Record{Kind: "cloud", Source: "azure-activity", Ref: "a", Raw: map[string][]string{
-		"properties.targetResources.id": {decoyRows[3][0]}, "properties.initiatedBy.user.userPrincipalName": {decoyPlanter}}}
+	return len(Hunt([]Incident{{ID: "d", Indicators: inds}}, Inputs{Records: []endpoint.Record{r}})[0].Hits)
+}
+
+// TestDecoysAfterPlanting: aws_iam_user and entra_object drop every
+// change until an hour after PlantedOn, whoever made it (upstream
+// decoys_after_planting, macros.conf:71-73: hit only when _time >
+// planted_on+3600). PlantedOn is decoyOld, 09:00.
+func TestDecoysAfterPlanting(t *testing.T) {
+	trail := func(at string) endpoint.Record {
+		ts, _ := time.Parse(time.RFC3339, at)
+		return endpoint.Record{Time: ts, Kind: "cloud", Source: "aws-cloudtrail", Ref: "ct", Raw: map[string][]string{
+			"eventSource": {"iam.amazonaws.com"}, "eventName": {"CreateAccessKey"}, "requestParameters.userName": {"svc-backup-sync"},
+			"userIdentity.arn": {"arn:aws:iam::111122223333:user/intruder"}}}
+	}
+	entra := func(at, op string) endpoint.Record {
+		ts, _ := time.Parse(time.RFC3339, at)
+		return endpoint.Record{Time: ts, Kind: "cloud", Source: "azure-activity", Ref: "aad", Raw: map[string][]string{
+			"operationName": {op}, "properties.targetResources.id": {decoyRows[1][0]},
+			"properties.initiatedBy.app.displayName": {"Provisioning SP"}}}
+	}
+	for _, c := range []struct {
+		at   string
+		want int
+	}{{"2026-12-13T09:05:00Z", 0}, {"2026-12-13T10:00:00Z", 0}, {"2026-12-13T10:00:01Z", 1}, {"2026-12-13T10:01:00Z", 1}} {
+		if n := decoyHits(t, decoyRows[8], trail(c.at)); n != c.want {
+			t.Errorf("aws_iam_user CreateAccessKey by a non-planter at %s: %d hits, want %d", c.at, n, c.want)
+		}
+		if n := decoyHits(t, decoyRows[1], entra(c.at, "Update service principal")); n != c.want {
+			t.Errorf("entra_object change by a service principal at %s: %d hits, want %d", c.at, n, c.want)
+		}
+	}
+	// upstream honey-directory-object-changed.spl:3 drops _Get and _List operations
+	for _, op := range []string{"Microsoft.Graph_GetUser", "Directory_ListMembers"} {
+		if n := decoyHits(t, decoyRows[1], entra("2026-12-13T12:00:00Z", op)); n != 0 {
+			t.Errorf("entra_object %s: %d hits, want 0", op, n)
+		}
+	}
 	// A Graph activity record names the object inside its request URI.
 	g := endpoint.Record{Time: time.Date(2026, 12, 13, 13, 0, 0, 0, time.UTC), Kind: "cloud", Source: "azure-activity", Ref: "g",
 		Raw: map[string][]string{"RequestUri": {"https://graph.microsoft.com/v1.0/users/" + decoyRows[3][0] + "?$select=id"}}}
-	if v := Hunt([]Incident{{ID: "d", Indicators: inds}}, Inputs{Records: []endpoint.Record{g}})[0]; len(v.Hits) != 1 {
-		t.Errorf("graph RequestUri: %+v", v.Hits)
+	if n := decoyHits(t, decoyRows[3], g); n != 1 {
+		t.Errorf("graph RequestUri: %d hits", n)
 	}
-	for at, n := range map[string]int{"2026-12-13T12:49:59Z": 0, "2026-12-13T12:50:00Z": 1} {
-		r.Time, _ = time.Parse(time.RFC3339, at)
-		v := Hunt([]Incident{{ID: "d", Indicators: inds}}, Inputs{Records: []endpoint.Record{r}})[0]
-		if len(v.Hits) != n {
-			t.Errorf("%s: %d hits, want %d", at, len(v.Hits), n)
+}
+
+// TestDecoysNotPlanter: only the Key Vault, canary secret and storage
+// kinds skip the planter's own actions in the first hour (upstream
+// decoys_not_planter, macros.conf:75-77, used by
+// honey-key-vault-accessed.spl:7, honey-canary-secret-read.spl:5,
+// honey-storage-accessed.spl:17). No other kind skips the planter.
+func TestDecoysNotPlanter(t *testing.T) {
+	vault := endpoint.Record{Kind: "cloud", Source: "azure-keyvault", Ref: "kv", Raw: map[string][]string{
+		"operationName": {"SecretGet"}, "resourceId": {decoyRows[10][0]}, "identity.claim.upn": {decoyPlanter}}}
+	for at, want := range map[string]int{"2026-12-13T11:55:00Z": 0, "2026-12-13T12:49:59Z": 0, "2026-12-13T12:50:00Z": 1} {
+		vault.Time, _ = time.Parse(time.RFC3339, at)
+		if n := decoyHits(t, decoyRows[10], vault); n != want {
+			t.Errorf("vault by the planter at %s: %d hits, want %d", at, n, want)
 		}
+	}
+	vault.Time = time.Date(2026, 12, 13, 11, 55, 0, 0, time.UTC)
+	vault.Raw["identity.claim.upn"] = []string{"mallory@contoso.com"}
+	if n := decoyHits(t, decoyRows[10], vault); n != 1 {
+		t.Errorf("vault by another caller in the first hour: %d hits, want 1", n)
+	}
+	// entra_user has no planter skip upstream: the planter's own sign-in is a hit.
+	signin := endpoint.Record{Time: time.Date(2026, 12, 13, 9, 5, 0, 0, time.UTC), Kind: "cloud", Source: "azure-signin", Ref: "s",
+		User: decoyPlanter, Raw: map[string][]string{"properties.userPrincipalName": {decoyRows[0][0]}}}
+	if n := decoyHits(t, decoyRows[0], signin); n != 1 {
+		t.Errorf("entra_user sign-in by the planter: %d hits, want 1", n)
+	}
+}
+
+// TestDecoysStorageActivityOps: on the activity log, a storage decoy
+// matches only the key and SAS operations (upstream
+// honey-storage-accessed.spl:2-5; honey-storage-accessed.yaml:46-47).
+func TestDecoysStorageActivityOps(t *testing.T) {
+	r := endpoint.Record{Time: time.Date(2026, 12, 13, 13, 0, 0, 0, time.UTC), Kind: "cloud", Source: "azure-activity", Ref: "act",
+		Raw: map[string][]string{"resourceId": {strings.ToUpper(decoyRows[14][0])}}}
+	for op, want := range map[string]int{
+		"MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION":       1,
+		"Microsoft.Storage/storageAccounts/regenerateKey/action":  1,
+		"MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTACCOUNTSAS/ACTION": 1,
+		"MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTSERVICESAS/ACTION": 1,
+		"MICROSOFT.STORAGE/STORAGEACCOUNTS/WRITE":                 0,
+		"MICROSOFT.STORAGE/STORAGEACCOUNTS/READ":                  0,
+	} {
+		r.Operation = strings.ToLower(op)
+		if n := decoyHits(t, decoyRows[14], r); n != want {
+			t.Errorf("activity %s: %d hits, want %d", op, n, want)
+		}
+	}
+	r.Source, r.Operation = "azure-storage-log", "getblob"
+	if n := decoyHits(t, decoyRows[14], r); n != 1 {
+		t.Errorf("storage log GetBlob: %d hits, want 1", n)
+	}
+}
+
+// TestDecoysSizeLimit: a file over MaxFileBytes is refused.
+func TestDecoysSizeLimit(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "decoy_assets.csv")
+	if err := os.WriteFile(p, []byte(decoyHeader+"\n"+strings.Repeat("x", MaxFileBytes)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := LoadDecoys(p); err == nil || !strings.Contains(err.Error(), "limit") {
+		t.Errorf("err %v", err)
 	}
 }

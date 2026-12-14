@@ -707,7 +707,7 @@ func recordHit(ind Indicator, r endpoint.Record) bool {
 	case KindSHA256, KindMD5:
 		return hashIn(r, ind.Kind, ind.Value)
 	case KindField:
-		if ind.skip != nil && ind.skip(r) || ind.byPlanter(r) {
+		if ind.skip != nil && ind.skip(r) || ind.inPlanting(r) {
 			return false
 		}
 		want := ind.low

@@ -127,7 +127,7 @@ free text:
 
 | Kind | Matches |
 |---|---|
-| `sha256`, `md5` | Sysmon `Hashes` (`SHA256=`, `MD5=`) and the `sha256`/`md5` of Zeek files records |
+| `sha256`, `md5` | a record's `sha256`/`md5` field (Zeek files records) or `SHA256=`/`MD5=` in its `Hashes` field (Sysmon), from any log adapter |
 | `field` | the value in one of the indicator's `fields` (a raw source field, or `cmdline`, `url`, `user`, `file_name`). A command line, URL or body matches it as a whole token; any other field must hold the whole value, or start with it when the value ends in `-`, `_` or `/`. Values shorter than 8 characters are safe here. |
 | `cidr` | source or destination address in the prefix |
 | `glob` | the record's file path (a pattern without `/` matches the file name); `hunt --path` and collected files too |
@@ -148,12 +148,16 @@ file is `decoy.py export --splunk` output (header
 `decoy_key,decoy_kind,decoy_id,chain_id,decoy_name,planted_on,planted_by`)
 or the watchlist CSV (`Key,Kind,DecoyId,ChainId,DisplayName,PlantedOn,PlantedBy`);
 any other header or an unknown kind exits 2. Nobody has a reason to touch
-a decoy, so every hit is critical. The planter's own actions until an
-hour after `planted_on` are not hits, and neither are the events
-upstream's decoy searches ignore: Azure's own `Vault*` calls and the
-`Authentication` challenge, IAM `Get*`/`List*` calls, the document
-upload, SQL audit events other than logins, and antivirus or indexer
-reads of a decoy file.
+a decoy, so every hit is critical. As in upstream's searches, the
+planting run is not a hit: for IAM users and Entra objects, no change
+up to an hour after `planted_on`, whoever made it; for Key Vaults,
+canary secrets and storage accounts, the `planted_by` account's own
+actions in that hour. Neither are the events upstream's decoy searches
+ignore: Azure's own `Vault*` calls and the `Authentication` challenge,
+IAM `Get*`/`List*` calls, Entra `_Get`/`_List` operations, activity-log
+storage operations other than listing or rotating keys and making a SAS,
+the document upload, SQL audit events other than logins, and antivirus
+or indexer reads of a decoy file.
 
 ```sh
 agentdfir hunt --endpoint signin.json --endpoint cloudtrail.json --decoys decoy_assets.csv

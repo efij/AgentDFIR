@@ -83,12 +83,13 @@ type Indicator struct {
 	re  *regexp.Regexp
 	low string // Value lowercased once by Parse (path, repo_name, string, field)
 	pfx netip.Prefix
-	// Decoys (decoys.go): the planter's own actions in the hour after
-	// planting are not hits, and skip drops records the decoy's rule ignores.
-	planter   string
-	plantedAt time.Time
-	skip      func(endpoint.Record) bool
-	children  bool // field: the value also matches as the parent of a path
+	// Decoys (decoys.go): the planting run's records in the hour after
+	// PlantedOn are not hits, and skip drops records the decoy's rule ignores.
+	planter       string
+	plantedAt     time.Time
+	afterPlanting bool
+	skip          func(endpoint.Record) bool
+	children      bool // field: the value also matches as the parent of a path
 }
 
 // Incident is one named incident and its indicators.
