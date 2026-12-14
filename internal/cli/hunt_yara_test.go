@@ -52,6 +52,22 @@ func TestHuntYaraFlag(t *testing.T) {
 	if code, out := capture(t, "hunt", "--yara", benign); code != 0 || !strings.Contains(out, "0 finding(s)") {
 		t.Fatalf("benign exit %d:\n%s", code, out)
 	}
+	// A clean scan evaluated the TD_YARA rules: none is listed as not evaluated.
+	_, out = capture(t, "hunt", "--yara", benign, "--json")
+	var clean struct {
+		Endpoint correlate.ExternalResult `json:"endpoint"`
+	}
+	if err := json.Unmarshal([]byte(out), &clean); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range clean.Endpoint.Coverage {
+		if strings.HasPrefix(c.Rule, "TD_YARA_") {
+			t.Fatalf("clean scan lists %s as not evaluated: %s", c.Rule, c.Missing)
+		}
+	}
+	if len(clean.Endpoint.Coverage) == 0 {
+		t.Fatal("other rules (no log loaded) should still be listed as not evaluated")
+	}
 	if code, _ := capture(t, "hunt", "--yara", filepath.Join(dir, "missing")); code != 2 {
 		t.Fatalf("missing root exit %d", code)
 	}

@@ -43,7 +43,7 @@ func ScanTree(fsys fs.FS, root string, rs *yarasub.Ruleset, lim YaraLimits) (*Lo
 	entries, files := 0, 0
 	err := fs.WalkDir(fsys, root, func(p string, d fs.DirEntry, err error) error {
 		switch {
-		case d == nil: // root itself
+		case d == nil: // fs.Stat(root) failed: nothing to walk
 			return err
 		case err != nil:
 			skip("unreadable", p)

@@ -260,3 +260,25 @@ func TestNativeYaraMatchNamesSameTDRule(t *testing.T) {
 		}
 	}
 }
+
+// A scan that ran and matched nothing still evaluated its engine's rules:
+// with Scanned naming yara-native, no TD_YARA rule is listed as not
+// evaluated, while other rules keep their coverage entries.
+func TestScannedSourceCountsAsEvaluated(t *testing.T) {
+	packs := []rulepack.Pack{{Rules: []rulepack.Rule{
+		fieldsRule("T_WEB", "url", "/etc/passwd", rulepack.Logsource{Category: "webserver"}, nil),
+		fieldsRule("T_YARA", "rule", "Evil", rulepack.Logsource{Product: "yara"}, nil),
+	}}}
+	for _, tc := range []struct {
+		scanned []string
+		want    string
+	}{{nil, "T_WEB,T_YARA"}, {[]string{"yara-native"}, "T_WEB"}} {
+		var missing []string
+		for _, c := range EvaluateExternal(nil, packs, ExternalOptions{Scanned: tc.scanned}).Coverage {
+			missing = append(missing, c.Rule)
+		}
+		if strings.Join(missing, ",") != tc.want {
+			t.Fatalf("scanned %v: not evaluated %v, want %s", tc.scanned, missing, tc.want)
+		}
+	}
+}

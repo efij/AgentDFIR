@@ -344,7 +344,11 @@ func huntEndpoint(files, yaraRoots []string, rulesDir string, f endpoint.Format,
 		}
 		recs = append(recs, yr...)
 	}
-	res := correlate.EvaluateExternal(recs, packs, correlate.ExternalOptions{Placeholders: ph})
+	opts := correlate.ExternalOptions{Placeholders: ph}
+	if len(yaraRoots) > 0 {
+		opts.Scanned = []string{"yara-native"} // a clean scan still ran the TD_YARA rules
+	}
+	res := correlate.EvaluateExternal(recs, packs, opts)
 	return &res, recs, nil
 }
 

@@ -61,6 +61,11 @@ type ExternalOptions struct {
 	// Placeholders overrides the values of the rules' expand placeholders
 	// (names without the % signs, e.g. "home_net"). Nil keeps the defaults.
 	Placeholders map[string][]string
+	// Scanned names alert Sources whose scanner ran over the evidence even
+	// if it matched nothing (hunt --yara: yara-native). The rules that run
+	// on such an alert count as evaluated, so a clean scan is not reported
+	// as "not evaluated".
+	Scanned []string
 }
 
 // Corroboration is the transcript tool call one endpoint record matched.
@@ -228,6 +233,11 @@ func NewExternalEngine(packs []rulepack.Pack, opts ExternalOptions) *ExternalEng
 			}
 		}
 		e.numIdx[i] = true
+	}
+	for _, src := range opts.Scanned {
+		for _, i := range e.engineRules(endpoint.Record{Kind: endpoint.KindExternalAlert, Source: src}) {
+			e.seen[i] = true
+		}
 	}
 	e.res.Rules = len(e.rules)
 	return e
@@ -643,11 +653,7 @@ func (e *ExternalEngine) alertRules(rec endpoint.Record) []schema.Finding {
 			}
 		}
 	}
-	for _, i := range e.classRules(rec) {
-		r := e.rules[i]
-		if r.Match.Correlation != nil || !rulepack.IsEngineSource(r.Match.Logsource.Product, rec.Source) {
-			continue
-		}
+	for _, i := range e.engineRules(rec) {
 		e.seen[i] = true // an indexed rule is evaluated by its value lookup
 		if !e.numIdx[i] {
 			cand = append(cand, i)
@@ -687,6 +693,18 @@ func (e *ExternalEngine) alertRules(rec endpoint.Record) []schema.Finding {
 			f.Description += " The log line it fired on is not sealed in the case."
 		}
 		out = append(out, f)
+	}
+	return out
+}
+
+// engineRules are the single-event rules routed to rec's Source whose
+// logsource product names that Source as its own engine.
+func (e *ExternalEngine) engineRules(rec endpoint.Record) []int {
+	var out []int
+	for _, i := range e.classRules(rec) {
+		if r := e.rules[i]; r.Match.Correlation == nil && rulepack.IsEngineSource(r.Match.Logsource.Product, rec.Source) {
+			out = append(out, i)
+		}
 	}
 	return out
 }
