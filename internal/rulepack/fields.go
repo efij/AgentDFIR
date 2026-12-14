@@ -92,7 +92,22 @@ func (r Rule) MatchRecord(rec endpoint.Record) (bool, []string) {
 	if r.Match.Type != "fields" || r.Match.Correlation != nil {
 		return false, nil
 	}
-	return r.matchBase(rec)
+	return r.matchBase(rec, nil)
+}
+
+// Memo keeps the derived fields computed for one record, so the rules that
+// name the same derived field share one computation. A caller evaluating
+// many rules on one record passes the same Memo (the zero value is ready)
+// and a new one for the next record.
+type Memo struct{ vals map[string][]string }
+
+// MatchRecordMemo is MatchRecord with derived fields computed once per
+// record and memo.
+func (r Rule) MatchRecordMemo(rec endpoint.Record, memo *Memo) (bool, []string) {
+	if r.Match.Type != "fields" || r.Match.Correlation != nil {
+		return false, nil
+	}
+	return r.matchBase(rec, memo)
 }
 
 // NumEquality reports the field and values of a fields rule whose whole
@@ -123,7 +138,7 @@ func (r Rule) NumEquality() (field string, vals []float64, ok bool) {
 	return fc.Field, vals, len(vals) > 0
 }
 
-func (r Rule) matchBase(rec endpoint.Record) (bool, []string) {
+func (r Rule) matchBase(rec endpoint.Record, memo *Memo) (bool, []string) {
 	if !LogsourceMatches(r.Match.Logsource, rec) {
 		return false, nil
 	}
@@ -134,7 +149,7 @@ func (r Rule) matchBase(rec endpoint.Record) (bool, []string) {
 	hit := make(map[string]bool, len(p.names))
 	var matched []string
 	for _, n := range p.names {
-		if evalSelection(p.sels[n], &rec) {
+		if evalSelection(p.sels[n], &rec, memo) {
 			hit[n] = true
 			matched = append(matched, n)
 		}
@@ -145,11 +160,11 @@ func (r Rule) matchBase(rec endpoint.Record) (bool, []string) {
 	return true, matched
 }
 
-func evalSelection(maps [][]condProg, rec *endpoint.Record) bool {
+func evalSelection(maps [][]condProg, rec *endpoint.Record, memo *Memo) bool {
 	for _, m := range maps {
 		ok := true
 		for i := range m {
-			if !m[i].eval(rec) {
+			if !m[i].eval(rec, memo) {
 				ok = false
 				break
 			}
@@ -164,13 +179,25 @@ func evalSelection(maps [][]condProg, rec *endpoint.Record) bool {
 // evalHook, when set by a test, counts condProg.eval calls.
 var evalHook func()
 
-func (c *condProg) eval(rec *endpoint.Record) bool {
+func (c *condProg) eval(rec *endpoint.Record, memo *Memo) bool {
 	if evalHook != nil {
 		evalHook()
 	}
 	vals, present := rec.Raw[c.field]
 	if !present && c.derive != nil {
-		vals = c.derive(*rec)
+		var done bool
+		if memo != nil {
+			vals, done = memo.vals[c.field]
+		}
+		if !done {
+			vals = c.derive(*rec)
+			if memo != nil {
+				if memo.vals == nil {
+					memo.vals = map[string][]string{}
+				}
+				memo.vals[c.field] = vals
+			}
+		}
 		present = len(vals) > 0
 	}
 	if c.null {
@@ -1123,7 +1150,7 @@ func (c *Correlator) ObserveRef(r Rule, refID string, rec endpoint.Record) (Hit,
 		if len(cr.Rules) > 0 {
 			return Hit{}, false
 		}
-		if ok, _ := r.matchBase(rec); !ok {
+		if ok, _ := r.matchBase(rec, nil); !ok {
 			return Hit{}, false
 		}
 	} else if step < 0 {

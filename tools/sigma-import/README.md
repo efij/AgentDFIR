@@ -81,7 +81,8 @@ follow the Suricata 8.0.8 keyword docs:
 
 | Suricata | Becomes |
 |---|---|
-| `http.method`, `http.uri`, `http.uri.raw`, `http.user_agent`, `http.host`, `http.header`, `http.header_names`, `http.cookie`, `http.content_type`, `http.accept`, `http.accept_lang`, `http.stat_code`, `http.server`, `http.location`, `dns.query`, `tls.sni`, `tls.cert_subject`, `tls.cert_issuer`, `ssh.software` | the EVE or pcap field (request or response side by `flow`); EVE records derive the header buffers from `dump-all-headers` (`rulepack/derived.go`) |
+| `http.method`, `http.uri`, `http.uri.raw`, `http.user_agent`, `http.host`, `http.header`, `http.header_names`, `http.cookie`, `http.content_type`, `http.accept`, `http.accept_lang`, `http.stat_code`, `http.server`, `http.location`, `dns.query`, `tls.sni`, `tls.cert_subject`, `tls.cert_issuer`, `ssh.software` | the EVE or pcap field (request or response side by `flow`); EVE records derive the header buffers from `dump-all-headers` and `http.uri` from the raw `http.url` with Suricata's default normalization: path and query only, `%XX`/`%uXXXX` decoded, `\` and `//` folded, dot segments removed (`rulepack/suricata_uri.go`; the best-fit table for `%u` above 0x00FF and UTF-8 paths is not reproduced) |
+| a response buffer (`http.stat_code`, `http.server`, `http.location`, `tls.cert_*`) with `flow:to_server` | unsupported: Suricata never inspects it |
 | `content`, `nocase`, `startswith`, `endswith` | `contains`, `startswith`, `endswith` or equality, `cased` unless `nocase`; `http.host` is caseless (Suricata lowercases it) |
 | `depth`, `offset`, `distance`, `within`, `pcre` with `R` | one `re` per chain: `A[\s\S]{d,d+w-len(B)}B` (Suricata adds `distance` to `within`) |
 | `pcre` (`i`, `s`, `m`, `U`) | `re`: `$` keeps PCRE's "before a final newline", `\s` keeps `\v`; constructs RE2 lacks stop the rule (`PCRE_ONLY` lists the 10 lookaround and backreference patterns: exact rewrites, or supersets for backreferences) |

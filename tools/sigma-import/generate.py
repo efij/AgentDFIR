@@ -918,6 +918,8 @@ def native_chain(items, buf):
         d, w = it.get("distance"), it.get("within")
         if n == 0:
             off, dep = it.get("offset", 0), it.get("depth")
+            if dep is not None:  # depth counts from offset (detect-depth.c)
+                dep += off
             if d is not None or w is not None:  # relative to the buffer start
                 off, dep = (d or 0), (None if w is None else (d or 0) + w)
             if it.get("startswith"):
@@ -1085,6 +1087,8 @@ def native_rule(head, o, sid, tier1):
                 raise Unsupported(f"{b} without flow direction")
             field = resp if to_client else req
         else:
+            if req is None and to_client is False:
+                raise Unsupported(f"{b} (response buffer) with flow:to_server")
             field = req or resp
         chains = []
         for it in bufs[b]:
@@ -1253,10 +1257,7 @@ def eve_raw(doc):
         put(field, cur)
     h = doc.get("http", {})
     if "url" in h:
-        u = h["url"]
-        while u.startswith("//"):
-            u = u[1:]
-        put("http.uri", u)
+        put("http.uri", suricata_uri(h["url"]))
     for key, pre, skip, extra in (("request_headers", "http.", "Cookie", REQ_HEADERS), ("response_headers", "http.response_", "Set-Cookie", RESP_HEADERS)):
         lines = [(x["name"], x["value"]) for x in h.get(key, [])]
         if key == "request_headers":  # the adapter's cs-headers, read back as rulepack reqHeaders does
@@ -1264,12 +1265,48 @@ def eve_raw(doc):
             lines = [tuple(ln.removesuffix("\r").split(":", 1)) for ln in cs if ":" in ln]
         if lines:
             put(pre + "header", header_block(lines, skip))
-            put(pre + "header_names", "\r\n" + "\r\n".join(k for k, _ in lines) + "\r\n\r\n")
+            names = list({k.lower(): k for k, _ in reversed(lines)}.values())[::-1]  # each once, first spelling, wire order
+            put(pre + "header_names", "\r\n" + "\r\n".join(names) + "\r\n\r\n")
             for f, name in extra.items():
                 put(f, header_get(lines, name))
     if "http.location" not in raw:
         put("http.location", h.get("redirect"))
     return raw
+
+
+def suricata_uri(raw):
+    """Python mirror of rulepack suricataURI, used only to check fixtures:
+    path, query and fragment, decoded, separators folded, dots removed."""
+    def dec(s, path):
+        out, i = [], 0
+        while i < len(s):
+            c = s[i]
+            if c == "%" and s[i + 1:i + 2] in ("u", "U") and re.fullmatch(r"[0-9a-fA-F]{4}", s[i + 2:i + 6]):
+                c = chr(int(s[i + 4:i + 6], 16)) if s[i + 2:i + 4] == "00" else "?"
+                i += 5
+            elif c == "%" and s[i + 1:i + 2] not in ("u", "U") and re.fullmatch(r"[0-9a-fA-F]{2}", s[i + 1:i + 3]):
+                c = chr(int(s[i + 1:i + 3], 16))
+                i += 2
+            if path and c == "\\":
+                c = "/"
+            if not (path and c == "/" and out and out[-1] == "/"):
+                out.append(c)
+            i += 1
+        return "".join(out)
+    if raw.startswith("/") and not re.search(r"[%\\]|//|/\.", raw):
+        return raw
+    if not raw.startswith("/") and ":" in raw:
+        return None  # not mirrored: a fixture with an absolute target is not used for http.uri
+    m = re.match(r"([^?#]*)(\?[^#]*)?(#.*)?$", raw, re.S)
+    path = dec(m.group(1), True)
+    segs, out = path.split("/"), []
+    for n, sgm in enumerate(segs):  # dot removal for the paths fixtures use
+        if sgm == "..":
+            out = out[:-1]
+        elif sgm != ".":
+            out.append(sgm)
+    path = "/".join(out) if path.startswith("/") or not path else "/".join(out)
+    return path + ("?" + dec(m.group(2)[1:], False) if m.group(2) else "") + ("#" + dec(m.group(3)[1:], False) if m.group(3) else "")
 
 
 def gen_string(node, pick):
@@ -1287,8 +1324,8 @@ def gen_string(node, pick):
         elif name == "IN":
             out.append(next(ch for ch in "-_/.=0aAx" + "".join(map(chr, range(0x20, 0x7f))) if in_class(av, ch)))
         elif name in ("MAX_REPEAT", "MIN_REPEAT", "POSSESSIVE_REPEAT"):
-            lo, _, sub = av
-            out.append(gen_string(sub, pick) * lo)
+            lo, hi, sub = av
+            out.append(gen_string(sub, pick) * (max(lo, 1) if pick % 2 and hi else lo))  # odd picks fill optional gaps
         elif name == "SUBPATTERN":
             out.append(gen_string(av[3], pick))
         elif name == "BRANCH":
@@ -1346,7 +1383,7 @@ def gen_value(conds, pick):
             if kk == k and not cond_holds(c, {c["field"]: [greedy]}):
                 greedy += part
     for base in parts + [greedy, "".join(pick_k(0) + pick_k(1) + pick_k(2)), "".join(pick_k(1) + pick_k(0) + pick_k(2))]:
-        yield from (base, base + "x", "x" + base)
+        yield from (base, base + "x", "x" + base, "/" + base, "/?" + base)
 
 
 def fix_doc(proto, fv, tag):

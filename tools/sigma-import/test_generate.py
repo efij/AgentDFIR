@@ -253,6 +253,12 @@ class SuricataNative(unittest.TestCase):
         self.assertEqual(conds(r)["http.uri"]["values"][0], r"/a/(?:[0-9]+(?:\n?\z))")
         r = native(HDR.format('http.uri; content:"/a/"; depth:9;'))
         self.assertEqual(conds(r)["http.uri"]["values"][0], r"\A[\s\S]{0,6}/a/")
+        # depth counts from offset (detect-depth.c): the content ends by offset+depth.
+        r = native(HDR.format('http.uri; content:"/a/"; offset:2; depth:4;'))
+        pat = conds(r)["http.uri"]["values"][0]
+        self.assertEqual(pat, r"\A[\s\S]{2,3}/a/")
+        hit = lambda v: re.search(gen().py_re(pat), v) is not None
+        self.assertEqual([hit("xx/a/"), hit("xxx/a/"), hit("x/a/"), hit("xxxx/a/")], [True, True, False, False])
 
     def test_buffers_and_header(self):
         r = native(HDR.format('http.host; content:"evil.test"; http.user_agent; content:"ua/"; startswith; content:"x"; endswith; bsize:11;'))
@@ -273,6 +279,8 @@ class SuricataNative(unittest.TestCase):
         self.assertEqual(sorted(x[0]["values"][0] for k, v in r["match"]["selections"].items() if k != "match" for x in v), ["%home_net%", "169.254.169.254"])
         with self.assertRaises(gen().Unsupported):
             native(HDR.format('http.host; content:"Evil";'))
+        with self.assertRaisesRegex(gen().Unsupported, "response buffer"):
+            native(HDR.format('http.stat_code; content:"200";'))  # to_server: Suricata never inspects it
         with self.assertRaisesRegex(gen().Unsupported, "body buffer"):
             native(HDR.format('http.request_body; content:"a";'))
 

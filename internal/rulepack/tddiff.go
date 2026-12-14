@@ -161,7 +161,7 @@ func (d *TDDiff) file(r Rule, f, stem string) error {
 		}
 		var got bool
 		if r.Match.Correlation != nil {
-			got, _ = r.matchBase(rec)
+			got, _ = r.matchBase(rec, nil)
 		} else {
 			got, _ = r.MatchRecord(rec)
 		}

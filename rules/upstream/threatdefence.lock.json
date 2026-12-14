@@ -4076,7 +4076,7 @@
     "rules/threatdefence-yara.json": "17422527cd6a57b448bf81506a603472c219ccf694c666ec1b0dbafc94181708",
     "rules/upstream/inventory.json": "1fafb48c3ca57037ec01a647638ccff8100b44c4935bcf66f48df0657b80d9c3",
     "rules/upstream/threatdefence-iocs.json": "9b05556e40b340298ee48578a363962f3730597e39e7e551839e58d1a81884df",
-    "testdata/upstream/threatdefence/network/native-eve.jsonl": "df707c885f6ac094a3e46de8df99d88a7035c8937c169e06c075ba2a04fd04df"
+    "testdata/upstream/threatdefence/network/native-eve.jsonl": "ba9ea49e94e0651131d704a5340459fa4818f92feed13ae6d341426525abe287"
   },
   "pysigma_version": "2.2.0",
   "pyyaml_version": "6.0.4",

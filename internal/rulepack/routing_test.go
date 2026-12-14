@@ -177,7 +177,7 @@ func TestEveryEmittedLogsourceRoutes(t *testing.T) {
 				for k, v := range ev {
 					rec.SetRaw(k, v...)
 				}
-				if ok, _ := r.matchBase(rec); ok {
+				if ok, _ := r.matchBase(rec, nil); ok {
 					fires[*r.Match.Logsource] = true
 				}
 			}

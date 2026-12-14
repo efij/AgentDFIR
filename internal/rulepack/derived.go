@@ -2,7 +2,6 @@ package rulepack
 
 import (
 	"path"
-	"slices"
 	"strings"
 
 	"github.com/efij/AgentDFIR/v5/internal/endpoint"
@@ -37,19 +36,26 @@ var derivedFields = map[string]func(endpoint.Record) []string{
 	},
 	// Suricata 8.0.8 sticky buffers (rules/http-keywords 8.13) for the
 	// native TD_SURI_<sid>_NATIVE rules. pcap records hold most of them;
-	// EVE http records get them from http.url and, with dump-all-headers,
-	// the logged headers. http.uri normalizes only a leading "//" (8.13.14).
+	// EVE http records get them from http.url (logged raw) and, with
+	// dump-all-headers, the logged headers. http.uri is the normalized URI
+	// (suricataURI).
 	"http.uri": func(r endpoint.Record) []string {
 		urls := r.Raw["http.url"]
-		if !slices.ContainsFunc(urls, func(u string) bool { return strings.HasPrefix(u, "//") }) {
-			return urls // the common case, without a copy
-		}
-		out := make([]string, len(urls))
+		var out []string
 		for i, u := range urls {
-			for strings.HasPrefix(u, "//") {
-				u = u[1:]
+			n, ok := suricataURI(u)
+			if out == nil && ok && n == u {
+				continue // unchanged so far: the Raw slice serves
 			}
-			out[i] = u
+			if out == nil {
+				out = append(make([]string, 0, len(urls)), urls[:i]...)
+			}
+			if ok {
+				out = append(out, n)
+			}
+		}
+		if out == nil {
+			return urls
 		}
 		return out
 	},
@@ -119,39 +125,50 @@ func headerBlock(hs [][2]string, cookie string) []string {
 	if len(hs) == 0 {
 		return nil
 	}
-	var b strings.Builder
-	seen := map[string]bool{}
-	for i, h := range hs {
-		lk := strings.ToLower(h[0])
-		if seen[lk] || strings.EqualFold(h[0], cookie) {
+	type header struct {
+		name string
+		vals []string
+	}
+	idx := map[string]int{}
+	var order []header
+	for _, h := range hs {
+		if strings.EqualFold(h[0], cookie) {
 			continue
 		}
-		seen[lk] = true
-		var vals []string
-		for _, o := range hs[i:] {
-			if strings.EqualFold(o[0], h[0]) {
-				vals = append(vals, strings.TrimSpace(o[1]))
-			}
+		lk := strings.ToLower(h[0])
+		i, ok := idx[lk]
+		if !ok {
+			i, idx[lk] = len(order), len(order)
+			order = append(order, header{name: h[0]})
 		}
-		b.WriteString(h[0] + ": " + strings.Join(vals, ", ") + "\r\n")
+		order[i].vals = append(order[i].vals, strings.TrimSpace(h[1]))
 	}
-	if b.Len() == 0 {
+	if len(order) == 0 {
 		return nil
+	}
+	var b strings.Builder
+	for _, h := range order {
+		b.WriteString(h.name + ": " + strings.Join(h.vals, ", ") + "\r\n")
 	}
 	return []string{b.String()}
 }
 
-// headerNames is http.header_names (8.13.32): every name in wire order,
-// each after a CRLF, and a closing CRLF CRLF.
+// headerNames is http.header_names (8.13.32): each name once (a repeated
+// header is one entry, as in the header table Suricata builds), in wire
+// order, each after a CRLF, and a closing CRLF CRLF.
 func headerNames(hs [][2]string) []string {
 	if len(hs) == 0 {
 		return nil
 	}
-	names := make([]string, len(hs))
-	for i, h := range hs {
-		names[i] = h[0]
+	seen := map[string]bool{}
+	var b strings.Builder
+	for _, h := range hs {
+		if lk := strings.ToLower(h[0]); !seen[lk] {
+			seen[lk] = true
+			b.WriteString("\r\n" + h[0])
+		}
 	}
-	return []string{"\r\n" + strings.Join(names, "\r\n") + "\r\n\r\n"}
+	return []string{b.String() + "\r\n\r\n"}
 }
 
 // headerValue is one header's value (http.cookie, http.accept, ...):

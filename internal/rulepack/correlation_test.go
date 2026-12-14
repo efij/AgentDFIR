@@ -93,7 +93,7 @@ func TestV5CorrelationPacksUnchanged(t *testing.T) {
 			rules++
 			var pos, neg []endpoint.Record
 			for _, rec := range fixtureEvents(t, r.Match.Logsource) {
-				if ok, _ := r.matchBase(rec); ok {
+				if ok, _ := r.matchBase(rec, nil); ok {
 					pos = append(pos, rec)
 				} else {
 					neg = append(neg, rec)

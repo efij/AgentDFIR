@@ -1,11 +1,13 @@
 package rulepack
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/efij/AgentDFIR/v5/internal/endpoint"
 )
@@ -132,9 +134,9 @@ func TestSuricataBufferFields(t *testing.T) {
 	rec.SetRaw("http.response_headers.value", "uvicorn", "luanniao_csrf=x", "/login")
 	rec.SetRaw("dns.queries.rrname", "Example.test")
 	want := map[string]string{
-		"http.uri":                   "/a//b?x=1",
+		"http.uri":                   "/a/b?x=1",
 		"http.header":                "Host: h.test\r\nAccept: text/html\r\nX-A: 1, 2\r\n",
-		"http.header_names":          "\r\nHost\r\nCookie\r\nAccept\r\nX-A\r\nx-a\r\n\r\n",
+		"http.header_names":          "\r\nHost\r\nCookie\r\nAccept\r\nX-A\r\n\r\n",
 		"http.cookie":                "s=1",
 		"http.accept":                "text/html",
 		"http.response_header":       "Server: uvicorn\r\nLocation: /login\r\n",
@@ -187,5 +189,50 @@ func TestLazyRuleHomeNet(t *testing.T) {
 	plain, err := native["TD_SURI_3811801_NATIVE"].WithPlaceholders(ph)
 	if err != nil || plain.fprog != nil || plain.lazy == nil {
 		t.Fatalf("rule without placeholders compiled: %v, %v", err, plain.fprog)
+	}
+}
+
+// TestDerivedHeadersHostileSize: a record with thousands of distinct
+// headers costs one linear pass per derived field per record. Before, the
+// header block was quadratic and rebuilt per condition (5 such records
+// took 24 s in a hunt). The pack is compiled here with a counting
+// http.header, so the test proves one computation per record.
+func TestDerivedHeadersHostileSize(t *testing.T) {
+	calls, orig := 0, derivedFields["http.header"]
+	derivedFields["http.header"] = func(r endpoint.Record) []string { calls++; return orig(r) }
+	defer func() { derivedFields["http.header"] = orig }()
+	data, err := EmbeddedBytes("threatdefence-network.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := parsePack(data, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var b strings.Builder
+	for i := 0; i < 5000; i++ { // about 50 KiB, inside the 64 KiB Raw cap
+		fmt.Fprintf(&b, "X-H%d: v\n", i)
+	}
+	rec := endpoint.Record{Kind: "network", Source: "suricata"}
+	rec.SetRaw("cs-headers", b.String())
+	rec.SetRaw("http.url", "/")
+	if rec.RawTruncated > 0 {
+		t.Fatal("cs-headers did not fit in Raw")
+	}
+	start := time.Now()
+	for n := 0; n < 5; n++ {
+		var memo Memo
+		for _, r := range p.Rules {
+			r.MatchRecordMemo(rec, &memo)
+		}
+	}
+	if calls != 5 {
+		t.Fatalf("http.header computed %d times for 5 records, want 5", calls)
+	}
+	if d := time.Since(start); d > 3*time.Second && !raceEnabled {
+		t.Fatalf("5 records with 5,000 headers took %v", d)
+	}
+	if got := orig(rec)[0]; !strings.HasPrefix(got, "X-H0: v\r\nX-H1: v\r\n") {
+		t.Fatalf("header block starts %q", got[:20])
 	}
 }
