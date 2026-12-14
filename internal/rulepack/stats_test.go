@@ -111,6 +111,18 @@ func TestStatBeaconJitterNegative(t *testing.T) {
 	}
 }
 
+// NTP polls on a timer by design (time sync is upstream's own named false
+// positive, eve_hunts.py:82): destination port 123 is left out.
+func TestStatBeaconSkipsNTP(t *testing.T) {
+	var recs []endpoint.Record
+	for k := 0; k < 24; k++ {
+		recs = append(recs, eveFlow(float64(k*300), "10.5.0.17", "203.0.113.57", 123, 48))
+	}
+	if hits, _, _ := runStats(recs); len(hits["TD_EVE_BEACON"]) != 0 {
+		t.Fatalf("NTP reported as a beacon: %+v", hits["TD_EVE_BEACON"])
+	}
+}
+
 func TestStatBeaconBounded(t *testing.T) {
 	var recs []endpoint.Record
 	for k := 0; k < 2000; k++ {

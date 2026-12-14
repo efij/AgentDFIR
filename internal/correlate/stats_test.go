@@ -72,7 +72,9 @@ func statsLeaveCorrelation(t *testing.T, step time.Duration) {
 		r := extProc(t0.Add(time.Duration(i)*step), fmt.Sprintf("h%d", i%3), "whoami", fmt.Sprintf("x:%d", i))
 		mixed = append(mixed, r)
 		for j := 0; j < 3; j++ {
-			mixed = append(mixed, statFlow(t0.Add(time.Duration(i*5+j)*time.Second+time.Hour), "10.1.1.1", fmt.Sprintf("198.51.100.%d", j), 10, fmt.Sprintf("f:%d:%d", i, j)))
+			// between correlation records i and i+1 (statFlow's record time is start + 1 s)
+			at := t0.Add(time.Duration(i)*step + time.Duration(j+1)*step/4 - time.Second)
+			mixed = append(mixed, statFlow(at, "10.1.1.1", fmt.Sprintf("198.51.100.%d", j), 10, fmt.Sprintf("f:%d:%d", i, j)))
 		}
 	}
 	rng := rand.New(rand.NewSource(3))

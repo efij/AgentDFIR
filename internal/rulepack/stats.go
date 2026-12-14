@@ -70,7 +70,7 @@ const (
 // StatHunts lists the hunts in output order.
 var StatHunts = []StatHunt{
 	{ID: "TD_EVE_BEACON", Title: "One inside host calling one outside address at a steady interval", Severity: "MEDIUM", MITRE: "T1071", Units: []string{"EVE-BEACON", "U28"},
-		Description:   "At least 20 connections from one inside host to one outside address and port, median gap at least 30 s, (p90 gap - p10 gap) / median at most 0.2.",
+		Description:   "At least 20 connections from one inside host to one outside address and port (not 123, NTP), median gap at least 30 s, (p90 gap - p10 gap) / median at most 0.2.",
 		FalsePositive: "Software that polls on a timer: update checks, monitoring agents, mail clients, time sync."},
 	{ID: "TD_EVE_PROBING", Title: "One client requesting many paths and getting mostly 401, 403 or 404", Severity: "LOW", MITRE: "T1595.003", Units: []string{"EVE-PROBING"},
 		Description:   "One client requested at least 50 different paths (query string cut) from one web server and at least 80% of the answers were 401, 403 or 404.",
@@ -341,7 +341,9 @@ type beaconState struct {
 }
 
 func (s *Stats) beacon(rec endpoint.Record, src string, hostOnly bool, t time.Time) {
-	if src == "" || !s.outside(rec.DestIP) || (!hostOnly && !s.inside(src)) {
+	// Port 123: NTP polls on a timer by design; time sync is upstream's own
+	// named false positive (eve_hunts.py:82).
+	if src == "" || rec.DestPort == 123 || !s.outside(rec.DestIP) || (!hostOnly && !s.inside(src)) {
 		return
 	}
 	s.span(hBeacon, t)

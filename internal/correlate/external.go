@@ -504,12 +504,10 @@ func (e *ExternalEngine) Result() ExternalResult {
 
 // release hands held records to the correlator and the statistics hunts
 // in event-time order (e.held is kept sorted): a correlation record at or
-// before wmCorr, a statistics-only record at or before the later of the
-// two watermarks (it never holds back a correlation record behind it).
+// before wmCorr, a statistics-only record at or before wmStat. wmStat is
+// never before wmCorr (both callers take it over all held records), so a
+// statistics-only record never holds back a correlation record behind it.
 func (e *ExternalEngine) release(wmCorr, wmStat time.Time) []schema.Finding {
-	if wmCorr.After(wmStat) {
-		wmStat = wmCorr
-	}
 	var out []schema.Finding
 	for len(e.held) > 0 {
 		wm := wmStat
