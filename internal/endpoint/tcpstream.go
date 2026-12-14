@@ -4,6 +4,7 @@ import (
 	"container/list"
 	"fmt"
 	"net/netip"
+	"slices"
 	"sort"
 	"time"
 )
@@ -11,12 +12,14 @@ import (
 // Bounded TCP reassembly for the pcap reader. Each stream keeps, per
 // direction, the first pcapMaxPayload in-order bytes and the out-of-order
 // segments past a gap. Every buffer is capped: per direction
-// (pcapMaxOutOfOrder), per file (pcapMaxStreams concurrent streams,
-// pcapMaxBuffered bytes over all streams, evicting the least recently
-// active stream). Overlapping bytes keep the data seen first: a segment at
-// the same sequence number as a buffered one, or an in-order segment that
-// overlaps buffered bytes, loses to them. A gap that never fills, a
-// snaplen-truncated segment or a cap ends reassembly of that direction.
+// (pcapMaxOutOfOrder bytes, each segment charged pcapSegOverhead, and
+// pcapMaxSegments segments), per file (pcapMaxStreams concurrent streams,
+// pcapMaxBuffered bytes over all streams, payloads included, evicting the
+// least recently active stream). Overlapping bytes keep the data seen
+// first: a segment keeps only the bytes no read or buffered segment holds
+// yet. A gap that never fills, a snaplen-truncated segment or a cap ends
+// reassembly of that direction. Sequence numbers are compared as int64
+// deltas: a delta of exactly 2^31 is old data.
 
 type flowKey struct{ a, b netip.AddrPort }
 
@@ -100,8 +103,8 @@ func (a *pcapAsm) segment(s *tcpStream, dir int, seq uint32, p []byte, missing i
 	if h.stop {
 		return
 	}
-	if d := int32(seq - h.next); d < 0 {
-		if int(-d) >= len(p) {
+	if d := int64(int32(seq - h.next)); d < 0 {
+		if -d >= int64(len(p)) {
 			if len(p) > 0 {
 				a.notes["retransmitted segments ignored"]++
 			}
@@ -117,7 +120,7 @@ func (a *pcapAsm) segment(s *tcpStream, dir int, seq uint32, p []byte, missing i
 		return
 	}
 	if len(h.ooo) > 0 { // buffered bytes this segment overlaps were there first: they win
-		if lim := int(int32(h.ooo[0].seq - seq)); lim < len(p) {
+		if lim := int64(h.ooo[0].seq - seq); lim < int64(len(p)) { // buffered segments lie ahead of next
 			if !a.buffer(h, seq+uint32(lim), p[lim:]) {
 				a.capHit("ooo") // the tail is lost: the gap stays open
 			}
@@ -126,18 +129,12 @@ func (a *pcapAsm) segment(s *tcpStream, dir int, seq uint32, p []byte, missing i
 	}
 	a.deliver(s, dir, p)
 	h.next += uint32(len(p))
-	for len(h.ooo) > 0 && !h.stop {
+	for len(h.ooo) > 0 && !h.stop && h.ooo[0].seq == h.next { // buffered segments never overlap
 		sg := h.ooo[0]
-		d := int32(sg.seq - h.next)
-		if d > 0 {
-			break
-		}
 		h.ooo = h.ooo[1:]
-		h.oooBytes -= len(sg.b)
-		if int(-d) < len(sg.b) {
-			a.deliver(s, dir, sg.b[-d:])
-			h.next += uint32(len(sg.b) + int(d))
-		}
+		h.oooBytes -= len(sg.b) + pcapSegOverhead
+		a.deliver(s, dir, sg.b)
+		h.next += uint32(len(sg.b))
 	}
 	if missing > 0 {
 		a.counts["snaplen-truncated segments (reassembly of that direction stops)"]++
@@ -146,17 +143,37 @@ func (a *pcapAsm) segment(s *tcpStream, dir int, seq uint32, p []byte, missing i
 	a.account(s)
 }
 
-// buffer keeps an out-of-order segment, after any buffered at the same
-// sequence number, within pcapMaxOutOfOrder.
+// buffer keeps the bytes of an out-of-order segment ahead of h.next that
+// no buffered segment holds (first data wins), as sorted, disjoint
+// segments within pcapMaxOutOfOrder and pcapMaxSegments. Offsets from
+// h.next are unsigned: every buffered byte lies ahead of it.
 func (a *pcapAsm) buffer(h *tcpHalf, seq uint32, p []byte) bool {
-	if h.oooBytes+len(p) > pcapMaxOutOfOrder {
-		return false
+	lo := int64(seq - h.next)
+	end := func(i int) int64 { return int64(h.ooo[i].seq-h.next) + int64(len(h.ooo[i].b)) }
+	i := sort.Search(len(h.ooo), func(i int) bool { return end(i) > lo })
+	for len(p) > 0 {
+		hi := lo + int64(len(p))
+		if i < len(h.ooo) {
+			start, e := int64(h.ooo[i].seq-h.next), end(i)
+			if start <= lo { // segment i holds these bytes
+				if e > hi {
+					e = hi
+				}
+				p, lo, i = p[e-lo:], e, i+1
+				continue
+			}
+			if start < hi {
+				hi = start
+			}
+		}
+		n := int(hi - lo)
+		if len(h.ooo) >= pcapMaxSegments || h.oooBytes+n+pcapSegOverhead > pcapMaxOutOfOrder {
+			return false
+		}
+		h.ooo = slices.Insert(h.ooo, i, tcpSeg{h.next + uint32(lo), append([]byte(nil), p[:n]...)})
+		h.oooBytes += n + pcapSegOverhead
+		p, lo, i = p[n:], hi, i+1
 	}
-	i := sort.Search(len(h.ooo), func(i int) bool { return int32(h.ooo[i].seq-seq) > 0 })
-	h.ooo = append(h.ooo, tcpSeg{})
-	copy(h.ooo[i+1:], h.ooo[i:])
-	h.ooo[i] = tcpSeg{seq, append([]byte(nil), p...)}
-	h.oooBytes += len(p)
 	return true
 }
 
@@ -176,7 +193,7 @@ func (a *pcapAsm) account(s *tcpStream) {
 	}
 	n := 0
 	for i := range s.half {
-		n += s.half[i].oooBytes
+		n += s.half[i].oooBytes + cap(s.half[i].payload)
 	}
 	a.buffered += n - s.bytes
 	s.bytes = n
@@ -213,5 +230,6 @@ var pcapCapNotes = []struct{ key, msg string }{
 	{"records", fmt.Sprintf("records not kept past pcapMaxRecords=%d or %d bytes of record fields (pcapMaxRecordBytes)", pcapMaxRecords, pcapMaxRecordBytes)},
 	{"streams", fmt.Sprintf("streams evicted (least recently active) at pcapMaxStreams=%d concurrent streams", pcapMaxStreams)},
 	{"buffered", fmt.Sprintf("streams evicted (least recently active) at pcapMaxBuffered=%d bytes buffered over all streams", pcapMaxBuffered)},
-	{"ooo", fmt.Sprintf("stream directions stopped at a gap: out-of-order bytes past pcapMaxOutOfOrder=%d, or a gap after a truncated segment", pcapMaxOutOfOrder)},
+	{"ooo", fmt.Sprintf("stream directions stopped at a gap: out-of-order bytes past pcapMaxOutOfOrder=%d or segments past pcapMaxSegments=%d, or a gap after a truncated segment", pcapMaxOutOfOrder, pcapMaxSegments)},
+	{"interfaces", fmt.Sprintf("pcapng interfaces past pcapMaxIfaces=%d per section not kept (their packets count as malformed blocks)", pcapMaxIfaces)},
 }

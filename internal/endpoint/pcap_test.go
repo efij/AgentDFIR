@@ -321,6 +321,9 @@ func FuzzPcap(f *testing.F) {
 	}
 	web := conv{c: "10.0.0.50:41000", s: "198.51.100.7:80"}
 	f.Add(pcapng(web, "GET / HTTP/1.1\r\n\r\n", "HTTP/1.1 200 OK\r\n\r\n"))
+	var mi bytes.Buffer
+	writePcapTo(&mi, 101, minInt32Pkts)
+	f.Add(mi.Bytes())
 	f.Fuzz(func(t *testing.T, b []byte) {
 		res := &LoadResult{}
 		a := readPcap(bytes.NewReader(b), "fuzz", res)
@@ -423,5 +426,155 @@ func TestAutoSniffDoesNotClaimTextLogs(t *testing.T) {
 	}
 	if n < 100 {
 		t.Fatalf("only %d fixtures checked", n)
+	}
+}
+
+// readPkts reads raw-IP packets and returns the client and server payload
+// of the first stream record.
+func readPkts(t *testing.T, pkts []pkt) (res *LoadResult, cli, srv string) {
+	t.Helper()
+	var b bytes.Buffer
+	writePcapTo(&b, 101, pkts)
+	res = &LoadResult{}
+	readPcap(&b, "seq.pcap", res)
+	for _, r := range res.Records {
+		if r.Raw["tcp.first_segment_len"] != nil {
+			return res, raw1(r, "tcp.payload"), raw1(r, "tcp.toclient.payload")
+		}
+	}
+	return res, "", ""
+}
+
+// minInt32Pkts is a segment exactly 2^31 bytes past the next expected
+// sequence number: its int32 delta is MinInt32 (review of #114, B1).
+var minInt32Pkts = []pkt{{src: "10.0.0.1:1000", dst: "10.0.0.2:80", seq: 0, flags: tcpSYN},
+	{src: "10.0.0.1:1000", dst: "10.0.0.2:80", seq: 1 + 0x80000000, flags: tcpACK, data: "hello"}}
+
+// TestPcapSequenceEdges: sequence arithmetic at the int32 and uint32
+// edges, overlaps between buffered segments, and a late SYN-ACK.
+func TestPcapSequenceEdges(t *testing.T) {
+	c, s := "10.0.0.1:1000", "10.0.0.2:80"
+	isn := uint32(0xfffffffa)
+	cases := []struct {
+		name     string
+		pkts     []pkt
+		cli, srv string
+		problem  string
+	}{
+		{name: "delta MinInt32 is old data", pkts: minInt32Pkts, problem: "retransmitted"},
+		{name: "sequence wrap", pkts: []pkt{{src: c, dst: s, seq: isn, flags: tcpSYN},
+			{src: c, dst: s, seq: isn + 6, flags: tcpACK, data: "WORLD"},
+			{src: c, dst: s, seq: isn + 1, flags: tcpACK, data: "hello"},
+			{src: c, dst: s, seq: isn + 1, flags: tcpACK, data: "XXXXXXXXXX"}},
+			cli: "helloWORLD", problem: "retransmitted"},
+		{name: "buffered overlap, first data wins", pkts: []pkt{{src: c, dst: s, seq: 0, flags: tcpSYN},
+			{src: c, dst: s, seq: 7, flags: tcpACK, data: "AAAAAA"},
+			{src: c, dst: s, seq: 5, flags: tcpACK, data: "BBBBBB"},
+			{src: c, dst: s, seq: 1, flags: tcpACK, data: "0123"}},
+			cli: "0123BBAAAAAA"},
+		{name: "segment spanning two buffered ones", pkts: []pkt{{src: c, dst: s, seq: 0, flags: tcpSYN},
+			{src: c, dst: s, seq: 3, flags: tcpACK, data: "AA"},
+			{src: c, dst: s, seq: 7, flags: tcpACK, data: "BB"},
+			{src: c, dst: s, seq: 2, flags: tcpACK, data: "xxxxxxxxxx"},
+			{src: c, dst: s, seq: 1, flags: tcpACK, data: "0"}},
+			cli: "0xAAxxBBxxx"},
+		{name: "late SYN-ACK after data", pkts: []pkt{{src: c, dst: s, seq: 100, flags: tcpSYN}, {src: s, dst: c, seq: 500, flags: tcpSYN | tcpACK},
+			{src: c, dst: s, seq: 101, flags: tcpACK, data: "GET / "},
+			{src: s, dst: c, seq: 501, flags: tcpACK, data: "HTTP/1.1 200"},
+			{src: s, dst: c, seq: 500, flags: tcpSYN | tcpACK},
+			{src: s, dst: c, seq: 501, flags: tcpACK, data: "HTTP/1.1 200"},
+			{src: s, dst: c, seq: 513, flags: tcpACK, data: " OK"}},
+			cli: "GET / ", srv: "HTTP/1.1 200 OK", problem: "retransmitted"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			res, cli, srv := readPkts(t, tc.pkts)
+			if cli != tc.cli || srv != tc.srv || (tc.problem != "" && !hasProblem(res, tc.problem)) {
+				t.Errorf("payload %q / %q, want %q / %q; problems %q", cli, srv, tc.cli, tc.srv, res.Problems)
+			}
+		})
+	}
+}
+
+type panicReader struct{}
+
+func (panicReader) Read([]byte) (int, error) { panic("boom") }
+
+// TestPcapPanicIsAProblem: a panic while reading a file is that file's
+// problem, not a crash of hunt.
+func TestPcapPanicIsAProblem(t *testing.T) {
+	res := &LoadResult{}
+	readPcapSafe(panicReader{}, "bad.pcap", res)
+	if res.Skipped != 1 || !hasProblem(res, "bad.pcap: reader failed (boom)") {
+		t.Fatalf("skipped %d, problems %q", res.Skipped, res.Problems)
+	}
+}
+
+// TestPcapSegmentCost: the bytes charged for buffered segments cover what
+// they really hold on the heap, also for one-byte segments and with 129
+// segments per direction (the slice then holds room for 256).
+func TestPcapSegmentCost(t *testing.T) {
+	for _, tc := range [][2]int{{1, 129}, {17, 129}, {1, 1000}, {9, 1000}, {17, 1000}, {100, 1000}} {
+		size, per := tc[0], tc[1]
+		res := &LoadResult{}
+		a := newPcapAsm(res, "cost.pcap")
+		var m0, m1 runtime.MemStats
+		runtime.GC()
+		runtime.ReadMemStats(&m0)
+		data := strings.Repeat("x", size)
+		for i := 0; i < 400_000/per; i++ {
+			c := fmt.Sprintf("10.0.%d.%d:40000", i>>8, i&255)
+			a.packet(101, ipFrame(pkt{src: c, dst: "198.51.100.7:9000", seq: 0, flags: tcpSYN}))
+			for j := 0; j < per; j++ {
+				a.packet(101, ipFrame(pkt{src: c, dst: "198.51.100.7:9000", seq: uint32(10 + j*(size+1)), flags: tcpACK, data: data}))
+			}
+		}
+		runtime.GC()
+		runtime.ReadMemStats(&m1)
+		heap := int(m1.HeapAlloc - m0.HeapAlloc)
+		t.Logf("%d x %d-byte segments: heap %d, charged %d (%.0f%%), evictions %d", per, size, heap, a.buffered, 100*float64(heap)/float64(a.buffered), a.caps["buffered"])
+		if heap > a.buffered || a.buffered > pcapMaxBuffered {
+			t.Errorf("%d x %d-byte segments: heap %d > charged %d (cap %d)", per, size, heap, a.buffered, pcapMaxBuffered)
+		}
+		runtime.KeepAlive(a)
+	}
+}
+
+// TestPcapReversedTinySegments: 262,144 one-byte segments in reverse order
+// behind a gap stop at pcapMaxSegments, in linear time (93 s before the
+// segment cap).
+func TestPcapReversedTinySegments(t *testing.T) {
+	var b bytes.Buffer
+	c, s := "10.0.0.1:1000", "10.0.0.2:80"
+	writePcapTo(&b, 101, []pkt{{src: c, dst: s, seq: 0, flags: tcpSYN}})
+	for i := 1 << 18; i >= 2; i-- { // seq 1 stays a gap
+		writePcapToNoHeader(&b, []pkt{{src: c, dst: s, seq: uint32(i), flags: tcpACK, data: "x"}})
+	}
+	res := &LoadResult{}
+	t0 := time.Now()
+	a := readPcap(&b, "rev.pcap", res)
+	if d := time.Since(t0); d > 20*time.Second || a.caps["ooo"] != 1 || a.maxBuffered > pcapMaxSegments*(1+pcapSegOverhead) {
+		t.Fatalf("%v, ooo cap hits %d, max buffered %d; problems %q", d, a.caps["ooo"], a.maxBuffered, res.Problems)
+	}
+}
+
+// TestPcapPayloadCounted: 16,384 open streams with a full tcp.payload in
+// each direction (512 MiB unbounded) stay within pcapMaxBuffered.
+func TestPcapPayloadCounted(t *testing.T) {
+	pr, pw := io.Pipe()
+	big := strings.Repeat("p", pcapMaxPayload)
+	go func() {
+		writePcapTo(pw, 101, nil)
+		for i := 0; i < 16384; i++ {
+			c := fmt.Sprintf("10.%d.%d.%d:40000", i>>16, i>>8&255, i&255)
+			writePcapToNoHeader(pw, []pkt{{src: c, dst: "198.51.100.7:9000", seq: 1, flags: tcpACK, data: big},
+				{src: "198.51.100.7:9000", dst: c, seq: 1, flags: tcpACK, data: big}})
+		}
+		pw.Close()
+	}()
+	res := &LoadResult{}
+	a := readPcap(pr, "payload.pcap", res)
+	if a.maxBuffered > pcapMaxBuffered || a.caps["buffered"] == 0 {
+		t.Fatalf("max buffered %d (cap %d), evictions %d", a.maxBuffered, pcapMaxBuffered, a.caps["buffered"])
 	}
 }

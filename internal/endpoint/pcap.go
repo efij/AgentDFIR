@@ -36,6 +36,15 @@ const (
 	pcapMaxOutOfOrder = 256 << 10
 	pcapMaxBuffered   = 64 << 20
 	pcapMaxPayload    = 4 << 10
+	// pcapMaxSegments bounds the out-of-order segments held per direction,
+	// so inserting one costs at most that many moves. pcapSegOverhead is
+	// what one buffered segment costs besides its bytes (the tcpSeg in a
+	// slice that may be twice its length, the allocation's size class),
+	// charged against pcapMaxOutOfOrder and pcapMaxBuffered;
+	// TestPcapSegmentCost checks it against the measured heap.
+	pcapMaxSegments = 1024
+	pcapSegOverhead = 96
+	pcapMaxIfaces   = 1024 // pcapng interfaces kept per section
 	// pcapMaxPacket bounds one captured packet or pcapng block; a larger
 	// length means a corrupt file.
 	pcapMaxPacket = 256 << 10
@@ -81,8 +90,19 @@ func loadPcap(path string) (*LoadResult, error) {
 	}
 	defer f.Close()
 	res := &LoadResult{}
-	readPcap(f, baseName(path), res)
+	readPcapSafe(f, baseName(path), res)
 	return res, nil
+}
+
+// readPcapSafe turns a panic of the reader into a problem of that file, so
+// a hostile capture cannot crash hunt; the records read before it are kept.
+func readPcapSafe(r io.Reader, name string, res *LoadResult) {
+	defer func() {
+		if v := recover(); v != nil {
+			res.problem(fmt.Sprintf("%s: reader failed (%v); rest of the file not read", name, v))
+		}
+	}()
+	readPcap(r, name, res)
 }
 
 type pcapIface struct {
@@ -98,6 +118,7 @@ type pcapReader struct {
 	nano   bool
 	ifaces []pcapIface
 	buf    []byte
+	extra  int // interfaces past pcapMaxIfaces, not kept
 }
 
 func (p *pcapReader) read(n int) ([]byte, error) {
@@ -166,11 +187,12 @@ func (p *pcapReader) next() (time.Time, uint32, []byte, error) {
 		if incl > pcapMaxPacket {
 			return time.Time{}, 0, nil, fmt.Errorf("captured length %d over the %d-byte bound (corrupt file)", incl, pcapMaxPacket)
 		}
+		ns := int64(frac)
 		if !p.nano {
-			frac *= 1000
+			ns *= 1000
 		}
 		data, err := p.body(int(incl))
-		return time.Unix(int64(sec), int64(frac)).UTC(), p.link, data, err
+		return time.Unix(int64(sec), ns).UTC(), p.link, data, err
 	}
 	for {
 		h, err := p.read(8)
@@ -199,7 +221,7 @@ func (p *pcapReader) next() (time.Time, uint32, []byte, error) {
 		switch typ {
 		case 0x0a0d0d0a, 1, 3, 6:
 		default: // other block types are skipped unread
-			if _, err := p.br.Discard(int(n - 8)); err != nil {
+			if _, err := io.CopyN(io.Discard, p.br, int64(n-8)); err != nil {
 				return time.Time{}, 0, nil, io.ErrUnexpectedEOF
 			}
 			continue
@@ -230,21 +252,26 @@ func (p *pcapReader) next() (time.Time, uint32, []byte, error) {
 				}
 				o = o[min(len(o), 4+(l+3)&^3):]
 			}
-			if len(p.ifaces) < 1024 {
+			if len(p.ifaces) < pcapMaxIfaces {
 				p.ifaces = append(p.ifaces, ifc)
+			} else {
+				p.extra++
 			}
 		case 3: // Simple Packet Block: interface 0, no timestamp
 			if len(b) < 4 || len(p.ifaces) == 0 {
 				return time.Time{}, 0, nil, errBadBlock
 			}
-			orig := int(p.order.Uint32(b))
-			return time.Time{}, p.ifaces[0].link, b[4:min(len(b), 4+orig)], nil
+			data := b[4:]
+			if orig := p.order.Uint32(b); uint64(orig) < uint64(len(data)) {
+				data = data[:orig]
+			}
+			return time.Time{}, p.ifaces[0].link, data, nil
 		case 6: // Enhanced Packet Block
 			if len(b) < 20 {
 				return time.Time{}, 0, nil, errBadBlock
 			}
 			id, capLen := p.order.Uint32(b), p.order.Uint32(b[12:])
-			if int(id) >= len(p.ifaces) || int(capLen) > len(b)-20 {
+			if uint64(id) >= uint64(len(p.ifaces)) || uint64(capLen) > uint64(len(b)-20) {
 				return time.Time{}, 0, nil, errBadBlock
 			}
 			ifc := p.ifaces[id]
@@ -295,9 +322,13 @@ type pcapAsm struct {
 	caps        map[string]int
 }
 
-func readPcap(r io.Reader, name string, res *LoadResult) *pcapAsm {
-	a := &pcapAsm{res: res, name: name, streams: map[flowKey]*tcpStream{}, lru: list.New(),
+func newPcapAsm(res *LoadResult, name string) *pcapAsm {
+	return &pcapAsm{res: res, name: name, streams: map[flowKey]*tcpStream{}, lru: list.New(),
 		counts: map[string]int{}, notes: map[string]int{}, caps: map[string]int{}}
+}
+
+func readPcap(r io.Reader, name string, res *LoadResult) *pcapAsm {
+	a := newPcapAsm(res, name)
 	pr, err := newPcapReader(bufio.NewReaderSize(r, 64<<10))
 	if err != nil {
 		res.problem(name + ": " + err.Error())
@@ -322,6 +353,8 @@ func readPcap(r io.Reader, name string, res *LoadResult) *pcapAsm {
 	for a.lru.Len() > 0 {
 		a.close(a.lru.Back().Value.(*tcpStream))
 	}
+	a.caps["interfaces"] = pr.extra
+	// Cap hits go first: LoadResult keeps only the first 10 Problems.
 	for _, c := range pcapCapNotes {
 		if n := a.caps[c.key]; n > 0 {
 			res.note(fmt.Sprintf("%s: cap hit: %d %s", name, n, c.msg))
@@ -437,7 +470,9 @@ func (a *pcapAsm) packet(link uint32, b []byte) {
 	h := &s.half[dir]
 	switch {
 	case flags&tcpSYN != 0:
-		h.next, h.init = seq+1, true
+		if !h.seenData { // a late duplicate SYN must not rewind the stream
+			h.next, h.init = seq+1, true
+		}
 		if flags&tcpACK != 0 {
 			s.established = true
 		} else {

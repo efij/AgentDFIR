@@ -345,7 +345,7 @@ Classic pcap (both byte orders, micro- and nanosecond) and pcapng, sniffed by th
 | Stream | each TCP stream that carried data | `src_ip`, `src_port`, `dest_ip`, `dest_port`, `proto`; `tcp.first_segment_len` and `tcp.payload` (the first 4 KiB) for the client direction, `tcp.toclient.first_segment_len` and `tcp.toclient.payload` for the server direction |
 | Connection attempt | each SYN, and each RST that refused a connection | the addresses and `tcp.flags` (hex) |
 
-Overlapping segments keep the bytes seen first. Every buffer is capped: 65,536 open streams, 256 KiB out of order per direction, 64 MiB buffered over all streams (the least recently active stream is closed first), and 30,000 records or 128 MiB of records per file. Each cap that is hit is reported as a problem.
+Overlapping segments keep the bytes seen first, also between two out-of-order segments. A SYN or SYN-ACK seen again after data does not rewind the stream. Every buffer is capped: 65,536 open streams; per direction 256 KiB and 1,024 segments out of order, each segment charged 96 bytes besides its data; 64 MiB buffered over all streams, the 4 KiB payloads included (the least recently active stream is closed first); and 30,000 records or 128 MiB of records per file. Each cap that is hit is reported as a problem. A file that makes the reader fail is reported as a problem for that file and the records read before it are kept.
 
 ### `--format okta`: Okta System Log
 
