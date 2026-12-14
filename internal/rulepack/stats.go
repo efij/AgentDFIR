@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"hash/fnv"
 	"math"
+	"math/bits"
 	"net/netip"
 	"regexp"
 	"slices"
@@ -14,6 +15,7 @@ import (
 	"time"
 
 	"github.com/efij/AgentDFIR/v5/internal/endpoint"
+	"github.com/efij/AgentDFIR/v5/internal/mitre"
 	"github.com/efij/AgentDFIR/v5/internal/schema"
 )
 
@@ -63,11 +65,12 @@ const (
 	maxStatValues   = 500_000
 	statPartLen     = 128
 	beaconMaxTimes  = 257 // the last 256 gaps
+	sprayMaxGaps    = 256
 	proxyMaxSources = 4096
 	addrSetMax      = 4096
-	smallSetMax     = 64  // sets compared with a small threshold (paths 50)
+	smallSetMax     = 64  // sets compared with a small threshold (paths 50, users 20, resources 3)
 	uploadMaxFlows  = 64  // large flows kept per host
-	alertsMax       = 256 // TD findings kept per host
+	alertsMax       = 256 // TD findings kept per host / entity
 )
 
 // StatHunts lists the hunts in output order.
@@ -87,6 +90,18 @@ var StatHunts = []StatHunt{
 	{ID: "TD_EVE_UPLOAD_AFTER_ALERT", Title: "Large upload to a new address soon after an alert on the host", Severity: "MEDIUM", MITRE: "T1041", Units: []string{"EVE-UPLOAD"},
 		Description:   "A flow of at least 50 MB from an inside host to an outside address the host first used after a ThreatDefence finding on it, starting within 1 hour of that finding.",
 		FalsePositive: "A backup or a software upload that happens to follow an alert."},
+	{ID: "TD_AZURE_SPRAY_FAST", Title: "Password spray at a fixed rhythm", Severity: "HIGH", MITRE: "T1110.003", Units: []string{"U05"},
+		Description:   "One IP address and user agent failed at least 200 Entra sign-ins for at least 20 users in one hour, with a median gap of 2 seconds or less.",
+		FalsePositive: "A misconfigured service retrying stale credentials for many accounts."},
+	{ID: "TD_AZURE_SP_NEW_RESOURCES", Title: "One application requesting tokens for many resources in minutes", Severity: "MEDIUM", MITRE: "T1526", Units: []string{"U06"}, Lookback: 30 * 24 * time.Hour,
+		Description:   "A service principal got tokens for at least 3 resources in 15 minutes and did not do so in the 30 days before.",
+		FalsePositive: "A new integration or a deployment pipeline that touches several Azure services."},
+	{ID: "TD_APPSERVICE_PUBLISH_NEW_ADDRESS", Title: "App Service publishing sign-in from an address not used before", Severity: "MEDIUM", MITRE: "T1078.004", Units: []string{"U08"}, Lookback: 90 * 24 * time.Hour,
+		Description:   "A Kudu or FTP publishing sign-in to an App Service from an address that site has not seen in the 90 days before.",
+		FalsePositive: "A developer on a new network or a new deployment agent."},
+	{ID: "TD_MULTI_TACTIC_ENTITY", Title: "Three ATT&CK tactics on one host, account or address in 15 minutes", Severity: "MEDIUM", Units: []string{"U01"},
+		Description:   "Findings of at least 3 different rules covering at least 3 ATT&CK tactics name the same host, account or IP address inside one 15-minute window.",
+		FalsePositive: "A busy test system that runs attack simulations."},
 }
 
 // Hunt indexes, in StatHunts order.
@@ -96,6 +111,10 @@ const (
 	hProxy
 	hEgress
 	hUpload
+	hSpray
+	hSPNew
+	hAppSvc
+	hMulti
 	nHunts
 )
 
@@ -189,9 +208,23 @@ func isEVEHTTP(rec endpoint.Record) bool {
 	return rec.Source == "suricata" && raw(rec, "event_type") == "http"
 }
 
+func azureCategory(rec endpoint.Record) string {
+	if rec.Provider != "azure" {
+		return ""
+	}
+	return strings.ToLower(raw(rec, "category"))
+}
+
 // Wants reports whether some hunt reads rec (cheap: no address parsing).
 func (s *Stats) Wants(rec endpoint.Record) bool {
-	return rec.Kind == "network" && (isFlow(rec) || rec.Exe != "" || len(rec.Raw["sc-status"]) > 0 || isEVEHTTP(rec))
+	if rec.Kind == "network" && (isFlow(rec) || rec.Exe != "" || len(rec.Raw["sc-status"]) > 0 || isEVEHTTP(rec)) {
+		return true
+	}
+	switch azureCategory(rec) {
+	case "signinlogs", "noninteractiveusersigninlogs", "serviceprincipalsigninlogs", "appserviceauditlogs":
+		return true
+	}
+	return false
 }
 
 // entry returns the state of (hunt, parts), creating it with mk, and
@@ -295,16 +328,27 @@ func (s *Stats) Observe(rec endpoint.Record) {
 	if s.done || Timeless(rec) || !s.Wants(rec) {
 		return
 	}
-	if isFlow(rec) {
-		s.flow(rec)
-	} else if rec.Exe != "" && rec.DestIP != "" {
-		s.beacon(rec, cmp.Or(rec.SourceIP, rec.Host), rec.SourceIP == "", rec.Time)
+	if rec.Kind == "network" {
+		if isFlow(rec) {
+			s.flow(rec)
+		} else if rec.Exe != "" && rec.DestIP != "" {
+			s.beacon(rec, cmp.Or(rec.SourceIP, rec.Host), rec.SourceIP == "", rec.Time)
+		}
+		if len(rec.Raw["sc-status"]) > 0 {
+			s.proxy(rec)
+		}
+		if isEVEHTTP(rec) {
+			s.probing(rec)
+		}
+		return
 	}
-	if len(rec.Raw["sc-status"]) > 0 {
-		s.proxy(rec)
-	}
-	if isEVEHTTP(rec) {
-		s.probing(rec)
+	switch azureCategory(rec) {
+	case "signinlogs", "noninteractiveusersigninlogs":
+		s.spray(rec)
+	case "serviceprincipalsigninlogs":
+		s.spNew(rec)
+	case "appserviceauditlogs":
+		s.appSvc(rec)
 	}
 }
 
@@ -627,7 +671,7 @@ func (s *Stats) finishUpload(e *statEntry) {
 // on: ThreatDefence findings are alerts for TD_EVE_UPLOAD_AFTER_ALERT.
 func (s *Stats) Finding(f schema.Finding, rec endpoint.Record) {
 	if s.done || Timeless(rec) || slices.ContainsFunc(StatHunts, func(h StatHunt) bool { return h.ID == f.RuleID }) {
-		return // a hunt's own finding never counts
+		return // a hunt's own finding never counts (three-attack-tactics...yaml:20)
 	}
 	if strings.HasPrefix(f.RuleID, "TD_") {
 		for _, ip := range []string{rec.SourceIP, rec.DestIP} {
@@ -645,6 +689,258 @@ func (s *Stats) Finding(f schema.Finding, rec endpoint.Record) {
 			}
 		}
 	}
+	s.multi(f, rec)
+}
+
+// --- TD_AZURE_SPRAY_FAST: behaviors/sentinel/hunting/05-password-spray-at-a-fixed-rhythm.kql:10-20
+// (also analytics/fixed-rhythm-password-spray.yaml:19-25), per hour.
+
+type sprayState struct {
+	bin      int64
+	last     time.Time // kept across hours, as prev() is
+	attempts int
+	users    map[uint64]struct{}
+	gaps     []float64
+}
+
+func (s *Stats) spray(rec endpoint.Record) {
+	rt := raw(rec, "ResultType")
+	if rt == "" || rt == "0" {
+		return
+	}
+	s.span(hSpray, rec.Time)
+	bin := rec.Time.UnixNano() / int64(time.Hour)
+	e := s.entry(hSpray, func() any { return &sprayState{bin: bin, users: map[uint64]struct{}{}} }, raw(rec, "IPAddress"), raw(rec, "userAgent", "UserAgent"))
+	p := e.state.(*sprayState)
+	if rec.Time.Before(p.last) {
+		s.disorder[hSpray]++
+		return
+	}
+	if bin > p.bin {
+		s.finishSpray(e)
+		s.grow(e, -len(p.users)-len(p.gaps))
+		p.bin, p.attempts, p.users, p.gaps, e.refs = bin, 0, map[uint64]struct{}{}, nil, nil
+	}
+	if !p.last.IsZero() {
+		g := math.Floor(rec.Time.Sub(p.last).Seconds()) // datetime_diff('second', ...)
+		if len(p.gaps) < sprayMaxGaps {
+			p.gaps = append(p.gaps, g)
+			s.grow(e, 1)
+		} else {
+			copy(p.gaps, p.gaps[1:])
+			p.gaps[len(p.gaps)-1] = g
+			s.trunc[hSpray]++
+		}
+	}
+	p.last = rec.Time
+	p.attempts++
+	if u := h64(strings.ToLower(raw(rec, "UserPrincipalName"))); len(p.users) < smallSetMax {
+		if _, ok := p.users[u]; !ok {
+			p.users[u] = struct{}{}
+			s.grow(e, 1)
+		}
+	}
+	e.ref(rec.Ref)
+}
+
+func (s *Stats) finishSpray(e *statEntry) {
+	p := e.state.(*sprayState)
+	if p.attempts < 200 || len(p.users) < 20 || len(p.gaps) == 0 {
+		return
+	}
+	g := slices.Clone(p.gaps)
+	slices.Sort(g)
+	if med := percentile(g, 50); med <= 2 {
+		k := strings.Split(e.key, "\x00")
+		s.hit(hSpray, e, p.last, fmt.Sprintf("IP %s, user agent %q: %d failed sign-ins for %d or more users in the hour from %s, median gap %.0f s.",
+			k[1], k[2], p.attempts, len(p.users), time.Unix(0, p.bin*int64(time.Hour)).UTC().Format(time.RFC3339), med))
+	}
+}
+
+// --- TD_AZURE_SP_NEW_RESOURCES: behaviors/sentinel/hunting/06-one-application-hitting-many-resources.kql:10-22.
+// History: a 15-minute bin with >= 3 resources in the 30 days before.
+
+type spState struct {
+	bin       int64
+	resources map[uint64]struct{}
+	lastHit   int64 // start of the newest bin with >= 3 resources (unix ns), 0 none
+	name      string
+}
+
+func (s *Stats) spNew(rec endpoint.Record) {
+	if raw(rec, "ResultType") != "0" {
+		return
+	}
+	id := raw(rec, "properties.servicePrincipalId", "ServicePrincipalId")
+	if id == "" {
+		return
+	}
+	s.span(hSPNew, rec.Time)
+	bin := rec.Time.UnixNano() / int64(15*time.Minute)
+	e := s.entry(hSPNew, func() any { return &spState{bin: bin, resources: map[uint64]struct{}{}} }, id)
+	p := e.state.(*spState)
+	switch {
+	case bin < p.bin:
+		s.disorder[hSPNew]++
+		return
+	case bin > p.bin:
+		s.finishSP(e)
+		s.grow(e, -len(p.resources))
+		p.bin, p.resources, e.refs = bin, map[uint64]struct{}{}, nil
+	}
+	p.name = trimPart(raw(rec, "properties.servicePrincipalName", "ServicePrincipalName"))
+	r := h64(raw(rec, "properties.resourceDisplayName", "ResourceDisplayName"))
+	if _, ok := p.resources[r]; !ok && len(p.resources) < smallSetMax {
+		p.resources[r] = struct{}{}
+		s.grow(e, 1)
+		e.ref(rec.Ref)
+	}
+}
+
+func (s *Stats) finishSP(e *statEntry) {
+	p := e.state.(*spState)
+	if len(p.resources) < 3 {
+		return
+	}
+	start := p.bin * int64(15*time.Minute)
+	prior := p.lastHit
+	p.lastHit = start
+	t := time.Unix(0, start).UTC()
+	if (prior != 0 && start-prior <= int64(30*24*time.Hour)) || !s.covered(hSPNew, t) || s.evicted[hSPNew] > 0 {
+		return
+	}
+	s.hit(hSPNew, e, t.Add(15*time.Minute), fmt.Sprintf("service principal %s (%s): tokens for %d resources in the 15 minutes from %s, none such in the 30 days before.",
+		p.name, strings.SplitN(e.key, "\x00", 2)[1], len(p.resources), t.Format(time.RFC3339)))
+}
+
+// --- TD_APPSERVICE_PUBLISH_NEW_ADDRESS: behaviors/sentinel/hunting/07-azure-capability-checks-validate-sweeps-and-kudu-sign-ins.kql:33-41.
+
+type appSvcState struct{ seen map[uint64]int64 }
+
+func (s *Stats) appSvc(rec endpoint.Record) {
+	site := strings.ToLower(cmp.Or(rec.Resource, raw(rec, "_ResourceId")))
+	a := raw(rec, "properties.UserAddress", "UserAddress")
+	if site == "" || a == "" {
+		return
+	}
+	s.span(hAppSvc, rec.Time)
+	e := s.entry(hAppSvc, func() any { return &appSvcState{seen: map[uint64]int64{}} }, site)
+	p := e.state.(*appSvcState)
+	k, t := h64(a), rec.Time.UnixNano()
+	prev, ok := p.seen[k]
+	switch {
+	case ok && t < prev:
+		s.disorder[hAppSvc]++
+		return
+	case !ok && len(p.seen) >= addrSetMax:
+		s.trunc[hAppSvc]++ // the site's address set is full: newness unknown
+		return
+	case !ok:
+		s.grow(e, 1)
+	}
+	p.seen[k] = t
+	if (ok && t-prev <= int64(90*24*time.Hour)) || !s.covered(hAppSvc, rec.Time) || s.evicted[hAppSvc] > 0 {
+		return
+	}
+	e.refs = nil
+	e.ref(rec.Ref)
+	s.hit(hAppSvc, e, rec.Time, fmt.Sprintf("publishing sign-in to %s from %s (protocol %s, user %s), an address the site had not used in the 90 days before.",
+		trimPart(site), trimPart(a), trimPart(raw(rec, "properties.Protocol", "Protocol")), trimPart(raw(rec, "properties.User", "User"))))
+}
+
+// --- TD_MULTI_TACTIC_ENTITY: behaviors/sentinel/analytics/three-attack-tactics-on-one-entity-in-15-minutes.yaml:15-46.
+// Windows of 15 minutes start every 5 minutes; a finding counts in each
+// window that holds it. Tactics come from the rule's ATT&CK technique
+// (the ATT&CK v20 tactic short names; v20 has no defense-evasion).
+
+var tacticBits = map[string]uint32{}
+
+func init() {
+	for i, t := range []string{"reconnaissance", "resource-development", "initial-access", "execution", "persistence", "privilege-escalation",
+		"stealth", "defense-impairment", "credential-access", "discovery", "lateral-movement", "collection",
+		"command-and-control", "exfiltration", "impact"} {
+		tacticBits[t] = 1 << i
+	}
+}
+
+type tacticHit struct {
+	t       int64
+	rule    string
+	tactics uint32
+	ref     string
+}
+
+type multiState struct{ hits []tacticHit }
+
+// multi counts a finding with an ATT&CK technique for its entities.
+func (s *Stats) multi(f schema.Finding, rec endpoint.Record) {
+	var mask uint32
+	for _, t := range mitre.ATTACKTactics(f.MitreATTACK) {
+		mask |= tacticBits[t]
+	}
+	if mask == 0 {
+		return
+	}
+	s.span(hMulti, rec.Time)
+	// The acting side only: a destination (a resolver, a proxy) would join
+	// the findings of every host that talks to it.
+	for _, ent := range [][2]string{{"host", strings.ToLower(rec.Host)}, {"account", strings.ToLower(rec.User)}, {"ip", rec.SourceIP}} {
+		if ent[1] == "" {
+			continue
+		}
+		e := s.entry(hMulti, func() any { return &multiState{} }, ent[0], ent[1])
+		p := e.state.(*multiState)
+		if len(p.hits) >= alertsMax {
+			p.hits = slices.Delete(p.hits, 0, 1)
+			s.trunc[hMulti]++
+		} else {
+			s.grow(e, 1)
+		}
+		p.hits = append(p.hits, tacticHit{t: rec.Time.UnixNano(), rule: f.RuleID, tactics: mask, ref: rec.Ref})
+	}
+}
+
+func (s *Stats) finishMulti(e *statEntry) {
+	p := e.state.(*multiState)
+	const step, window = int64(5 * time.Minute), int64(15 * time.Minute)
+	best, bestRules, bestStart := 0, 0, int64(0)
+	var bestRefs []string
+	starts := map[int64]bool{}
+	for _, h := range p.hits {
+		b := h.t - ((h.t%step)+step)%step
+		for _, w := range []int64{b - 2*step, b - step, b} {
+			starts[w] = true
+		}
+	}
+	keys := make([]int64, 0, len(starts))
+	for w := range starts {
+		keys = append(keys, w)
+	}
+	slices.Sort(keys)
+	for _, w := range keys {
+		var mask uint32
+		rules := map[string]bool{}
+		var refs []string
+		for _, h := range p.hits {
+			if h.t >= w && h.t < w+window {
+				mask |= h.tactics
+				rules[h.rule] = true
+				if len(refs) < statMaxRefs && !slices.Contains(refs, h.ref) {
+					refs = append(refs, h.ref)
+				}
+			}
+		}
+		if n := bits.OnesCount32(mask); len(rules) >= 3 && n >= 3 && n > best {
+			best, bestRules, bestStart, bestRefs = n, len(rules), w, refs
+		}
+	}
+	if best == 0 {
+		return
+	}
+	k := strings.Split(e.key, "\x00")
+	e.refs = bestRefs
+	s.hit(hMulti, e, time.Unix(0, bestStart+window).UTC(), fmt.Sprintf("%s %s: %d rules covering %d ATT&CK tactics in the 15 minutes from %s.",
+		k[1], k[2], bestRules, best, time.Unix(0, bestStart).UTC().Format(time.RFC3339)))
 }
 
 // Finish judges every open key and returns the hits in hunt order (key
@@ -654,8 +950,8 @@ func (s *Stats) Finish() ([]StatHit, []string) {
 		return nil, nil
 	}
 	s.done = true
-	fin := [...]func(*statEntry){hBeacon: s.finishBeacon, hProbing: s.finishProbing, hProxy: s.finishProxy,
-		hEgress: s.finishEgress, hUpload: s.finishUpload}
+	fin := [...]func(*statEntry){hBeacon: s.finishBeacon, hProbing: s.finishProbing, hProxy: s.finishProxy, hSpray: s.finishSpray,
+		hEgress: s.finishEgress, hUpload: s.finishUpload, hSPNew: s.finishSP, hAppSvc: func(*statEntry) {}, hMulti: s.finishMulti}
 	keys := make([]string, 0, len(s.keys))
 	for k := range s.keys {
 		keys = append(keys, k)

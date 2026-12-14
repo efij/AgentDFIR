@@ -286,11 +286,16 @@ type stixObject struct {
 	SourceRef string `json:"source_ref"`
 	TargetRef string `json:"target_ref"`
 	Version   string `json:"x_mitre_version"`
+	Phases    []struct {
+		Chain string `json:"kill_chain_name"`
+		Phase string `json:"phase_name"`
+	} `json:"kill_chain_phases"`
 }
 
 type attackTechnique struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
+	ID      string   `json:"id"`
+	Name    string   `json:"name"`
+	Tactics []string `json:"tactics,omitempty"` // active techniques: the mitre-attack kill chain phases
 }
 
 type attackRevoked struct {
@@ -364,7 +369,14 @@ func genATTACK(local, out string) error {
 		case o.Deprecated:
 			deprecated = append(deprecated, attackTechnique{ID: id, Name: o.Name})
 		default:
-			active = append(active, attackTechnique{ID: id, Name: o.Name})
+			var tactics []string
+			for _, k := range o.Phases {
+				if k.Chain == "mitre-attack" {
+					tactics = append(tactics, k.Phase)
+				}
+			}
+			sort.Strings(tactics)
+			active = append(active, attackTechnique{ID: id, Name: o.Name, Tactics: tactics})
 		}
 	}
 	sort.Slice(active, func(i, j int) bool { return active[i].ID < active[j].ID })
