@@ -130,15 +130,16 @@ func (st *state) done(i int, next int64) bool {
 // feed reads r to the end and records every string hit. Literals run
 // through the automata, whose state carries across reads, so nothing is
 // missed or counted twice at a boundary. Regexes run per 1 MiB round over
-// the round plus 64 KiB of lookahead and one byte of lookbehind; a match
-// is kept only if it starts inside the round. It returns the bytes still
+// the round plus 64 KiB of lookahead; a match is kept only if it starts
+// inside the round. When the buffer reaches the end of the file, $ may
+// match there whatever round the match starts in. It returns the bytes still
 // buffered at the end and their file offset.
 //
 // shortcut: an unbounded regex (\s*) match longer than 64 KiB across a
 // chunk boundary is missed; upgrade by carrying regex state if an
 // upstream rule ever needs it.
 func (st *state) feed(r io.Reader) ([]byte, int64, error) {
-	buf := make([]byte, 0, min(1+chunkSize+reOverlap, st.size))
+	buf := make([]byte, 0, min(chunkSize+reOverlap, st.size))
 	var base, acc, read int64 // file offsets: buf[0], round start, bytes read
 	var s1, s2 int32
 	emit := func(a *automaton) func(int32, int64) {
@@ -181,13 +182,12 @@ func (st *state) feed(r io.Reader) ([]byte, int64, error) {
 		}
 		end, eof := base+int64(len(buf)), read == st.size
 		accEnd := min(acc+chunkSize, end)
-		st.regex(buf, base, acc, accEnd, eof && accEnd == end)
+		st.regex(buf, base, acc, accEnd, eof)
 		if eof && accEnd == end {
 			return buf, base, nil
 		}
-		keep := accEnd - 1 // one byte of lookbehind
-		buf = buf[:copy(buf, buf[keep-base:])]
-		base, acc = keep, accEnd
+		buf = buf[:copy(buf, buf[accEnd-base:])]
+		base, acc = accEnd, accEnd
 	}
 }
 

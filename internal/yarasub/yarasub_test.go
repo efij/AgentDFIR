@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -96,6 +97,10 @@ func TestParseRejectsUnsupported(t *testing.T) {
 		{"rule a { strings: $a = \"x\" condition: #a > filesize }", `count`},
 		{"rule a { strings: $a = \"x\" condition: $a at filesize }", `constant`},
 		{"rule a { condition: int32(0) == 1 }", `"int32"`},
+		{"rule a { condition: filesize < 1 }\n/* open", `test.yar:2: unterminated /* comment`},
+		{"rule a { condition: " + strings.Repeat("uint8(", 100) + "0" + strings.Repeat(")", 100) + " == 0 }", `nested deeper`},
+		{"rule a { strings: $a = /[\\s]/ condition: $a }", `inside a class`},
+		{"rule a {\n strings:\n  $a = \"x\"\n  $b = \"y\"\n condition: $a }", `test.yar:4: rule a: unreferenced string "$b"`},
 		{"rule a { strings: $a = \"x\" condition: $a in (0..5000) }", `past 4096`},
 		{"rule a { condition: uint32(0) * 2 == 1 }", `"*"`},
 	} {
@@ -107,6 +112,17 @@ func TestParseRejectsUnsupported(t *testing.T) {
 		if !strings.Contains(err.Error(), c.want) || !strings.HasPrefix(err.Error(), "test.yar:") {
 			t.Errorf("%q: error %q does not name test.yar:line and %s", c.src, err, c.want)
 		}
+	}
+}
+
+// \s is YARA's whitespace class, vertical tab included (Go's \s has no \v).
+func TestRegexWhitespaceClass(t *testing.T) {
+	rs := mustParse(t, `rule r { strings: $a = /a\sb\Sc/ condition: $a }`)
+	if got := scanBytes(t, rs, []byte("a\vb.c")); len(got) != 1 {
+		t.Errorf("a\\vb.c: %v", got)
+	}
+	if got := scanBytes(t, rs, []byte("a\vb\vc")); len(got) != 0 {
+		t.Errorf("\\S matched a vertical tab: %v", got)
 	}
 }
 
@@ -335,4 +351,26 @@ func FuzzScan(f *testing.F) {
 			t.Fatalf("stream %v %+v != ReaderAt %+v", err, st, ra)
 		}
 	})
+}
+
+// $ matches at the end of the file even when the match starts in an
+// earlier 1 MiB round (both scan paths share the round logic).
+func TestRegexEndAnchorAcrossRound(t *testing.T) {
+	rs := mustParse(t, `rule r { strings: $a = /@ECHIDNA\$\s*(\n|$)/ condition: $a }`)
+	b := bytes.Repeat([]byte{'.'}, chunkSize+5)
+	copy(b[chunkSize-4:], "@ECHIDNA$")
+	ra, _ := rs.ScanReader(bytes.NewReader(b), int64(len(b)))
+	st, _ := rs.ScanStream(readerOnly{bytes.NewReader(b)}, int64(len(b)))
+	if len(ra) != 1 || len(st) != 1 {
+		t.Fatalf("match at %d ending at EOF: ReaderAt %v, stream %v", chunkSize-4, ra, st)
+	}
+	up := upstream(t)
+	for _, n := range []int{4096, chunkSize + 10} {
+		f := bytes.Repeat([]byte{'.'}, n-len("\nPS1=op@ECHIDNA$"))
+		f = append(f, "\nPS1=op@ECHIDNA$"...)
+		got := scanBytes(t, up, f)
+		if !slices.Contains(got, "Echidna_Shell_History") {
+			t.Errorf("%d-byte history: got %v, want Echidna_Shell_History", n, got)
+		}
+	}
 }

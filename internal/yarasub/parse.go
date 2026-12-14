@@ -113,10 +113,18 @@ func (rs *Ruleset) add(name string, src []byte) error {
 	var strs []yString
 	for {
 		p.skip()
+		if p.open > 0 {
+			p.pos, p.cur = p.open-1, ""
+			return p.errf("unterminated /* comment")
+		}
 		if p.pos >= len(p.src) {
 			break
 		}
 		r, s, err := p.rule()
+		if p.open > 0 {
+			p.pos, p.cur = p.open-1, ""
+			return p.errf("unterminated /* comment")
+		}
 		if err != nil {
 			return err
 		}
@@ -156,6 +164,8 @@ type parser struct {
 	caps   map[int]int
 	maxOff int64
 	depth  int
+	open   int            // 1 + offset of an unterminated /*, or 0
+	defs   map[string]int // string id -> offset of its definition
 }
 
 func (p *parser) errf(format string, a ...any) error {
@@ -187,6 +197,7 @@ func (p *parser) skip() {
 			if i := bytes.Index(p.src[p.pos+2:], []byte("*/")); i >= 0 {
 				p.pos += i + 4
 			} else {
+				p.open = p.pos + 1 // reported by add, as YARA rejects it
 				p.pos = len(p.src)
 			}
 		default:
@@ -299,13 +310,14 @@ func (p *parser) rule() (rule, []yString, error) {
 			}
 		}
 	}
-	p.ids, p.used, p.caps = map[string]int{}, map[string]bool{}, map[int]int{}
+	p.ids, p.used, p.caps, p.defs = map[string]int{}, map[string]bool{}, map[int]int{}, map[string]int{}
 	var strs []yString
 	if p.kw("strings") {
 		if err := p.expect(":"); err != nil {
 			return r, nil, err
 		}
 		for p.peek("$") {
+			at := p.pos
 			s, err := p.str()
 			if err != nil {
 				return r, nil, err
@@ -313,7 +325,7 @@ func (p *parser) rule() (rule, []yString, error) {
 			if _, dup := p.ids[s.id]; dup {
 				return r, nil, p.errf("duplicate string %q", s.id)
 			}
-			p.ids[s.id] = p.strs + len(strs)
+			p.ids[s.id], p.defs[s.id] = p.strs+len(strs), at
 			r.strs = append(r.strs, p.strs+len(strs))
 			strs = append(strs, s)
 		}
@@ -333,6 +345,7 @@ func (p *parser) rule() (rule, []yString, error) {
 	}
 	for _, s := range strs {
 		if !p.used[s.id] {
+			p.pos = p.defs[s.id]
 			return r, nil, p.errf("unreferenced string %q", s.id)
 		}
 	}
@@ -536,27 +549,61 @@ func (p *parser) regex() (*rx, error) {
 
 // compile checks the regex is in the subset and builds its variants.
 func (x *rx) compile(p *parser, ascii, wide bool) error {
+	// src is x.src with YARA's \s (space, \t, \n, \v, \f, \r) spelled out:
+	// Go's \s has no \v.
+	var src strings.Builder
+	inClass := false
 	for i := 0; i < len(x.src); i++ {
-		switch c := x.src[i]; {
+		c := x.src[i]
+		switch {
 		case c >= 0x80:
 			return p.unsupported("non-ASCII regex")
 		case c == '(' && i+1 < len(x.src) && x.src[i+1] == '?':
 			return p.unsupported("(?")
+		case c == '[' && !inClass:
+			inClass = true
+			src.WriteByte(c)
+			if i+1 < len(x.src) && x.src[i+1] == '^' {
+				i++
+				src.WriteByte('^')
+			}
+			if i+1 < len(x.src) && x.src[i+1] == ']' {
+				i++
+				src.WriteByte(']')
+			}
+			continue
+		case c == ']' && inClass:
+			inClass = false
 		case c == '\\' && i+1 < len(x.src):
 			i++
-			if strings.IndexByte("bBApPzQE", x.src[i]) >= 0 {
+			e := x.src[i]
+			switch {
+			case strings.IndexByte("bBApPzQE", e) >= 0:
 				return p.unsupported(x.src[i-1 : i+1])
+			case inClass && strings.IndexByte("sSdDwW", e) >= 0:
+				return p.errf("unsupported construct %q inside a class", x.src[i-1:i+1])
+			case e == 's':
+				src.WriteString(`[\t\n\v\f\r ]`)
+			case e == 'S':
+				src.WriteString(`[^\t\n\v\f\r ]`)
+			default:
+				src.WriteString(x.src[i-1 : i+1])
 			}
+			continue
 		}
+		src.WriteByte(c)
 	}
 	// Perl flags: ^ and $ are start and end of text only, negated classes
 	// match newline, . does not: YARA's defaults.
 	//
 	// shortcut: Go regexes read UTF-8, so a class or . over valid
 	// non-ASCII text consumes a whole rune where YARA consumes one byte,
-	// and a bounded repeat can then match where YARA would not. Upgrade to
-	// a byte-level matcher if the YARA-X oracle (PR 10) ever disagrees.
-	re, err := syntax.Parse(x.src, syntax.Perl)
+	// and a bounded repeat can then match where YARA would not. For the 23
+	// upstream regexes this can only add matches, never lose one: every
+	// class with a repeat count is ASCII-only or a negated ASCII class, and
+	// what follows each is ASCII, so no YARA match splits a rune. Upgrade
+	// to a byte-level matcher if the YARA-X oracle (PR 10) ever disagrees.
+	re, err := syntax.Parse(src.String(), syntax.Perl)
 	if err != nil {
 		return p.errf("bad regex /%s/: %v", x.src, err)
 	}
@@ -579,11 +626,11 @@ func (x *rx) compile(p *parser, ascii, wide bool) error {
 	if len(forms) == 2 {
 		all = &syntax.Regexp{Op: syntax.OpAlternate, Sub: forms}
 	}
-	src := x.src
+	goSrc := src.String()
 	if wide {
-		src = all.String()
+		goSrc = all.String()
 	}
-	if x.vars[0], err = regexp.Compile(src); err != nil {
+	if x.vars[0], err = regexp.Compile(goSrc); err != nil {
 		return p.errf("bad regex /%s/: %v", x.src, err)
 	}
 	for v := 1; v < len(x.vars); v++ {
@@ -876,6 +923,10 @@ func (p *parser) of(quant string) (node, error) {
 }
 
 func (p *parser) arith() (expr, error) {
+	if p.depth++; p.depth > maxDepth { // uintN(...) nests arith
+		return nil, p.errf("condition nested deeper than %d", maxDepth)
+	}
+	defer func() { p.depth-- }()
 	a, err := p.term()
 	if err != nil {
 		return nil, err
