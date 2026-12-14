@@ -48,8 +48,19 @@ type Rule struct {
 	// need is the regex's literal prefilter (see prefilter.go): nil when
 	// no set of required literals could be proven.
 	need []string
-	// fprog is the compiled fields match (fields.go).
+	// fprog is the compiled fields match (fields.go); lazy, for an
+	// embedded pack, compiles it on first use instead (prog).
 	fprog *fieldsProg
+	lazy  *lazyProg
+}
+
+// lazyProg compiles one embedded fields rule once, when a record first
+// reaches it: a hunt pays only for the rules its sources route to.
+// TestEmbeddedPacksCompileEagerly keeps every embedded rule compilable.
+type lazyProg struct {
+	once sync.Once
+	p    *fieldsProg
+	err  error
 }
 
 // Match declares what a rule inspects.
@@ -204,13 +215,17 @@ func LoadFile(path string) (*Pack, error) {
 	if err != nil {
 		return nil, err
 	}
-	return parsePack(data)
+	return parsePack(data, false)
 }
 
 // validatePack checks one pack's rules and compiles their regexes. Shared
 // by the filesystem and embedded loaders so a pack cannot pass one and fail
 // the other.
-func validatePack(p *Pack) error {
+func validatePack(p *Pack) error { return checkPack(p, false) }
+
+// checkPack is validatePack; with lazy (embedded packs) fields rules
+// compile on first use.
+func checkPack(p *Pack, lazy bool) error {
 	seen := map[string]bool{}
 	for i := range p.Rules {
 		r := &p.Rules[i]
@@ -235,7 +250,9 @@ func validatePack(p *Pack) error {
 		if r.FalsePositive == "" {
 			return fmt.Errorf("rule %s: false_positive_notes is mandatory", r.ID)
 		}
-		if r.Match.Type == "fields" {
+		if r.Match.Type == "fields" && lazy {
+			r.lazy = &lazyProg{}
+		} else if r.Match.Type == "fields" {
 			fp, err := compileFields(r.Match, nil)
 			if err != nil {
 				return fmt.Errorf("rule %s: %w", r.ID, err)

@@ -69,7 +69,7 @@ func TestSuricataTier1EveryRule(t *testing.T) {
 				continue
 			}
 			all = append(all, r)
-			if p.Pack == "threatdefence-network" {
+			if p.Pack == "threatdefence-network" && !strings.HasSuffix(r.ID, "_NATIVE") {
 				tier1 = append(tier1, r)
 			}
 		}

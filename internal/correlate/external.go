@@ -303,6 +303,7 @@ func (e *ExternalEngine) Feed(rec endpoint.Record, recv time.Time) []schema.Find
 	id := eventIdentity(rec)
 	hasCorr := false
 	var refs []int
+	var memo rulepack.Memo // derived fields computed once for this record
 	for _, i := range cls {
 		e.seen[i] = true
 		r := e.rules[i]
@@ -310,7 +311,7 @@ func (e *ExternalEngine) Feed(rec endpoint.Record, recv time.Time) []schema.Find
 			hasCorr = true
 			continue
 		}
-		ok, sels := r.MatchRecord(rec)
+		ok, sels := r.MatchRecordMemo(rec, &memo)
 		if !ok {
 			continue
 		}

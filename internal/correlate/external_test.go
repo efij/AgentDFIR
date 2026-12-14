@@ -254,8 +254,10 @@ func TestSuricataAlertGetsTDRuleFinding(t *testing.T) {
 			}
 		}
 	}
+	// Native rules read traffic records, not alerts: with only alerts loaded
+	// they are honestly not evaluated.
 	for _, c := range out.Coverage {
-		if strings.HasPrefix(c.Rule, "TD_SURI_") {
+		if strings.HasPrefix(c.Rule, "TD_SURI_") && !strings.HasSuffix(c.Rule, "_NATIVE") {
 			t.Fatalf("%s listed as not evaluated although Suricata alerts were loaded", c.Rule)
 		}
 	}

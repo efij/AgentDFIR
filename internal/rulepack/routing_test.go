@@ -177,7 +177,7 @@ func TestEveryEmittedLogsourceRoutes(t *testing.T) {
 				for k, v := range ev {
 					rec.SetRaw(k, v...)
 				}
-				if ok, _ := r.matchBase(rec); ok {
+				if ok, _ := r.matchBase(rec, nil); ok {
 					fires[*r.Match.Logsource] = true
 				}
 			}
@@ -185,11 +185,16 @@ func TestEveryEmittedLogsourceRoutes(t *testing.T) {
 	}
 	// Upstream ships no EVE events; alert rules are shown on AgentDFIR's
 	// EVE alert fixture, loaded by the real adapter.
-	eve, err := endpoint.Load(tdSuricataAlerts, endpoint.FormatSuricata)
-	if err != nil {
-		t.Fatal(err)
+	// Native rules are shown on their generated EVE fixtures.
+	var recs []endpoint.Record
+	for _, f := range []string{tdSuricataAlerts, nativeFixtures} {
+		eve, err := endpoint.Load(f, endpoint.FormatSuricata)
+		if err != nil {
+			t.Fatal(err)
+		}
+		recs = append(recs, eve.Records...)
 	}
-	for _, rec := range eve.Records {
+	for _, rec := range recs {
 		for _, p := range packs {
 			for _, r := range p.Rules {
 				if ok, _ := r.MatchRecord(rec); ok {

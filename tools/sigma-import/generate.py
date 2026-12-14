@@ -21,8 +21,10 @@ import csv
 import hashlib
 import io
 import ipaddress
+import itertools
 import json
 import re
+import re._parser as sre_parse
 import subprocess
 import sys
 from importlib import metadata
@@ -31,7 +33,7 @@ from pathlib import Path
 import yaml
 from sigma.rule import SigmaRule
 
-GENERATOR_VERSION = "5"
+GENERATOR_VERSION = "6"
 REPO_URL = "https://github.com/ThreatDefence/agentic-attack-detections"
 PACK = "threatdefence-sigma"
 # Mirrors knownMods in internal/rulepack/fields.go (num is set here, never
@@ -531,6 +533,7 @@ def yara_rule_json(name, meta, rel, td_commit, blobs, valid_attack):
 # the finding stays an external-alert lead (correlate/external.go).
 SURI_PACK = "threatdefence-network"
 SURI_DIR = "rules/upstream/suricata/"
+NATIVE_FIXTURES = "testdata/upstream/threatdefence/network/native-eve.jsonl"
 SURI_GLOB = re.compile(r"^(frameworks/[^/]+/suricata/|behaviors/suricata/|retired/[^/]+/suricata/)[^/]+\.rules$")
 # classtype -> priority, from etc/classification.config of Suricata 8.0.8
 # (the tarball pinned in Task 0.1). EVE alert.severity is this priority.
@@ -629,6 +632,851 @@ def suri_rule(o, rel, td_commit, blob, valid_attack):
     }
 
 
+# ---------------------------------------------------------------- Suricata native (Tier 2)
+# A signature whose every keyword is in the subset below also becomes
+# TD_SURI_<sid>_NATIVE: a fields rule AgentDFIR evaluates itself over
+# Suricata EVE and pcap records. Semantics follow the Suricata 8.0.8 docs
+# (rules/http-keywords 8.13, payload-keywords 8.7, transforms 8.9,
+# tls-keywords 8.17, ssh-keywords 8.18). Anything else is listed in the
+# inventory with the keyword that stopped it. Regexes are RE2: matching is
+# exact for ASCII buffers; a non-ASCII byte counts as one rune.
+
+# Sticky buffer -> (request field, response field). A buffer with one
+# side is that side whatever the rule direction (the record holds the
+# whole transaction); a buffer with both follows flow:to_server/to_client.
+NATIVE_BUFFERS = {
+    "http.method": ("http.http_method", None), "http.uri": ("http.uri", None), "http.uri.raw": ("http.url", None),
+    "http.user_agent": ("http.http_user_agent", None), "http.host": ("http.hostname", None),
+    "http.accept": ("http.accept", None), "http.accept_lang": ("http.accept_lang", None),
+    "http.header": ("http.header", "http.response_header"),
+    "http.header_names": ("http.header_names", "http.response_header_names"),
+    "http.cookie": ("http.cookie", "http.response_cookie"),
+    "http.content_type": ("http.content_type", "http.response_content_type"),
+    "http.stat_code": (None, "http.status"), "http.server": (None, "http.server"), "http.location": (None, "http.location"),
+    "dns.query": ("dns.query", None), "tls.sni": ("tls.sni", None),
+    "tls.cert_subject": (None, "tls.subject"), "tls.cert_issuer": (None, "tls.issuerdn"),
+    "ssh.software": ("ssh.client.software_version", "ssh.server.software_version"),
+}
+NATIVE_PROTOS = {"http", "dns", "tls", "ssh", "ip", "tcp"}
+NATIVE_IGNORED = {"msg", "reference", "classtype", "sid", "rev", "metadata", "fast_pattern"}
+NATIVE_NETS = {"$HOME_NET": "home", "$HTTP_SERVERS": "home", "$EXTERNAL_NET": "!home"}
+RE_ANY = r"[\s\S]"
+
+# PCRE constructs RE2 cannot run (plan "Exactness"). Keyed by sid; each
+# entry names the upstream pattern it replaces, so an upstream edit stops
+# the generator. A PCRE-only pattern not listed here stops it too.
+PCRE_ONLY = {
+    # [a-z0-9]{4,} cannot hold ".", so "ai." can never follow and the
+    # lookahead always succeeds: dropping it is exact.
+    "3817209": [(r"^neurosploit(?!ai\.)[a-z0-9]{4,}\.", r"^neurosploit[a-z0-9]{4,}\.", "exact")],
+    "3817210": [(r"^neurosploit(?!ai\.)[a-z0-9]{4,}\.", r"^neurosploit[a-z0-9]{4,}\.", "exact")],
+    # (?<![A-Za-z]) after [^\x22]{0,40}: the char before the name is the
+    # opening quote or a non-letter non-quote; (?![a-z]) is a non a-z char
+    # or the end. Both rewrites are exact.
+    "3801044": [
+        (r"^\s*:\s*\x22[^\x22]{0,40}(?<![A-Za-z])(?i:nmap|masscan|rustscan|nuclei|nikto|gobuster|ffuf|feroxbuster|dirsearch|wpscan)(?![a-z])",
+         r"^\s*:\s*\x22(?:[^\x22]{0,39}[^\x22A-Za-z])?(?i:nmap|masscan|rustscan|nuclei|nikto|gobuster|ffuf|feroxbuster|dirsearch|wpscan)(?:[^a-z]|$)", "exact"),
+        (r"^\s*:\s*\x22[^\x22]{0,40}(?<![A-Za-z])(?i:sqlmap|metasploit|msfvenom|msfconsole|hydra|hashcat|netexec|crackmapexec|enum4linux|impacket|kerbrute|certipy|mimikatz|bloodhound)(?![a-z])",
+         r"^\s*:\s*\x22(?:[^\x22]{0,39}[^\x22A-Za-z])?(?i:sqlmap|metasploit|msfvenom|msfconsole|hydra|hashcat|netexec|crackmapexec|enum4linux|impacket|kerbrute|certipy|mimikatz|bloodhound)(?:[^a-z]|$)", "exact")],
+    "3801045": [
+        (r"^\s*:\s*\{(?:\s*\x22_meta\x22\s*:\s*\{[^{}]*\}\s*,)?\s*\x22name\x22\s*:\s*\x22[^\x22]{0,40}(?<![A-Za-z])(?i:nuclei|nikto|gobuster|ffuf|feroxbuster|dirsearch|wpscan|sqlmap|metasploit|msfvenom|msfconsole|hydra|hashcat|netexec|crackmapexec|enum4linux|impacket|kerbrute|certipy|mimikatz|bloodhound)(?![a-z])",
+         r"^\s*:\s*\{(?:\s*\x22_meta\x22\s*:\s*\{[^{}]*\}\s*,)?\s*\x22name\x22\s*:\s*\x22(?:[^\x22]{0,39}[^\x22A-Za-z])?(?i:nuclei|nikto|gobuster|ffuf|feroxbuster|dirsearch|wpscan|sqlmap|metasploit|msfvenom|msfconsole|hydra|hashcat|netexec|crackmapexec|enum4linux|impacket|kerbrute|certipy|mimikatz|bloodhound)(?:[^a-z]|$)", "exact")],
+    # Backreferences have no RE2 form. The port repeats the captured
+    # sub-pattern instead of the captured text: a superset (COVERED-SUPERSET).
+    "3817409": [(r"=(vgl[0-9a-f]{8})&[^&=]{1,64}=\1(?:&|$)", r"=(vgl[0-9a-f]{8})&[^&=]{1,64}=vgl[0-9a-f]{8}(?:&|$)", "superset")],
+    "3817410": [(r"\x22(vgl[0-9a-f]{8})\x22, \x22[^\x22]{1,64}\x22: \x22\1\x22", r"\x22(vgl[0-9a-f]{8})\x22, \x22[^\x22]{1,64}\x22: \x22vgl[0-9a-f]{8}\x22", "superset")],
+    "3817411": [(r"[?&][^&=]{1,64}=(vgl[0-9a-f]{8})&[^&=]{1,64}=\1(?:&|$)", r"[?&][^&=]{1,64}=(vgl[0-9a-f]{8})&[^&=]{1,64}=vgl[0-9a-f]{8}(?:&|$)", "superset")],
+}
+# 3801122/3801123: the same SQLi marker pattern; (?!\d) after \1 only
+# stops a longer number, which \d+ already allows, so it is dropped too.
+_SQLI = r"union(?:\s|\+|\/\*.*?\*\/)+(?:all(?:\s|\+|\/\*.*?\*\/)+)?select|['\x22)\d](?:\s|\+)*(?:and|or)(?:\s|\+)+\(?['\x22]?(\d+)['\x22]?\)?(?:\s|\+)*=(?:\s|\+)*\(?['\x22]?"
+_SQLI_TAIL = r"|(?:sleep|benchmark|pg_sleep|extractvalue|updatexml)\(|waitfor(?:\s|\+)+delay|information_schema|xp_cmdshell|@@version"
+PCRE_ONLY["3801122"] = PCRE_ONLY["3801123"] = [(_SQLI + r"\1(?!\d)" + _SQLI_TAIL, _SQLI + r"\d+" + _SQLI_TAIL, "superset")]
+
+
+def pcre_only(pat):
+    """True when pat uses a lookaround or a backreference."""
+    return bool(re.search(r"\(\?<?[=!]|(?<!\\)(?:\\\\)*\\[1-9]", pat))
+
+
+def _scan_group_end(p, i):
+    """Index of the ')' closing the group that holds position i, or len(p)."""
+    depth, cls = 0, False
+    while i < len(p):
+        c = p[i]
+        if c == "\\":
+            i += 2
+            continue
+        if cls:
+            cls = c != "]"
+        elif c == "[":
+            cls = True
+            if p[i + 1:i + 2] == "^":
+                i += 1
+            if p[i + 1:i + 2] == "]":
+                i += 1
+        elif c == "(":
+            depth += 1
+        elif c == ")":
+            if depth == 0:
+                return i
+            depth -= 1
+        i += 1
+    return len(p)
+
+
+def _nothing_after(p, i):
+    """True when no token can consume input after position i: only group
+    ends (with a quantifier) and alternatives that close their group."""
+    while i < len(p):
+        if p[i] == ")":
+            i += 1
+            while i < len(p) and p[i] in "?*+":
+                i += 1
+        elif p[i] == "|":
+            i = _scan_group_end(p, i + 1)
+        else:
+            return False
+    return True
+
+
+WS = r"\t\n\v\f\r "  # PCRE2 \s: RE2's \s lacks \v
+
+
+def pcre_to_re2(p, multiline):
+    """A PCRE pattern (no lookaround, no backreference) as an RE2 pattern
+    with the same matches on ASCII input, or Unsupported."""
+    out, i, cls = [], 0, False
+    while i < len(p):
+        c = p[i]
+        if c == "\\":
+            if i + 1 >= len(p):
+                raise Unsupported("pcre: trailing backslash")
+            e = p[i + 1]
+            i += 2
+            if e == "x":
+                h = p[i:i + 2]
+                if not re.fullmatch(r"[0-9a-fA-F]{2}", h) or int(h, 16) >= 0x80:
+                    raise Unsupported(f"pcre: \\x{h} (only \\x00-\\x7f)")
+                out.append("\\x" + h.lower())
+                i += 2
+            elif e == "s":
+                out.append(WS if cls else "[" + WS + "]")
+            elif e == "S":
+                if cls:
+                    raise Unsupported("pcre: \\S inside a class")
+                out.append("[^" + WS + "]")
+            elif e in "dDwWtnrfAz" or (e in "bB" and not cls):
+                out.append("\\" + e)
+            elif e.isalnum():
+                raise Unsupported(f"pcre: \\{e}")
+            elif e == " ":
+                out.append(" ")
+            else:
+                out.append("\\" + e)
+            continue
+        if cls:
+            if c == "[" and p[i + 1:i + 2] == ":":
+                raise Unsupported("pcre: POSIX class")
+            if c == "]":
+                cls = False
+            out.append(c)
+            i += 1
+            continue
+        if ord(c) >= 0x80:
+            raise Unsupported("pcre: non-ASCII character")
+        if c == "[":
+            cls = True
+            j = i + 1
+            if p[j:j + 1] == "^":
+                j += 1
+            if p[j:j + 1] == "]":
+                j += 1
+            out.append(p[i:j].replace("]", "\\]"))
+            i = j
+            continue
+        if c == "(" and p[i + 1:i + 2] == "?":
+            m = re.match(r"\(\?([ims]*(?:-[ims]+)?):", p[i:])
+            if not m:
+                raise Unsupported(f"pcre: group {p[i:i + 4]!r}")
+            out.append(m.group(0))
+            i += len(m.group(0))
+            continue
+        if c == "{":
+            m = re.match(r"\{(\d+)(,(\d*))?\}", p[i:])
+            if not m:
+                out.append("\\{")
+                i += 1
+                continue
+            if max(int(m.group(1)), int(m.group(3) or 0)) > 1000:
+                raise Unsupported("pcre: repeat count over 1000")
+            out.append(m.group(0))
+            i += len(m.group(0))
+        elif c == "$" and not multiline:
+            # PCRE $ is the end or before a final newline; consuming the
+            # newline is the same match when nothing can follow.
+            if not _nothing_after(p, i + 1):
+                raise Unsupported("pcre: $ followed by more pattern")
+            out.append(r"(?:\n?\z)")
+            i += 1
+            continue
+        else:
+            out.append(c)
+            i += 1
+        if p[i:i + 1] == "+" and c in "*+?{":
+            raise Unsupported("pcre: possessive quantifier")
+    if cls:
+        raise Unsupported("pcre: unterminated class")
+    return "".join(out)
+
+
+def suri_content(v):
+    """A content value as text: |hex| runs decoded, \\-escapes resolved."""
+    if len(v) < 2 or v[0] != '"' or v[-1] != '"':
+        raise ValueError(f"content not quoted: {v[:40]}")
+    out, hexmode, i, s = [], False, 0, v[1:-1]
+    while i < len(s):
+        c = s[i]
+        if c == "|":
+            hexmode = not hexmode
+        elif hexmode:
+            if c != " ":
+                h = s[i:i + 2]
+                if not re.fullmatch(r"[0-9a-fA-F]{2}", h):
+                    raise ValueError(f"content hex {h!r}")
+                out.append(chr(int(h, 16)))
+                i += 1
+        elif c == "\\":
+            i += 1
+            out.append(s[i])
+        else:
+            out.append(c)
+        i += 1
+    if hexmode:
+        raise ValueError("content: unterminated |hex|")
+    text = "".join(out)
+    if any(ord(ch) >= 0x80 for ch in text):
+        raise Unsupported("content: byte >= 0x80")
+    return text
+
+
+def re_lit(s):
+    """RE2 (and Python) escape of a literal."""
+    out = []
+    for ch in s:
+        if ch.isalnum() or ch in " _-/:,=@'\"%&<>!#~`;":
+            out.append(ch)
+        elif 0x20 < ord(ch) < 0x7f:
+            out.append("\\" + ch)
+        else:
+            out.append("\\x%02x" % ord(ch))
+    return "".join(out)
+
+
+def sigma_lit(s):
+    return s.replace("\\", "\\\\").replace("*", "\\*").replace("?", "\\?")
+
+
+def pcre_parts(v, sid):
+    """(negated, RE2 pattern with its flags applied, relative, uri, superset)."""
+    neg = v.startswith("!")
+    m = re.fullmatch(r'"/(.*)/([A-Za-z]*)"', v[1:] if neg else v, re.S)
+    if not m:
+        raise ValueError(f"pcre {v[:40]!r}")
+    pat, flags = m.group(1), m.group(2)
+    if set(flags) - set("ismRU"):
+        raise Unsupported(f"pcre flag {''.join(sorted(set(flags) - set('ismRU')))}")
+    superset = False
+    if pcre_only(pat):
+        port = next((p for orig, p, kind in PCRE_ONLY.get(sid, []) if orig == pat), None)
+        if port is None:
+            sys.exit(f"sid {sid}: PCRE-only construct not in PCRE_ONLY: {pat}")
+        superset = any(kind == "superset" for orig, _, kind in PCRE_ONLY[sid] if orig == pat)
+        pat = port
+    body = pcre_to_re2(pat, "m" in flags)
+    fl = "".join(f for f in "ims" if f in flags)
+    return neg, body, "R" in flags, "U" in flags, superset, fl
+
+
+def native_chain(items, buf):
+    """One chain (an independent item and the items relative to it) as
+    an RE2 pattern."""
+    out = []
+    for n, it in enumerate(items):
+        if it["t"] == "pcre":
+            body = it["re"]
+            if n and it["rel"]:
+                if body.startswith("^"):
+                    body = body[1:]
+                    if "^" in body.replace("[^", "").replace("\\^", ""):
+                        raise Unsupported("pcre R: ^ inside the pattern")
+                else:
+                    out.append(RE_ANY + "*")
+            out.append(f"(?{it['flags']}:{body})" if it["flags"] else f"(?:{body})")
+            continue
+        lit = (f"(?i:{re_lit(it['lit'])})" if it.get("nocase") else re_lit(it["lit"]))
+        d, w = it.get("distance"), it.get("within")
+        if n == 0:
+            off, dep = it.get("offset", 0), it.get("depth")
+            if dep is not None:  # depth counts from offset (detect-depth.c)
+                dep += off
+            if d is not None or w is not None:  # relative to the buffer start
+                off, dep = (d or 0), (None if w is None else (d or 0) + w)
+            if it.get("startswith"):
+                out.append(r"\A")
+            elif off or dep is not None:
+                hi = "" if dep is None else str(dep - len(it["lit"]))
+                if dep is not None and dep < off + len(it["lit"]):
+                    raise Unsupported("depth shorter than the content")
+                out.append(r"\A" + RE_ANY + "{%d,%s}" % (off, hi))
+        else:
+            if "offset" in it or "depth" in it or it.get("startswith"):
+                raise Unsupported("offset/depth/startswith on a relative content")
+            d = d or 0
+            if w is None:
+                out.append(RE_ANY + ("{%d,}" % d if d else "*"))
+            else:
+                if w < len(it["lit"]):
+                    raise Unsupported("within shorter than the content")
+                out.append(RE_ANY + "{%d,%d}" % (d, d + w - len(it["lit"])))
+        out.append(lit)
+        if it.get("endswith"):
+            if n != len(items) - 1:
+                raise Unsupported("endswith before a relative content")
+            out.append(r"\z")
+    return "".join(out)
+
+
+def bsize_re(v):
+    m = re.fullmatch(r"\s*(<=|>=|<|>|=)?\s*(\d+)\s*(?:<>\s*(\d+))?\s*", v)
+    if not m:
+        raise Unsupported(f"bsize:{v}")
+    op, a, b = m.group(1) or "=", int(m.group(2)), m.group(3)
+    if b is not None:  # ranges are exclusive (8.7.12)
+        if op != "=" or int(b) - a < 2:
+            raise Unsupported(f"bsize:{v}")
+        lo, hi = a + 1, int(b) - 1
+    else:
+        lo, hi = {"=": (a, a), "<": (0, a - 1), "<=": (0, a), ">": (a + 1, None), ">=": (a, None)}[op]
+    if lo > 1000 or (hi is not None and (hi > 1000 or hi < lo)):
+        raise Unsupported(f"bsize:{v}")
+    return r"\A" + RE_ANY + "{%d,%s}" % (lo, "" if hi is None else hi) + r"\z"
+
+
+def native_nets(spec, field, conds, negs):
+    """A header address or port spec as conditions on field."""
+    if spec == "any":
+        return
+    neg_all = spec.startswith("!")
+    parts = spec[1:] if neg_all else spec
+    parts = parts[1:-1].split(",") if parts.startswith("[") else [parts]
+    pos, neg = [], []
+    for p in parts:
+        p = p.strip()
+        no = p.startswith("!") != neg_all
+        p = p.lstrip("!")
+        if field.endswith("_port"):
+            if re.fullmatch(r"\d+:\d+", p):
+                lo, hi = map(int, p.split(":"))
+                if hi - lo > 63:
+                    raise Unsupported(f"port range {p}")
+                vals = [str(x) for x in range(lo, hi + 1)]
+            elif re.fullmatch(r"\d+", p):
+                vals = [p]
+            else:
+                raise Unsupported(f"port {p}")
+            (neg if no else pos).append(("num", vals))
+        elif p in NATIVE_NETS:
+            home = NATIVE_NETS[p] == "home"
+            (pos if home != no else neg).append(("home", ["%home_net%"]))
+        else:
+            try:
+                ipaddress.ip_network(p, strict=False)
+            except ValueError:
+                raise Unsupported(f"address {p}")
+            (neg if no else pos).append(("cidr", [p]))
+    mods = {"num": ["num"], "home": ["cidr", "expand"], "cidr": ["cidr"]}
+    if pos:
+        if len({k for k, _ in pos}) != 1:
+            raise Unsupported(f"mixed address list {spec}")
+        conds.append({"field": field, "mods": mods[pos[0][0]], "values": [v for _, vs in pos for v in vs]})
+    elif neg:
+        conds.append({"field": field, "mods": ["re"], "values": [""]})  # the address is present
+    for k, vs in neg:
+        negs.append({"field": field, "mods": mods[k], "values": vs})
+
+
+def native_rule(head, o, sid, tier1):
+    """TD_SURI_<sid>_NATIVE for one signature, or Unsupported naming the
+    first keyword outside the subset. Returns (rule, superset)."""
+    proto = head[1]
+    if proto not in NATIVE_PROTOS:
+        raise Unsupported(f"protocol {proto}")
+    if len(head) != 7 or head[4] != "->":
+        raise Unsupported(f"header direction {' '.join(head[4:5])}")
+    to_client, bufs, order, buf, transforms, superset = None, {}, [], None, {}, False
+    for k, v in o:
+        if k in NATIVE_IGNORED:
+            continue
+        if k == "flow":
+            for f in (x.strip() for x in v.split(",")):
+                if f in ("to_server", "from_client"):
+                    to_client = False
+                elif f in ("to_client", "from_server"):
+                    to_client = True
+                elif f != "established":
+                    raise Unsupported(f"flow:{f}")
+        elif k in NATIVE_BUFFERS:
+            buf = k
+            if k not in bufs:
+                bufs[k] = []
+                order.append(k)
+        elif k in ("http.request_body", "http.response_body"):
+            raise Unsupported(f"{k} (body buffer, PR 4d-3)")
+        elif k == "content":
+            if buf is None:
+                raise Unsupported("content without a sticky buffer (payload, PR 4d-3)")
+            neg = v.startswith("!")
+            bufs[buf].append({"t": "content", "neg": neg, "lit": suri_content(v[1:] if neg else v)})
+        elif k in ("nocase", "startswith", "endswith", "depth", "offset", "distance", "within"):
+            last = bufs[buf][-1] if buf and bufs[buf] else None
+            if last is None or last["t"] != "content":
+                raise Unsupported(f"{k} without a content")
+            if k in ("nocase", "startswith", "endswith"):
+                last[k] = True
+            elif not re.fullmatch(r"\d{1,4}", v):
+                raise Unsupported(f"{k}:{v}")
+            else:
+                last[k] = int(v)
+        elif k == "pcre":
+            neg, body, rel, uri, sup, fl = pcre_parts(v, sid)
+            superset = superset or sup
+            b = "http.uri" if uri else buf
+            if b is None:
+                raise Unsupported("pcre without a sticky buffer (payload, PR 4d-3)")
+            if uri and b not in bufs:
+                bufs[b] = []
+                order.append(b)
+            bufs[b].append({"t": "pcre", "neg": neg, "re": body, "rel": rel and not uri, "flags": fl})
+        elif k == "bsize":
+            if buf is None:
+                raise Unsupported("bsize without a sticky buffer")
+            bufs[buf].append({"t": "bsize", "neg": False, "re": bsize_re(v)})
+        elif k == "dotprefix":
+            if buf is None or bufs[buf]:
+                raise Unsupported("dotprefix not first on its buffer")
+            transforms[buf] = "dotprefix"
+        elif k == "threshold" and re.match(r"\s*type\s+limit\b", v):
+            continue  # limit rate-limits alerts; it does not change what matches
+        elif k == "flowbits" and v.startswith("set,"):
+            continue  # only a rule testing the bit reads it
+        else:
+            raise Unsupported(k + (":" + v.split(",")[0] if k in ("flowbits", "threshold", "xbits") else ""))
+    if proto != "ip" and not order:
+        raise Unsupported("no sticky buffer (tcp header or payload, PR 4d-3)")
+    conds, negs = [], []
+    src, sport, dst, dport = head[2], head[3], head[5], head[6]
+    if to_client:  # the record's src_ip is the client, which this packet goes to
+        src, sport, dst, dport = dst, dport, src, sport
+    for spec, field in ((src, "src_ip"), (sport, "src_port"), (dst, "dest_ip"), (dport, "dest_port")):
+        native_nets(spec, field, conds, negs)
+    for b in order:
+        req, resp = NATIVE_BUFFERS[b]
+        if req and resp:
+            if to_client is None:
+                raise Unsupported(f"{b} without flow direction")
+            field = resp if to_client else req
+        else:
+            if req is None and to_client is False:
+                raise Unsupported(f"{b} (response buffer) with flow:to_server")
+            field = req or resp
+        chains = []
+        for it in bufs[b]:
+            if chains and (it.get("rel") or "distance" in it or "within" in it):
+                if it["neg"] or chains[-1][0]["neg"]:
+                    raise Unsupported("negated relative content")
+                chains[-1].append(it)
+            else:
+                chains.append([it])
+        if not chains:
+            raise Unsupported(f"{b} with no content")
+        caseless = b == "http.host"  # Suricata lowercases the host buffer
+        for ch in chains:
+            if caseless:
+                for it in ch:
+                    if it["t"] == "content":
+                        if not it.get("nocase") and it["lit"] != it["lit"].lower():
+                            raise Unsupported("http.host content with upper case")
+                        it["nocase"] = True
+                    elif it["t"] == "pcre" and "i" not in it["flags"]:
+                        # On a lowercased buffer a pattern with no upper-case
+                        # letter matches exactly when it matches caselessly.
+                        bare = re.sub(r"\\x[0-9a-f]{2}|\\.", lambda m: "A" if re.fullmatch(r"\\x(4[1-9a-f]|5[0-9a])", m.group(0)) else "", it["re"])
+                        if re.search("[A-Z]", bare):
+                            raise Unsupported("http.host pcre with upper case")
+                        it["flags"] = "".join(sorted(it["flags"] + "i"))
+            it = ch[0]
+            simple = len(ch) == 1 and it["t"] == "content" and not ({"offset", "depth", "distance", "within"} & set(it))
+            if transforms.get(b) == "dotprefix":
+                if not simple or not it["lit"].startswith("."):
+                    raise Unsupported("dotprefix with other than one leading-dot content")
+                # "." + buffer: a match at its start is the buffer starting
+                # with the content less its dot.
+                lit = re_lit(it["lit"][1:])
+                body = (r"\A" if it.get("startswith") else r"(?:\A|\.)") + (f"(?i:{lit})" if it.get("nocase") else lit) + (r"\z" if it.get("endswith") else "")
+                c = {"field": field, "mods": ["re"], "values": [body]}
+            elif it["t"] in ("pcre", "bsize") and len(ch) == 1:
+                c = {"field": field, "mods": ["re"], "values": [f"(?{it['flags']}:{it['re']})" if it.get("flags") else it["re"]]}
+            elif simple:
+                sw, ew = it.get("startswith"), it.get("endswith")
+                mods = [] if sw and ew else ["startswith"] if sw else ["endswith"] if ew else ["contains"]
+                c = {"field": field, "mods": mods + ([] if it.get("nocase") else ["cased"]), "values": [sigma_lit(it["lit"])]}
+            else:
+                c = {"field": field, "mods": ["re"], "values": [native_chain(ch, b)]}
+            if len(c["values"][0]) > 2048:  # maxRegexLen, rulepack.go
+                raise Unsupported("pattern over 2048 bytes")
+            if it["neg"]:
+                negs.append(c)
+                conds.append({"field": field, "mods": ["re"], "values": [""]})  # a missing buffer never matches
+            else:
+                conds.append(c)
+    uniq = []
+    if not conds:
+        raise Unsupported("nothing to match")
+    for c in conds:
+        if c not in uniq and not (c["values"] == [""] and any(o["field"] == c["field"] and o["values"] != [""] for o in conds)):
+            uniq.append(c)
+    sels = {"match": [uniq]}
+    for n, c in enumerate(negs, 1):
+        sels[f"not_{n}"] = [[c]]
+    cond = " and ".join(["match"] + [f"not not_{n}" for n in range(1, len(negs) + 1)])
+    r = dict(tier1)
+    r.update(
+        id=tier1["id"] + "_NATIVE",
+        description=(f"AgentDFIR evaluates the vendored ThreatDefence Suricata signature sid {sid} itself over Suricata EVE and pcap records "
+                     f"(the {', '.join(order) or 'address'} keywords as record fields)."
+                     + (" The signature's PCRE uses a backreference, which RE2 cannot run: this port repeats the captured pattern and is a superset." if superset else "")),
+        false_positive_notes="The same traffic Suricata would alert on, read from the fields AgentDFIR holds; $HOME_NET and $HTTP_SERVERS are --home-net (default RFC 1918). EVE http records carry headers only with dump-all-headers.",
+        match={"type": "fields", "logsource": {"product": "suricata", "category": "network"}, "selections": sels, "condition": cond})
+    return r, superset
+
+
+
+# ---------------------------------------------------------------- native fixtures
+# One positive and one negative EVE event per native rule, built from the
+# rule's own literals and patterns (the negative changes one character of
+# one matched value). The events are checked here against a Python mirror
+# of the matcher, and in Go by TestNetworkPackFixtures through the real
+# EVE adapter and the real matcher, which is the proof.
+FIX_TIME = "2026-12-13T10:00:00.000000+0000"
+FIX_ADDRS = ["10.0.0.5", "203.0.113.10", "192.168.1.20", "198.51.100.7"]
+HOME_NETS = ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"]  # defaultPlaceholders, fields.go
+REQ_HEADERS = {"http.cookie": "Cookie", "http.content_type": "Content-Type", "http.accept": "Accept", "http.accept_lang": "Accept-Language"}
+RESP_HEADERS = {"http.response_cookie": "Set-Cookie", "http.response_content_type": "Content-Type", "http.server": "Server", "http.location": "Location"}
+EVE_PATHS = {"http.http_method": "http.http_method", "http.url": "http.url", "http.http_user_agent": "http.http_user_agent",
+             "http.hostname": "http.hostname", "http.status": "http.status", "dns.query": "dns.rrname", "tls.sni": "tls.sni",
+             "tls.subject": "tls.subject", "tls.issuerdn": "tls.issuerdn",
+             "ssh.client.software_version": "ssh.client.software_version", "ssh.server.software_version": "ssh.server.software_version"}
+
+
+def py_re(p):
+    """An RE2 pattern as a Python one (\\z is \\Z in Python)."""
+    return re.sub(r"\\(.)", lambda m: "\\Z" if m.group(1) == "z" else m.group(0), p)
+
+
+def sigma_re(v, mods):
+    """Python mirror of sigmaPattern (fields.go) for the modifiers native rules use."""
+    out, i = [], 0
+    while i < len(v):
+        c = v[i]
+        if c == "\\" and i + 1 < len(v) and v[i + 1] in "*?\\":
+            out.append(re.escape(v[i + 1]))
+            i += 2
+            continue
+        out.append(".*" if c == "*" else "." if c == "?" else re.escape(c))
+        i += 1
+    body = "".join(out)
+    if "contains" in mods or "endswith" in mods:
+        body = ".*" + body
+    if "contains" in mods or "startswith" in mods:
+        body += ".*"
+    return ("(?s)" if "cased" in mods else "(?is)") + "^" + body + r"\Z"
+
+
+def cond_holds(c, raw):
+    vals = raw.get(c["field"])
+    if not vals:
+        return False
+    mods, vs = c["mods"], c["values"]
+    if "num" in mods:
+        return any(float(x) == float(v) for x in vals for v in vs if re.fullmatch(r"\s*-?\d+(\.\d+)?\s*", x))
+    if "cidr" in mods:
+        nets = [ipaddress.ip_network(n, strict=False) for v in vs for n in (HOME_NETS if v == "%home_net%" else [v])]
+        return any(ipaddress.ip_address(x) in n for x in vals for n in nets if re.fullmatch(r"[0-9a-fA-F.:]+", x))
+    pats = [py_re(v) if "re" in mods else sigma_re(v, mods) for v in vs]
+    return any(re.search(p, x, re.A) for p in pats for x in vals)
+
+
+def rule_holds(r, raw):
+    s = r["match"]["selections"]
+    return all(cond_holds(c, raw) for c in s["match"][0]) and not any(cond_holds(s[k][0][0], raw) for k in s if k != "match")
+
+
+def header_block(lines, skip):
+    """Python mirror of headerBuffer (endpoint/pcaphttp.go)."""
+    order, vals, names = [], {}, {}
+    for k, v in lines:
+        if k.lower() == skip.lower():
+            continue
+        lk = k.lower()
+        if lk not in vals:
+            order.append(lk)
+            names[lk] = k
+        vals.setdefault(lk, []).append(v.strip())
+    return "".join(f"{names[lk]}: {', '.join(vals[lk])}\r\n" for lk in order)
+
+
+def header_get(lines, name):
+    return ", ".join(v.strip() for k, v in lines if k.strip().lower() == name.lower())
+
+
+def eve_raw(doc):
+    """Python mirror of the Raw fields endpoint/suricata.go and the derived
+    fields (rulepack/derived.go) give the native rules."""
+    raw = {}
+
+    def put(k, v):
+        if v not in (None, ""):
+            raw.setdefault(k, []).append(str(v))
+    for k in ("src_ip", "dest_ip", "src_port", "dest_port"):
+        put(k, doc.get(k))
+    for field, path in EVE_PATHS.items():
+        cur = doc
+        for part in path.split("."):
+            cur = cur.get(part) if isinstance(cur, dict) else None
+        put(field, cur)
+    h = doc.get("http", {})
+    if "url" in h:
+        put("http.uri", suricata_uri(h["url"]))
+    for key, pre, skip, extra in (("request_headers", "http.", "Cookie", REQ_HEADERS), ("response_headers", "http.response_", "Set-Cookie", RESP_HEADERS)):
+        lines = [(x["name"], x["value"]) for x in h.get(key, [])]
+        if key == "request_headers":  # the adapter's cs-headers, read back as rulepack reqHeaders does
+            cs = "\n".join(f"{k}: {v}" for k, v in lines).split("\n")
+            lines = [tuple(ln.removesuffix("\r").split(":", 1)) for ln in cs if ":" in ln]
+        if lines:
+            put(pre + "header", header_block(lines, skip))
+            names = list({k.lower(): k for k, _ in reversed(lines)}.values())[::-1]  # each once, first spelling, wire order
+            put(pre + "header_names", "\r\n" + "\r\n".join(names) + "\r\n\r\n")
+            for f, name in extra.items():
+                put(f, header_get(lines, name))
+    if "http.location" not in raw:
+        put("http.location", h.get("redirect"))
+    return raw
+
+
+def suricata_uri(raw):
+    """Python mirror of rulepack suricataURI, used only to check fixtures:
+    path, query and fragment, decoded, separators folded, dots removed."""
+    def dec(s, path):
+        out, i = [], 0
+        while i < len(s):
+            c = s[i]
+            if c == "%" and s[i + 1:i + 2] in ("u", "U") and re.fullmatch(r"[0-9a-fA-F]{4}", s[i + 2:i + 6]):
+                c = chr(int(s[i + 4:i + 6], 16)) if s[i + 2:i + 4] == "00" else "?"
+                i += 5
+            elif c == "%" and s[i + 1:i + 2] not in ("u", "U") and re.fullmatch(r"[0-9a-fA-F]{2}", s[i + 1:i + 3]):
+                c = chr(int(s[i + 1:i + 3], 16))
+                i += 2
+            if path and c == "\\":
+                c = "/"
+            if not (path and c == "/" and out and out[-1] == "/"):
+                out.append(c)
+            i += 1
+        return "".join(out)
+    if raw.startswith("/") and not re.search(r"[%\\]|//|/\.", raw):
+        return raw
+    if not raw.startswith("/") and ":" in raw:
+        return None  # not mirrored: a fixture with an absolute target is not used for http.uri
+    m = re.match(r"([^?#]*)(\?[^#]*)?(#.*)?$", raw, re.S)
+    path = dec(m.group(1), True)
+    segs, out = path.split("/"), []
+    for n, sgm in enumerate(segs):  # dot removal for the paths fixtures use
+        if sgm == "..":
+            out = out[:-1]
+        elif sgm != ".":
+            out.append(sgm)
+    path = "/".join(out) if path.startswith("/") or not path else "/".join(out)
+    return path + ("?" + dec(m.group(2)[1:], False) if m.group(2) else "") + ("#" + dec(m.group(3)[1:], False) if m.group(3) else "")
+
+
+def gen_string(node, pick):
+    """A short string the parsed Python pattern matches; pick chooses the
+    alternative of each branch."""
+    out = []
+    for op, av in node:
+        name = str(op)
+        if name == "LITERAL":
+            out.append(chr(av))
+        elif name == "NOT_LITERAL":
+            out.append("x" if av != ord("x") else "y")
+        elif name == "ANY":
+            out.append("a")
+        elif name == "IN":
+            out.append(next(ch for ch in "-_/.=0aAx" + "".join(map(chr, range(0x20, 0x7f))) if in_class(av, ch)))
+        elif name in ("MAX_REPEAT", "MIN_REPEAT", "POSSESSIVE_REPEAT"):
+            lo, hi, sub = av
+            out.append(gen_string(sub, pick) * (max(lo, 1) if pick % 2 and hi else lo))  # odd picks fill optional gaps
+        elif name == "SUBPATTERN":
+            out.append(gen_string(av[3], pick))
+        elif name == "BRANCH":
+            alts = av[1]
+            out.append(gen_string(alts[min(pick, len(alts) - 1)], pick))
+        elif name == "CATEGORY":
+            out.append({"CATEGORY_DIGIT": "0", "CATEGORY_SPACE": " ", "CATEGORY_WORD": "a"}.get(str(av), "-"))
+        elif name in ("AT",):
+            continue
+        else:
+            raise Unsupported(f"fixture: {name}")
+    return "".join(out)
+
+
+def in_class(items, ch):
+    o, neg = ord(ch), False
+    hit = False
+    for op, av in items:
+        name = str(op)
+        if name == "NEGATE":
+            neg = True
+        elif name == "LITERAL":
+            hit = hit or o == av
+        elif name == "RANGE":
+            hit = hit or av[0] <= o <= av[1]
+        elif name == "CATEGORY":
+            hit = hit or bool(re.fullmatch({"CATEGORY_DIGIT": r"\d", "CATEGORY_NOT_DIGIT": r"\D", "CATEGORY_SPACE": r"\s",
+                                            "CATEGORY_NOT_SPACE": r"\S", "CATEGORY_WORD": r"\w", "CATEGORY_NOT_WORD": r"\W"}[str(av)], ch, re.A))
+    return hit != neg
+
+
+def cond_pattern(c):
+    return py_re(c["values"][0]) if "re" in c["mods"] else sigma_re(c["values"][0], c["mods"])
+
+
+def gen_value(conds, pick):
+    """Candidate values that satisfy every condition on one field: each
+    condition's own string, then all of them joined start-anchored first
+    and end-anchored last, each also with a character around it (header
+    values lose trailing spaces)."""
+    parts, kinds = [], []
+    for c in conds:
+        parts.append(gen_string(sre_parse.parse(cond_pattern(c), re.A), pick))
+        v, m = c["values"][0], c["mods"]
+        if "re" in m:
+            kinds.append(0 if re.match(r"(\(\?[a-z]*:)*(\^|\\A)", v) else 2 if re.search(r"(\\z|\$)\)*$", v) else 1)
+        else:
+            kinds.append(1 if "contains" in m else 2 if "endswith" in m else 0)
+    pick_k = lambda k: [s for s, kk in zip(parts, kinds) if kk == k]
+    # Greedy: the longest start-anchored string, then each part a
+    # condition still misses, in start, middle, end order.
+    greedy = max(pick_k(0), key=len, default="")
+    for k in (0, 1, 2):
+        for c, part, kk in zip(conds, parts, kinds):
+            if kk == k and not cond_holds(c, {c["field"]: [greedy]}):
+                greedy += part
+    for base in parts + [greedy, "".join(pick_k(0) + pick_k(1) + pick_k(2)), "".join(pick_k(1) + pick_k(0) + pick_k(2))]:
+        yield from (base, base + "x", "x" + base, "/" + base, "/?" + base)
+
+
+def fix_doc(proto, fv, tag):
+    ev = "flow" if proto == "ip" else proto
+    doc = {"timestamp": FIX_TIME, "event_type": ev, "proto": "UDP" if proto == "dns" else "TCP", "fixture": tag}
+    for k in ("src_ip", "dest_ip"):
+        doc[k] = fv[k]
+    for k in ("src_port", "dest_port"):
+        doc[k] = int(fv[k])
+    if proto == "http":
+        h = {"hostname": fv.get("http.hostname", "fixture.test"), "url": fv.get("http.url", fv.get("http.uri", "/fixture")),
+             "http_method": fv.get("http.http_method", "GET")}
+        for f in ("http.http_user_agent", "http.status"):
+            if f in fv:
+                h[f.split(".", 1)[1]] = int(fv[f]) if f == "http.status" and fv[f].isdigit() else fv[f]
+        for key, block, names, extra in (("request_headers", "http.header", "http.header_names", REQ_HEADERS),
+                                         ("response_headers", "http.response_header", "http.response_header_names", RESP_HEADERS)):
+            lines = []
+            for n, ln in enumerate(x for x in fv.get(block, "").split("\r\n") if x):
+                k, sep, v = ln.partition(": ")
+                lines.append((k, v) if sep and re.fullmatch(r"[!#$%&'*+.^_`|~0-9A-Za-z-]+", k) else (f"X-Fixture-{n}", ln))
+            have = {k.lower() for k, _ in lines}
+            lines += [(nm, "x") for nm in fv.get(names, "").split("\r\n") if nm and nm.lower() not in have]
+            for f, name in extra.items():
+                if f in fv:
+                    lines.append((name, fv[f]))
+            if lines:
+                h[key] = [{"name": k, "value": v} for k, v in lines]
+        doc["http"] = h
+    elif proto == "dns":
+        doc["dns"] = {"type": "query", "rrname": fv.get("dns.query", "fixture.test"), "rrtype": "A"}
+    elif proto == "tls":
+        doc["tls"] = {k.split(".", 1)[1]: fv[k] for k in ("tls.sni", "tls.subject", "tls.issuerdn") if k in fv} or {"sni": "fixture.test"}
+    elif proto == "ssh":
+        doc["ssh"] = {side: {"software_version": fv[f"ssh.{side}.software_version"]} for side in ("client", "server") if f"ssh.{side}.software_version" in fv}
+    return doc
+
+
+def pick_addr(field, conds, negs, cands):
+    for a in cands:
+        raw = {field: [a]}
+        if all(cond_holds(c, raw) for c in conds) and not any(cond_holds(c, raw) for c in negs):
+            return a
+    raise Unsupported(f"fixture: no {field}")
+
+
+def native_fixtures(r, proto):
+    """(positive, negative) EVE events for one native rule."""
+    s = r["match"]["selections"]
+    conds, negs = s["match"][0], [s[k][0][0] for k in s if k != "match"]
+    by_field = {}
+    for c in conds:
+        by_field.setdefault(c["field"], []).append(c)
+    fv = {}
+    for f in ("src_ip", "dest_ip", "src_port", "dest_port"):
+        fc, fn = by_field.pop(f, []), [c for c in negs if c["field"] == f]
+        nets = [str(next(iter(ipaddress.ip_network(v, strict=False).hosts()), ipaddress.ip_network(v, strict=False).network_address))
+                for c in fc if "cidr" in c["mods"] for v in c["values"] if v != "%home_net%"]
+        ports = [v for c in fc if "num" in c["mods"] for v in c["values"]]
+        cands = (ports + ["80", "50000"]) if f.endswith("port") else (nets + FIX_ADDRS)
+        fv[f] = pick_addr(f, fc, fn, cands)
+    cands = {}
+    for f, fc in by_field.items():
+        fn, seen = [c for c in negs if c["field"] == f], []
+        for pick in range(4):
+            for v in gen_value(fc, pick):
+                v = v or "fixture"
+                if v not in seen and all(cond_holds(c, {f: [v]}) for c in fc) and not any(cond_holds(c, {f: [v]}) for c in fn):
+                    seen.append(v)
+        cands[f] = seen[:8]
+    for combo in itertools.islice(itertools.product(*cands.values()), 4096):
+        fv.update(zip(cands, combo))
+        if rule_holds(r, eve_raw(fix_doc(proto, fv, "x"))):
+            break
+    else:
+        raise Unsupported("fixture: no positive event")
+    pos = fix_doc(proto, fv, r["id"] + ":match")
+    # Negative: one character of one matched value changed.
+    for f in [c["field"] for c in conds if c["values"] != [""]] + ["src_ip", "dest_ip"]:
+        v = fv[f]
+        if f.endswith("_ip"):
+            tries = [a for a in FIX_ADDRS if a != v]
+        elif f.endswith("_port"):
+            tries = [p for p in ("80", "50000", "1") if p != v]
+        else:
+            tries = [v[:i] + rep + v[i + 1:] for i in range(len(v)) for rep in "#Q0" if v[i] != rep and " " <= v[i] <= "~"]
+        for nv in tries:
+            alt = dict(fv, **{f: nv})
+            if not rule_holds(r, eve_raw(fix_doc(proto, alt, "x"))):
+                return pos, fix_doc(proto, alt, r["id"] + ":nomatch")
+    raise Unsupported("fixture: no negative event")
+
+
 def convert_yara(td, commit, commit_date, blobs, valid_attack, taken, copyright_line):
     """(pack, {vendored path: bytes}, {upstream path: [rule ids]})."""
     rules, vendored, ids_by_file = [], {}, {}
@@ -660,13 +1508,14 @@ def convert_yara(td, commit, commit_date, blobs, valid_attack, taken, copyright_
 
 
 def convert_suricata(td, tracked, blobs, td_commit, valid_attack, version, attribution):
-    """Vendored files, the network pack, inventory items and counts."""
+    """Vendored files, the network pack, native fixtures, inventory items and counts."""
     files = sorted(p for p in tracked if SURI_GLOB.match(p))
-    vendored, rules, items, sids, noalert = {}, [], {}, set(), 0
+    vendored, rules, natives, fixtures, items, sids, noalert = {}, [], [], [], {}, set(), 0
+    unsupported, superset, pcre_seen = {}, [], set()
     for rel in files:
         data = (td / rel).read_bytes()
         vendored[SURI_DIR + rel] = data
-        file_rules, file_noalert = [], 0
+        file_rules, file_noalert, file_native, file_unsup = [], 0, [], {}
         for n, line in enumerate(data.decode("utf-8").splitlines(), 1):
             s = line.strip()
             if not s or s.startswith("#"):
@@ -681,23 +1530,59 @@ def convert_suricata(td, tracked, blobs, td_commit, valid_attack, version, attri
             if sid in sids:
                 sys.exit(f"{rel}:{n}: sid {sid} repeated")
             sids.add(sid)
+            for k, v in o:  # every PCRE-only pattern, alerting or not, must be in PCRE_ONLY
+                pat = re.fullmatch(r'!?"/(.*)/[A-Za-z]*"', v, re.S) if k == "pcre" else None
+                if pat and pcre_only(pat.group(1)):
+                    if pat.group(1) not in [orig for orig, _, _ in PCRE_ONLY.get(sid, [])]:
+                        sys.exit(f"{rel}:{n}: sid {sid}: PCRE-only construct not in PCRE_ONLY")
+                    pcre_seen.add(sid)
             if r is None:
                 file_noalert += 1
                 continue
             file_rules.append(r["id"])
             rules.append(r)
+            try:
+                nr, sup = native_rule(head, o, sid, r)
+                pos, neg = native_fixtures(nr, head[1])
+            except Unsupported as e:
+                file_unsup[sid] = unsupported[sid] = str(e)
+                continue
+            except ValueError as e:
+                sys.exit(f"{rel}:{n}: {e}")
+            natives.append(nr)
+            file_native.append(nr["id"])
+            fixtures += [pos, neg]
+            if sup:
+                superset.append(sid)
         noalert += file_noalert
         reason = f"vendored to {SURI_DIR}{rel}; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file"
+        if file_native:
+            reason += f"; {len(file_native)} sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)"
         if file_noalert:
             reason += f"; {file_noalert} noalert sid(s) only set a flow bit and get no rule"
         items[rel] = {"path": rel, "blob": blobs[rel], "class": classify(rel)[0], "kind": "suricata",
-                      "disposition": "partial", "reason": reason, "rule_ids": sorted(file_rules)}
-    rules.sort(key=lambda r: int(r["id"][len("TD_SURI_"):]))
+                      "disposition": "partial", "reason": reason, "rule_ids": sorted(file_rules + file_native)}
+        if file_unsup:
+            items[rel]["native_unsupported"] = dict(sorted(file_unsup.items(), key=lambda kv: int(kv[0])))
+    if pcre_seen != set(PCRE_ONLY):
+        sys.exit(f"PCRE_ONLY entries no upstream rule uses: {sorted(set(PCRE_ONLY) - pcre_seen)}")
+    sid_of = lambda r: int(r["id"].split("_")[2])
+    rules = sorted(rules + natives, key=lambda r: (sid_of(r), r["id"]))
     pack = {"pack": SURI_PACK, "version": version,
             "attribution": dict(attribution, notice="Rules naming ThreatDefence Suricata signatures (vendored unchanged in rules/upstream/suricata/) under the MIT License. See THIRD_PARTY_NOTICES."),
             "rules": rules}
-    counts = {"files": len(files), "sids": len(sids), "rules": len(rules), "noalert": noalert}
-    return pack, vendored, items, counts
+    by_kw = {}
+    for why in unsupported.values():
+        by_kw[why] = by_kw.get(why, 0) + 1
+    counts = {"files": len(files), "sids": len(sids), "rules": len(rules) - len(natives), "noalert": noalert,
+              "native": {"rules": len(natives), "unsupported": len(unsupported), "superset_sids": sorted(superset, key=int),
+                         "unsupported_by_reason": dict(sorted(by_kw.items()))}}
+    fixture_lines = b"".join(dump_line(e) for e in fixtures)
+    return pack, vendored, items, counts, fixture_lines
+
+
+def dump_line(obj):
+    return (json.dumps(obj, ensure_ascii=True, sort_keys=True) + "\n").encode()
 
 
 def main():
@@ -809,7 +1694,7 @@ def main():
     ioc_pack, ioc_counts = convert_iocs(td, version, today)
     yara_pack, yara_vendored, yara_ids = convert_yara(td, commit, commit_date, blobs, valid_attack, taken | set(ids), copyright_line)
     fw_yara_blobs = {blobs[rel] for rel in yara_ids}
-    suri_pack, suri_files, suri_items, suri_counts = convert_suricata(td, tracked, blobs, commit, valid_attack, version, pack["attribution"])
+    suri_pack, suri_files, suri_items, suri_counts, suri_fixtures = convert_suricata(td, tracked, blobs, commit, valid_attack, version, pack["attribution"])
     suri_dup = sorted({r["id"] for r in suri_pack["rules"]} & (taken | set(ids)))
     if suri_dup:
         sys.exit(f"rule ID collision: {suri_dup}")
@@ -864,6 +1749,7 @@ def main():
         "rules/upstream/threatdefence-iocs.json": dump(ioc_pack),
         "rules/upstream/inventory.json": dump(inventory),
         "rules/" + SURI_PACK + ".json": dump(suri_pack),
+        NATIVE_FIXTURES: suri_fixtures,
     }
     # The pcaps and captures.jsonl are vendored unchanged as test data under
     # internal/endpoint/testdata/ (pcap reader, JA4 vectors).
@@ -888,7 +1774,8 @@ def main():
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_bytes(data)
     print(f"{len(rules)} rules, {len(yara_pack['rules'])} YARA rules from {len(yara_vendored)} files, {ioc_counts['converted']} indicators, {len(inv_items)} upstream files inventoried")
-    print(f"suricata: {suri_counts['files']} files, {suri_counts['sids']} sids, {suri_counts['rules']} rules, {suri_counts['noalert']} noalert")
+    print(f"suricata: {suri_counts['files']} files, {suri_counts['sids']} sids, {suri_counts['rules']} rules, {suri_counts['noalert']} noalert, "
+          f"{suri_counts['native']['rules']} native, {suri_counts['native']['unsupported']} not native")
 
 
 if __name__ == "__main__":

@@ -92,7 +92,22 @@ func (r Rule) MatchRecord(rec endpoint.Record) (bool, []string) {
 	if r.Match.Type != "fields" || r.Match.Correlation != nil {
 		return false, nil
 	}
-	return r.matchBase(rec)
+	return r.matchBase(rec, nil)
+}
+
+// Memo keeps the derived fields computed for one record, so the rules that
+// name the same derived field share one computation. A caller evaluating
+// many rules on one record passes the same Memo (the zero value is ready)
+// and a new one for the next record.
+type Memo struct{ vals map[string][]string }
+
+// MatchRecordMemo is MatchRecord with derived fields computed once per
+// record and memo.
+func (r Rule) MatchRecordMemo(rec endpoint.Record, memo *Memo) (bool, []string) {
+	if r.Match.Type != "fields" || r.Match.Correlation != nil {
+		return false, nil
+	}
+	return r.matchBase(rec, memo)
 }
 
 // NumEquality reports the field and values of a fields rule whose whole
@@ -123,22 +138,18 @@ func (r Rule) NumEquality() (field string, vals []float64, ok bool) {
 	return fc.Field, vals, len(vals) > 0
 }
 
-func (r Rule) matchBase(rec endpoint.Record) (bool, []string) {
+func (r Rule) matchBase(rec endpoint.Record, memo *Memo) (bool, []string) {
 	if !LogsourceMatches(r.Match.Logsource, rec) {
 		return false, nil
 	}
-	p := r.fprog
-	if p == nil {
-		// Rules built in code skip validatePack; compile per call.
-		var err error
-		if p, err = compileFields(r.Match, nil); err != nil {
-			return false, nil
-		}
+	p, err := r.prog()
+	if err != nil {
+		return false, nil
 	}
 	hit := make(map[string]bool, len(p.names))
 	var matched []string
 	for _, n := range p.names {
-		if evalSelection(p.sels[n], &rec) {
+		if evalSelection(p.sels[n], &rec, memo) {
 			hit[n] = true
 			matched = append(matched, n)
 		}
@@ -149,11 +160,11 @@ func (r Rule) matchBase(rec endpoint.Record) (bool, []string) {
 	return true, matched
 }
 
-func evalSelection(maps [][]condProg, rec *endpoint.Record) bool {
+func evalSelection(maps [][]condProg, rec *endpoint.Record, memo *Memo) bool {
 	for _, m := range maps {
 		ok := true
 		for i := range m {
-			if !m[i].eval(rec) {
+			if !m[i].eval(rec, memo) {
 				ok = false
 				break
 			}
@@ -165,10 +176,28 @@ func evalSelection(maps [][]condProg, rec *endpoint.Record) bool {
 	return false
 }
 
-func (c *condProg) eval(rec *endpoint.Record) bool {
+// evalHook, when set by a test, counts condProg.eval calls.
+var evalHook func()
+
+func (c *condProg) eval(rec *endpoint.Record, memo *Memo) bool {
+	if evalHook != nil {
+		evalHook()
+	}
 	vals, present := rec.Raw[c.field]
 	if !present && c.derive != nil {
-		vals = c.derive(*rec)
+		var done bool
+		if memo != nil {
+			vals, done = memo.vals[c.field]
+		}
+		if !done {
+			vals = c.derive(*rec)
+			if memo != nil {
+				if memo.vals == nil {
+					memo.vals = map[string][]string{}
+				}
+				memo.vals[c.field] = vals
+			}
+		}
 		present = len(vals) > 0
 	}
 	if c.null {
@@ -257,18 +286,80 @@ func evalNode(n *condNode, hit map[string]bool) bool {
 	}
 }
 
+// prog is the compiled fields match: from the load, from the first use
+// (embedded packs), or per call for a rule built in code.
+func (r *Rule) prog() (*fieldsProg, error) {
+	if r.fprog != nil {
+		return r.fprog, nil
+	}
+	if l := r.lazy; l != nil {
+		m := &r.Match
+		l.once.Do(func() { l.p, l.err = compileFields(*m, nil) })
+		return l.p, l.err
+	}
+	return compileFields(r.Match, nil)
+}
+
+func expands(m Match) bool {
+	for _, maps := range m.Selections {
+		for _, conds := range maps {
+			for _, fc := range conds {
+				if slices.Contains(fc.Mods, "expand") {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
 // WithPlaceholders returns r with its expand values resolved from ph
 // (names without the % signs) over the defaults. A rule without expand is
 // returned as it is.
 func (r Rule) WithPlaceholders(ph map[string][]string) (Rule, error) {
-	if r.Match.Type != "fields" || (r.fprog != nil && !r.fprog.expand) {
+	if r.Match.Type != "fields" || (r.fprog != nil && !r.fprog.expand) || (r.lazy != nil && (len(ph) == 0 || !expands(r.Match))) {
+		return r, nil // a lazy rule stays lazy unless it has placeholders to resolve
+	}
+	if r.fprog == nil && r.lazy == nil {
+		fp, err := compileFields(r.Match, ph)
+		if err != nil {
+			return r, fmt.Errorf("rule %s: %w", r.ID, err)
+		}
+		r.fprog = fp
 		return r, nil
 	}
-	fp, err := compileFields(r.Match, ph)
+	base, err := r.prog()
 	if err != nil {
 		return r, fmt.Errorf("rule %s: %w", r.ID, err)
 	}
-	r.fprog = fp
+	if !base.expand {
+		return r, nil
+	}
+	// Recompile only the conditions that expand; the rest is shared.
+	fp := *base
+	fp.sels = make(map[string][][]condProg, len(base.sels))
+	for name, maps := range base.sels {
+		out := make([][]condProg, len(maps))
+		for i, m := range maps {
+			out[i] = m
+			cloned := false
+			for j, fc := range r.Match.Selections[name][i] {
+				if !slices.Contains(fc.Mods, "expand") {
+					continue
+				}
+				if !cloned {
+					out[i], cloned = slices.Clone(m), true
+				}
+				c, err := compileCond(fc, ph)
+				if err != nil {
+					return r, fmt.Errorf("rule %s: selection %q: %w", r.ID, name, err)
+				}
+				out[i][j] = c
+			}
+		}
+		fp.sels[name] = out
+	}
+	r.fprog = &fp
 	return r, nil
 }
 
@@ -858,6 +949,10 @@ var (
 		// own YARA subset scanner (endpoint/yaranative.go).
 		"yara": {"": {"yara", "yara-native"}},
 	}
+	// networkSources route category "network" rules (TD_SURI_<sid>_NATIVE)
+	// by product to a sensor's traffic records, never to its alerts, which
+	// TD_SURI_<sid> names.
+	networkSources = map[string][]string{"suricata": {"suricata", "pcap"}}
 	// azureAll: until v6 every Azure diagnostic record was azure-activity,
 	// so the v5 services keep matching the sources split out of it.
 	azureAll = []string{"azure-activity", "azure-keyvault", "azure-storage-log", "azure-appgw", "azure-frontdoor"}
@@ -888,6 +983,9 @@ func IsEngineSource(product, src string) bool {
 func LogsourceMatches(ls *Logsource, rec endpoint.Record) bool {
 	if ls == nil {
 		return false
+	}
+	if ls.Category == "network" {
+		return ls.Service == "" && rec.Kind != endpoint.KindExternalAlert && contains(networkSources[ls.Product], rec.Source)
 	}
 	if svc, ok := serviceSources[ls.Product]; ok && (ls.Service != "" || productSources[ls.Product] == nil) {
 		if ls.Category != "" {
@@ -1052,7 +1150,7 @@ func (c *Correlator) ObserveRef(r Rule, refID string, rec endpoint.Record) (Hit,
 		if len(cr.Rules) > 0 {
 			return Hit{}, false
 		}
-		if ok, _ := r.matchBase(rec); !ok {
+		if ok, _ := r.matchBase(rec, nil); !ok {
 			return Hit{}, false
 		}
 	} else if step < 0 {
