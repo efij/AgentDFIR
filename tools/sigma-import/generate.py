@@ -393,10 +393,16 @@ def yara_tokens(src):
     return toks
 
 
+def yara_escape(m):
+    """One YARA text escape: \\n \\t \\r \\xHH, else the character itself."""
+    g = m.group(1)
+    return chr(int(g[1:], 16)) if len(g) == 3 else {"n": "\n", "t": "\t", "r": "\r"}.get(g, g)
+
+
 def yara_unquote(t, where):
     if not (t.startswith('"') and t.endswith('"')):
         return t  # number or boolean meta value
-    s = re.sub(r'\\(x[0-9A-Fa-f]{2}|.)', lambda m: {"n": "\n", "t": "\t", "r": "\r"}.get(m.group(1), chr(int(m.group(1)[1:], 16)) if m.group(1)[0] == "x" and len(m.group(1)) == 3 else m.group(1)), t[1:-1])
+    s = re.sub(r'\\(x[0-9A-Fa-f]{2}|.)', yara_escape, t[1:-1])
     if any(ord(c) < 0x20 or 0x7f <= ord(c) < 0xa0 for c in s):
         sys.exit(f"{where}: control character in a meta value")
     return s
