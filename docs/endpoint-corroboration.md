@@ -289,7 +289,7 @@ Every adapter keeps a second view of each record next to the normalized fields: 
 
 Each of these formats is sniffed, or forced with `--format`. All of them are partial witnesses: their records can corroborate a tool call and never contradict one or count as telemetry coverage. Records keep the source's own timestamp text in Raw and a UTC `time`, `ref` as `file:line` (or `file record N` for a JSON array), and the adapter name as `source`. Malformed lines are counted and listed, never fatal. Every test fixture is synthetic.
 
-Three of them carry another engine's verdict instead of an observation: a Wazuh alert, a Suricata `alert` event and a YARA match. Their records have kind `external-alert`, and `detection` names the engine and rule with the words "third-party detection" or "scanner claim". AgentDFIR does not re-raise them as its own findings, and they carry no process, file or network fields that could corroborate a tool call by themselves.
+Three of them carry another engine's verdict instead of an observation: a Wazuh alert, a Suricata `alert` event and a YARA match. Their records have kind `external-alert`, and `detection` names the engine and rule with the words "third-party detection" or "scanner claim". Each becomes one `EXTERNAL_ALERT` finding. A rule whose logsource `product` equals the alert's source (`product: yara` on a YARA match, the `TD_YARA_*` rules) also runs on it, and each match is a lead finding next to `EXTERNAL_ALERT` (`source_kind: external_alert`, `proof_grade: external_unverified`), never a native witness. They carry no process, file or network fields that could corroborate a tool call by themselves.
 
 ### `--format webaccess`: Apache and Nginx access logs
 

@@ -155,3 +155,69 @@ func TestAlertRulesOnlyForTheirEngine(t *testing.T) {
 		t.Fatalf("findings %v", got)
 	}
 }
+
+// A rule counts as evaluated on an alert only when it really ran: a
+// Suricata-alert-only input still lists the webserver rule its Source is
+// routed to as not evaluated, as before alert rules existed.
+func TestAlertRulesKeepCoverageHonest(t *testing.T) {
+	packs := []rulepack.Pack{{Rules: []rulepack.Rule{
+		fieldsRule("T_WEB", "url", "/etc/passwd", rulepack.Logsource{Category: "webserver"}, nil),
+		fieldsRule("T_YARA", "rule", "Evil", rulepack.Logsource{Product: "yara"}, nil),
+	}}}
+	sur := endpoint.Record{Kind: endpoint.KindExternalAlert, Source: "suricata", Operation: "1", Ref: "eve.json:1"}
+	sur.SetRaw("url", "/etc/passwd")
+	yr := endpoint.Record{Kind: endpoint.KindExternalAlert, Source: "yara", Operation: "Evil", Ref: "yara.txt:1"}
+	yr.SetRaw("rule", "Evil")
+	for _, tc := range []struct {
+		recs []endpoint.Record
+		want string
+	}{{[]endpoint.Record{sur}, "T_WEB,T_YARA"}, {[]endpoint.Record{sur, yr}, "T_WEB"}} {
+		var missing []string
+		for _, c := range EvaluateExternal(tc.recs, packs, ExternalOptions{}).Coverage {
+			missing = append(missing, c.Rule)
+		}
+		if strings.Join(missing, ",") != tc.want {
+			t.Fatalf("not evaluated %v, want %s", missing, tc.want)
+		}
+	}
+}
+
+// An alert rule uses EXTERNAL_ALERT's event identity: the same alert text
+// delivered twice (two files) is one TD finding, as it is one EXTERNAL_ALERT.
+func TestAlertRulesDedupLikeTheAlert(t *testing.T) {
+	packs := []rulepack.Pack{{Rules: []rulepack.Rule{fieldsRule("T_YARA", "rule", "Evil", rulepack.Logsource{Product: "yara"}, nil)}}}
+	a := endpoint.Record{Kind: endpoint.KindExternalAlert, Source: "yara", Operation: "Evil", Ref: "a.txt:1", AlertSHA256: "abc"}
+	a.SetRaw("rule", "Evil")
+	b := endpoint.Record{Kind: endpoint.KindExternalAlert, Source: "yara", Operation: "Evil", Ref: "b.txt:9", AlertSHA256: "abc"}
+	b.SetRaw("rule", "Evil")
+	b.SetRaw("file", "/elsewhere")
+	got := ruleCount(EvaluateExternal([]endpoint.Record{a, b}, packs, ExternalOptions{}).Findings)
+	if got["T_YARA"] != 1 || got["EXTERNAL_ALERT"] != 1 {
+		t.Fatalf("findings %v", got)
+	}
+}
+
+// An alert rule finding says what EXTERNAL_ALERT says about sealing: an
+// alert read from outside the case is unsealed, and where its line is sealed.
+func TestAlertRulesCarrySealNotes(t *testing.T) {
+	packs := []rulepack.Pack{{Rules: []rulepack.Rule{fieldsRule("T_YARA", "rule", "Evil", rulepack.Logsource{Product: "yara"}, nil)}}}
+	a := endpoint.Record{Kind: endpoint.KindExternalAlert, Source: "yara", Operation: "Evil", Ref: "a.txt:1", Lineage: "l1"}
+	a.SetRaw("rule", "Evil")
+	td := func(opts ExternalOptions) schema.Finding {
+		for _, f := range EvaluateExternal([]endpoint.Record{a}, packs, opts).Findings {
+			if f.RuleID == "T_YARA" {
+				return f
+			}
+		}
+		t.Fatal("no T_YARA finding")
+		return schema.Finding{}
+	}
+	f := td(ExternalOptions{Sealed: func(string) bool { return false }})
+	if !strings.Contains(f.Description, "not sealed in the case (external, unsealed)") || !strings.Contains(f.Description, "The log line it fired on is not sealed in the case.") {
+		t.Fatalf("unsealed notes missing: %q", f.Description)
+	}
+	f = td(ExternalOptions{Sealed: func(string) bool { return true }, Sources: map[string]string{"l1": "case/yara.txt"}})
+	if strings.Contains(f.Description, "not sealed") || strings.Join(f.Related, "|") != "the line the alert fired on is sealed at case/yara.txt" {
+		t.Fatalf("sealed notes: %q %v", f.Description, f.Related)
+	}
+}
