@@ -30,7 +30,8 @@ import (
 // Built-in Go rules are stateful/multi-event and are not expressible as
 // Sigma selections; only pack rules are exported (documented limitation).
 // Fields rules with a correlation are skipped and counted: a Sigma
-// correlation is a second document over a named base rule, not a selection.
+// correlation is a second document over a named base rule, not a
+// selection, and the _rule extension has no Sigma form at all.
 
 var sigmaTagRe = regexp.MustCompile(`^(T\d{4})(?:\.(\d{3}))?$`)
 

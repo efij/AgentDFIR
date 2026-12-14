@@ -308,4 +308,12 @@ func TestSigmaExport(t *testing.T) {
 	if SigmaYAML(rulepack.Pack{Pack: "t"}, fr) != "" {
 		t.Fatal("correlation rule must be skipped, not exported as a plain selection")
 	}
+	// The _rule extension (distinct referenced rules) has no Sigma form:
+	// skipped and counted.
+	rr := rulepack.Rule{ID: "KINDS", Title: "k", Severity: "HIGH", Match: rulepack.Match{Type: "fields",
+		Correlation: &rulepack.Correlation{Type: "value_count", Rules: []string{"X"}, GroupBy: []string{"host"}, Field: "_rule", Timespan: "15m", GTE: 3}}}
+	w2, sk2, err := WriteSigmaDir([]rulepack.Pack{{Pack: "t", Rules: []rulepack.Rule{rr}}}, t.TempDir())
+	if err != nil || len(w2) != 0 || sk2 != 1 {
+		t.Fatalf("_rule correlation: written %d skipped %d err %v", len(w2), sk2, err)
+	}
 }

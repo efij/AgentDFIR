@@ -247,6 +247,12 @@ func (r Rule) WithPlaceholders(ph map[string][]string) (Rule, error) {
 // compileFields validates and compiles a fields match. ph overrides the
 // default placeholders.
 func compileFields(m Match, ph map[string][]string) (*fieldsProg, error) {
+	if c := m.Correlation; c != nil && len(c.Rules) > 0 {
+		if m.Logsource != nil || len(m.Selections) > 0 || m.Condition != "" {
+			return nil, fmt.Errorf("a correlation over rules has no logsource, selections or condition of its own")
+		}
+		return &fieldsProg{}, c.validate()
+	}
 	if m.Logsource == nil || (m.Logsource.Product == "" && m.Logsource.Category == "" && m.Logsource.Service == "") {
 		return nil, fmt.Errorf("fields match needs a logsource")
 	}
@@ -284,17 +290,93 @@ func compileFields(m Match, ph map[string][]string) (*fieldsProg, error) {
 	}
 	p.root = root
 	if c := m.Correlation; c != nil {
-		if c.Type != "event_count" && c.Type != "value_count" {
-			return nil, fmt.Errorf("correlation type %q unsupported", c.Type)
-		}
-		if _, err := parseTimespan(c.Timespan); err != nil {
+		if err := c.validate(); err != nil {
 			return nil, err
-		}
-		if len(c.GroupBy) == 0 || c.GTE < 1 || (c.Type == "value_count" && c.Field == "") {
-			return nil, fmt.Errorf("correlation needs group_by, gte >= 1 and, for value_count, a field")
 		}
 	}
 	return p, nil
+}
+
+var corrTypes = map[string]bool{"event_count": true, "value_count": true, "temporal": true, "temporal_ordered": true,
+	"value_sum": true, "value_avg": true, "value_percentile": true}
+
+var corrOps = map[string]func(x, t float64) bool{
+	"gt": func(x, t float64) bool { return x > t }, "gte": func(x, t float64) bool { return x >= t },
+	"lt": func(x, t float64) bool { return x < t }, "lte": func(x, t float64) bool { return x <= t },
+	"eq": func(x, t float64) bool { return x == t }, "neq": func(x, t float64) bool { return x != t },
+}
+
+// validate checks one correlation on its own; references are checked per
+// pack (checkCorrelationRefs).
+func (c *Correlation) validate() error {
+	if !corrTypes[c.Type] {
+		return fmt.Errorf("correlation type %q unsupported", c.Type)
+	}
+	if _, err := parseTimespan(c.Timespan); err != nil {
+		return err
+	}
+	temporal := strings.HasPrefix(c.Type, "temporal")
+	if c.Type == "event_count" || c.Type == "value_count" {
+		// The v5 check and message, kept for v5 packs.
+		if len(c.GroupBy) == 0 || (c.GTE < 1 && c.Condition == nil) || (c.Type == "value_count" && c.Field == "") {
+			return fmt.Errorf("correlation needs group_by, gte >= 1 and, for value_count, a field")
+		}
+	}
+	if len(c.GroupBy) == 0 {
+		return fmt.Errorf("correlation needs group_by")
+	}
+	if c.GTE < 0 || (c.GTE > 0 && c.Condition != nil) || (c.Condition != nil && len(c.Condition) == 0) {
+		return fmt.Errorf("correlation: use gte or a non-empty condition, not both")
+	}
+	for op := range c.Condition {
+		if corrOps[op] == nil {
+			return fmt.Errorf("correlation condition operator %q unsupported", op)
+		}
+	}
+	switch {
+	case c.Type == "temporal_ordered" && (c.GTE > 0 || c.Condition != nil):
+		return fmt.Errorf("temporal_ordered takes no condition: every rule must match, in order")
+	case temporal && len(c.Rules) < 2:
+		return fmt.Errorf("%s needs at least 2 rules", c.Type)
+	case !temporal && c.GTE == 0 && len(c.Condition) == 0:
+		return fmt.Errorf("%s needs a condition", c.Type)
+	case strings.HasPrefix(c.Type, "value_") && c.Field == "", temporal && c.Field != "":
+		return fmt.Errorf("%s: field is required for value_* and not allowed for temporal", c.Type)
+	case c.Field == "_rule" && (c.Type != "value_count" || len(c.Rules) == 0):
+		return fmt.Errorf("field _rule needs value_count over rules")
+	case (c.Type == "value_percentile") != (c.Percentile != 0) || c.Percentile < 0 || c.Percentile > 100:
+		return fmt.Errorf("percentile 0 < p <= 100 is required for value_percentile and not allowed otherwise")
+	case len(c.Aliases) > 0 && len(c.Rules) == 0:
+		return fmt.Errorf("aliases need rules")
+	}
+	seen := map[string]bool{}
+	for _, id := range c.Rules {
+		if id == "" || seen[id] {
+			return fmt.Errorf("correlation rules: empty or repeated id %q", id)
+		}
+		seen[id] = true
+	}
+	for a, m := range c.Aliases {
+		for id, f := range m {
+			if !seen[id] || f == "" {
+				return fmt.Errorf("alias %s: rule %q is not in rules, or the field is empty", a, id)
+			}
+		}
+	}
+	return nil
+}
+
+// met reports whether x satisfies the condition (v5: x >= GTE).
+func (c *Correlation) met(x float64) bool {
+	if c.Condition == nil {
+		return x >= float64(c.GTE)
+	}
+	for op, t := range c.Condition {
+		if !corrOps[op](x, t) {
+			return false
+		}
+	}
+	return true
 }
 
 func compileCond(fc FieldCond, ph map[string][]string) (condProg, error) {
@@ -795,29 +877,72 @@ func contains(l []string, s string) bool {
 	return false
 }
 
-// Correlator evaluates correlation rules (event_count, value_count) over a
-// time-ordered record stream: a sliding window of Timespan per group-by
-// key. It fires on the event that reaches GTE, then clears that key so the
-// next alert needs a fresh GTE events. Memory is bounded: a key holds at
-// most GTE entries, and past maxKeys a key whose window has passed is
-// dropped, else the least recently updated key is evicted (in input order,
-// so runs are deterministic), in O(1). Records missing a group-by field,
-// or the value_count field, are not counted.
+// Correlator evaluates Sigma 2.1.0 correlation rules over a time-ordered
+// record stream: a sliding window of Timespan per group-by key. It fires
+// on the event that meets the condition, then clears that key so the next
+// alert needs fresh events. Memory is bounded: a v5 rule's key (own
+// selection, gte) holds at most gte entries, as in v5; a temporal key one
+// time per referenced rule; every other key at most maxValuesPerKey events
+// (past that the oldest go and Truncated counts them), and all of those
+// together at most maxStored, past which the least recently updated key
+// is evicted. Past maxKeys a key whose window has passed is dropped, else
+// the least recently updated key is evicted (in input order, so runs are
+// deterministic), in O(1). Records missing a group-by field, or the
+// counted field, are not counted.
 type Correlator struct {
 	maxKeys int
 	keys    map[string]*list.Element // of *corrKey, most recently updated first
 	order   *list.List
-	// Evicted counts keys dropped at the cap; Late counts records older
-	// than their key's window, which are ignored.
-	Evicted, Late int
+	// stored is the events held in evs over all keys, at most maxStored.
+	stored, maxStored int
+	// Evicted counts keys dropped at a cap; Late counts records older
+	// than their key's window, which are ignored; Truncated counts events
+	// dropped at maxValuesPerKey.
+	Evicted, Late, Truncated int
 }
+
+// maxValuesPerKey bounds the events a key keeps (all but v5 and temporal
+// keys); a sum, average or percentile is then over the newest ones.
+const maxValuesPerKey = 4096
+
+// maxStoredValues bounds the events held over all keys of a Correlator.
+// One held event is a timedEv (a 24 B time.Time, a 16 B string header and
+// an 8 B float, 48 B) plus, for value_percentile, an 8 B sorted copy, and
+// for value_count a map entry of about 40 B: under 100 B. Slices re-sliced
+// from the front keep up to twice their live length, so 500,000 events
+// cost at most about 500,000 x 200 B = 100 MB, under the 128 MiB the Task
+// 10.2 W3 gate leaves for them (the value strings themselves are shared
+// with the records' Raw maps).
+const maxStoredValues = 500_000
 
 type corrKey struct {
 	key    string
 	span   time.Duration
 	last   time.Time
-	times  []time.Time          // event_count
-	values map[string]time.Time // value_count: value -> last seen
+	times  []time.Time          // v5 event_count
+	values map[string]time.Time // v5 value_count: value -> last seen
+	evs    []timedEv            // other count and value_* keys: events in the window, oldest first
+	cnt    map[string]int       // value_count over evs: value -> events
+	sorted []float64            // value_percentile: the values of evs, ascending
+	steps  []time.Time          // temporal: last match per rule; temporal_ordered: (chain start, step time) per rule
+	trunc  bool
+}
+
+type timedEv struct {
+	t time.Time
+	s string  // value_count value
+	v float64 // value_* number
+}
+
+// Hit is a fired correlation.
+type Hit struct {
+	Key       string  // the group-by values, joined by ","
+	Value     float64 // the count, distinct count or aggregate that met the condition
+	Truncated bool    // value_*: older values in the window were dropped at maxValuesPerKey
+	// Rec stands for the fired correlation in correlations that reference
+	// it: Kind "correlation", Source "rulepack", the group-by fields and
+	// _rule, with the time, host and reference of the record that fired it.
+	Rec endpoint.Record
 }
 
 // NewCorrelator returns a Correlator holding at most maxKeys group keys.
@@ -825,41 +950,68 @@ func NewCorrelator(maxKeys int) *Correlator {
 	if maxKeys < 1 {
 		maxKeys = 1
 	}
-	return &Correlator{maxKeys: maxKeys, keys: map[string]*list.Element{}, order: list.New()}
+	return &Correlator{maxKeys: maxKeys, maxStored: maxStoredValues, keys: map[string]*list.Element{}, order: list.New()}
 }
 
 // Keys reports how many group keys are held.
 func (c *Correlator) Keys() int { return len(c.keys) }
 
-// Observe feeds one record to a correlation rule. It returns true and the
-// group key when this record brings the key to the threshold.
+// Observe feeds one record to a correlation rule over its own selection.
+// It returns true and the group key when this record meets the condition.
 func (c *Correlator) Observe(r Rule, rec endpoint.Record) (bool, string) {
+	h, ok := c.ObserveRef(r, "", rec)
+	return ok, h.Key
+}
+
+// ObserveRef feeds a record that matched refID, one of r's rules, to the
+// correlation r (refID "" means r's own selection, which is tested here).
+// Fields of a referenced rule's record are read through r's aliases, and a
+// derived field is computed when the record lacks it.
+func (c *Correlator) ObserveRef(r Rule, refID string, rec endpoint.Record) (Hit, bool) {
 	cr := r.Match.Correlation
 	if r.Match.Type != "fields" || cr == nil {
-		return false, ""
+		return Hit{}, false
 	}
 	span, err := parseTimespan(cr.Timespan)
 	if err != nil {
-		return false, ""
+		return Hit{}, false
 	}
-	if ok, _ := r.matchBase(rec); !ok {
-		return false, ""
+	step := slices.Index(cr.Rules, refID)
+	if refID == "" {
+		if len(cr.Rules) > 0 {
+			return Hit{}, false
+		}
+		if ok, _ := r.matchBase(rec); !ok {
+			return Hit{}, false
+		}
+	} else if step < 0 {
+		return Hit{}, false
+	}
+	if step < 0 && strings.HasPrefix(cr.Type, "temporal") {
+		return Hit{}, false // a temporal rule built in code without rules
 	}
 	parts := []string{r.ID}
 	for _, g := range cr.GroupBy {
-		v, ok := rec.Raw[g]
+		v, ok := cr.field(g, refID, rec)
 		if !ok {
-			return false, ""
+			return Hit{}, false
 		}
 		parts = append(parts, strings.Join(v, ","))
 	}
 	var val string
-	if cr.Type == "value_count" {
-		v, ok := rec.Raw[cr.Field]
+	var num float64
+	if cr.Field != "" && !strings.HasPrefix(cr.Type, "temporal") && cr.Type != "event_count" {
+		v, ok := cr.field(cr.Field, refID, rec)
 		if !ok {
-			return false, ""
+			return Hit{}, false
 		}
 		val = strings.Join(v, ",")
+		if cr.Type != "value_count" {
+			// A value that is not a number is not counted (as pySigma's matcher).
+			if num, err = strconv.ParseFloat(strings.TrimSpace(val), 64); err != nil || math.IsNaN(num) || math.IsInf(num, 0) {
+				return Hit{}, false
+			}
+		}
 	}
 	key := strings.Join(parts, "\x00")
 	t := rec.Time
@@ -876,14 +1028,25 @@ func (c *Correlator) Observe(r Rule, rec endpoint.Record) (bool, string) {
 	}
 	if t.Before(k.last.Add(-span)) {
 		c.Late++
-		return false, ""
+		return Hit{}, false
 	}
 	if t.After(k.last) {
 		k.last = t
 	}
 	cut := k.last.Add(-span)
-	n := 0
-	if cr.Type == "event_count" {
+	held := len(k.evs)
+	defer func() { c.stored += len(k.evs) - held }()
+	var n float64
+	v5 := len(cr.Rules) == 0 && cr.Condition == nil
+	switch {
+	case !v5 && !strings.HasPrefix(cr.Type, "temporal"):
+		n = k.window(cr, timedEv{t, val, num}, cut, &c.Truncated)
+		c.stored += len(k.evs) - held
+		held = len(k.evs)
+		for c.stored > c.maxStored && c.order.Len() > 1 {
+			c.evict(t) // the back: k is at the front
+		}
+	case cr.Type == "event_count":
 		kept := k.times[:0]
 		for _, x := range k.times {
 			if !x.Before(cut) {
@@ -891,8 +1054,8 @@ func (c *Correlator) Observe(r Rule, rec endpoint.Record) (bool, string) {
 			}
 		}
 		k.times = append(kept, t)
-		n = len(k.times)
-	} else {
+		n = float64(len(k.times))
+	case cr.Type == "value_count":
 		for v, x := range k.values {
 			if x.Before(cut) {
 				delete(k.values, v)
@@ -901,14 +1064,150 @@ func (c *Correlator) Observe(r Rule, rec endpoint.Record) (bool, string) {
 		if t.After(k.values[val]) || k.values[val].IsZero() {
 			k.values[val] = t
 		}
-		n = len(k.values)
+		n = float64(len(k.values))
+	case cr.Type == "temporal":
+		if k.steps == nil {
+			k.steps = make([]time.Time, len(cr.Rules))
+		}
+		if t.After(k.steps[step]) {
+			k.steps[step] = t
+		}
+		for _, x := range k.steps {
+			if !x.IsZero() && !x.Before(cut) {
+				n++
+			}
+		}
+		if cr.GTE == 0 && cr.Condition == nil && n < float64(len(cr.Rules)) {
+			return Hit{}, false
+		}
+	case cr.Type == "temporal_ordered":
+		if k.steps == nil {
+			k.steps = make([]time.Time, 2*len(cr.Rules))
+		}
+		if !k.ordered(step, t, cut) {
+			return Hit{}, false
+		}
+		n = float64(len(cr.Rules))
 	}
-	if n >= cr.GTE {
-		k.times = nil
-		k.values = map[string]time.Time{}
-		return true, strings.Join(parts[1:], ",")
+	if !cr.met(n) {
+		return Hit{}, false
 	}
-	return false, ""
+	h := Hit{Key: strings.Join(parts[1:], ","), Value: n, Truncated: k.trunc}
+	h.Rec = endpoint.Record{Time: rec.Time, Kind: "correlation", Source: "rulepack", Host: rec.Host, Ref: rec.Ref}
+	for i, g := range cr.GroupBy {
+		h.Rec.SetRaw(g, parts[i+1])
+	}
+	h.Rec.SetRaw("_rule", r.ID)
+	k.times, k.values, k.evs, k.cnt, k.sorted, k.steps, k.trunc = nil, map[string]time.Time{}, nil, nil, nil, nil, false
+	return h, true
+}
+
+// field reads a group-by or counted field of a record that matched refID:
+// _rule is refID, an alias names the referenced rule's own field, and a
+// derived field is computed when the record lacks it. A record of the
+// rule's own selection (refID "") reads Raw only, as in v5.
+func (c *Correlation) field(name, refID string, rec endpoint.Record) ([]string, bool) {
+	if refID == "" {
+		v, ok := rec.Raw[name]
+		return v, ok
+	}
+	if name == "_rule" {
+		return []string{refID}, true
+	}
+	if f := c.Aliases[name][refID]; f != "" {
+		name = f
+	}
+	if v, ok := rec.Raw[name]; ok {
+		return v, true
+	}
+	if d := derivedFields[name]; d != nil {
+		v := d(rec)
+		return v, len(v) > 0
+	}
+	return nil, false
+}
+
+// ordered advances a temporal_ordered key on a match of rule step at t.
+// steps holds, per rule, the start of the newest chain that reached it
+// and when it did. A step follows the previous one only at a later time:
+// two events with the same timestamp have no order to prove.
+func (k *corrKey) ordered(step int, t, cut time.Time) bool {
+	n := len(k.steps)
+	if n == 0 {
+		return false
+	}
+	if step == 0 {
+		k.steps[0], k.steps[1] = t, t
+	} else if at := k.steps[2*step-1]; !at.IsZero() && at.Before(t) && !k.steps[2*step-2].Before(cut) {
+		k.steps[2*step], k.steps[2*step+1] = k.steps[2*step-2], t
+	} else {
+		return false
+	}
+	return 2*step+2 == n
+}
+
+// window adds one event to a bounded key and returns its count, distinct
+// count, sum, average or percentile over the events in the window. Events
+// are kept in time order, so expiry pops from the front: O(1) amortised
+// for a time-ordered stream, and bounded by maxValuesPerKey otherwise.
+func (k *corrKey) window(cr *Correlation, e timedEv, cut time.Time, truncated *int) float64 {
+	pop := func() {
+		x := k.evs[0]
+		k.evs = k.evs[1:]
+		if k.cnt != nil {
+			if k.cnt[x.s]--; k.cnt[x.s] <= 0 {
+				delete(k.cnt, x.s)
+			}
+		}
+		if k.sorted != nil {
+			j, _ := slices.BinarySearch(k.sorted, x.v)
+			k.sorted = slices.Delete(k.sorted, j, j+1)
+		}
+	}
+	for len(k.evs) > 0 && k.evs[0].t.Before(cut) {
+		pop()
+	}
+	if len(k.evs) >= maxValuesPerKey {
+		pop()
+		*truncated++
+		k.trunc = true
+	}
+	i := len(k.evs)
+	for i > 0 && k.evs[i-1].t.After(e.t) {
+		i-- // a late event inside the window
+	}
+	k.evs = slices.Insert(k.evs, i, e)
+	switch cr.Type {
+	case "event_count":
+		return float64(len(k.evs))
+	case "value_count":
+		if k.cnt == nil {
+			k.cnt = map[string]int{}
+		}
+		k.cnt[e.s]++
+		return float64(len(k.cnt))
+	case "value_percentile":
+		j, _ := slices.BinarySearch(k.sorted, e.v)
+		k.sorted = slices.Insert(k.sorted, j, e.v)
+		// The Sigma 2.1.0 specification does not define how the percentile
+		// is computed; it says only "Check when a certain percentage of
+		// observed values occur. Hint: median is a percentile 50". This is
+		// the definition of pySigma 2.2.0's correlation matcher (SigmaHQ,
+		// sigma/matching/correlation_matcher.py, the version locked in
+		// tools/sigma-import/requirements.lock):
+		//   idx = int(len(sorted_vals) * percentile / 100)
+		//   idx = min(idx, len(sorted_vals) - 1)
+		//   result = sorted_vals[idx]
+		return k.sorted[min(int(float64(len(k.sorted))*cr.Percentile/100), len(k.sorted)-1)]
+	}
+	sum := 0.0
+	for _, x := range k.evs {
+		sum += x.v
+	}
+	if cr.Type == "value_avg" {
+		return sum / float64(len(k.evs))
+	}
+	return sum
 }
 
 // evict makes room for one key by dropping the least recently updated
@@ -925,6 +1224,7 @@ func (c *Correlator) evict(now time.Time) {
 	k := el.Value.(*corrKey)
 	c.order.Remove(el)
 	delete(c.keys, k.key)
+	c.stored -= len(k.evs)
 	if !k.last.Add(k.span).Before(now) {
 		c.Evicted++
 	}
