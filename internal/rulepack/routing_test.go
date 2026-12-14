@@ -182,6 +182,21 @@ func TestEveryEmittedLogsourceRoutes(t *testing.T) {
 			}
 		}
 	}
+	// Upstream ships no EVE events; alert rules are shown on AgentDFIR's
+	// EVE alert fixture, loaded by the real adapter.
+	eve, err := endpoint.Load(tdSuricataAlerts, endpoint.FormatSuricata)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, rec := range eve.Records {
+		for _, p := range packs {
+			for _, r := range p.Rules {
+				if ok, _ := r.MatchRecord(rec); ok {
+					fires[*r.Match.Logsource] = true
+				}
+			}
+		}
+	}
 	for _, p := range packs {
 		for _, r := range p.Rules {
 			if r.Match.Type == "fields" && !fires[*r.Match.Logsource] {

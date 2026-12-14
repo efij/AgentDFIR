@@ -30,9 +30,11 @@ internal/receipt/testdata/** -text
 # TestOptInPackMatchesUpstream does the same for the opt-in IOC copy.
 rules/threatdefence-sigma.json -text
 rules/threatdefence-yara.json -text
+rules/threatdefence-network.json -text
 rules/upstream/** -text
 internal/rulepack/packs/threatdefence-sigma.json -text
 internal/rulepack/packs/threatdefence-yara.json -text
+internal/rulepack/packs/threatdefence-network.json -text
 internal/ioc/optin/** -text
 
 # Endpoint log and alert fixtures: tests hash their lines (alert_sha256,

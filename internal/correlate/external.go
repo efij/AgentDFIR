@@ -5,7 +5,9 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -24,8 +26,9 @@ import (
 // counts as a witness: it becomes one EXTERNAL_ALERT finding carrying the
 // engine's claim, linked to a native finding on the same underlying event
 // when there is one. Only rules whose logsource product equals the alert's
-// Source (product: yara on a YARA match) run on it, each match a lead
-// finding next to the unchanged EXTERNAL_ALERT; no other rule sees it.
+// Source (product: yara on a YARA match, product: suricata for
+// TD_SURI_<sid>) run on it, each match a lead finding next to the
+// unchanged EXTERNAL_ALERT; no other rule sees it.
 
 // ExternalOptions bound the evaluation. Zero values take the defaults.
 type ExternalOptions struct {
@@ -153,6 +156,11 @@ type ExternalEngine struct {
 	mark   time.Time // newest event time released to the correlator
 	maxT   time.Time // newest event time seen
 	res    ExternalResult
+	// alert rules that are one num equality (TD_SURI_<sid> on
+	// alert.signature_id), by product, field and value: with ~950 of them
+	// trying each rule cost about 2.5 ms per alert (2,000 alerts in 4.9 s).
+	byNum  map[string]map[string]map[float64][]int
+	numIdx []bool
 }
 
 type heldRec struct {
@@ -198,6 +206,26 @@ func NewExternalEngine(packs []rulepack.Pack, opts ExternalOptions) *ExternalEng
 				}
 			}
 		}
+	}
+	e.byNum, e.numIdx = map[string]map[string]map[float64][]int{}, make([]bool, len(e.rules))
+	for i, r := range e.rules {
+		ls := r.Match.Logsource
+		field, vals, ok := r.NumEquality()
+		if !ok || ls == nil || ls.Product == "" || r.Match.Correlation != nil {
+			continue
+		}
+		if e.byNum[ls.Product] == nil {
+			e.byNum[ls.Product] = map[string]map[float64][]int{}
+		}
+		byVal := e.byNum[ls.Product][field]
+		if byVal == nil {
+			byVal = map[float64][]int{}
+			e.byNum[ls.Product][field] = byVal
+		}
+		for _, v := range vals {
+			byVal[v] = append(byVal[v], i)
+		}
+		e.numIdx[i] = true
 	}
 	e.res.Rules = len(e.rules)
 	return e
@@ -604,13 +632,30 @@ func (e *ExternalEngine) externalAlert(rec endpoint.Record) []schema.Finding {
 // Suricata alert) still never see it. The finding names the TD rule but
 // keeps the alert's standing: a lead, never a native witness.
 func (e *ExternalEngine) alertRules(rec endpoint.Record) []schema.Finding {
-	var out []schema.Finding
+	var cand []int
+	for field, byVal := range e.byNum[rec.Source] {
+		for _, v := range rec.Raw[field] {
+			// the same reading as a num condition (rulepack condProg.one)
+			if n, err := strconv.ParseFloat(strings.TrimSpace(v), 64); err == nil {
+				cand = append(cand, byVal[n]...)
+			}
+		}
+	}
 	for _, i := range e.classRules(rec) {
 		r := e.rules[i]
 		if r.Match.Correlation != nil || r.Match.Logsource.Product != rec.Source {
 			continue
 		}
-		e.seen[i] = true
+		e.seen[i] = true // an indexed rule is evaluated by its value lookup
+		if !e.numIdx[i] {
+			cand = append(cand, i)
+		}
+	}
+	slices.Sort(cand) // pack order, whichever path found the rule
+	cand = slices.Compact(cand)
+	var out []schema.Finding
+	for _, i := range cand {
+		r := e.rules[i]
 		ok, sels := r.MatchRecord(rec)
 		if !ok || !e.keep(r.ID, alertIdentity(rec), rec) {
 			continue

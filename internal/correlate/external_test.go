@@ -211,3 +211,87 @@ func TestEventIdentityUsesSourceEventID(t *testing.T) {
 		t.Fatal("a record without a host must not join by time alone")
 	}
 }
+
+// A TD_SURI_<sid> rule adds its finding on the imported Suricata alert, a
+// lead like the unchanged EXTERNAL_ALERT next to it (external_unverified,
+// status unknown, deduplicated). A sid no rule names gets only
+// EXTERNAL_ALERT, and no other rule runs on the alert record (webserver
+// and proxy rules route Suricata records too).
+func TestSuricataAlertGetsTDRuleFinding(t *testing.T) {
+	packs, _, err := rulepack.Embedded()
+	if err != nil {
+		t.Fatal(err)
+	}
+	res, err := endpoint.Load("../rulepack/testdata/td-suricata-alerts.eve.json", endpoint.FormatSuricata)
+	if err != nil || len(res.Records) != 4 {
+		t.Fatalf("load: %v, %v", err, res.Problems)
+	}
+	recs := append(res.Records, res.Records[0]) // delivered twice
+	out := EvaluateExternal(recs, packs, ExternalOptions{})
+	got := ruleCount(out.Findings)
+	want := map[string]int{"EXTERNAL_ALERT": 4, "TD_SURI_3801044": 1, "TD_SURI_3801043": 1}
+	if len(got) != len(want) || out.ExternalAlerts != 5 || out.SuppressedTotal != 2 {
+		t.Fatalf("findings %v, alerts %d, suppressed %d", got, out.ExternalAlerts, out.SuppressedTotal)
+	}
+	for id, n := range want {
+		if got[id] != n {
+			t.Fatalf("findings %v, want %v", got, want)
+		}
+	}
+	for _, f := range out.Findings {
+		if f.SourceKind != "external_alert" || f.ProofGrade != schema.ProofExternalUnverified || f.Status != schema.StateUnknown {
+			t.Fatalf("not a lead: %+v", f)
+		}
+		switch f.RuleID {
+		case "TD_SURI_3801044":
+			if f.Severity != "HIGH" || f.MitreATTACK != "T1071.001" || f.External != nil || f.EvidenceRefs[0] != "td-suricata-alerts.eve.json:1" ||
+				!strings.HasPrefix(f.Title, "TD MCP server listing attack tools") || !strings.Contains(f.Description, "on an imported alert") {
+				t.Fatalf("TD_SURI finding %+v", f)
+			}
+		case "EXTERNAL_ALERT":
+			if f.External == nil || f.Title != "External engine alert: suricata "+f.External.RuleID {
+				t.Fatalf("EXTERNAL_ALERT changed: %+v", f)
+			}
+		}
+	}
+	for _, c := range out.Coverage {
+		if strings.HasPrefix(c.Rule, "TD_SURI_") {
+			t.Fatalf("%s listed as not evaluated although Suricata alerts were loaded", c.Rule)
+		}
+	}
+}
+
+// Alert rules that are not one num equality are scanned; both paths keep
+// pack order, every matching rule gets its finding, and a rule routed to
+// the same Source for another purpose (webserver) never runs on the alert.
+func TestAlertRulesIndexedAndScanned(t *testing.T) {
+	alertLS := rulepack.Logsource{Product: "suricata", Category: rulepack.AlertCategory}
+	num := func(id, sid string) rulepack.Rule {
+		r := fieldsRule(id, "alert.signature_id", sid, alertLS, nil)
+		r.Match.Selections["sel"][0][0].Mods = []string{"num"}
+		return r
+	}
+	sig := fieldsRule("U_SIG", "alert.signature", "id check", alertLS, nil)
+	rec := endpoint.Record{Kind: endpoint.KindExternalAlert, Source: "suricata", Operation: "2100498", Ref: "eve:1"}
+	rec.SetRaw("alert.signature_id", " 2100498 ")
+	rec.SetRaw("alert.signature", "GPL ATTACK_RESPONSE id check returned root")
+	for _, c := range []struct {
+		rules []rulepack.Rule
+		want  string
+	}{
+		{[]rulepack.Rule{sig}, "EXTERNAL_ALERT U_SIG"},
+		{[]rulepack.Rule{num("U_NUM", "2100498"), sig}, "EXTERNAL_ALERT U_NUM U_SIG"},
+		{[]rulepack.Rule{sig, num("U_NUM", "2100498")}, "EXTERNAL_ALERT U_SIG U_NUM"},
+		{[]rulepack.Rule{num("U_NUM", "2100499")}, "EXTERNAL_ALERT"},
+		{[]rulepack.Rule{fieldsRule("U_WEB", "alert.signature", "id check", rulepack.Logsource{Category: "webserver"}, nil)}, "EXTERNAL_ALERT"},
+	} {
+		res := EvaluateExternal([]endpoint.Record{rec}, []rulepack.Pack{{Rules: c.rules}}, ExternalOptions{})
+		var ids []string
+		for _, f := range res.Findings {
+			ids = append(ids, f.RuleID)
+		}
+		if strings.Join(ids, " ") != c.want {
+			t.Errorf("rules %d, first %s: findings %v, want %s", len(c.rules), c.rules[0].ID, ids, c.want)
+		}
+	}
+}

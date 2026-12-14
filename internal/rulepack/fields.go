@@ -95,6 +95,34 @@ func (r Rule) MatchRecord(rec endpoint.Record) (bool, []string) {
 	return r.matchBase(rec)
 }
 
+// NumEquality reports the field and values of a fields rule whose whole
+// match is one num equality on one Raw field (TD_SURI_<sid> names a sid
+// this way), so a caller with many such rules can index them by value.
+// It matches exactly when strconv.ParseFloat of a trimmed Raw value equals
+// one of vals.
+func (r Rule) NumEquality() (field string, vals []float64, ok bool) {
+	m := r.Match
+	if m.Type != "fields" || m.Correlation != nil || len(m.Selections) != 1 {
+		return "", nil, false
+	}
+	maps, ok := m.Selections[strings.TrimSpace(m.Condition)]
+	if !ok || len(maps) != 1 || len(maps[0]) != 1 {
+		return "", nil, false
+	}
+	fc := maps[0][0]
+	if fc.Null || len(fc.Mods) != 1 || fc.Mods[0] != "num" || derivedFields[fc.Field] != nil {
+		return "", nil, false
+	}
+	for _, v := range fc.Values {
+		f, err := strconv.ParseFloat(v, 64) // as compileCond reads a num value
+		if err != nil {
+			return "", nil, false
+		}
+		vals = append(vals, f)
+	}
+	return fc.Field, vals, len(vals) > 0
+}
+
 func (r Rule) matchBase(rec endpoint.Record) (bool, []string) {
 	if !LogsourceMatches(r.Match.Logsource, rec) {
 		return false, nil
@@ -780,6 +808,11 @@ func parseTimespan(s string) (time.Duration, error) {
 	return time.Duration(n) * unit, nil
 }
 
+// AlertCategory routes a rule to alert records (kind external-alert) of
+// its product's source, e.g. TD_SURI_<sid> on Suricata EVE alerts. The
+// ExternalEngine gives such a match the alert's standing: a lead.
+const AlertCategory = "external_alert"
+
 // Logsource routing. A rule runs only on records from an adapter that
 // carries its logsource. Products name the adapters for that OS; generic
 // JSONL ("export") carries no OS, so it is allowed for every OS product
@@ -790,6 +823,7 @@ var (
 		"file_event":       "file",
 		"dns_query":        "dns",
 		"registry_set":     "registry",
+		AlertCategory:      endpoint.KindExternalAlert,
 	}
 	// A network sensor cannot tell inbound from outbound, so its http
 	// records carry both logsources. Azure App Gateway and Front Door
@@ -803,6 +837,8 @@ var (
 		"windows": {"sysmon", "security", "eventlog", "export"},
 		"linux":   {"auditd", "linux-sysmon", "tetragon", "falco", "bpftrace", "export"},
 		"macos":   {"eslogger", "export"},
+		// Network sensors: only their alert records route by kind today.
+		"suricata": {"suricata"},
 	}
 	// Cloud, identity and SaaS products are matched by service; an empty
 	// service accepts every source listed for the product. For an OS
