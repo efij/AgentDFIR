@@ -96,7 +96,7 @@ follow the Suricata 8.0.8 keyword docs:
 Zeek content goes to the same pack, read as data:
 
 - `TD_ZEEK_*`: hand ports of the upstream Zeek behaviour and framework scripts. `zeek_ports()` names the `.zeek` lines each one follows and an anchor that must still be in that file. Request-side ports use `category: webserver` (Zeek http.log, EVE, pcap, access logs); response-header ports use the Suricata buffers (EVE `dump-all-headers`, pcap); conn, ssl and x509 ports use `product: zeek, category: network`. `TD_ZEEK_META_NOTICE` names any notice the upstream packages define, on Zeek notice.log alerts (`product: zeek-notice, category: external_alert`).
-- `TD_ZINTEL_*`: the `Intel::ADDR`, `SUBNET` and `SOFTWARE` rows of `frameworks/*/zeek/intel` and the `DOMAIN`, `URL` and `SOFTWARE` rows of `retired/*/zeek/intel`, matched where Zeek's Intel framework looks (seen/*.zeek, Zeek 9.0.1), case ignored. Addresses must be global.
+- `TD_ZINTEL_*_HIGH`, `_MEDIUM`: the `Intel::ADDR`, `SUBNET` and `SOFTWARE` rows of `frameworks/*/zeek/intel` that upstream rates high or medium (meta.desc), one rule per level, matched where Zeek's Intel framework looks (seen/*.zeek, Zeek 9.0.1), case ignored. Addresses must be global. Rows rated low, such as stock browser user agents and every retired row, are context: the inventory lists them under `context_only` and no rule matches them.
 - `TD_DS_IPV4`, `TD_DS_IPV4_CIDR`: the dataset rules sids 3801070/3801071 over `feeds/suricata/td-ipv4.lst`; a complete /24 is one CIDR in the second rule.
 - `TD_JA4_ARTEX_DOC` (`frameworks/artex/source-code-signals.md:21`) and `TD_EXP_ARTEX_PROXY_HEADER` (`exposure/artex-proxy-pool.csv`).
 

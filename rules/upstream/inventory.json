@@ -6,8 +6,8 @@
       "general": 4035
     },
     "by_disposition": {
-      "excluded": 4345,
-      "partial": 320,
+      "excluded": 4347,
+      "partial": 318,
       "partial:untested": 46,
       "supported": 709,
       "unsupported": 17
@@ -85,7 +85,7 @@
     },
     "network_extra": {
       "ja4_labels": 68,
-      "rules": 22
+      "rules": 21
     },
     "sigma": {
       "by_disposition": {
@@ -7410,13 +7410,14 @@
     {
       "blob": "d6e58e0b9297ad070292a9b744df3ff35d021b29",
       "class": "framework",
+      "context_only": {
+        "agent-zero/": "upstream level low (Intel::SOFTWARE)"
+      },
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/agent-zero/zeek/intel/agent-zero.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
-      "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
-      ]
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (); the upstream engine is not run",
+      "rule_ids": []
     },
     {
       "blob": "deb5a9850b8c51cfc668acbfb3b7caf1b0038c1e",
@@ -7641,9 +7642,10 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/agentic-bug-hunter/zeek/intel/agentic-bug-hunter.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH, TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH",
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM"
       ]
     },
     {
@@ -7878,12 +7880,15 @@
     {
       "blob": "73032f318f822622a19c0c372b01949044c0cd6d",
       "class": "framework",
+      "context_only": {
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36": "upstream level low, context only (Intel::SOFTWARE)"
+      },
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/apex/zeek/intel/apex.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH"
       ]
     },
     {
@@ -8277,9 +8282,9 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/aria-x/zeek/intel/aria-x.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH"
       ]
     },
     {
@@ -8458,13 +8463,14 @@
     {
       "blob": "4faeb2fa33ce72083f781d1f39cac9bd1d487f25",
       "class": "framework",
+      "context_only": {
+        "codex_cli_rs": "upstream level low, context only (Intel::SOFTWARE)"
+      },
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/artemis/zeek/intel/artemis.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
-      "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
-      ]
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (); the upstream engine is not run",
+      "rule_ids": []
     },
     {
       "blob": "a1b8636434edddd6b2bd7961f2094cadd66e31ef",
@@ -9265,14 +9271,36 @@
     {
       "blob": "caeca8348fa4c9fcff97a79d80b28a19f09617c1",
       "class": "framework",
+      "context_only": {
+        "1.14.104.208": "upstream level low (Intel::ADDR)",
+        "103.244.149.40": "upstream level low (Intel::ADDR)",
+        "134.175.236.45": "upstream level low (Intel::ADDR)",
+        "149.104.29.60": "upstream level low (Intel::ADDR)",
+        "18.216.44.64": "upstream level low (Intel::ADDR)",
+        "186.240.202.69": "upstream level low (Intel::ADDR)",
+        "186.240.202.78": "upstream level low (Intel::ADDR)",
+        "192.163.172.90": "upstream level low (Intel::ADDR)",
+        "192.163.172.91": "upstream level low (Intel::ADDR)",
+        "38.76.182.7": "upstream level low (Intel::ADDR)",
+        "45.199.130.20": "upstream level low (Intel::ADDR)",
+        "45.204.71.197": "upstream level low (Intel::ADDR)",
+        "51.158.154.152": "upstream level low (Intel::ADDR)",
+        "64.83.41.91": "upstream level low (Intel::ADDR)",
+        "64.83.42.68": "upstream level low (Intel::ADDR)",
+        "84.247.152.233": "upstream level low (Intel::ADDR)",
+        "Boto3/1.43.125": "upstream level low, context only (Intel::SOFTWARE)",
+        "Botocore/1.43.125": "upstream level low, context only (Intel::SOFTWARE)",
+        "Mozilla/5.0 (compatible; ArtEx/1.0)": "upstream level low (Intel::SOFTWARE)"
+      },
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/artex/zeek/intel/artex.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_ADDR, TD_ZINTEL_FRAMEWORKS_SOFTWARE, TD_ZINTEL_FRAMEWORKS_SUBNET); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_ADDR_MEDIUM, TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH, TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM, TD_ZINTEL_FRAMEWORKS_SUBNET_MEDIUM); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_ADDR",
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE",
-        "TD_ZINTEL_FRAMEWORKS_SUBNET"
+        "TD_ZINTEL_FRAMEWORKS_ADDR_MEDIUM",
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH",
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM",
+        "TD_ZINTEL_FRAMEWORKS_SUBNET_MEDIUM"
       ]
     },
     {
@@ -9669,9 +9697,9 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/autopt/zeek/intel/autopt.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM"
       ]
     },
     {
@@ -10000,9 +10028,10 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/blitzstrike/zeek/intel/blitzstrike.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH, TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH",
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM"
       ]
     },
     {
@@ -10642,12 +10671,15 @@
     {
       "blob": "c2a8884bba5190e06eebc300633a5be5b68a0711",
       "class": "framework",
+      "context_only": {
+        "Agents/Python 0.0.0": "upstream level low (Intel::SOFTWARE)"
+      },
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/cai/zeek/intel/cai.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM"
       ]
     },
     {
@@ -11140,13 +11172,22 @@
     {
       "blob": "da70268a9961ce588d5553bd069b7012ae9ea32c",
       "class": "framework",
+      "context_only": {
+        "185.196.220.130": "upstream level low (Intel::ADDR)",
+        "192.236.229.229": "upstream level low (Intel::ADDR)",
+        "38.54.56.121": "upstream level low (Intel::ADDR)",
+        "Fuzz Faster U Fool v2.1.0-dev": "upstream level low (Intel::SOFTWARE)",
+        "claude-cli/2.1.98": "upstream level low (Intel::SOFTWARE)",
+        "codex_exec/0.118.0": "upstream level low (Intel::SOFTWARE)",
+        "pi/0.73.0": "upstream level low (Intel::SOFTWARE)"
+      },
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/cairn/zeek/intel/cairn.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_ADDR, TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_ADDR_MEDIUM, TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_ADDR",
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_ADDR_MEDIUM",
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM"
       ]
     },
     {
@@ -11536,9 +11577,9 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/clearwing/zeek/intel/clearwing.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH"
       ]
     },
     {
@@ -11722,10 +11763,11 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/clpz/zeek/intel/clpz.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_ADDR, TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_ADDR_HIGH, TD_ZINTEL_FRAMEWORKS_ADDR_MEDIUM, TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_ADDR",
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_ADDR_HIGH",
+        "TD_ZINTEL_FRAMEWORKS_ADDR_MEDIUM",
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH"
       ]
     },
     {
@@ -12036,13 +12078,15 @@
     {
       "blob": "e733f213704e413c931c3fce9abd7fb72051674d",
       "class": "framework",
+      "context_only": {
+        "Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36": "upstream level low (Intel::SOFTWARE)",
+        "Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.85 Safari/537.36": "upstream level low, context only (Intel::SOFTWARE)"
+      },
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/ctf-agent/zeek/intel/ctf-agent.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
-      "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
-      ]
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (); the upstream engine is not run",
+      "rule_ids": []
     },
     {
       "blob": "9a8a24e0cd7edcc1d9c208eaad6940ecbd30030a",
@@ -12440,12 +12484,16 @@
     {
       "blob": "0a6f578f5434c50c1b2e6970a41661ad6d26add6",
       "class": "framework",
+      "context_only": {
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36": "upstream level low, context only (Intel::SOFTWARE)"
+      },
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/cyber-harness/zeek/intel/cyber-harness.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH, TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH",
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM"
       ]
     },
     {
@@ -12631,9 +12679,10 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/cybermes/zeek/intel/cybermes.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH, TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH",
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM"
       ]
     },
     {
@@ -12963,13 +13012,20 @@
     {
       "blob": "b8c39b2db6d1fb609e223c29fec6c961192a1e04",
       "class": "framework",
+      "context_only": {
+        "158.220.114.59": "upstream level low (Intel::ADDR)",
+        "38.76.169.207": "upstream level low (Intel::ADDR)",
+        "43.240.29.28": "upstream level low (Intel::ADDR)",
+        "43.240.29.33": "upstream level low (Intel::ADDR)"
+      },
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/cyberstrikeai/zeek/intel/cyberstrikeai.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_ADDR, TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_ADDR_MEDIUM, TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH, TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_ADDR",
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_ADDR_MEDIUM",
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH",
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM"
       ]
     },
     {
@@ -13152,9 +13208,9 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/darkmoon/zeek/intel/darkmoon.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM"
       ]
     },
     {
@@ -13532,9 +13588,10 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/decepticon/zeek/intel/decepticon.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH, TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH",
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM"
       ]
     },
     {
@@ -14011,9 +14068,9 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/guardian/zeek/intel/guardian.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH"
       ]
     },
     {
@@ -14764,9 +14821,9 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/hermes/zeek/intel/hermes.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_ADDR); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_ADDR_MEDIUM); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_ADDR"
+        "TD_ZINTEL_FRAMEWORKS_ADDR_MEDIUM"
       ]
     },
     {
@@ -14937,9 +14994,10 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/hexstrike-redteam/zeek/intel/hexstrike-redteam.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH, TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH",
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM"
       ]
     },
     {
@@ -15158,13 +15216,10 @@
     {
       "blob": "0b3714fe388c9f8e56dd00efab8fef699bcd0b80",
       "class": "framework",
-      "disposition": "partial",
+      "disposition": "excluded",
       "kind": "zeek-intel",
       "path": "frameworks/hexstrike/zeek/intel/hexstrike.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
-      "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
-      ]
+      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
     },
     {
       "blob": "a257b63565b9c485acdf66cc59441469ea3f8296",
@@ -15545,12 +15600,16 @@
     {
       "blob": "b96b22ff17534727ae591f748331b2f85a88b97b",
       "class": "framework",
+      "context_only": {
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/100.0.4896.127 Safari/537.36": "upstream level low, context only (Intel::SOFTWARE)"
+      },
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/kaligpt/zeek/intel/kaligpt.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH, TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH",
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM"
       ]
     },
     {
@@ -15760,9 +15819,10 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/lazyown/zeek/intel/lazyown.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH, TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH",
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM"
       ]
     },
     {
@@ -16173,9 +16233,9 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/mergen/zeek/intel/mergen.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH"
       ]
     },
     {
@@ -16366,12 +16426,15 @@
     {
       "blob": "f92fcda61683ffe35e804a610814fad873c33088",
       "class": "framework",
+      "context_only": {
+        "Mitsu/0.1": "upstream level low (Intel::SOFTWARE)"
+      },
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/mitsu/zeek/intel/mitsu.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH"
       ]
     },
     {
@@ -16563,9 +16626,10 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/nebula/zeek/intel/nebula.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH, TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH",
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM"
       ]
     },
     {
@@ -16821,12 +16885,16 @@
     {
       "blob": "aa4523295f4ecd3c4b6495d2702236b37c8e6b7e",
       "class": "framework",
+      "context_only": {
+        "NeuroSploit": "upstream level low (Intel::SOFTWARE)"
+      },
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/neurosploit/zeek/intel/neurosploit.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH, TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH",
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM"
       ]
     },
     {
@@ -17009,9 +17077,10 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/numasec/zeek/intel/numasec.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH, TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH",
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM"
       ]
     },
     {
@@ -17196,9 +17265,10 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/nyxstrike/zeek/intel/nyxstrike.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH, TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH",
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM"
       ]
     },
     {
@@ -17454,9 +17524,9 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/openhack/zeek/intel/openhack.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM"
       ]
     },
     {
@@ -17640,12 +17710,19 @@
     {
       "blob": "3079573e2cd2789a2bd1c207714fb89f87913d7b",
       "class": "framework",
+      "context_only": {
+        "119.45.26.102": "upstream level low (Intel::ADDR)",
+        "124.223.104.170": "upstream level low (Intel::ADDR)",
+        "23.226.135.117": "upstream level low (Intel::ADDR)",
+        "23.95.170.215": "upstream level low (Intel::ADDR)",
+        "82.25.190.221": "upstream level low (Intel::ADDR)"
+      },
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/pentagi/zeek/intel/pentagi.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_ADDR); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_ADDR_MEDIUM); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_ADDR"
+        "TD_ZINTEL_FRAMEWORKS_ADDR_MEDIUM"
       ]
     },
     {
@@ -17833,12 +17910,15 @@
     {
       "blob": "be70246a745ade50a9ab5e4c8bf42ebd4cadd4bb",
       "class": "framework",
+      "context_only": {
+        "Mozilla/5.0 (X11; Linux x86_64; rv:82.0) Gecko/20100101 Firefox/82.0": "upstream level low (Intel::SOFTWARE)"
+      },
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/pentest-agent-suite/zeek/intel/pentest-agent-suite.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH"
       ]
     },
     {
@@ -18047,9 +18127,9 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/pentest-ai/zeek/intel/pentest-ai.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH"
       ]
     },
     {
@@ -18221,9 +18301,9 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/pentest-copilot/zeek/intel/pentest-copilot.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH"
       ]
     },
     {
@@ -18397,9 +18477,10 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/pentest-harness/zeek/intel/pentest-harness.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH, TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH",
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM"
       ]
     },
     {
@@ -18731,12 +18812,15 @@
     {
       "blob": "cd302ce8ecfc1b7bb17729d3bf5bf2496ea624e3",
       "class": "framework",
+      "context_only": {
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36": "upstream level low, context only (Intel::SOFTWARE)"
+      },
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/pentestcode/zeek/intel/pentestcode.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH"
       ]
     },
     {
@@ -18895,9 +18979,9 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/pentesterflow/zeek/intel/pentesterflow.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH"
       ]
     },
     {
@@ -19190,9 +19274,9 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/pentestswarm/zeek/intel/pentestswarm.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM"
       ]
     },
     {
@@ -19280,9 +19364,9 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/prompt-packs/zeek/intel/prompt-packs.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH"
       ]
     },
     {
@@ -19472,12 +19556,16 @@
     {
       "blob": "999d7e401fa242dd0ffaf972b5ba217790b08a5d",
       "class": "framework",
+      "context_only": {
+        "cve-diff/0.1 (+https://github.com/cve-diff)": "upstream level low (Intel::SOFTWARE)"
+      },
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/raptor/zeek/intel/raptor.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH, TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH",
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM"
       ]
     },
     {
@@ -19728,9 +19816,9 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/redamon/zeek/intel/redamon.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH"
       ]
     },
     {
@@ -20438,13 +20526,10 @@
     {
       "blob": "3caadee99f76faa39b3e3e906bde0c18da231b5f",
       "class": "framework",
-      "disposition": "partial",
+      "disposition": "excluded",
       "kind": "zeek-intel",
       "path": "frameworks/strix/zeek/intel/strix.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_ADDR); the upstream engine is not run",
-      "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_ADDR"
-      ]
+      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
     },
     {
       "blob": "6040cf8f3a4acf7c0d526d6b5ef015a15b731c8a",
@@ -20662,9 +20747,9 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/vigilo/zeek/intel/vigilo.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH"
       ]
     },
     {
@@ -20849,13 +20934,14 @@
     {
       "blob": "bf8a8a8009e1ffcf4acebdf8a8b7fc296076d7c0",
       "class": "framework",
+      "context_only": {
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.110 Safari/537.36": "upstream level low (Intel::SOFTWARE)"
+      },
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/virga/zeek/intel/virga.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
-      "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
-      ]
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (); the upstream engine is not run",
+      "rule_ids": []
     },
     {
       "blob": "cbba541615f3b883da391991106a4735a14d7a04",
@@ -21202,9 +21288,9 @@
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/xalgorix/zeek/intel/xalgorix.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH"
       ]
     },
     {
@@ -21471,12 +21557,16 @@
     {
       "blob": "41ceadeeb368a779dc7577ee2d623d3489995a8b",
       "class": "framework",
+      "context_only": {
+        "0/1.0": "upstream level low (Intel::SOFTWARE)"
+      },
       "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/zerosecurity/zeek/intel/zerosecurity.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH, TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM); the upstream engine is not run",
       "rule_ids": [
-        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH",
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM"
       ]
     },
     {
@@ -43931,13 +44021,14 @@
     {
       "blob": "afbc879f21df41713c6ef8c1daa43acb729e6e7c",
       "class": "framework",
+      "context_only": {
+        "api.mail.tm": "upstream level low, context only (Intel::DOMAIN)"
+      },
       "disposition": "partial",
       "kind": "retired",
       "path": "retired/mapta/zeek/intel/mapta.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_RETIRED_DOMAIN); the upstream engine is not run",
-      "rule_ids": [
-        "TD_ZINTEL_RETIRED_DOMAIN"
-      ]
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (); the upstream engine is not run",
+      "rule_ids": []
     },
     {
       "blob": "db031f2ee5ea7d6e4a21752ec11f24d029b828ab",
@@ -44086,14 +44177,15 @@
     {
       "blob": "3f10e8e8cc4132db76cab89c2aea22d280854a9b",
       "class": "framework",
+      "context_only": {
+        "axios/1.8.4": "upstream level low, context only (Intel::SOFTWARE)",
+        "raw.githubusercontent.com/projectdiscovery/nuclei-templates/refs/heads/main/TEMPLATES-STATS.json": "upstream level low, context only (Intel::URL)"
+      },
       "disposition": "partial",
       "kind": "retired",
       "path": "retired/mcp-for-security/zeek/intel/mcp-for-security.intel",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_RETIRED_SOFTWARE, TD_ZINTEL_RETIRED_URL); the upstream engine is not run",
-      "rule_ids": [
-        "TD_ZINTEL_RETIRED_SOFTWARE",
-        "TD_ZINTEL_RETIRED_URL"
-      ]
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (); the upstream engine is not run",
+      "rule_ids": []
     },
     {
       "blob": "d95884e2e9a2b5d10507a3d45b42ebeb83faaf71",

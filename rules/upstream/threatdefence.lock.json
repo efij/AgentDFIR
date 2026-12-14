@@ -1479,10 +1479,6 @@
       "path": "frameworks/hexstrike/zeek/hexstrike/main.zeek"
     },
     {
-      "blob": "0b3714fe388c9f8e56dd00efab8fef699bcd0b80",
-      "path": "frameworks/hexstrike/zeek/intel/hexstrike.intel"
-    },
-    {
       "blob": "ab04fc79dce56b8eb4179a0101ff41bd113f34b4",
       "path": "frameworks/incalmo/sigma/file_event/file_event_lnx_incalmo_files.yml"
     },
@@ -2449,10 +2445,6 @@
     {
       "blob": "fc00d4c63aee78a4adcd035cd993688e25b7c8f4",
       "path": "frameworks/strix/yara/strix.yar"
-    },
-    {
-      "blob": "3caadee99f76faa39b3e3e906bde0c18da231b5f",
-      "path": "frameworks/strix/zeek/intel/strix.intel"
     },
     {
       "blob": "db3980870810adf4f223e48fb7c7ad3330858154",
@@ -4375,13 +4367,13 @@
   "generator_version": "7",
   "license": "MIT",
   "outputs": {
-    "rules/threatdefence-network.json": "b28f38693cc36186aabd7812b97a891ea364e29ccc696c097a20e9599fbc3fce",
+    "rules/threatdefence-network.json": "676d07b0fa2681d74aff2f828016d820b8a9bd24a94ae5cb4f097d3f55d3a31c",
     "rules/threatdefence-sigma.json": "f87d82b5a4b247673d38edc95050d7b2be545d6b6cc526014925b9920e1b29ef",
     "rules/threatdefence-yara.json": "17422527cd6a57b448bf81506a603472c219ccf694c666ec1b0dbafc94181708",
-    "rules/upstream/inventory.json": "2cc97b916bae415fe70836beeec0cca7244d17b1fcd5bbe6e65821e210e4eda2",
+    "rules/upstream/inventory.json": "a40df2f0be4fe7cdf9cdc8fc9e3656ac1cbf387f9a82e22f82b3c908ddda8e1e",
     "rules/upstream/ja4-labels.json": "6aee9fc7833e0ec30190e8b4df9b447f24dbdc5aa73c0cf318abe3a3ec197374",
     "rules/upstream/threatdefence-iocs.json": "2b7ab220da215dd3fbcf9a52f292bed3700c46ab52acd64bade85a5a1b354dde",
-    "testdata/upstream/threatdefence/network/extra.jsonl": "ecf9e59870b292498be10f748f2f30e55e34515d5fc4802ceec6e918fa46b54e",
+    "testdata/upstream/threatdefence/network/extra.jsonl": "ed207fd5bb9fa025e135f8157bdce693ab4939c0cf647002659c73ac9ad71af0",
     "testdata/upstream/threatdefence/network/native-eve.jsonl": "ba9ea49e94e0651131d704a5340459fa4818f92feed13ae6d341426525abe287"
   },
   "pysigma_version": "2.2.0",

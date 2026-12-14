@@ -21,12 +21,19 @@ Used in:
                                           from its meta (and its embedded copy
                                           internal/rulepack/packs/)
   testdata/upstream/threatdefence/        Sigma test events, copied unchanged
+  testdata/upstream/threatdefence/network/  native-eve.jsonl and extra.jsonl: test
+                                          events generated from the rules below
   rules/upstream/suricata/                Suricata rules from frameworks/*/suricata/,
                                           behaviors/suricata/ and retired/*/suricata/,
                                           copied unchanged
   rules/threatdefence-network.json        one TD_SURI_<sid> rule per alerting
-                                          Suricata signature (and its embedded copy
-                                          internal/rulepack/packs/)
+                                          Suricata signature, TD_SURI_<sid>_NATIVE
+                                          translations, ports of the Zeek scripts,
+                                          Zeek intel rows, the IPv4 dataset, JA4
+                                          values and the ARTEX proxy header (and its
+                                          embedded copy internal/rulepack/packs/)
+  rules/upstream/ja4-labels.json          JA4 labels from
+                                          lab/tls-fingerprints/fingerprints.csv
   internal/endpoint/testdata/pcap/        sample captures (frameworks/*/tests/,
                                           behaviors/zeek/tests/ and
                                           tests/benign/network/), copied unchanged

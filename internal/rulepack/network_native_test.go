@@ -173,6 +173,11 @@ func TestSuricataBufferFields(t *testing.T) {
 			t.Errorf("%s = %q, want %q", f, got, w)
 		}
 	}
+	z := endpoint.Record{Source: "zeek-http"}
+	z.SetRaw("resp_mime_types", "text/plain", "text/html")
+	if got := derivedFields["resp_mime_types[0]"](z); !slices.Equal(got, []string{"text/plain"}) {
+		t.Errorf("resp_mime_types[0] = %q", got)
+	}
 	for _, f := range []string{"http.content_type", "http.accept_lang", "http.response_content_type"} {
 		if got := derivedFields[f](rec); got != nil {
 			t.Errorf("%s = %q, want none", f, got)

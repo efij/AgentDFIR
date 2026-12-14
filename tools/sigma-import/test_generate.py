@@ -359,11 +359,22 @@ class NetworkExtra(unittest.TestCase):
         """The ledger's ZEEK-*, ZINTEL-*, DS-IPV4-* and JA-* rule ids for 4d-2 (td-audit-data/ledger.tsv)."""
         want = {"TD_ZEEK_B_BACKUP_SERVED", "TD_ZEEK_B_BACKUP_SWEEP", "TD_ZEEK_B_REALM", "TD_ZEEK_ARTEX_PROBEPATH", "TD_ZEEK_ARTEX_AUTH",
                 "TD_ZEEK_HEX_TOOLAPI", "TD_ZEEK_LUAN_UA", "TD_ZEEK_LUAN_COOKIE", "TD_ZEEK_B_MODEL_API", "TD_ZEEK_B_WSUS_PORT",
-                "TD_ZEEK_META_NOTICE", "TD_ZEEK_CSAI_CERT", "TD_ZINTEL_FRAMEWORKS_SOFTWARE", "TD_ZINTEL_FRAMEWORKS_ADDR",
-                "TD_ZINTEL_FRAMEWORKS_SUBNET", "TD_ZINTEL_RETIRED_DOMAIN", "TD_ZINTEL_RETIRED_URL", "TD_ZINTEL_RETIRED_SOFTWARE",
+                "TD_ZEEK_META_NOTICE", "TD_ZEEK_CSAI_CERT", "TD_ZINTEL_FRAMEWORKS_SOFTWARE_HIGH", "TD_ZINTEL_FRAMEWORKS_SOFTWARE_MEDIUM",
+                "TD_ZINTEL_FRAMEWORKS_ADDR_HIGH", "TD_ZINTEL_FRAMEWORKS_ADDR_MEDIUM", "TD_ZINTEL_FRAMEWORKS_SUBNET_MEDIUM",
                 "TD_DS_IPV4", "TD_DS_IPV4_CIDR", "TD_JA4_ARTEX_DOC"}
-        ids = {r["id"] for r in json.loads((REPO / "rules/threatdefence-network.json").read_text())["rules"]}
+        rules = json.loads((REPO / "rules/threatdefence-network.json").read_text())["rules"]
+        ids = {r["id"] for r in rules}
         self.assertEqual(sorted(want - ids), [])
+        # Intel rows upstream rates low (all retired rows, stock browser UAs, exposed consoles)
+        # are inventory context, never a rule value.
+        inv = json.loads((REPO / "rules/upstream/inventory.json").read_text())
+        ctx = {v: why for it in inv["items"] for v, why in it.get("context_only", {}).items()}
+        chrome = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+        for v in (chrome, "axios/1.8.4", "api.mail.tm"):
+            self.assertIn(v, ctx)
+        values = {x for r in rules if r["id"].startswith("TD_ZINTEL") for m in r["match"]["selections"].values() for cs in m for c in cs for x in c["values"]}
+        self.assertFalse(values & set(ctx), "a low-rated intel value is a rule value")
+        self.assertTrue(all(r["severity"] == r["id"].rsplit("_", 1)[1] for r in rules if r["id"].startswith("TD_ZINTEL")))
         labels = json.loads((REPO / "rules/upstream/ja4-labels.json").read_text())["labels"]
         self.assertEqual(len(labels), 68)  # fingerprints.csv rows at 093444b
         self.assertTrue(all(set(l) == {"ja4", "stack", "client", "client_versions", "runtime", "tls_library", "alpn", "user_agent"} for l in labels))
