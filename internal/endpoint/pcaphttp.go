@@ -24,6 +24,7 @@ type httpMsg struct {
 	names      []string
 	body       []byte
 	bodyCapped bool
+	size       int // header and body bytes held, counted in pcapMaxBuffered while pending
 }
 
 func (m *httpMsg) get(name string) string {
@@ -39,15 +40,23 @@ func (m *httpMsg) get(name string) string {
 // parseHTTP reads every complete message from one direction. With final
 // set (the stream ended), an incomplete message is read as far as it goes.
 // A message still incomplete past pcapMaxMessage is read the same way and
-// ends parsing of that direction.
-//
-// shortcut: an incomplete message is parsed again from its start on each
-// new segment (at most pcapMaxMessage bytes each time); make the parse
-// resumable if the pcap CPU gate (Task 10.2) flags it.
+// ends parsing of that direction. An incomplete message is parsed again
+// only when h.retry bytes are there (its Content-Length, or 1/8 more), so
+// tiny segments cannot make the work quadratic.
 func (a *pcapAsm) parseHTTP(s *tcpStream, dir int, final bool) {
 	h := &s.half[dir]
 	for len(h.data) > 0 && !h.stop {
 		cut := final || len(h.data) > pcapMaxMessage
+		if !cut && len(h.data) < h.retry {
+			break
+		}
+		if dir == 1 && !final && len(s.half[0].data) > 0 {
+			s.half[0].retry = 0 // pair with every request already complete
+			if a.parseHTTP(s, 0, false); h.stop || len(h.data) == 0 {
+				break // the stream was evicted meanwhile
+			}
+		}
+		a.httpParses++
 		m, used, partial := a.readHTTP(h, dir, s, cut)
 		if used < 0 {
 			a.notes["HTTP stream directions with unparsable data (rest of that direction not parsed)"]++
@@ -61,8 +70,10 @@ func (a *pcapAsm) parseHTTP(s *tcpStream, dir int, final bool) {
 		if m == nil {
 			break
 		}
-		h.data = append(h.data[:0:0], h.data[used:]...)
-		h.start, h.startPkt = a.ts, a.pkt
+		if h.data = h.data[used:]; len(h.data) == 0 {
+			h.data = nil
+		}
+		h.start, h.startPkt, h.retry, h.scan = a.ts, a.pkt, 0, 0
 		if dir == 0 {
 			s.pending = append(s.pending, m)
 			if len(s.pending) > pcapMaxPending {
@@ -95,18 +106,23 @@ func (a *pcapAsm) parseHTTP(s *tcpStream, dir int, final bool) {
 // as the data goes.
 func (a *pcapAsm) readHTTP(h *tcpHalf, dir int, s *tcpStream, cut bool) (m *httpMsg, used int, partial bool) {
 	data := h.data
-	end := bytes.Index(data, []byte("\r\n\r\n"))
+	h.scan = min(h.scan, len(data))
+	end := bytes.Index(data[h.scan:], []byte("\r\n\r\n"))
 	if end < 0 {
+		h.scan = max(0, len(data)-3)
 		if cut {
 			a.notes["HTTP messages cut inside their headers (not read)"]++
 		}
 		return nil, 0, true
 	}
+	end += h.scan
+	grow := len(data) + len(data)/8 + 1
 	rd := bytes.NewReader(data)
 	br := bufio.NewReader(rd)
 	m = &httpMsg{pkt: h.startPkt, time: h.start}
 	var body io.ReadCloser
 	var gz bool
+	clen := int64(-1)
 	if dir == 0 {
 		req, err := http.ReadRequest(br)
 		if err != nil {
@@ -114,6 +130,9 @@ func (a *pcapAsm) readHTTP(h *tcpHalf, dir int, s *tcpStream, cut bool) (m *http
 		}
 		m.method, m.target, m.proto, body = req.Method, req.RequestURI, req.Proto, req.Body
 		gz = strings.EqualFold(req.Header.Get("Content-Encoding"), "gzip")
+		if len(req.TransferEncoding) == 0 {
+			clen = req.ContentLength
+		}
 	} else {
 		method := "GET"
 		if len(s.pending) > 0 {
@@ -125,8 +144,12 @@ func (a *pcapAsm) readHTTP(h *tcpHalf, dir int, s *tcpStream, cut bool) (m *http
 		}
 		m.proto, m.status, body = resp.Proto, strconv.Itoa(resp.StatusCode), resp.Body
 		gz = strings.EqualFold(resp.Header.Get("Content-Encoding"), "gzip")
+		if len(resp.TransferEncoding) == 0 {
+			clen = resp.ContentLength
+		}
 		if resp.Body != http.NoBody && resp.ContentLength < 0 && len(resp.TransferEncoding) == 0 {
 			if !cut {
+				h.retry = grow
 				return nil, 0, true // the body runs to the end of the stream
 			}
 			partial = true
@@ -135,6 +158,13 @@ func (a *pcapAsm) readHTTP(h *tcpHalf, dir int, s *tcpStream, cut bool) (m *http
 	raw, err := io.ReadAll(body)
 	if err != nil {
 		if !cut {
+			h.retry = grow
+			if clen >= 0 {
+				h.retry = pcapMaxMessage + 1
+				if need := int64(end) + 4 + clen; need <= pcapMaxMessage {
+					h.retry = int(need)
+				}
+			}
 			return nil, 0, true
 		}
 		partial = true
@@ -158,6 +188,7 @@ func (a *pcapAsm) readHTTP(h *tcpHalf, dir int, s *tcpStream, cut bool) (m *http
 		a.capHit("body")
 	}
 	m.bodyCapped = m.bodyCapped || err != nil
+	m.size = end + len(m.body)
 	return m, len(data) - br.Buffered() - rd.Len(), partial
 }
 

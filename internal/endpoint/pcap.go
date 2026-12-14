@@ -350,6 +350,7 @@ type pcapAsm struct {
 	counts      map[string]int // packets not read, by reason (counted as skipped)
 	notes       map[string]int // things the operator should know, not skips
 	caps        map[string]int
+	httpParses  int // HTTP parse attempts, for the tiny-segment test
 }
 
 func newPcapAsm(res *LoadResult, name string) *pcapAsm {

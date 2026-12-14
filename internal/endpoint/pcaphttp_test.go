@@ -190,3 +190,48 @@ func TestTLS13CertNotClaimed(t *testing.T) {
 		}
 	}
 }
+
+// TestPcapHTTPTinySegments: a 64 KiB POST sent one byte per segment is
+// parsed a bounded number of times (not once per segment), and still read
+// whole.
+func TestPcapHTTPTinySegments(t *testing.T) {
+	v := conv{c: "10.0.0.50:41000", s: "198.51.100.7:80"}
+	body := strings.Repeat("a", 60<<10)
+	msg := fmt.Sprintf("POST /up HTTP/1.1\r\nHost: a\r\nContent-Length: %d\r\n\r\n%s", len(body), body)
+	pkts := v.syn()
+	for i := range msg {
+		pkts = append(pkts, v.send(msg[i:i+1]))
+	}
+	pkts = append(pkts, v.reply("HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n"))
+	var b bytes.Buffer
+	writePcapTo(&b, 1, append(pkts, v.fin()...))
+	res := &LoadResult{}
+	a := readPcap(&b, "tiny.pcap", res)
+	var post []Record
+	for _, r := range res.Records {
+		if r.Operation == "POST" {
+			post = append(post, r)
+		}
+	}
+	if len(post) != 1 || raw1(post[0], "http.status") != "200" || a.httpParses > 100 {
+		t.Fatalf("%d POST records, %d parse attempts for %d segments; problems %q", len(post), a.httpParses, len(msg), res.Problems)
+	}
+}
+
+// TestPcapPendingRequestsCounted: requests waiting for a response count
+// against pcapMaxBuffered like unparsed bytes.
+func TestPcapPendingRequestsCounted(t *testing.T) {
+	v := conv{c: "10.0.0.50:41000", s: "198.51.100.7:80"}
+	req := fmt.Sprintf("POST /p HTTP/1.1\r\nHost: a\r\nContent-Length: 32768\r\n\r\n%s", strings.Repeat("b", 32768))
+	pkts := v.syn()
+	for i := 0; i < 60; i++ {
+		pkts = append(pkts, v.send(req))
+	}
+	var b bytes.Buffer
+	writePcapTo(&b, 1, pkts)
+	res := &LoadResult{}
+	a := readPcap(&b, "pending.pcap", res)
+	if a.maxBuffered < 60*32768 || len(byOp(res, "POST")) != 60 {
+		t.Fatalf("max buffered %d, %d POST records", a.maxBuffered, len(byOp(res, "POST")))
+	}
+}

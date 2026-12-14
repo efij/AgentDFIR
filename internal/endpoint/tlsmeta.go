@@ -265,6 +265,9 @@ func (a *pcapAsm) emitTLS(s *tcpStream) {
 
 func (a *pcapAsm) parseTLS(s *tcpStream, dir int) {
 	h := &s.half[dir]
+	if len(h.data) < h.retry {
+		return
+	}
 	done := tlsHandshakes(h.data, func(typ byte, body []byte) bool {
 		switch {
 		case dir == 0 && typ == 1:
@@ -288,5 +291,7 @@ func (a *pcapAsm) parseTLS(s *tcpStream, dir int) {
 	}
 	if done {
 		s.tlsDone[dir], h.data = true, nil
+	} else {
+		h.retry = len(h.data) + len(h.data)/8 + 1 // walk again after 1/8 more bytes, not on every segment
 	}
 }

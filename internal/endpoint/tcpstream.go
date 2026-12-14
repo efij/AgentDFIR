@@ -49,6 +49,8 @@ type tcpHalf struct {
 	firstLen int
 	payload  []byte // the first pcapMaxPayload bytes
 	stop     bool   // no more bytes are reassembled or parsed
+	retry    int    // an incomplete message is parsed again once data reaches this length
+	scan     int    // data[:scan] holds no HTTP header end
 	fin      bool
 }
 
@@ -254,6 +256,9 @@ func (a *pcapAsm) account(s *tcpStream) {
 	for i := range s.half {
 		n += len(s.half[i].data) + s.half[i].oooBytes + cap(s.half[i].payload)
 	}
+	for _, m := range s.pending {
+		n += m.size
+	}
 	a.buffered += n - s.bytes
 	s.bytes = n
 	for a.buffered > pcapMaxBuffered && a.lru.Len() > 0 {
@@ -280,6 +285,12 @@ func (a *pcapAsm) close(s *tcpStream) {
 		}
 		s.pending = nil
 	case 't':
+		for dir := range s.half {
+			if !s.tlsDone[dir] {
+				s.half[dir].retry = 0
+				a.parseTLS(s, dir)
+			}
+		}
 		a.emitTLS(s)
 	}
 	if !s.tcpEmitted && (s.half[0].seenData || s.half[1].seenData) { // also an HTTP stream with no message read
