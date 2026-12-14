@@ -71,6 +71,10 @@
       "path": "behaviors/suricata/rates-and-sequences.rules"
     },
     {
+      "blob": "1a9c2ba1ba8c2cc416921a6007d74ef1f1bda0ce",
+      "path": "behaviors/zeek/tests/behaviors-sample.pcap"
+    },
+    {
       "blob": "dc5d01daf74ae958d0a4c0305a0b5a8525b1ca63",
       "path": "exposure/consoles.csv"
     },
@@ -359,6 +363,14 @@
       "path": "frameworks/artex/suricata/artex.rules"
     },
     {
+      "blob": "24588f0436650ded6d37ed6e88ec6044fbf32d3a",
+      "path": "frameworks/artex/tests/artex-norma-lab-sample.pcap"
+    },
+    {
+      "blob": "11c099e3b5f8164bee3c398f40c46d62f9e49ef9",
+      "path": "frameworks/artex/tests/artex-sample.pcap"
+    },
+    {
       "blob": "c025bde43134d97bc234eac29df76764abfb1090",
       "path": "frameworks/artex/yara/artex.yar"
     },
@@ -369,6 +381,10 @@
     {
       "blob": "d712b966164e3214b806a5e91d093fcc5232abe9",
       "path": "frameworks/autocve/suricata/autocve.rules"
+    },
+    {
+      "blob": "ad20ae100dd7b082d515fc4c0f3e1dac90ae6171",
+      "path": "frameworks/autocve/tests/autocve-sample.pcap"
     },
     {
       "blob": "8de47f2f025c3fdac261eef83da675349bd68a1f",
@@ -625,6 +641,10 @@
     {
       "blob": "ec350d87b3781c6768f7377f4a614fb46b4aec24",
       "path": "frameworks/cairn/suricata/cairn.rules"
+    },
+    {
+      "blob": "9e2cc16febeacb4b82cf6deeaa3125c584ec0206",
+      "path": "frameworks/cairn/tests/cairn-sample.pcap"
     },
     {
       "blob": "a7c49f4c2620cbcb86a1defc557df1f90b8661fe",
@@ -909,6 +929,10 @@
     {
       "blob": "2f6fe369563c3346edb6307ce451aba0cc1ea684",
       "path": "frameworks/cyberstrikeai/suricata/cyberstrikeai.rules"
+    },
+    {
+      "blob": "c2c15c6c38e6955c7d400cef79daf9b3dbae4d32",
+      "path": "frameworks/cyberstrikeai/tests/cyberstrikeai-sample.pcap"
     },
     {
       "blob": "b2aa97e0eb498b205e2dd712e3bd28c947d4ac5a",
@@ -1199,6 +1223,10 @@
       "path": "frameworks/hermes/suricata/hermes.rules"
     },
     {
+      "blob": "b9248c75f28ed34f775310f33e84788c421316e8",
+      "path": "frameworks/hermes/tests/hermes-sample.pcap"
+    },
+    {
       "blob": "d829c1a6f7a198d6ab887a6339e0042c8a1405b7",
       "path": "frameworks/hermes/yara/hermes.yar"
     },
@@ -1249,6 +1277,10 @@
     {
       "blob": "37dd270fc41198bfef54920a513d328512bc8393",
       "path": "frameworks/hexstrike/suricata/hexstrike.rules"
+    },
+    {
+      "blob": "80b20c324dfb44eb834783b4b7efa897cd7a4673",
+      "path": "frameworks/hexstrike/tests/hexstrike-sample.pcap"
     },
     {
       "blob": "720c811b5d4777ad12e1e581b5f57bfd0054079c",
@@ -1365,6 +1397,10 @@
     {
       "blob": "8371ef108786e7646062665b27b6aedff589043b",
       "path": "frameworks/luan1aoagent/suricata/luan1aoagent.rules"
+    },
+    {
+      "blob": "bb8f8c1e10b1806bbca2e8d73c234b9151941bbb",
+      "path": "frameworks/luan1aoagent/tests/luan1aoagent-sample.pcap"
     },
     {
       "blob": "48770c5f159f6698293b4e3a09e0a396966e1bde",
@@ -2593,6 +2629,10 @@
     {
       "blob": "806bf5f31f4a585ff84e459f7eec36bdd9b7b772",
       "path": "retired/mcp-for-security/suricata/mcp-for-security.rules"
+    },
+    {
+      "blob": "669317cae3aa40530ac8bc6f6114515eda18f799",
+      "path": "tests/benign/network/benign-baseline.pcap"
     },
     {
       "blob": "bc3bbfee673817846b1dcfd07798d9084dad36a2",
