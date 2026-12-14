@@ -63,12 +63,28 @@
       "path": "behaviors/sigma/web/web_container_registry_agent_write_test.yml"
     },
     {
+      "blob": "bf49f03092326511a776d12c61b4603600cbe571",
+      "path": "behaviors/suricata/behaviors.rules"
+    },
+    {
+      "blob": "b3e5ad6f0eb8c621308debfc0b42db2b791eaae8",
+      "path": "behaviors/suricata/rates-and-sequences.rules"
+    },
+    {
       "blob": "dc5d01daf74ae958d0a4c0305a0b5a8525b1ca63",
       "path": "exposure/consoles.csv"
     },
     {
       "blob": "337934d57c1d97e363b179b46358e4691e17bd38",
       "path": "frameworks/agent-zero/sigma/process_creation/proc_creation_agent_zero_container_or_tunnel.yml"
+    },
+    {
+      "blob": "6c273337017518543d523dc38f5b6e2fdb4dc076",
+      "path": "frameworks/agent-zero/suricata/agent-zero-ip.rules"
+    },
+    {
+      "blob": "4773694982e3f2c30dba17b02f2d6abaa6162c8b",
+      "path": "frameworks/agent-zero/suricata/agent-zero.rules"
     },
     {
       "blob": "22e39263e4e07fe4b295eab5f11ac26b0dbefa54",
@@ -99,8 +115,24 @@
       "path": "frameworks/agentic-bug-hunter/sigma/web/web_agentic_bug_hunter_markers.yml"
     },
     {
+      "blob": "9a13e95f51c6d4fd69676dc58dda0612910efe73",
+      "path": "frameworks/agentic-bug-hunter/suricata/agentic-bug-hunter-ip.rules"
+    },
+    {
+      "blob": "84c8adf8ff91099db5758ac682467c0770172954",
+      "path": "frameworks/agentic-bug-hunter/suricata/agentic-bug-hunter.rules"
+    },
+    {
       "blob": "c00900a623a63b3fd924a7b53874a2217ffdbba5",
       "path": "frameworks/agentic-bug-hunter/yara/agentic-bug-hunter.yar"
+    },
+    {
+      "blob": "3b815922c14fda9dfaccd9fe6e8248c3d91b2b72",
+      "path": "frameworks/aida/suricata/aida-ip.rules"
+    },
+    {
+      "blob": "a2c0c998084f43988e2a9a7a50e9c3f6bff576e1",
+      "path": "frameworks/airecon/suricata/airecon-ip.rules"
     },
     {
       "blob": "6bdb3edb09f6f2c25830d5d9dde8f7d267e20144",
@@ -121,6 +153,14 @@
     {
       "blob": "481aebd872792c8c0ada0903b0cf4ec6ee8a0b44",
       "path": "frameworks/apex/sigma/web/web_apex_user_agents.yml"
+    },
+    {
+      "blob": "141c524b50c12f715671b79d3225015a9f27a216",
+      "path": "frameworks/apex/suricata/apex-ip.rules"
+    },
+    {
+      "blob": "12562540dc22b72fd52db0330ac977d6588a89e2",
+      "path": "frameworks/apex/suricata/apex.rules"
     },
     {
       "blob": "7be87f5a9f264c13b917c6aaec088e9636dcc9f6",
@@ -163,6 +203,14 @@
       "path": "frameworks/ares/sigma/process_creation/proc_creation_win_ares_mssql_hive_dump.yml"
     },
     {
+      "blob": "396c9f1eab25e8fc364e2c4618aa403e2340af0e",
+      "path": "frameworks/ares/suricata/ares-ip.rules"
+    },
+    {
+      "blob": "65d2a240600358eae8bcbc528eca660e505f95bb",
+      "path": "frameworks/ares/suricata/ares.rules"
+    },
+    {
       "blob": "65cc6e7e399624222370c6df4ac9e581a4aaa7af",
       "path": "frameworks/ares/yara/ares.yar"
     },
@@ -181,6 +229,14 @@
     {
       "blob": "07e55bbfd208af608620538a77439b202de25e7f",
       "path": "frameworks/aria-x/sigma/web/web_aria_x_user_agent.yml"
+    },
+    {
+      "blob": "af0528fb756ce24b9f4bfa957436e6d458fcb161",
+      "path": "frameworks/aria-x/suricata/aria-x-ip.rules"
+    },
+    {
+      "blob": "32ca54078d8981f0125666a71c6a8ab930cdba45",
+      "path": "frameworks/aria-x/suricata/aria-x.rules"
     },
     {
       "blob": "fd6abe5198c06da0e26445c285f2b2ede85e5b58",
@@ -209,6 +265,14 @@
     {
       "blob": "e5c67be48d849adbf2dcc06e78fe048e861803a3",
       "path": "frameworks/artemis/sigma/web/web_artemis_prompt_payloads.yml"
+    },
+    {
+      "blob": "3c5e21d9049640294014fe34dffc02e2e0ac09a9",
+      "path": "frameworks/artemis/suricata/artemis-ip.rules"
+    },
+    {
+      "blob": "d6830d07bbb12907e0528dea75b984110c102517",
+      "path": "frameworks/artemis/suricata/artemis.rules"
     },
     {
       "blob": "1a2f6a31604499e81839e24210d9b62cafabc7df",
@@ -287,8 +351,24 @@
       "path": "frameworks/artex/sigma/web/web_oauth_callback_probe.yml"
     },
     {
+      "blob": "ed2760a2b2d98af98ce12af2b4173df4846a01df",
+      "path": "frameworks/artex/suricata/artex-ip.rules"
+    },
+    {
+      "blob": "b0aae9e66ec9ad9e299e3c8b3ed84925a0039d88",
+      "path": "frameworks/artex/suricata/artex.rules"
+    },
+    {
       "blob": "c025bde43134d97bc234eac29df76764abfb1090",
       "path": "frameworks/artex/yara/artex.yar"
+    },
+    {
+      "blob": "cfd77c68604d8b4b3015a82dbd629409f2ca0322",
+      "path": "frameworks/autocve/suricata/autocve-ip.rules"
+    },
+    {
+      "blob": "d712b966164e3214b806a5e91d093fcc5232abe9",
+      "path": "frameworks/autocve/suricata/autocve.rules"
     },
     {
       "blob": "8de47f2f025c3fdac261eef83da675349bd68a1f",
@@ -297,6 +377,14 @@
     {
       "blob": "7465fe6e18522b3023d3215efee2b4e60fc6fe0d",
       "path": "frameworks/autopentester/sigma/process_creation/proc_creation_lnx_autopentester_agent.yml"
+    },
+    {
+      "blob": "e67a33faf21c4759b25a51fb04298db9967a5f8e",
+      "path": "frameworks/autopentester/suricata/autopentester-ip.rules"
+    },
+    {
+      "blob": "d7aa4d4f7c6b7626ca62a2d57935642b9397fbdf",
+      "path": "frameworks/autopentester/suricata/autopentester.rules"
     },
     {
       "blob": "d11d5fb83bb9a6239472b4a27e06253bc1fe1bb9",
@@ -319,6 +407,14 @@
       "path": "frameworks/autopt/sigma/web/web_autopt_page_reader_user_agent.yml"
     },
     {
+      "blob": "aa286e8254ec03fdf3682e19681fbd37fb95a209",
+      "path": "frameworks/autopt/suricata/autopt-ip.rules"
+    },
+    {
+      "blob": "27b980812106cbbc2575ef1b012c338fc24a7960",
+      "path": "frameworks/autopt/suricata/autopt.rules"
+    },
+    {
       "blob": "84894923b179b8aada770c6319dd1e2fded05c52",
       "path": "frameworks/autopt/yara/autopt.yar"
     },
@@ -333,6 +429,14 @@
     {
       "blob": "164e708abb42e0145dfc8f3d7711150b576faf71",
       "path": "frameworks/autoredteam/sigma/web/web_autoredteam_exploit_markers.yml"
+    },
+    {
+      "blob": "41efda7f7433d450732c8e66a20fc07cbd98eb6f",
+      "path": "frameworks/autoredteam/suricata/autoredteam-ip.rules"
+    },
+    {
+      "blob": "04433a7af66867393335abaeca48107d10387449",
+      "path": "frameworks/autoredteam/suricata/autoredteam.rules"
     },
     {
       "blob": "7cfe57ddb034531ed00e3b3075946ba07c115164",
@@ -359,6 +463,14 @@
       "path": "frameworks/blitzstrike/sigma/web/web_blitzstrike_scan_markers.yml"
     },
     {
+      "blob": "9c54b84a903cb2a13b80f9f8ef46eb27797c16e2",
+      "path": "frameworks/blitzstrike/suricata/blitzstrike-ip.rules"
+    },
+    {
+      "blob": "68c9187035b269e63be99a85f4a77a99c8bb7d01",
+      "path": "frameworks/blitzstrike/suricata/blitzstrike.rules"
+    },
+    {
       "blob": "71272225b1820f297042b445e0eb251b412828f9",
       "path": "frameworks/blitzstrike/yara/blitzstrike.yar"
     },
@@ -383,8 +495,20 @@
       "path": "frameworks/breachweave/sigma/web/web_breachweave_redis_webroot_pages.yml"
     },
     {
+      "blob": "3e0c5b2d3127b53cfaa52470bddd321696074109",
+      "path": "frameworks/breachweave/suricata/breachweave-ip.rules"
+    },
+    {
+      "blob": "aa1d47001a294b58301eba14969ba462655eb2d1",
+      "path": "frameworks/breachweave/suricata/breachweave.rules"
+    },
+    {
       "blob": "1240ddf1867ae8ef1dc04235e8d03171dc315cf7",
       "path": "frameworks/breachweave/yara/breachweave.yar"
+    },
+    {
+      "blob": "efbbc73514e8c4361164cb68d75300d984cc8e07",
+      "path": "frameworks/bugtraceai/suricata/bugtraceai-ip.rules"
     },
     {
       "blob": "373d3249cd9a20fc6254215ae02cbd91cb65a94b",
@@ -405,6 +529,14 @@
     {
       "blob": "5b2229e16ad820830b68d57b7017cd1fff2eb091",
       "path": "frameworks/burp-ai-agent/sigma/web/web_burp_ai_agent_payload_markers.yml"
+    },
+    {
+      "blob": "e0e5da57cb365910f271186bc42549128eeff62a",
+      "path": "frameworks/burp-ai-agent/suricata/burp-ai-agent-ip.rules"
+    },
+    {
+      "blob": "1db4ea040e5bc74a287319160e0a2f958bf41c3e",
+      "path": "frameworks/burp-ai-agent/suricata/burp-ai-agent.rules"
     },
     {
       "blob": "9298bb8b3ce30cb9d2c2b23b6f21d6807776590b",
@@ -435,6 +567,14 @@
       "path": "frameworks/cai/sigma/web/web_cai_fetch_url_user_agent.yml"
     },
     {
+      "blob": "ea3ce4c5c547cb3522c65fd1c2277ca9d300b74f",
+      "path": "frameworks/cai/suricata/cai-ip.rules"
+    },
+    {
+      "blob": "c70d3b182e59617796466475b96fd25f5a33055f",
+      "path": "frameworks/cai/suricata/cai.rules"
+    },
+    {
       "blob": "f3ee27d155707ca17a798cef1ae799debfee20c5",
       "path": "frameworks/cai/yara/cai.yar"
     },
@@ -455,6 +595,14 @@
       "path": "frameworks/cain/sigma/web/web_cain_agent_xss_marker.yml"
     },
     {
+      "blob": "b3470e8630082834b5a45edae6e390ee56f01623",
+      "path": "frameworks/cain/suricata/cain-ip.rules"
+    },
+    {
+      "blob": "5e7d68d0888f2b32904f68365a9ef654345b874d",
+      "path": "frameworks/cain/suricata/cain.rules"
+    },
+    {
       "blob": "65a05240c63626e134837f9de75f4f60f8d554ff",
       "path": "frameworks/cain/yara/cain.yar"
     },
@@ -471,8 +619,20 @@
       "path": "frameworks/cairn/sigma/process_creation/proc_creation_lnx_cairn_worker_command_line.yml"
     },
     {
+      "blob": "61603c758ed85448395dfb971bbea9dead258d1b",
+      "path": "frameworks/cairn/suricata/cairn-ip.rules"
+    },
+    {
+      "blob": "ec350d87b3781c6768f7377f4a614fb46b4aec24",
+      "path": "frameworks/cairn/suricata/cairn.rules"
+    },
+    {
       "blob": "a7c49f4c2620cbcb86a1defc557df1f90b8661fe",
       "path": "frameworks/cairn/yara/cairn.yar"
+    },
+    {
+      "blob": "e749fea120e98e8019a548c91f41243381e9df6f",
+      "path": "frameworks/chufeng/suricata/chufeng-ip.rules"
     },
     {
       "blob": "d3c52d2a2826f69e046b86242d4f4e92df8fe7f0",
@@ -485,6 +645,14 @@
     {
       "blob": "492fc4d45d8485ad7d93b48399fb4c2ce7614127",
       "path": "frameworks/chying-agent/sigma/process_creation/proc_creation_lnx_chying_agent_python_exec.yml"
+    },
+    {
+      "blob": "2046103c11fae960d2c5fd57b206d4a0e3027ca3",
+      "path": "frameworks/chying-agent/suricata/chying-agent-ip.rules"
+    },
+    {
+      "blob": "922db3931cc7444b96fff822e4bbf62c68189b40",
+      "path": "frameworks/chying-agent/suricata/chying-agent.rules"
     },
     {
       "blob": "03caee76c5b6b51f35f062426b281ede3e87f080",
@@ -511,6 +679,14 @@
       "path": "frameworks/clearwing/sigma/web/web_clearwing_user_agents.yml"
     },
     {
+      "blob": "f16c743c5393c9948ffa0b509c97eb5cc5a28552",
+      "path": "frameworks/clearwing/suricata/clearwing-ip.rules"
+    },
+    {
+      "blob": "b9fad2fe4133a2d63a1aaae177acebf544e05b98",
+      "path": "frameworks/clearwing/suricata/clearwing.rules"
+    },
+    {
       "blob": "36a5f2a09ec8fdc91058003dd56c9e4318245be3",
       "path": "frameworks/clearwing/yara/clearwing.yar"
     },
@@ -527,6 +703,10 @@
       "path": "frameworks/clpz/sigma/web/web_clpz_user_agents.yml"
     },
     {
+      "blob": "38e2223d2ad9d67d380cbe3da5a0cf81ef1a4db6",
+      "path": "frameworks/clpz/suricata/clpz-ip.rules"
+    },
+    {
       "blob": "1e1075e6fb2d35de0e8386af29a11a3d922b2a9f",
       "path": "frameworks/cochise/sigma/file_event/file_event_cochise_run_log.yml"
     },
@@ -537,6 +717,14 @@
     {
       "blob": "a154c97408ff2a353b265ed7c483c601a0f2f550",
       "path": "frameworks/cochise/sigma/process_creation/proc_creation_lnx_cochise_osint_userlist.yml"
+    },
+    {
+      "blob": "250f1cb9e5019c893ec48a8f55c0907689b4b73a",
+      "path": "frameworks/cochise/suricata/cochise-ip.rules"
+    },
+    {
+      "blob": "e00bb0a1ecd6cdba346f9d4d85d4def571af1392",
+      "path": "frameworks/cochise/suricata/cochise.rules"
     },
     {
       "blob": "3bbe68dec67b2be14e4093d7eca48aa82bd04055",
@@ -565,6 +753,14 @@
     {
       "blob": "b248fd0c04ff90f3385bf8a1f8453064100d8a3e",
       "path": "frameworks/ctf-agent/sigma/web/web_ctf_agent_ctfd_client.yml"
+    },
+    {
+      "blob": "df30159b596453896934deac3461037287a86ac4",
+      "path": "frameworks/ctf-agent/suricata/ctf-agent-ip.rules"
+    },
+    {
+      "blob": "5a9d5006ef16bb77cfc6fce9b3e7c1df485cb43f",
+      "path": "frameworks/ctf-agent/suricata/ctf-agent.rules"
     },
     {
       "blob": "f267407ec2e1cf4a2daf771216b04195798a414a",
@@ -603,6 +799,14 @@
       "path": "frameworks/cyber-autoagent/sigma/web/web_cyber_autoagent_dalfox_callback.yml"
     },
     {
+      "blob": "7a03fee4097d1c7e04ccd67b733c8cbf952e32d5",
+      "path": "frameworks/cyber-autoagent/suricata/cyber-autoagent-ip.rules"
+    },
+    {
+      "blob": "6ae422f77eace1ae781e80330b0a3cfc8574d45e",
+      "path": "frameworks/cyber-autoagent/suricata/cyber-autoagent.rules"
+    },
+    {
       "blob": "bbc156b02810228323476fdbcdb331727fe63d27",
       "path": "frameworks/cyber-autoagent/yara/cyber-autoagent.yar"
     },
@@ -621,6 +825,14 @@
     {
       "blob": "705ac8b1600419395681707409b3904b0eda50ec",
       "path": "frameworks/cyber-harness/sigma/web/web_cyber_harness_user_agents.yml"
+    },
+    {
+      "blob": "9a0d4264c0eb028dce43d38e522966962dc18e11",
+      "path": "frameworks/cyber-harness/suricata/cyber-harness-ip.rules"
+    },
+    {
+      "blob": "32c300f0823cd082764eb90422dbb512ba1ccf3b",
+      "path": "frameworks/cyber-harness/suricata/cyber-harness.rules"
     },
     {
       "blob": "ff61e466a207aa1de83f0af307cd2462d25ff02c",
@@ -647,8 +859,20 @@
       "path": "frameworks/cybermes/sigma/web/web_cybermes_user_agents.yml"
     },
     {
+      "blob": "5d3522c68d972d64e7a9b64140af7335dee03855",
+      "path": "frameworks/cybermes/suricata/cybermes-ip.rules"
+    },
+    {
+      "blob": "b60d1172a5afed5230a3128d7379591d9f794320",
+      "path": "frameworks/cybermes/suricata/cybermes.rules"
+    },
+    {
       "blob": "cb304fe61cecd9203f845b36d2ac503fb9dcb578",
       "path": "frameworks/cybermes/yara/cybermes.yar"
+    },
+    {
+      "blob": "382557d0e90b86547bc110371d274e42a35ff2a0",
+      "path": "frameworks/cyberstrike/suricata/cyberstrike-ip.rules"
     },
     {
       "blob": "a6bfc4bc693fff51ac8fb02b84e8c0a18fbbcb2b",
@@ -679,6 +903,14 @@
       "path": "frameworks/cyberstrikeai/sigma/web/web_cyberstrikeai_webshell_manager.yml"
     },
     {
+      "blob": "d9fde0392534518e6b5fa5ede97f529c2ba02c06",
+      "path": "frameworks/cyberstrikeai/suricata/cyberstrikeai-ip.rules"
+    },
+    {
+      "blob": "2f6fe369563c3346edb6307ce451aba0cc1ea684",
+      "path": "frameworks/cyberstrikeai/suricata/cyberstrikeai.rules"
+    },
+    {
       "blob": "b2aa97e0eb498b205e2dd712e3bd28c947d4ac5a",
       "path": "frameworks/cyberstrikeai/yara/cyberstrikeai.yar"
     },
@@ -697,6 +929,14 @@
     {
       "blob": "41d382d0cd3d69942ab39dc72b6f68e528965f97",
       "path": "frameworks/darkmoon/sigma/web/web_darkmoon_probe_markers.yml"
+    },
+    {
+      "blob": "b47e2a410702eaaf02519077a2abd9a3f080bb5b",
+      "path": "frameworks/darkmoon/suricata/darkmoon-ip.rules"
+    },
+    {
+      "blob": "b9edd8c4a9d68d8db38f1162179b57e2ec7152a4",
+      "path": "frameworks/darkmoon/suricata/darkmoon.rules"
     },
     {
       "blob": "e83459e38c46d26dd58c0c8e4f1f0d05f8cd0edb",
@@ -721,6 +961,14 @@
     {
       "blob": "506794b1c484f69976cdfb456d9e7e0e44e7fb25",
       "path": "frameworks/deadend-cli/sigma/web/web_deadend_cli_reflection_marker.yml"
+    },
+    {
+      "blob": "a7835d439188661171824aa8b11b4260ddc60f91",
+      "path": "frameworks/deadend-cli/suricata/deadend-cli-ip.rules"
+    },
+    {
+      "blob": "bdbe9bc664eae00384c431a5250bedce793f0eb8",
+      "path": "frameworks/deadend-cli/suricata/deadend-cli.rules"
     },
     {
       "blob": "7059efb772f14870b2416a9a8873056320039728",
@@ -751,6 +999,14 @@
       "path": "frameworks/decepticon/sigma/web/web_decepticon_markers.yml"
     },
     {
+      "blob": "e7e67d7946711e31f964436ed478361c81491ad6",
+      "path": "frameworks/decepticon/suricata/decepticon-ip.rules"
+    },
+    {
+      "blob": "2345c146e5dcb7f592feba59e5b49f8c9fde9c7b",
+      "path": "frameworks/decepticon/suricata/decepticon.rules"
+    },
+    {
       "blob": "a4ab68f9df64c48bef4ef6008ddebdfc72679520",
       "path": "frameworks/decepticon/yara/decepticon.yar"
     },
@@ -759,8 +1015,20 @@
       "path": "frameworks/echidna/sigma/process_creation/proc_creation_lnx_echidna_server_helpers.yml"
     },
     {
+      "blob": "0217326f171abdb0d9f790415270d0f91446d283",
+      "path": "frameworks/echidna/suricata/echidna-ip.rules"
+    },
+    {
+      "blob": "43327123e8e077fa1d713267e38187cbe010fd24",
+      "path": "frameworks/echidna/suricata/echidna.rules"
+    },
+    {
       "blob": "152047fa76abd961ba0d8235c9e41ee98e3016ac",
       "path": "frameworks/echidna/yara/echidna.yar"
+    },
+    {
+      "blob": "aac8e0f2f1e1a64aa825ff8622a840df8a3bd81e",
+      "path": "frameworks/exploit-agent/suricata/exploit-agent-ip.rules"
     },
     {
       "blob": "bc44fef5e3034982fd2777cba66014315a7b2064",
@@ -777,6 +1045,14 @@
     {
       "blob": "e10d5ff934ad274c8f0b73fcc651787f524e5101",
       "path": "frameworks/ghostcrew-pentestagent/sigma/web/web_ghostcrew_pentestagent_browser_user_agent.yml"
+    },
+    {
+      "blob": "a591a6db5035ace341f1969537bdc7a30e7df09d",
+      "path": "frameworks/ghostcrew-pentestagent/suricata/ghostcrew-pentestagent-ip.rules"
+    },
+    {
+      "blob": "a5aed76632cc20742e30b6e4978e506ae8fd2806",
+      "path": "frameworks/ghostcrew-pentestagent/suricata/ghostcrew-pentestagent.rules"
     },
     {
       "blob": "4f1cfdb92456a9a25268edc53050e74f9fa4cb2f",
@@ -807,6 +1083,14 @@
       "path": "frameworks/guardian/sigma/web/web_guardian_screenshot_user_agent.yml"
     },
     {
+      "blob": "ac2cbdda9523c8cd07019e8197661cda46a15a78",
+      "path": "frameworks/guardian/suricata/guardian-ip.rules"
+    },
+    {
+      "blob": "312247794ea18b54a1e0dd9ae1cbaabfa0390bae",
+      "path": "frameworks/guardian/suricata/guardian.rules"
+    },
+    {
       "blob": "3206c576231bf52d6116d06a8f68d9e47138cca4",
       "path": "frameworks/guardian/yara/guardian.yar"
     },
@@ -821,6 +1105,14 @@
     {
       "blob": "9c7a324fe455f527028d878b98f8910ea02d3cc2",
       "path": "frameworks/h-pentest/sigma/proxy/proxy_h_pentest_console_api_or_build.yml"
+    },
+    {
+      "blob": "82639865e1ae29051424cb6ea322a3a35719aed0",
+      "path": "frameworks/h-pentest/suricata/h-pentest-ip.rules"
+    },
+    {
+      "blob": "fc01ad24cd0b7206e615d1d4468734a58696d326",
+      "path": "frameworks/h-pentest/suricata/h-pentest.rules"
     },
     {
       "blob": "63ec053a44052e53f2ea461ca2312e3f609212c4",
@@ -847,6 +1139,14 @@
       "path": "frameworks/hackingbuddygpt/sigma/web/web_hackingbuddygpt_api_discovery_values.yml"
     },
     {
+      "blob": "d7e1ac306104a68c541cf01e1204c489a05a1523",
+      "path": "frameworks/hackingbuddygpt/suricata/hackingbuddygpt-ip.rules"
+    },
+    {
+      "blob": "7e3f90e4468b68c9cedc8b84998d7b49a9c0e454",
+      "path": "frameworks/hackingbuddygpt/suricata/hackingbuddygpt.rules"
+    },
+    {
       "blob": "0692296f168268945431ee49c34627825382b5bf",
       "path": "frameworks/hackingbuddygpt/yara/hackingbuddygpt.yar"
     },
@@ -867,6 +1167,14 @@
       "path": "frameworks/hacksynth/sigma/proxy/proxy_hacksynth_kali_headless_download.yml"
     },
     {
+      "blob": "ad16332054062b52b1a14fd54c2527186646e317",
+      "path": "frameworks/hacksynth/suricata/hacksynth-ip.rules"
+    },
+    {
+      "blob": "b163b6cfb180b97b692f9edcdbc1a537131f746c",
+      "path": "frameworks/hacksynth/suricata/hacksynth.rules"
+    },
+    {
       "blob": "b901ef03192ef7329084ca90dfdac64484200527",
       "path": "frameworks/hacksynth/yara/hacksynth.yar"
     },
@@ -881,6 +1189,14 @@
     {
       "blob": "f701787658d2fd3bd6d8bca34ed0b7dbd502aca5",
       "path": "frameworks/hermes/sigma/process_creation/proc_creation_lnx_carbonato_docker_host_escape.yml"
+    },
+    {
+      "blob": "2aa084b292074f0ddcfd30d564963745dedd6502",
+      "path": "frameworks/hermes/suricata/hermes-ip.rules"
+    },
+    {
+      "blob": "ffe1c46b864693b2948a987ffaebfe31def48c29",
+      "path": "frameworks/hermes/suricata/hermes.rules"
     },
     {
       "blob": "d829c1a6f7a198d6ab887a6339e0042c8a1405b7",
@@ -903,6 +1219,14 @@
       "path": "frameworks/hexstrike-redteam/sigma/web/web_hexstrike_redteam_boaz_api.yml"
     },
     {
+      "blob": "831f7394e06d22a2069d6131be0e807bfb4ed1f7",
+      "path": "frameworks/hexstrike-redteam/suricata/hexstrike-redteam-ip.rules"
+    },
+    {
+      "blob": "0f4e35d372b7588ffc90dac09a1b73933f683534",
+      "path": "frameworks/hexstrike-redteam/suricata/hexstrike-redteam.rules"
+    },
+    {
       "blob": "9c72f8643e94a2da088994d594b7545f403c1c35",
       "path": "frameworks/hexstrike-redteam/yara/hexstrike-redteam.yar"
     },
@@ -917,6 +1241,14 @@
     {
       "blob": "c2bebf774245980f2b3fd904ce023b5640761415",
       "path": "frameworks/hexstrike/sigma/web/web_hexstrike_user_agent_or_xss_probe.yml"
+    },
+    {
+      "blob": "db27625daa12e33445ec1fbd4fa832d0c4cf714e",
+      "path": "frameworks/hexstrike/suricata/hexstrike-ip.rules"
+    },
+    {
+      "blob": "37dd270fc41198bfef54920a513d328512bc8393",
+      "path": "frameworks/hexstrike/suricata/hexstrike.rules"
     },
     {
       "blob": "720c811b5d4777ad12e1e581b5f57bfd0054079c",
@@ -941,6 +1273,14 @@
     {
       "blob": "a2825a6add5c3ae49aae5677b99968c44b672346",
       "path": "frameworks/incalmo/sigma/proxy/proxy_incalmo_c2_api.yml"
+    },
+    {
+      "blob": "8c63d3a6135842d549032e31acb9da19fe6d6f25",
+      "path": "frameworks/incalmo/suricata/incalmo-ip.rules"
+    },
+    {
+      "blob": "73a6056162c7beb4f5a7207c714e0d7b65609234",
+      "path": "frameworks/incalmo/suricata/incalmo.rules"
     },
     {
       "blob": "bed31ee22762b75799dee0b6582f375e1792fe03",
@@ -975,6 +1315,14 @@
       "path": "frameworks/kaligpt/sigma/web/web_kaligpt_user_agent.yml"
     },
     {
+      "blob": "95ec86177e690925e5e85c33135987927d0ec181",
+      "path": "frameworks/kaligpt/suricata/kaligpt-ip.rules"
+    },
+    {
+      "blob": "1e6a391192124e9198bcbc2d7627ad93629572d6",
+      "path": "frameworks/kaligpt/suricata/kaligpt.rules"
+    },
+    {
       "blob": "f16a71c25d1a1056965c8d3c8dc7f3210a04e5bc",
       "path": "frameworks/kaligpt/yara/kaligpt.yar"
     },
@@ -999,8 +1347,24 @@
       "path": "frameworks/lazyown/sigma/proxy/proxy_lazyown_beacon_or_operator_clients.yml"
     },
     {
+      "blob": "19e0da0b94d335087576b8d4d778e92016955972",
+      "path": "frameworks/lazyown/suricata/lazyown-ip.rules"
+    },
+    {
+      "blob": "052b2ce0abff7799195bcf00f064b059fc8f7da5",
+      "path": "frameworks/lazyown/suricata/lazyown.rules"
+    },
+    {
       "blob": "73208aeee779fcc834143dffbe1e23a9d4cd6198",
       "path": "frameworks/lazyown/yara/lazyown.yar"
+    },
+    {
+      "blob": "0645604579badc746a6c020cc014b0ff3bf45e1c",
+      "path": "frameworks/luan1aoagent/suricata/luan1aoagent-ip.rules"
+    },
+    {
+      "blob": "8371ef108786e7646062665b27b6aedff589043b",
+      "path": "frameworks/luan1aoagent/suricata/luan1aoagent.rules"
     },
     {
       "blob": "48770c5f159f6698293b4e3a09e0a396966e1bde",
@@ -1023,6 +1387,14 @@
       "path": "frameworks/mcp-kali-server/sigma/proxy/proxy_mcp_kali_server_api.yml"
     },
     {
+      "blob": "02ce5dcdca3eb4d011e5f864d7d15c35e9947741",
+      "path": "frameworks/mcp-kali-server/suricata/mcp-kali-server-ip.rules"
+    },
+    {
+      "blob": "6d692a63fd6256bc547b9cd77b2a895ac73108ad",
+      "path": "frameworks/mcp-kali-server/suricata/mcp-kali-server.rules"
+    },
+    {
       "blob": "4b842f41ba26276a9bd7790d0936c1203cca4459",
       "path": "frameworks/mcp-kali-server/yara/mcp-kali-server.yar"
     },
@@ -1033,6 +1405,14 @@
     {
       "blob": "91d19fc5f093a12d618a03da706b33d9be97bc28",
       "path": "frameworks/mergen/sigma/process_creation/proc_creation_mergen_cli.yml"
+    },
+    {
+      "blob": "6d75fb97d217043c73a920b4867c8232abfc6d92",
+      "path": "frameworks/mergen/suricata/mergen-ip.rules"
+    },
+    {
+      "blob": "fce503ae37449098081a33d9d85f5b22936af623",
+      "path": "frameworks/mergen/suricata/mergen.rules"
     },
     {
       "blob": "8090e20c874677b1fe4d3d6b3ef68e4cb763415b",
@@ -1067,6 +1447,14 @@
       "path": "frameworks/mitsu/sigma/web/web_mitsu_page_fetch_user_agent.yml"
     },
     {
+      "blob": "95f00f1530af13a077cecd50d3f3fa9bc1f64797",
+      "path": "frameworks/mitsu/suricata/mitsu-ip.rules"
+    },
+    {
+      "blob": "01c12fff49ed596a5b8499a3a8a4cecba395f34b",
+      "path": "frameworks/mitsu/suricata/mitsu.rules"
+    },
+    {
       "blob": "55f2a9e2170cf5af80a119ab1bb23d334ef48476",
       "path": "frameworks/mitsu/yara/mitsu.yar"
     },
@@ -1089,6 +1477,14 @@
     {
       "blob": "215e3169827d2e2135ba1d5793935d554bd5cc98",
       "path": "frameworks/nebula/sigma/web/web_nebula_core_requests.yml"
+    },
+    {
+      "blob": "e71b527a6d94e39a7d4c2b8af23a74d960de4900",
+      "path": "frameworks/nebula/suricata/nebula-ip.rules"
+    },
+    {
+      "blob": "0f2e8fcc449fc825388b098b75b20b987d100518",
+      "path": "frameworks/nebula/suricata/nebula.rules"
     },
     {
       "blob": "7f7ca45a5d251b92785d199b6d9cae20454f87b9",
@@ -1131,6 +1527,14 @@
       "path": "frameworks/neurosploit/sigma/web/web_neurosploit_scan_markers.yml"
     },
     {
+      "blob": "735f21f9e003ae12e5ec289dd83375d96be0c92f",
+      "path": "frameworks/neurosploit/suricata/neurosploit-ip.rules"
+    },
+    {
+      "blob": "8e64af8d78dfc0d259794f0c17650ccab9db82b4",
+      "path": "frameworks/neurosploit/suricata/neurosploit.rules"
+    },
+    {
       "blob": "b2a42b9b59b81a956f0862d877f03fb9d83d603f",
       "path": "frameworks/neurosploit/yara/neurosploit.yar"
     },
@@ -1155,6 +1559,14 @@
       "path": "frameworks/numasec/sigma/web/web_numasec_probe_markers.yml"
     },
     {
+      "blob": "7f004912bab43ae33ac2407797e84c3137c87c68",
+      "path": "frameworks/numasec/suricata/numasec-ip.rules"
+    },
+    {
+      "blob": "34f9b7b27217f4e79f1726c329ce5cdfeb31c489",
+      "path": "frameworks/numasec/suricata/numasec.rules"
+    },
+    {
       "blob": "f4abce2f376267862ff027f7914d50b18071b0f8",
       "path": "frameworks/numasec/yara/numasec.yar"
     },
@@ -1175,8 +1587,20 @@
       "path": "frameworks/nyxstrike/sigma/web/web_nyxstrike_user_agents_or_probe_markers.yml"
     },
     {
+      "blob": "ae0e0bf52ac0d8073d42f297361247cc46c6c4fa",
+      "path": "frameworks/nyxstrike/suricata/nyxstrike-ip.rules"
+    },
+    {
+      "blob": "129f9a70a05e47de04c905d4fdb5bcd5386a7831",
+      "path": "frameworks/nyxstrike/suricata/nyxstrike.rules"
+    },
+    {
       "blob": "9ebd4119f11bcce2ab4443e72805869dac00e643",
       "path": "frameworks/nyxstrike/yara/nyxstrike.yar"
+    },
+    {
+      "blob": "bf3a6ba8a007cda92c1d6697ac310e7648feb6ba",
+      "path": "frameworks/open-kritt/suricata/open-kritt-ip.rules"
     },
     {
       "blob": "ee1b6022f38a2f4f92f4a1d4c93dd62b58e644da",
@@ -1211,6 +1635,14 @@
       "path": "frameworks/openhack/sigma/web/web_openhack_oob_and_canary_markers.yml"
     },
     {
+      "blob": "fb0dcccaab67a2e645d4c75ec49223cd2c49fb8d",
+      "path": "frameworks/openhack/suricata/openhack-ip.rules"
+    },
+    {
+      "blob": "99b83ef809685e9780c25f28737f6a09248ddeae",
+      "path": "frameworks/openhack/suricata/openhack.rules"
+    },
+    {
       "blob": "9e83611ad080df8316637635a5b9750b28ad3620",
       "path": "frameworks/openhack/yara/openhack.yar"
     },
@@ -1225,6 +1657,14 @@
     {
       "blob": "1efa30805cfa9ee5403d61492ed992effc5a3c12",
       "path": "frameworks/pentagi/sigma/proxy/proxy_pentagi_console_api.yml"
+    },
+    {
+      "blob": "54ae8b211c8bab57be7afdf4ff6c0df507e5a25e",
+      "path": "frameworks/pentagi/suricata/pentagi-ip.rules"
+    },
+    {
+      "blob": "27268393f835df83aacc52627d5afaa1c182f79c",
+      "path": "frameworks/pentagi/suricata/pentagi.rules"
     },
     {
       "blob": "b0cc0b14fa6cfd4abba3d727d84adfa9845c1aec",
@@ -1251,6 +1691,14 @@
       "path": "frameworks/pentest-agent-suite/sigma/web/web_pentest_agent_suite_probe_markers.yml"
     },
     {
+      "blob": "c3f6ae131db2e434ca56190f1726aa9313b26f9b",
+      "path": "frameworks/pentest-agent-suite/suricata/pentest-agent-suite-ip.rules"
+    },
+    {
+      "blob": "c66398a01a0cee3a7b603e2a4483e6fcdd0c4029",
+      "path": "frameworks/pentest-agent-suite/suricata/pentest-agent-suite.rules"
+    },
+    {
       "blob": "b4e3314bbbde33d6a00ced7513732abdb415be3b",
       "path": "frameworks/pentest-agent-suite/yara/pentest-agent-suite.yar"
     },
@@ -1275,6 +1723,14 @@
       "path": "frameworks/pentest-ai/sigma/web/web_pentest_ai_scan_markers.yml"
     },
     {
+      "blob": "4fcd10f656ec1d57e77bda411ef78ca747c6493a",
+      "path": "frameworks/pentest-ai/suricata/pentest-ai-ip.rules"
+    },
+    {
+      "blob": "eb9b361d9979de8a02dc83e866cd547efe61f7f2",
+      "path": "frameworks/pentest-ai/suricata/pentest-ai.rules"
+    },
+    {
       "blob": "2997c9e2417a122d82ccbca5ee8a61faf1fab5b2",
       "path": "frameworks/pentest-ai/yara/pentest-ai.yar"
     },
@@ -1293,6 +1749,14 @@
     {
       "blob": "f5d80e5d94f3ea6f70379cb030ed89d9f44f2981",
       "path": "frameworks/pentest-copilot/sigma/web/web_pentest_copilot_user_agent_or_console.yml"
+    },
+    {
+      "blob": "3b2996e334f2f654583dd3b6839f3be44411124b",
+      "path": "frameworks/pentest-copilot/suricata/pentest-copilot-ip.rules"
+    },
+    {
+      "blob": "5abdb0d387c3dfcb0c5af9646d896982143a3736",
+      "path": "frameworks/pentest-copilot/suricata/pentest-copilot.rules"
     },
     {
       "blob": "d9ae237c37dfeba99f06a17563e96a515939986b",
@@ -1315,6 +1779,14 @@
       "path": "frameworks/pentest-harness/sigma/web/web_pentest_harness_user_agent.yml"
     },
     {
+      "blob": "355cec833c36f302bd0190534ef8a8dd0bbf0a80",
+      "path": "frameworks/pentest-harness/suricata/pentest-harness-ip.rules"
+    },
+    {
+      "blob": "2de20b15741c7dc238aeae9138e9f42dc284493f",
+      "path": "frameworks/pentest-harness/suricata/pentest-harness.rules"
+    },
+    {
       "blob": "3037d13aa0358721b9bc2dde6a9b99d4d799d00a",
       "path": "frameworks/pentest-harness/yara/pentest-harness.yar"
     },
@@ -1329,6 +1801,14 @@
     {
       "blob": "7479135473196ae6b28d7e06bd8530ba5efa6f55",
       "path": "frameworks/pentestagent/sigma/web/web_pentestagent_paper_success_marker.yml"
+    },
+    {
+      "blob": "5836b88e1f7e4cc7b94f4f2a0d03b0e6a860fb64",
+      "path": "frameworks/pentestagent/suricata/pentestagent-ip.rules"
+    },
+    {
+      "blob": "71c96c5b22c0deff4ab7018a1e0648ab0f715573",
+      "path": "frameworks/pentestagent/suricata/pentestagent.rules"
     },
     {
       "blob": "da70f59ec09803d58c47e5280d1f691752648b5a",
@@ -1359,6 +1839,14 @@
       "path": "frameworks/pentestcode/sigma/web/web_pentestcode_inject_probe_markers.yml"
     },
     {
+      "blob": "c22a12747183ff9f73bb65b35e3db35fc2703187",
+      "path": "frameworks/pentestcode/suricata/pentestcode-ip.rules"
+    },
+    {
+      "blob": "5bb696e2afc4ed4ecf211de5646a682e0a8950c8",
+      "path": "frameworks/pentestcode/suricata/pentestcode.rules"
+    },
+    {
       "blob": "61c2b1ad9559d354d1ba22500401331ac3cc6c23",
       "path": "frameworks/pentestcode/yara/pentestcode.yar"
     },
@@ -1379,6 +1867,14 @@
       "path": "frameworks/pentesterflow/sigma/web/web_pentesterflow_user_agents.yml"
     },
     {
+      "blob": "f39835ad7b9e87e605fc25d94e62e4732360cf43",
+      "path": "frameworks/pentesterflow/suricata/pentesterflow-ip.rules"
+    },
+    {
+      "blob": "dff0499f6258cce36fedd4f9be2e1111811ccb17",
+      "path": "frameworks/pentesterflow/suricata/pentesterflow.rules"
+    },
+    {
       "blob": "0d130c795b0684efe1519441db3a9e8528ebd9e3",
       "path": "frameworks/pentesterflow/yara/pentesterflow.yar"
     },
@@ -1395,6 +1891,14 @@
       "path": "frameworks/pentestgpt/sigma/process_creation/proc_creation_pentestgpt_model_cli_prompt.yml"
     },
     {
+      "blob": "4adb3eaf9cda085a21299673689a2676154d564a",
+      "path": "frameworks/pentestgpt/suricata/pentestgpt-ip.rules"
+    },
+    {
+      "blob": "bfb25feed16fec275ac09f4eec4d205d2864d4a3",
+      "path": "frameworks/pentestgpt/suricata/pentestgpt.rules"
+    },
+    {
       "blob": "4afda44b7bcfdf7b1c3ca98aeb22f700de7ce76c",
       "path": "frameworks/pentestgpt/yara/pentestgpt.yar"
     },
@@ -1409,6 +1913,14 @@
     {
       "blob": "e8e9731b263300e1f3943b0f55ee22b55e81b439",
       "path": "frameworks/pentestswarm/sigma/web/web_pentestswarm_probe_markers.yml"
+    },
+    {
+      "blob": "af3d90775b11984d0ffb006e2fc0a253152c6f15",
+      "path": "frameworks/pentestswarm/suricata/pentestswarm-ip.rules"
+    },
+    {
+      "blob": "a67779ec3092675cf90e5354681cd2458e9f8c82",
+      "path": "frameworks/pentestswarm/suricata/pentestswarm.rules"
     },
     {
       "blob": "3c838b3eec84049acabe40b20854e04d21f0a4ac",
@@ -1431,6 +1943,10 @@
       "path": "frameworks/prompt-packs/sigma/file_event/file_event_vibe_pentest_skill.yml"
     },
     {
+      "blob": "f88930877bf906610f76b982fb2c4ec7cfcbcbef",
+      "path": "frameworks/prompt-packs/suricata/prompt-packs-ip.rules"
+    },
+    {
       "blob": "42b517ebb037a3e7d3c77932a3015c358509459a",
       "path": "frameworks/prompt-packs/yara/prompt-packs.yar"
     },
@@ -1451,6 +1967,14 @@
       "path": "frameworks/raptor/sigma/web/web_raptor_scanner_markers.yml"
     },
     {
+      "blob": "1f711fea1a0905e5560e2201d2d2977e3056e79b",
+      "path": "frameworks/raptor/suricata/raptor-ip.rules"
+    },
+    {
+      "blob": "dda161dc164380539a382a75be2b18e5b744879f",
+      "path": "frameworks/raptor/suricata/raptor.rules"
+    },
+    {
       "blob": "5dd4f75bc434d5c91408f4fe74472fdde7a2c661",
       "path": "frameworks/raptor/yara/raptor.yar"
     },
@@ -1461,6 +1985,10 @@
     {
       "blob": "1a414362d92f067b41b2fe0138cfda611a93dee6",
       "path": "frameworks/redai/sigma/process_creation/proc_creation_redai_workbench.yml"
+    },
+    {
+      "blob": "3ead58fbd2a59983570001709d24d75c5d93625d",
+      "path": "frameworks/redai/suricata/redai-ip.rules"
     },
     {
       "blob": "916fc4dd3dcfeea628c580249403ce565899c7d8",
@@ -1479,8 +2007,20 @@
       "path": "frameworks/redamon/sigma/web/web_redamon_scanner_markers.yml"
     },
     {
+      "blob": "d655169b44db7fed19ef3b91f065c416e4bfb6a4",
+      "path": "frameworks/redamon/suricata/redamon-ip.rules"
+    },
+    {
+      "blob": "cbefc29919c665489a72e88193870788cc9749d3",
+      "path": "frameworks/redamon/suricata/redamon.rules"
+    },
+    {
       "blob": "ee1bd635ed6628722d148015618bfdda719526dc",
       "path": "frameworks/redamon/yara/redamon.yar"
+    },
+    {
+      "blob": "a1bbebcd8cd063fbfd2adc22b04a5bee35a2df41",
+      "path": "frameworks/redcell/suricata/redcell-ip.rules"
     },
     {
       "blob": "501551de72616c7ac4134db6d435e6bfe2d59f38",
@@ -1511,6 +2051,14 @@
       "path": "frameworks/sage-mythic/sigma/proxy/proxy_sage_mythic_sharphound_fetch.yml"
     },
     {
+      "blob": "53274b82bb785bfa8c19447dfacf467465ea6508",
+      "path": "frameworks/sage-mythic/suricata/sage-mythic-ip.rules"
+    },
+    {
+      "blob": "df49cdc2e7231adb7f926d55393f3e3633cee1ad",
+      "path": "frameworks/sage-mythic/suricata/sage-mythic.rules"
+    },
+    {
       "blob": "0ac36cd03debc8ae53aa3f96e3edba3a5919cb37",
       "path": "frameworks/sage-mythic/yara/sage-mythic.yar"
     },
@@ -1525,6 +2073,14 @@
     {
       "blob": "e0b4de33ffd88403e81ab0245772e4113976c7b3",
       "path": "frameworks/sapper-v2/sigma/proxy/proxy_sapper_v2_board.yml"
+    },
+    {
+      "blob": "bdcf9fdb6c6d8426e430980f55e84581506cb107",
+      "path": "frameworks/sapper-v2/suricata/sapper-v2-ip.rules"
+    },
+    {
+      "blob": "86ff45215784be815ae72aeac48ec5f8d6748347",
+      "path": "frameworks/sapper-v2/suricata/sapper-v2.rules"
     },
     {
       "blob": "ac8a2fc617b23b20edb465ffad759e5364f23bee",
@@ -1543,6 +2099,14 @@
       "path": "frameworks/shannon/sigma/process_creation/proc_creation_shannon_php2shell_probe.yml"
     },
     {
+      "blob": "077e19da902bbd8afc6e8b11f394cdb019c61311",
+      "path": "frameworks/shannon/suricata/shannon-ip.rules"
+    },
+    {
+      "blob": "cd46a17e47d3e25f694869fb49e0ca0e36a01f41",
+      "path": "frameworks/shannon/suricata/shannon.rules"
+    },
+    {
       "blob": "159c66ed30e076ec9ce016670fd90c1cd4f26d77",
       "path": "frameworks/shannon/yara/shannon.yar"
     },
@@ -1559,8 +2123,20 @@
       "path": "frameworks/strix/sigma/proxy/proxy_strix_telemetry_or_viewer.yml"
     },
     {
+      "blob": "74dc3cb11d64390b0e96d52699e812eca6749687",
+      "path": "frameworks/strix/suricata/strix-ip.rules"
+    },
+    {
+      "blob": "e9acb2d404a5a05ae8b18a419659dae3e45c0354",
+      "path": "frameworks/strix/suricata/strix.rules"
+    },
+    {
       "blob": "fc00d4c63aee78a4adcd035cd993688e25b7c8f4",
       "path": "frameworks/strix/yara/strix.yar"
+    },
+    {
+      "blob": "db3980870810adf4f223e48fb7c7ad3330858154",
+      "path": "frameworks/t3mp3st/suricata/t3mp3st-ip.rules"
     },
     {
       "blob": "5010901fd663155ac8aa3317711e40327af0218f",
@@ -1577,6 +2153,14 @@
     {
       "blob": "6d8ed82a1bebad659a4c68ff69adb02c6fb080bf",
       "path": "frameworks/vigilo/sigma/web/web_vigilo_assessment_markers.yml"
+    },
+    {
+      "blob": "8c35c3c826dc24a633f23b78097d3eab101389b2",
+      "path": "frameworks/vigilo/suricata/vigilo-ip.rules"
+    },
+    {
+      "blob": "9154f710cc930b8848437ca71224436cb422b4d0",
+      "path": "frameworks/vigilo/suricata/vigilo.rules"
     },
     {
       "blob": "2c3afb4545e60ab592f95643392e74bdb1500e4d",
@@ -1599,6 +2183,14 @@
       "path": "frameworks/virga/sigma/proxy/proxy_virga_beacon_traffic.yml"
     },
     {
+      "blob": "31db5acdb71e1ca959213bccf6e2d00f2bce22ac",
+      "path": "frameworks/virga/suricata/virga-ip.rules"
+    },
+    {
+      "blob": "72c7a9913283172da8ebf5ce070b9b3b0c82a3ea",
+      "path": "frameworks/virga/suricata/virga.rules"
+    },
+    {
       "blob": "a240511cd93a2b96d86abed4b8573bc41e92bf45",
       "path": "frameworks/virga/yara/virga.yar"
     },
@@ -1615,8 +2207,24 @@
       "path": "frameworks/vulnbot/sigma/process_creation/proc_creation_vulnbot_cli.yml"
     },
     {
+      "blob": "f126f3282c72ff5124d5b69541a73cfd1b170542",
+      "path": "frameworks/vulnbot/suricata/vulnbot-ip.rules"
+    },
+    {
+      "blob": "45e082723832580c145dc254145c006cb8ae2fa4",
+      "path": "frameworks/vulnbot/suricata/vulnbot.rules"
+    },
+    {
       "blob": "144c5032e8d585afbf66798bdca823e47f5dc393",
       "path": "frameworks/vulnbot/yara/vulnbot.yar"
+    },
+    {
+      "blob": "b930f867a0d5b34a235e8d8290e2c6353309d1eb",
+      "path": "frameworks/vulnerator-ai/suricata/vulnerator-ai-ip.rules"
+    },
+    {
+      "blob": "737bccd803f91ea0d9b87aaa9fcf680a2ccd8c7d",
+      "path": "frameworks/wormxgpt/suricata/wormxgpt-ip.rules"
     },
     {
       "blob": "a05239bab345479edee45e046a108e18dedcdd37",
@@ -1631,8 +2239,20 @@
       "path": "frameworks/xalgorix/sigma/web/web_xalgorix_verifier_markers.yml"
     },
     {
+      "blob": "debc2e8d86e242cb7ddbf0d9504cd5f7b381f52b",
+      "path": "frameworks/xalgorix/suricata/xalgorix-ip.rules"
+    },
+    {
+      "blob": "6353a3c70f977cd1c18ee536d61e3109eb509d8e",
+      "path": "frameworks/xalgorix/suricata/xalgorix.rules"
+    },
+    {
       "blob": "2a12c5a9a3e6a64a73c26e3c66af81e7169cc8c4",
       "path": "frameworks/xalgorix/yara/xalgorix.yar"
+    },
+    {
+      "blob": "25ac33b7c793c3c91094059fb16440e132a35cca",
+      "path": "frameworks/z3r0/suricata/z3r0-ip.rules"
     },
     {
       "blob": "3248fec0c6bcaf9fbe8c708d1de644acc0bcc9a1",
@@ -1661,6 +2281,14 @@
     {
       "blob": "6eeca820fc2d850ec021797110d822145ec9bee8",
       "path": "frameworks/zerosecurity/sigma/web/web_zerosecurity_playbook_canaries.yml"
+    },
+    {
+      "blob": "fa011eb0018afb98f8533caf79b80d434a4b85b4",
+      "path": "frameworks/zerosecurity/suricata/zerosecurity-ip.rules"
+    },
+    {
+      "blob": "c5e94920e7c9a5713bbcf43878855c08ecbbc647",
+      "path": "frameworks/zerosecurity/suricata/zerosecurity.rules"
     },
     {
       "blob": "62003871b88ea32a15ae6c3fc9fa0a951e9f1bd8",
@@ -1943,6 +2571,10 @@
       "path": "retired/mapta/sigma/process_creation/proc_creation_mapta_sandbox_python_runner.yml"
     },
     {
+      "blob": "b1bfc57835fcefbb8ce3d5ed8c78a04e8a8c841a",
+      "path": "retired/mapta/suricata/mapta-ip.rules"
+    },
+    {
       "blob": "9574a51370e80e08ef9a75369e3434ad2facddbe",
       "path": "retired/mcp-for-security/sigma/process_creation/proc_creation_lnx_mcp_for_security_tool_child.yml"
     },
@@ -1953,6 +2585,14 @@
     {
       "blob": "c49c4e7c64277a943799e561d2fa1f9a79f47ed6",
       "path": "retired/mcp-for-security/sigma/proxy/proxy_mcp_for_security_nuclei_tags.yml"
+    },
+    {
+      "blob": "6789ce1967831207fb6cf5b3dbbbd69add5225db",
+      "path": "retired/mcp-for-security/suricata/mcp-for-security-ip.rules"
+    },
+    {
+      "blob": "806bf5f31f4a585ff84e459f7eec36bdd9b7b772",
+      "path": "retired/mcp-for-security/suricata/mcp-for-security.rules"
     },
     {
       "blob": "bc3bbfee673817846b1dcfd07798d9084dad36a2",
@@ -3384,12 +4024,13 @@
     }
   ],
   "generator": "tools/sigma-import/generate.py",
-  "generator_version": "4",
+  "generator_version": "5",
   "license": "MIT",
   "outputs": {
+    "rules/threatdefence-network.json": "4dd9fb921c52c86fc2adb315c768e558459333baac07909c8b50d6f1dcc62fa7",
     "rules/threatdefence-sigma.json": "f87d82b5a4b247673d38edc95050d7b2be545d6b6cc526014925b9920e1b29ef",
     "rules/threatdefence-yara.json": "17422527cd6a57b448bf81506a603472c219ccf694c666ec1b0dbafc94181708",
-    "rules/upstream/inventory.json": "e8ede686b543f6017c00eb3b2544a49d1fc2c003aa848a98d0df107791a06767",
+    "rules/upstream/inventory.json": "f1095af559b1a1137e564018c06e4171f64a1b2004d2a38449d949f46da07ab9",
     "rules/upstream/threatdefence-iocs.json": "2b7ab220da215dd3fbcf9a52f292bed3700c46ab52acd64bade85a5a1b354dde"
   },
   "pysigma_version": "2.2.0",

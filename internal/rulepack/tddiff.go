@@ -53,6 +53,8 @@ func tdRecord(ls *Logsource) endpoint.Record {
 		return endpoint.Record{Kind: "cloud", Source: cmp.Or(src, "azure-activity")}
 	case ls.Product == "yara":
 		return endpoint.Record{Kind: endpoint.KindExternalAlert, Source: "yara"}
+	case ls.Category == AlertCategory:
+		return endpoint.Record{Kind: endpoint.KindExternalAlert, Source: "suricata"}
 	case ls.Product == "okta":
 		return endpoint.Record{Source: "okta"}
 	case ls.Category == "webserver":

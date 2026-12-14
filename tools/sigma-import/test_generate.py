@@ -19,13 +19,14 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 INPUTS = ["rules/starter-pack.json", "rules/community-pack.json", "internal/catalog/catalog.go",
           "internal/mitre/data/attack-enterprise.json"]
-OUTPUTS = ["rules/threatdefence-sigma.json", "rules/threatdefence-yara.json", "rules/upstream/threatdefence-iocs.json",
-           "rules/upstream/inventory.json", "rules/upstream/threatdefence.lock.json"]
+OUTPUTS = ["rules/threatdefence-sigma.json", "rules/threatdefence-yara.json", "rules/threatdefence-network.json",
+           "rules/upstream/threatdefence-iocs.json", "rules/upstream/inventory.json", "rules/upstream/threatdefence.lock.json"]
 
 
 def outputs(root):
-    """OUTPUTS plus the vendored .yar files."""
-    return OUTPUTS + sorted(p.relative_to(root).as_posix() for p in (root / "rules/upstream/yara").glob("*.yar"))
+    """OUTPUTS plus the vendored .yar and Suricata .rules files."""
+    return OUTPUTS + sorted(p.relative_to(root).as_posix() for p in (root / "rules/upstream/yara").glob("*.yar")) \
+        + sorted(p.relative_to(root).as_posix() for p in (root / "rules/upstream/suricata").rglob("*.rules"))
 
 
 def run_once(td, root):
@@ -47,7 +48,9 @@ class Deterministic(unittest.TestCase):
         committed = {rel: hashlib.sha256((REPO / rel).read_bytes()).hexdigest() for rel in outputs(REPO)}
         self.assertEqual(first, committed, "committed outputs are stale: rerun generate.py")
         for rel, sha in sorted(first.items()):
-            print(sha, rel)
+            if not rel.endswith((".rules", ".yar")):
+                print(sha, rel)
+        print(len(first) - len(OUTPUTS), "vendored .yar and .rules files identical")
 
 
 class ConvertDetection(unittest.TestCase):
@@ -133,6 +136,31 @@ rule B_Two { condition: true }
                     "rule X : tag { condition: true }", 'rule X { meta: d = "a\\x01" condition: true }'):
             with self.assertRaises(SystemExit):
                 generate.yara_rules("t.yar", bad)
+
+
+class SuricataTier1(unittest.TestCase):
+    def test_parse_noalert_and_escapes(self):
+        sys.path.insert(0, str(HERE))
+        import generate
+        valid = {"T1071.001", "T1595.002"}
+        line = (r'alert http any any -> any any (msg:"TD a \"quoted\" \; title"; http.uri; content:"/a|3b|b\;c"; '
+                r'reference:url,example.test/x; classtype:attempted-recon; sid:3800001; rev:2; '
+                r'metadata:created_at 2026_12_04, confidence High, mitre_technique_id T9999, mitre_technique_id T1071.001;)')
+        head, o = generate.suri_options(line)
+        self.assertEqual(head[0], "alert")
+        sid, r = generate.suri_rule(o, "behaviors/suricata/x.rules", "c0ffee", "b10b", valid)
+        self.assertEqual((sid, r["id"], r["title"]), ("3800001", "TD_SURI_3800001", 'TD a "quoted" ; title'))
+        # attempted-recon is priority 2 (MEDIUM); confidence High raises it.
+        self.assertEqual((r["severity"], r["confidence"], r["mitre_attack"]), ("HIGH", "high", "T1071.001"))
+        self.assertIn("https://example.test/x", r["references"])
+        self.assertEqual(r["match"]["selections"]["selection"][0][0], {"field": "alert.signature_id", "mods": ["num"], "values": ["3800001"]})
+        _, o = generate.suri_options(line.replace("rev:2;", "rev:2; flowbits:set,x; noalert;"))
+        self.assertEqual(generate.suri_rule(o, "x", "c", "b", valid), ("3800001", None))
+        for bad in (line.replace("sid:3800001", "sid:abc"), line.replace("attempted-recon", "made-up"),
+                    line.replace("confidence High", "confidence Sure"), line.replace(";)", ")"),
+                    line.replace("reference:url,", "reference:cve,")):
+            with self.assertRaises(ValueError):
+                generate.suri_rule(generate.suri_options(bad)[1], "x", "c", "b", valid)
 
 
 if __name__ == "__main__":

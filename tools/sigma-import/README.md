@@ -8,6 +8,8 @@ nothing here is a dependency of the Go module.
 | Output | What it is |
 |---|---|
 | `rules/threatdefence-sigma.json` | `fields` rule pack (Sigma subset), embedded after `scripts/sync-packs.sh` |
+| `rules/threatdefence-network.json` | one `TD_SURI_<sid>` rule per alerting upstream Suricata signature, embedded after `scripts/sync-packs.sh` |
+| `rules/upstream/suricata/` | the upstream `.rules` files of `frameworks/*/suricata/`, `behaviors/suricata/` and `retired/*/suricata/`, copied unchanged |
 | `rules/upstream/threatdefence-iocs.json` | incident pack, embedded and opt-in: `hunt --incident td-artex` (`--iocs` still works) |
 | `rules/upstream/inventory.json` | every tracked upstream file with class, disposition and reason |
 | `rules/upstream/threatdefence.lock.json` | commit, blob SHA of every consumed file, tool versions, output SHA-256 |
@@ -54,6 +56,18 @@ AgentDFIR adapter carries. Anything else is listed in the inventory as
 `unsupported` with the reason and is not in the pack. `event_count` and
 `value_count` correlations over one converted rule become rules with a
 `correlation` block, evaluated by `rulepack.Correlator`.
+
+Suricata signatures are vendored as data and parsed only for `msg`, `sid`,
+`rev`, `classtype`, `metadata`, `reference` and `noalert`. Each sid without
+`noalert` becomes `TD_SURI_<sid>`: a `fields` rule on `alert.signature_id`
+with logsource `product: suricata`, `category: external_alert`. It names
+the EVE alert Suricata raised; the finding stays an external-alert lead
+(`external_unverified`, never a witness), so the rule needs Suricata
+running the vendored file. Severity is the higher of the classtype priority
+(Suricata 8.0.8 `classification.config`: 1 HIGH, 2 MEDIUM, 3 LOW) and the
+rule's `confidence` metadata, as `correlate/alerts.go` grades the alert.
+The ATT&CK technique is the first `mitre_technique_id` in the embedded
+ATT&CK data. A `noalert` sid only sets a flow bit and gets no rule.
 
 Dispositions: `supported` (converted, and upstream fixture events agree),
 `partial` (converted with a stated limit), `partial:untested` (converted,

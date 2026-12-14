@@ -6,6 +6,8 @@ AgentDFIR content.
 
 Writes, deterministically (same inputs, same bytes):
   rules/threatdefence-sigma.json            fields rule pack (Sigma subset)
+  rules/threatdefence-network.json          TD_SURI_<sid> rules over imported Suricata alerts
+  rules/upstream/suricata/                  the upstream Suricata .rules files, unchanged
   rules/upstream/threatdefence-iocs.json    hunt --iocs incident pack
   rules/upstream/inventory.json             every upstream file with a disposition
   rules/upstream/threatdefence.lock.json    commit, blob SHAs, output SHA-256s
@@ -29,7 +31,7 @@ from pathlib import Path
 import yaml
 from sigma.rule import SigmaRule
 
-GENERATOR_VERSION = "4"
+GENERATOR_VERSION = "5"
 REPO_URL = "https://github.com/ThreatDefence/agentic-attack-detections"
 PACK = "threatdefence-sigma"
 # Mirrors knownMods in internal/rulepack/fields.go (num is set here, never
@@ -70,7 +72,7 @@ def dump(obj):
 def existing_ids(repo):
     ids = set()
     for p in sorted((repo / "rules").glob("*.json")):
-        if p.name in (PACK + ".json", YARA_PACK + ".json"):
+        if p.name in (PACK + ".json", YARA_PACK + ".json", SURI_PACK + ".json"):
             continue
         ids |= {r["id"] for r in json.loads(p.read_text(encoding="utf-8"))["rules"]}
     ids |= set(re.findall(r'\bID:\s*"([A-Z0-9_]+)"', (repo / "internal/catalog/catalog.go").read_text(encoding="utf-8")))
@@ -459,6 +461,111 @@ def yara_rule_json(name, meta, rel, td_commit, blobs, valid_attack):
     }
 
 
+# ---------------------------------------------------------------- Suricata Tier 1
+# The upstream Suricata rules are vendored unchanged as data. Each sid that
+# alerts gets one fields rule over the EVE alert Suricata itself raises
+# (endpoint/suricata.go: Raw alert.signature_id). The rule names the alert;
+# the finding stays an external-alert lead (correlate/external.go).
+SURI_PACK = "threatdefence-network"
+SURI_DIR = "rules/upstream/suricata/"
+SURI_GLOB = re.compile(r"^(frameworks/[^/]+/suricata/|behaviors/suricata/|retired/[^/]+/suricata/)[^/]+\.rules$")
+# classtype -> priority, from etc/classification.config of Suricata 8.0.8
+# (the tarball pinned in Task 0.1). EVE alert.severity is this priority.
+SURI_PRIORITY = {
+    "attempted-admin": 1, "attempted-user": 1, "policy-violation": 1, "successful-admin": 1, "trojan-activity": 1,
+    "web-application-attack": 1, "attempted-dos": 2, "attempted-recon": 2, "successful-recon-limited": 2,
+    "web-application-activity": 2, "misc-activity": 3,
+}
+SEV_ORDER = ["INFO", "LOW", "MEDIUM", "HIGH"]
+
+
+def suri_options(line):
+    """Split one rule line into its header and [(keyword, value)]. Values keep
+    their escapes; only ';' outside quotes and not escaped ends an option."""
+    head, sep, rest = line.partition("(")
+    if not sep or not rest.rstrip().endswith(")"):
+        raise ValueError("no option list")
+    body, opts, cur, quoted, i = rest.rstrip()[:-1], [], [], False, 0
+    while i < len(body):
+        ch = body[i]
+        if ch == "\\" and i + 1 < len(body):
+            cur.append(body[i:i + 2])
+            i += 2
+            continue
+        if ch == '"':
+            quoted = not quoted
+        if ch == ";" and not quoted:
+            opts.append("".join(cur))
+            cur = []
+        else:
+            cur.append(ch)
+        i += 1
+    if "".join(cur).strip():
+        raise ValueError("option list does not end with ';'")
+    out = []
+    for o in opts:
+        k, _, v = o.strip().partition(":")
+        out.append((k.strip(), v.strip()))
+    return head.split(), out
+
+
+def suri_unquote(v):
+    if len(v) < 2 or v[0] != '"' or v[-1] != '"':
+        raise ValueError(f"not a quoted string: {v[:40]}")
+    return re.sub(r"\\(.)", r"\1", v[1:-1])
+
+
+def suri_rule(o, rel, td_commit, blob, valid_attack):
+    """One parsed signature -> (sid, rule JSON or None for noalert)."""
+    single = {}
+    for k, v in o:
+        if k in ("msg", "sid", "rev", "classtype", "metadata") and k in single:
+            raise ValueError(f"{k} given twice")
+        single.setdefault(k, v)
+    sid = single.get("sid", "")
+    if not re.fullmatch(r"[1-9][0-9]{0,9}", sid):
+        raise ValueError(f"bad sid {sid!r}")
+    if any(k == "noalert" for k, _ in o):
+        return sid, None
+    meta = {}
+    for kv in single.get("metadata", "").split(","):
+        k, _, v = kv.strip().partition(" ")
+        meta.setdefault(k, []).append(v.strip())
+    cls = single.get("classtype", "")
+    if cls not in SURI_PRIORITY:
+        raise ValueError(f"sid {sid}: classtype {cls!r} not in classification.config")
+    # The same grade correlate/alerts.go gives the imported alert: the
+    # higher of the priority and the author's confidence, at most HIGH.
+    sev = {1: "HIGH", 2: "MEDIUM"}.get(SURI_PRIORITY[cls], "LOW")
+    conf = (meta.get("confidence") or [""])[0].lower()
+    if conf not in ("high", "medium", "low"):
+        raise ValueError(f"sid {sid}: metadata confidence {conf!r}")
+    if SEV_ORDER.index(conf.upper()) > SEV_ORDER.index(sev):
+        sev = conf.upper()
+    attack = next((t for t in meta.get("mitre_technique_id", []) if t in valid_attack), "")
+    msg = suri_unquote(single.get("msg", ""))
+    refs = [f"{REPO_URL}/blob/{td_commit}/{rel}", f"git-blob:{blob}", f"suricata-sid:{sid}"]
+    for k, v in o:
+        if k == "reference":
+            typ, _, url = v.partition(",")
+            if typ.strip() != "url" or not url.strip():
+                raise ValueError(f"sid {sid}: reference {v!r}")
+            refs.append("https://" + url.strip())
+    return sid, {
+        "id": "TD_SURI_" + sid,
+        "title": msg,
+        "description": f"Suricata raised alert sid {sid} (rev {single.get('rev', '?')}, classtype {cls}) from the vendored ThreatDefence signature. The alert is Suricata's verdict on the traffic; AgentDFIR names it and does not match the traffic itself.",
+        "severity": sev,
+        "confidence": conf,
+        "false_positive_notes": "Suricata's own verdict: it depends on the sensor, its rule set and its variables ($HOME_NET, $HTTP_SERVERS). Check the traffic before treating it as proof.",
+        "references": refs,
+        "mitre_attack": attack,
+        "match": {"type": "fields", "logsource": {"product": "suricata", "category": "external_alert"},
+                  "selections": {"selection": [[{"field": "alert.signature_id", "mods": ["num"], "values": [sid]}]]},
+                  "condition": "selection"},
+    }
+
+
 def convert_yara(td, commit, commit_date, blobs, valid_attack, taken, copyright_line):
     """(pack, {vendored path: bytes}, {upstream path: [rule ids]})."""
     rules, vendored, ids_by_file = [], {}, {}
@@ -487,6 +594,47 @@ def convert_yara(td, commit, commit_date, blobs, valid_attack, taken, copyright_
         "rules": rules,
     }
     return pack, vendored, ids_by_file
+
+
+def convert_suricata(td, tracked, blobs, td_commit, valid_attack, version, attribution):
+    """Vendored files, the network pack, inventory items and counts."""
+    files = sorted(p for p in tracked if SURI_GLOB.match(p))
+    vendored, rules, items, sids, noalert = {}, [], {}, set(), 0
+    for rel in files:
+        data = (td / rel).read_bytes()
+        vendored[SURI_DIR + rel] = data
+        file_rules, file_noalert = [], 0
+        for n, line in enumerate(data.decode("utf-8").splitlines(), 1):
+            s = line.strip()
+            if not s or s.startswith("#"):
+                continue
+            try:
+                head, o = suri_options(s)
+                if head[0] != "alert":
+                    raise ValueError(f"action {head[0]!r}")
+                sid, r = suri_rule(o, rel, td_commit, blobs[rel], valid_attack)
+            except (ValueError, IndexError) as e:
+                sys.exit(f"{rel}:{n}: {e}")
+            if sid in sids:
+                sys.exit(f"{rel}:{n}: sid {sid} repeated")
+            sids.add(sid)
+            if r is None:
+                file_noalert += 1
+                continue
+            file_rules.append(r["id"])
+            rules.append(r)
+        noalert += file_noalert
+        reason = f"vendored to {SURI_DIR}{rel}; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file"
+        if file_noalert:
+            reason += f"; {file_noalert} noalert sid(s) only set a flow bit and get no rule"
+        items[rel] = {"path": rel, "blob": blobs[rel], "class": classify(rel)[0], "kind": "suricata",
+                      "disposition": "partial", "reason": reason, "rule_ids": sorted(file_rules)}
+    rules.sort(key=lambda r: int(r["id"][len("TD_SURI_"):]))
+    pack = {"pack": SURI_PACK, "version": version,
+            "attribution": dict(attribution, notice="Rules naming ThreatDefence Suricata signatures (vendored unchanged in rules/upstream/suricata/) under the MIT License. See THIRD_PARTY_NOTICES."),
+            "rules": rules}
+    counts = {"files": len(files), "sids": len(sids), "rules": len(rules), "noalert": noalert}
+    return pack, vendored, items, counts
 
 
 def main():
@@ -598,6 +746,11 @@ def main():
     ioc_pack, ioc_counts = convert_iocs(td, version, today)
     yara_pack, yara_vendored, yara_ids = convert_yara(td, commit, commit_date, blobs, valid_attack, taken | set(ids), copyright_line)
     fw_yara_blobs = {blobs[rel] for rel in yara_ids}
+    suri_pack, suri_files, suri_items, suri_counts = convert_suricata(td, tracked, blobs, commit, valid_attack, version, pack["attribution"])
+    suri_dup = sorted({r["id"] for r in suri_pack["rules"]} & (taken | set(ids)))
+    if suri_dup:
+        sys.exit(f"rule ID collision: {suri_dup}")
+    items.update(suri_items)
 
     for rel in tracked:
         if rel in items:
@@ -636,6 +789,7 @@ def main():
             "pack_rules": len(rules),
         },
         "iocs": ioc_counts,
+        "suricata": suri_counts,
     }
     inventory = {"upstream": {"repository": REPO_URL, "commit": commit, "commit_date": commit_date},
                  "dispositions": "supported | partial | partial:untested | unsupported | excluded",
@@ -646,9 +800,10 @@ def main():
         "rules/threatdefence-yara.json": dump(yara_pack),
         "rules/upstream/threatdefence-iocs.json": dump(ioc_pack),
         "rules/upstream/inventory.json": dump(inventory),
+        "rules/" + SURI_PACK + ".json": dump(suri_pack),
     }
     consumed = sorted({it["path"] for it in sig} | {"LICENSE", "iocs/indicators.csv", "exposure/consoles.csv"}
-                      | {f"tests/sigma/fixtures/{s}.jsonl" for s in fixtures} | set(yara_ids))
+                      | {f"tests/sigma/fixtures/{s}.jsonl" for s in fixtures} | set(yara_ids) | set(suri_items))
     lock = {
         "repository": REPO_URL, "commit": commit, "commit_date": commit_date, "license": "MIT",
         "generator": "tools/sigma-import/generate.py", "generator_version": GENERATOR_VERSION,
@@ -657,11 +812,17 @@ def main():
         "outputs": {k: hashlib.sha256(v).hexdigest() for k, v in sorted(outputs.items())},
     }
     outputs["rules/upstream/threatdefence.lock.json"] = dump(lock)
+    # Vendored bytes are the upstream blobs the lock lists under "files".
+    outputs.update(suri_files)
+    for old in sorted((repo / SURI_DIR).rglob("*.rules")):  # a file dropped upstream goes too
+        if old.relative_to(repo).as_posix() not in outputs:
+            old.unlink()
     for rel, data in {**outputs, **yara_vendored}.items():
         out = repo / rel
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_bytes(data)
     print(f"{len(rules)} rules, {len(yara_pack['rules'])} YARA rules from {len(yara_vendored)} files, {ioc_counts['converted']} indicators, {len(inv_items)} upstream files inventoried")
+    print(f"suricata: {suri_counts['files']} files, {suri_counts['sids']} sids, {suri_counts['rules']} rules, {suri_counts['noalert']} noalert")
 
 
 if __name__ == "__main__":

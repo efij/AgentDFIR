@@ -21,6 +21,12 @@ Used in:
                                           from its meta (and its embedded copy
                                           internal/rulepack/packs/)
   testdata/upstream/threatdefence/        Sigma test events, copied unchanged
+  rules/upstream/suricata/                Suricata rules from frameworks/*/suricata/,
+                                          behaviors/suricata/ and retired/*/suricata/,
+                                          copied unchanged
+  rules/threatdefence-network.json        one TD_SURI_<sid> rule per alerting
+                                          Suricata signature (and its embedded copy
+                                          internal/rulepack/packs/)
 
 The conversion is done by tools/sigma-import/generate.py. Per-file blob
 SHAs are recorded in rules/upstream/threatdefence.lock.json.
