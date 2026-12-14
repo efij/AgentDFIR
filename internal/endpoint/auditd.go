@@ -164,13 +164,17 @@ func loadAuditd(path string) (*LoadResult, error) {
 			res.Records = append(res.Records, Record{Time: ev.ts, Kind: "file", PID: pid, PPID: ppid, Exe: exe,
 				Cmdline: unq(ev.syscall["comm"]), FileOp: "read", User: user, ContainerID: ev.contid, Source: "auditd", Ref: ref})
 		}
+		for i := n0; i < len(res.Records); i++ {
+			auditRaw(&res.Records[i], ev)
+		}
+		// Each TTY record gets only its own line, so many lines under one
+		// serial stay linear.
 		for _, tt := range ev.ttys {
 			r := Record{Time: ev.ts, Kind: "tty", User: firstOf(tt.fields["uid"], tt.fields["auid"]), Source: "auditd", Ref: ref}
 			r.PID, _ = strconv.Atoi(tt.fields["pid"])
+			alias(&r, "data", decodeAuditArg(tt.fields["data"]))
+			auditPut(&r, tt.typ, tt.fields, false)
 			res.Records = append(res.Records, r)
-		}
-		for i := n0; i < len(res.Records); i++ {
-			auditRaw(&res.Records[i], ev)
 		}
 		if sn, err := strconv.ParseUint(ev.serial, 10, 64); err == nil && sn > 0 {
 			for i := n0; i < len(res.Records); i++ {
@@ -201,35 +205,31 @@ func auditRaw(r *Record, ev *auditEvent) {
 		if r.FileOp == "read" {
 			alias(r, "key", auditReadKey(ev.syscall))
 		}
-	case "tty":
-		for _, tt := range ev.ttys {
-			alias(r, "data", decodeAuditArg(tt.fields["data"]))
-		}
 	}
-	put := func(typ string, m map[string]string, dec bool) {
-		keys := make([]string, 0, len(m))
-		for k := range m {
-			keys = append(keys, k)
-		}
-		sort.Strings(keys)
-		for _, k := range keys {
-			v := unq(m[k])
-			if dec && len(k) > 1 && k[0] == 'a' && k[1] >= '0' && k[1] <= '9' {
-				v = decodeAuditArg(m[k])
-			}
-			r.SetRaw(typ+"."+k, v)
-		}
-	}
-	put("SYSCALL", ev.syscall, false)
-	put("EXECVE", ev.execve, true)
+	auditPut(r, "SYSCALL", ev.syscall, false)
+	auditPut(r, "EXECVE", ev.execve, true)
 	alias(r, "CWD.cwd", ev.cwd)
 	for _, p := range ev.paths {
-		put("PATH", p, false)
-	}
-	for _, tt := range ev.ttys {
-		put(tt.typ, tt.fields, false)
+		auditPut(r, "PATH", p, false)
 	}
 	alias(r, "SOCKADDR.saddr", ev.saddr)
+}
+
+// auditPut stores one audit record's fields in Raw as <TYPE>.<field>,
+// sorted, quotes removed, and EXECVE arguments hex-decoded when dec.
+func auditPut(r *Record, typ string, m map[string]string, dec bool) {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		v := unq(m[k])
+		if dec && len(k) > 1 && k[0] == 'a' && k[1] >= '0' && k[1] <= '9' {
+			v = decodeAuditArg(m[k])
+		}
+		r.SetRaw(typ+"."+k, v)
+	}
 }
 
 // auditDropSignal notes records in which auditd or the kernel says
@@ -291,9 +291,11 @@ func openFlags(sc map[string]string) (uint64, bool) {
 	return v, err == nil
 }
 
-// auditReadKey is the watch key of an open that is not a write, or "".
+// auditReadKey is the watch key of a granted open that is not a write, or
+// "". A denied open (success=no) read nothing; Windows logs 4663 only for
+// granted access too.
 func auditReadKey(sc map[string]string) string {
-	if _, ok := openFlags(sc); !ok || isWriteSyscall(sc) {
+	if _, ok := openFlags(sc); !ok || isWriteSyscall(sc) || sc["success"] == "no" {
 		return ""
 	}
 	if k := decodeAuditArg(sc["key"]); k != "(null)" {

@@ -226,3 +226,44 @@ func TestNewFormatsDoNotClaimFixtures(t *testing.T) {
 		t.Fatal("not at the module root")
 	}
 }
+
+// Many TTY lines under one serial (a flood, or a crafted log): each
+// record carries only its own line, so loading stays linear (PR 112 SF1).
+func TestAuditdTTYManyLinesOneSerial(t *testing.T) {
+	var b strings.Builder
+	for i := 0; i < 2000; i++ {
+		b.WriteString("type=TTY msg=audit(1797152200.000:7000): tty pid=3101 uid=1001 auid=1001 ses=4 major=136 minor=0 comm=\"bash\" data=6C730D\n")
+	}
+	start := time.Now()
+	res, err := Load(write(t, "audit.log", b.String()), FormatAuditd)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d := time.Since(start); d > 3*time.Second { // room for -race on slow CI runners; quadratic took 8 s here without -race
+		t.Fatalf("2000 TTY lines took %v", d)
+	}
+	if len(res.Records) != 2000 {
+		t.Fatalf("records %d", len(res.Records))
+	}
+	for _, r := range res.Records {
+		if len(r.Raw["data"]) != 1 || len(r.Raw["TTY.pid"]) != 1 {
+			t.Fatalf("record carries other lines' fields: %d data values", len(r.Raw["data"]))
+		}
+	}
+}
+
+// A denied open read nothing. Like Security 4663, which Windows logs only
+// for granted access (a denial is 4656), it gives no read record (SF2).
+func TestAuditdDeniedOpenIsNoRead(t *testing.T) {
+	log := `type=SYSCALL msg=audit(1797152100.000:4300): arch=c000003e syscall=257 success=no exit=-13 a2=0 ppid=1 pid=2301 auid=1001 uid=1001 comm="cat" exe="/usr/bin/cat" key="decoy-env"
+type=PATH msg=audit(1797152100.000:4300): item=0 name="/srv/app/.env.production" nametype=NORMAL
+type=SYSCALL msg=audit(1797152101.000:4301): arch=c000003e syscall=257 success=no exit=-13 a2=0 ppid=1 pid=2302 auid=1001 uid=1001 comm="cat" exe="/usr/bin/cat" key="decoy-env"
+`
+	res, err := Load(write(t, "audit.log", log), FormatAuditd)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Records) != 0 {
+		t.Fatalf("denied opens gave records %+v", res.Records)
+	}
+}

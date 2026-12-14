@@ -212,7 +212,14 @@ func (res *LoadResult) addWinContext(ev *evtx.Event, at string) bool {
 			case "4624":
 				r.Operation = "logon"
 			case "4768", "4769", "4771":
-				r.Operation = map[string]string{"4768": "kerberos-tgt", "4769": "kerberos-service-ticket", "4771": "kerberos-preauth-failed"}[s.EventID]
+				switch s.EventID {
+				case "4768":
+					r.Operation = "kerberos-tgt"
+				case "4769":
+					r.Operation = "kerberos-service-ticket"
+				default:
+					r.Operation = "kerberos-preauth-failed"
+				}
 				r.Resource = d["ServiceName"]
 				if st := d["Status"]; st != "" && st != "0x0" && st != "0" {
 					r.Failed = st
