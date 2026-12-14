@@ -51,6 +51,8 @@ func tdRecord(ls *Logsource) endpoint.Record {
 	case ls.Product == "azure":
 		src := map[string]string{"keyvault": "azure-keyvault", "storage": "azure-storage-log"}[ls.Service]
 		return endpoint.Record{Kind: "cloud", Source: cmp.Or(src, "azure-activity")}
+	case ls.Product == "yara":
+		return endpoint.Record{Kind: endpoint.KindExternalAlert, Source: "yara"}
 	case ls.Product == "okta":
 		return endpoint.Record{Source: "okta"}
 	case ls.Category == "webserver":

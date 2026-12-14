@@ -251,7 +251,7 @@ func EvaluateExternal(recs []endpoint.Record, packs []rulepack.Pack, opts Extern
 func (e *ExternalEngine) Feed(rec endpoint.Record, recv time.Time) []schema.Finding {
 	e.res.Records++
 	if endpoint.IsExternalAlert(rec) {
-		return e.externalAlert(rec)
+		return append(e.externalAlert(rec), e.alertRules(rec)...)
 	}
 	if rec.Time.IsZero() {
 		e.res.NoEventTime++
@@ -594,6 +594,38 @@ func (e *ExternalEngine) externalAlert(rec endpoint.Record) []schema.Finding {
 		f.Description += " The log line it fired on is not sealed in the case."
 	}
 	return []schema.Finding{f}
+}
+
+// alertRules runs the single-event rules written for one engine's alerts
+// (logsource product = the alert's Source, e.g. product: yara) over an
+// imported alert. Other rules routed to that Source (webserver rules on a
+// Suricata alert) still never see it. The finding names the TD rule but
+// keeps the alert's standing: a lead, never a native witness.
+func (e *ExternalEngine) alertRules(rec endpoint.Record) []schema.Finding {
+	var out []schema.Finding
+	for _, i := range e.classRules(rec) {
+		r := e.rules[i]
+		if r.Match.Correlation != nil || r.Match.Logsource.Product != rec.Source {
+			continue
+		}
+		ok, sels := r.MatchRecord(rec)
+		if !ok || !e.keep(r.ID, eventIdentity(rec), rec) {
+			continue
+		}
+		f := schema.Finding{
+			RuleID: r.ID, Severity: r.Severity, Title: r.Title,
+			Description: strings.TrimSpace(r.Description + " Matched selection(s): " + strings.Join(sels, ", ") +
+				" on an imported alert, not on bytes AgentDFIR read: " + trim(rec.Detection, 300)),
+			EvidenceRefs: []string{rec.Ref}, Status: schema.StateUnknown, Endpoint: schema.StateUnknown,
+			MitreATLAS: r.MitreATLAS, MitreATTACK: r.MitreATTACK, FalsePositive: r.FalsePositive,
+			SourceKind: "external_alert", ProofGrade: schema.ProofExternalUnverified, Attribution: unknownAttribution(),
+		}
+		if !rec.Time.IsZero() {
+			f.Timestamp = rec.Time.UTC().Format(time.RFC3339Nano)
+		}
+		out = append(out, f)
+	}
+	return out
 }
 
 func lineageKey(rec endpoint.Record) string {

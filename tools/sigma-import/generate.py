@@ -70,7 +70,7 @@ def dump(obj):
 def existing_ids(repo):
     ids = set()
     for p in sorted((repo / "rules").glob("*.json")):
-        if p.name == PACK + ".json":
+        if p.name in (PACK + ".json", YARA_PACK + ".json"):
             continue
         ids |= {r["id"] for r in json.loads(p.read_text(encoding="utf-8"))["rules"]}
     ids |= set(re.findall(r'\bID:\s*"([A-Z0-9_]+)"', (repo / "internal/catalog/catalog.go").read_text(encoding="utf-8")))
@@ -359,6 +359,130 @@ def convert_iocs(td, version, today):
     return pack, counts
 
 
+# ---------------------------------------------------------------- YARA (PR 7a)
+# frameworks/*/yara/*.yar are vendored unchanged into rules/upstream/yara/
+# as data. Each YARA rule becomes one fields rule over imported yara/yr
+# match output (internal/endpoint/yara.go, Source "yara"): the scanner's
+# claim names the rule, AgentDFIR never scans. Only the rule names and
+# meta are read here, with a tokenizer that knows YARA strings, regexes,
+# hex strings and comments; anything outside plain rules stops the run.
+YARA_PACK = "threatdefence-yara"
+YARA_DIR = "rules/upstream/yara"
+YARA_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,127}")
+YARA_TOK = re.compile(r'\s+|//[^\n]*|/\*.*?\*/|"(?:[^"\\\n]|\\.)*"|[A-Za-z0-9_$#@!.*]+|.', re.S)
+YARA_REGEX = re.compile(r'/(?:[^/\\\n]|\\.)+/[is]*')
+YARA_HEX = re.compile(r'\{[^}"]*\}')
+
+
+def yara_files(td):
+    return sorted(td.glob("frameworks/*/yara/*.yar"))
+
+
+def yara_tokens(src):
+    toks, i, prev = [], 0, ""
+    while i < len(src):
+        m = None
+        if prev == "=":  # a string value: regex or hex string, read whole
+            m = (src[i] == "/" and YARA_REGEX.match(src, i)) or (src[i] == "{" and YARA_HEX.match(src, i))
+        m = m or YARA_TOK.match(src, i)
+        t, i = m.group(), m.end()
+        if t.isspace() or t.startswith("//") or t.startswith("/*"):
+            continue
+        toks.append(t)
+        prev = t
+    return toks
+
+
+def yara_unquote(t, where):
+    if not (t.startswith('"') and t.endswith('"')):
+        return t  # number or boolean meta value
+    s = re.sub(r'\\(x[0-9A-Fa-f]{2}|.)', lambda m: {"n": "\n", "t": "\t", "r": "\r"}.get(m.group(1), chr(int(m.group(1)[1:], 16)) if m.group(1)[0] == "x" and len(m.group(1)) == 3 else m.group(1)), t[1:-1])
+    if any(ord(c) < 0x20 or 0x7f <= ord(c) < 0xa0 for c in s):
+        sys.exit(f"{where}: control character in a meta value")
+    return s
+
+
+def yara_rules(rel, src):
+    """[(name, meta)] for one .yar file."""
+    toks, out, i = yara_tokens(src), [], 0
+    while i < len(toks):
+        if toks[i] in ("import", "include", "private", "global"):
+            sys.exit(f"{rel}: '{toks[i]}' is outside the plain-rule subset")
+        if toks[i] != "rule":
+            sys.exit(f"{rel}: unexpected token {toks[i]!r} outside a rule")
+        name = toks[i + 1]
+        if not YARA_NAME.fullmatch(name) or toks[i + 2] != "{":
+            sys.exit(f"{rel}: rule {name!r} is not a plain identifier followed by a body (tags are not expected)")
+        i, depth, meta, section = i + 3, 1, {}, ""
+        while depth:
+            t = toks[i]
+            if t in ("meta", "strings", "condition") and toks[i + 1] == ":":
+                section, i = t, i + 2
+                continue
+            if t == "{":
+                depth += 1
+            elif t == "}":
+                depth -= 1
+            elif section == "meta" and toks[i + 1] == "=":
+                meta[t] = yara_unquote(toks[i + 2], f"{rel}: {name}.{t}")
+                i += 3
+                continue
+            i += 1
+        out.append((name, meta))
+    return out
+
+
+def yara_rule_json(name, meta, rel, td_commit, blobs, valid_attack):
+    attack = [x.strip().upper() for x in str(meta.get("mitre_att", "")).split(",")]
+    ref = meta.get("reference")
+    return {
+        "id": "TD_YARA_" + snake(name),
+        "title": f"YARA rule {name} matched (imported scanner output)",
+        "description": " ".join(str(meta.get("description", "")).split()) or f"ThreatDefence YARA rule {name}.",
+        "severity": LEVELS.get(str(meta.get("severity", "")).lower(), "MEDIUM"),
+        # 7 upstream rules carry no confidence meta: they get "low", the
+        # value every unreviewed Sigma rule gets (CONFIDENCE, experimental).
+        "confidence": meta.get("confidence") if meta.get("confidence") in ("high", "medium", "low") else "low",
+        "false_positive_notes": "A scanner's claim that a file matched this rule; AgentDFIR did not scan the file. Check the matched file and strings.",
+        "references": [f"{REPO_URL}/blob/{td_commit}/{rel}", f"git-blob:{blobs[rel]}"] + ([ref] if isinstance(ref, str) and ref.startswith("https://") else []),
+        "mitre_attack": next((t for t in attack if t in valid_attack), ""),
+        "match": {"type": "fields", "logsource": {"product": "yara"},
+                  # YARA identifiers are case-sensitive.
+                  "selections": {"selection": [[{"field": "rule", "mods": ["cased"], "values": [name]}]]},
+                  "condition": "selection"},
+    }
+
+
+def convert_yara(td, commit, commit_date, blobs, valid_attack, taken, copyright_line):
+    """(pack, {vendored path: bytes}, {upstream path: [rule ids]})."""
+    rules, vendored, ids_by_file = [], {}, {}
+    for p in yara_files(td):
+        rel = p.relative_to(td).as_posix()
+        data = p.read_bytes()
+        dst = f"{YARA_DIR}/{p.name}"
+        if dst in vendored:
+            sys.exit(f"{rel}: vendored name {p.name} is not unique")
+        vendored[dst] = data
+        ids_by_file[rel] = []
+        for name, meta in yara_rules(rel, data.decode("utf-8")):
+            r = yara_rule_json(name, meta, rel, commit, blobs, valid_attack)
+            rules.append(r)
+            ids_by_file[rel].append(r["id"])
+    ids = [r["id"] for r in rules]
+    dup = sorted({i for i in ids if ids.count(i) > 1} | (set(ids) & taken))
+    if dup:
+        sys.exit(f"YARA rule ID collision: {dup}")
+    rules.sort(key=lambda r: r["id"])
+    pack = {
+        "pack": YARA_PACK, "version": f"{commit_date}-{commit[:7]}",
+        "attribution": {"name": "ThreatDefence agentic-attack-detections", "repository": REPO_URL, "commit": commit,
+                        "snapshot_date": commit_date, "license": "MIT", "copyright": copyright_line,
+                        "notice": "Rules generated from ThreatDefence YARA rule names and meta under the MIT License; the .yar sources are vendored in rules/upstream/yara/. See THIRD_PARTY_NOTICES."},
+        "rules": rules,
+    }
+    return pack, vendored, ids_by_file
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream", required=True, type=Path, help="pinned ThreatDefence checkout")
@@ -466,12 +590,21 @@ def main():
         "rules": rules,
     }
     ioc_pack, ioc_counts = convert_iocs(td, version, today)
+    yara_pack, yara_vendored, yara_ids = convert_yara(td, commit, commit_date, blobs, valid_attack, taken | set(ids), copyright_line)
+    fw_yara_blobs = {blobs[rel] for rel in yara_ids}
 
     for rel in tracked:
         if rel in items:
             continue
         cls, kind, disp, reason = classify(rel)
+        if rel in yara_ids:
+            disp, reason = "partial", (f"TD_YARA_* rules ({len(yara_ids[rel])}) in rules/threatdefence-yara.json match imported yara/yr output "
+                                       f"that names these rules; AgentDFIR does not scan files. Vendored to {YARA_DIR}/")
+        elif kind == "yara" and rel.startswith("generated/") and blobs[rel] in fw_yara_blobs:
+            disp, reason = "excluded", "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
         items[rel] = {"path": rel, "blob": blobs[rel], "class": cls, "kind": kind, "disposition": disp, "reason": reason}
+        if rel in yara_ids:
+            items[rel]["rule_ids"] = yara_ids[rel]
     inv_items = [items[k] for k in sorted(items)]
 
     def tally(key, sub=None):
@@ -504,11 +637,12 @@ def main():
 
     outputs = {
         "rules/threatdefence-sigma.json": dump(pack),
+        "rules/threatdefence-yara.json": dump(yara_pack),
         "rules/upstream/threatdefence-iocs.json": dump(ioc_pack),
         "rules/upstream/inventory.json": dump(inventory),
     }
     consumed = sorted({it["path"] for it in sig} | {"LICENSE", "iocs/indicators.csv", "exposure/consoles.csv"}
-                      | {f"tests/sigma/fixtures/{s}.jsonl" for s in fixtures})
+                      | {f"tests/sigma/fixtures/{s}.jsonl" for s in fixtures} | set(yara_ids))
     lock = {
         "repository": REPO_URL, "commit": commit, "commit_date": commit_date, "license": "MIT",
         "generator": "tools/sigma-import/generate.py", "generator_version": GENERATOR_VERSION,
@@ -517,11 +651,11 @@ def main():
         "outputs": {k: hashlib.sha256(v).hexdigest() for k, v in sorted(outputs.items())},
     }
     outputs["rules/upstream/threatdefence.lock.json"] = dump(lock)
-    for rel, data in outputs.items():
+    for rel, data in {**outputs, **yara_vendored}.items():
         out = repo / rel
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_bytes(data)
-    print(f"{len(rules)} rules, {ioc_counts['converted']} indicators, {len(inv_items)} upstream files inventoried")
+    print(f"{len(rules)} rules, {len(yara_pack['rules'])} YARA rules from {len(yara_vendored)} files, {ioc_counts['converted']} indicators, {len(inv_items)} upstream files inventoried")
 
 
 if __name__ == "__main__":

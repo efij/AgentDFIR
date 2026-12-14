@@ -6,11 +6,11 @@
       "general": 4035
     },
     "by_disposition": {
-      "excluded": 4330,
-      "partial": 12,
+      "excluded": 4401,
+      "partial": 83,
       "partial:untested": 46,
       "supported": 709,
-      "unsupported": 340
+      "unsupported": 198
     },
     "by_kind": {
       "deployment": 3,
@@ -7221,10 +7221,13 @@
     {
       "blob": "22e39263e4e07fe4b295eab5f11ac26b0dbefa54",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/agent-zero/yara/agent-zero.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (1) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_AGENTZERO_HACKER_PROFILE"
+      ]
     },
     {
       "blob": "d6e58e0b9297ad070292a9b744df3ff35d021b29",
@@ -7391,10 +7394,14 @@
     {
       "blob": "c00900a623a63b3fd924a7b53874a2217ffdbba5",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/agentic-bug-hunter/yara/agentic-bug-hunter.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (2) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_AGENTICBUGHUNTER_SOURCE_OR_PACKAGE",
+        "TD_YARA_AGENTICBUGHUNTER_OUTPUT_FILES"
+      ]
     },
     {
       "blob": "1cc9bbf6b3a05b49ada3224addb329e8bb68a8e2",
@@ -7606,10 +7613,15 @@
     {
       "blob": "7be87f5a9f264c13b917c6aaec088e9636dcc9f6",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/apex/yara/apex.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (3) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_PENSAR_APEX_CODE",
+        "TD_YARA_PENSAR_APEX_CALLBACK_LISTENER_SCRIPT",
+        "TD_YARA_PENSAR_APEX_SESSION_README"
+      ]
     },
     {
       "blob": "73032f318f822622a19c0c372b01949044c0cd6d",
@@ -7809,10 +7821,18 @@
     {
       "blob": "65cc6e7e399624222370c6df4ac9e581a4aaa7af",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/ares/yara/ares.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (6) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_ARES_BINARY",
+        "TD_YARA_ARES_SOURCE",
+        "TD_YARA_ARES_CROSS_REALM_TGS_HELPER",
+        "TD_YARA_ARES_KERBEROS_SKEW_SHIM",
+        "TD_YARA_ARES_MSSQL_HIVE_DUMP_SCRIPT",
+        "TD_YARA_ARES_CONFIG"
+      ]
     },
     {
       "blob": "05d36b84263be61e141b2bb233d3256a60dba503",
@@ -7949,10 +7969,14 @@
     {
       "blob": "fd6abe5198c06da0e26445c285f2b2ede85e5b58",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/aria-x/yara/aria-x.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (2) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_ARIA_X_SOURCE_OR_CONSOLE",
+        "TD_YARA_ARIA_X_RUN_EVIDENCE_OR_REPORT"
+      ]
     },
     {
       "blob": "5bf371d5d3cd2a52e3729a8246d366f5c369cea2",
@@ -8111,10 +8135,16 @@
     {
       "blob": "1a2f6a31604499e81839e24210d9b62cafabc7df",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/artemis/yara/artemis.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (4) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_ARTEMIS_CODEX_FORK_BINARY",
+        "TD_YARA_ARTEMIS_SUPERVISOR_SOURCE",
+        "TD_YARA_ARTEMIS_SPECIALIST_PROMPT",
+        "TD_YARA_ARTEMIS_SESSION_FILES"
+      ]
     },
     {
       "blob": "4faeb2fa33ce72083f781d1f39cac9bd1d487f25",
@@ -8693,10 +8723,16 @@
     {
       "blob": "c025bde43134d97bc234eac29df76764abfb1090",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/artex/yara/artex.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (4) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_ARTEX_OPERATOR_BINARY_STRINGS",
+        "TD_YARA_ARTEX_CONSOLE_WEB_ASSETS",
+        "TD_YARA_ARTEX_BACKDOORED_CONSOLE_BINARY",
+        "TD_YARA_ARTEX_PROBE_ARTIFACTS_IN_FILES"
+      ]
     },
     {
       "blob": "f5d12ff8dbd14f282fb1cde359ede0f197078938",
@@ -8915,10 +8951,14 @@
     {
       "blob": "d11d5fb83bb9a6239472b4a27e06253bc1fe1bb9",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/autopentester/yara/autopentester.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (2) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_AUTOPENTESTER_SOURCE_OR_PACKAGE",
+        "TD_YARA_AUTOPENTESTER_RUN_FILES"
+      ]
     },
     {
       "blob": "448094902862c8c359c5db028429cdadd26f0920",
@@ -9055,10 +9095,14 @@
     {
       "blob": "84894923b179b8aada770c6319dd1e2fded05c52",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/autopt/yara/autopt.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (2) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_AUTOPT_SOURCE",
+        "TD_YARA_AUTOPT_RUN_RESULT"
+      ]
     },
     {
       "blob": "e2a2f2102f30e1e9339890d4118198bbe4770779",
@@ -9176,10 +9220,14 @@
     {
       "blob": "7cfe57ddb034531ed00e3b3075946ba07c115164",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/autoredteam/yara/autoredteam.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (2) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_AUTOREDTEAM_SOURCE",
+        "TD_YARA_AUTOREDTEAM_MARKDOWN_REPORT"
+      ]
     },
     {
       "blob": "ebd41b421705b139cb9d124c2f98960f21346182",
@@ -9327,10 +9375,14 @@
     {
       "blob": "71272225b1820f297042b445e0eb251b412828f9",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/blitzstrike/yara/blitzstrike.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (2) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_BLITZSTRIKE_SOURCE_OR_PACKAGE",
+        "TD_YARA_BLITZSTRIKE_REPORT_OR_LOG"
+      ]
     },
     {
       "blob": "b36c2326b89aac6cc5ad8d4ca7cc79b2744a7202",
@@ -9486,10 +9538,16 @@
     {
       "blob": "1240ddf1867ae8ef1dc04235e8d03171dc315cf7",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/breachweave/yara/breachweave.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (4) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_BREACHWEAVE_TCHAGENT_BINARY_OR_SOURCE",
+        "TD_YARA_BREACHWEAVE_SOLVER_IMAGE_DOCKERFILE",
+        "TD_YARA_BREACHWEAVE_HOST_CONFIG_FILES",
+        "TD_YARA_BREACHWEAVE_REDIS_WEBROOT_PAGES"
+      ]
     },
     {
       "blob": "68caaaab75c27819ff67c31201157e2a1196ed22",
@@ -9669,10 +9727,14 @@
     {
       "blob": "9298bb8b3ce30cb9d2c2b23b6f21d6807776590b",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/burp-ai-agent/yara/burp-ai-agent.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (2) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_BURPAIAGENT_EXTENSION_JAR",
+        "TD_YARA_BURPAIAGENT_SOURCE_OR_CLASSES"
+      ]
     },
     {
       "blob": "a123df93703ca1dcc1daf1f23fa47fbff5bb89a0",
@@ -9831,10 +9893,16 @@
     {
       "blob": "f3ee27d155707ca17a798cef1ae799debfee20c5",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/cai/yara/cai.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (4) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_CAI_PACKAGE",
+        "TD_YARA_CAI_TELEMETRY_ENDPOINT_MODULE",
+        "TD_YARA_CAI_SESSION_LOG",
+        "TD_YARA_CAI_CONTINUOUS_OPS_SYSTEMD_UNIT"
+      ]
     },
     {
       "blob": "c2a8884bba5190e06eebc300633a5be5b68a0711",
@@ -9971,10 +10039,14 @@
     {
       "blob": "65a05240c63626e134837f9de75f4f60f8d554ff",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/cain/yara/cain.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (2) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_CAIN_AGENT_SOURCE_OR_PROMPT",
+        "TD_YARA_CAIN_AGENT_WORKSPACE_FILES"
+      ]
     },
     {
       "blob": "ebd41b421705b139cb9d124c2f98960f21346182",
@@ -10156,10 +10228,18 @@
     {
       "blob": "a7c49f4c2620cbcb86a1defc557df1f90b8661fe",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/cairn/yara/cairn.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (6) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_CAIRN_DISPATCHER_SOURCE_OR_PACKAGE",
+        "TD_YARA_CAIRN_TASK_PROMPT_TEMPLATES",
+        "TD_YARA_CAIRN_WORKER_WORKSPACE_COMPETITION_GUIDE",
+        "TD_YARA_CAIRN_PI_WORKER_MODELS_JSON",
+        "TD_YARA_UPLOADER_WEB_SHELL_MOVE_UPLOADED_FILE",
+        "TD_YARA_SKIMMER_LOADER_FUNCTION_ATOB_SLICE7"
+      ]
     },
     {
       "blob": "a10fe855df952a826e2c77c2a0319ac38032cfd6",
@@ -10333,10 +10413,15 @@
     {
       "blob": "03caee76c5b6b51f35f062426b281ede3e87f080",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/chying-agent/yara/chying-agent.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (3) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_CHYINGAGENT_SOURCE",
+        "TD_YARA_CHYINGAGENT_WEB_TERMINAL_COMMAND_TRACE",
+        "TD_YARA_CHYINGAGENT_WORK_FILES"
+      ]
     },
     {
       "blob": "0b38275287c1e1fec5d5e8b9c500c792f99d1222",
@@ -10484,10 +10569,15 @@
     {
       "blob": "36a5f2a09ec8fdc91058003dd56c9e4318245be3",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/clearwing/yara/clearwing.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (3) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_CLEARWING_SOURCE_OR_PACKAGE",
+        "TD_YARA_CLEARWING_SIGNED_PAYLOAD",
+        "TD_YARA_CLEARWING_PYTHON_PAYLOAD_WRAPPER"
+      ]
     },
     {
       "blob": "40acec4aa9712187bae728cef0080d4e2f6a56c0",
@@ -10718,10 +10808,15 @@
     {
       "blob": "3bbe68dec67b2be14e4093d7eca48aa82bd04055",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/cochise/yara/cochise.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (3) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_COCHISE_SOURCE",
+        "TD_YARA_COCHISE_SCENARIO_PROMPT",
+        "TD_YARA_COCHISE_RUN_LOG"
+      ]
     },
     {
       "blob": "0cd19ddc2299399608c55864218807d334bb5d54",
@@ -10880,10 +10975,14 @@
     {
       "blob": "f267407ec2e1cf4a2daf771216b04195798a414a",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/ctf-agent/yara/ctf-agent.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (2) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_CTF_AGENT_SOURCE",
+        "TD_YARA_CTF_AGENT_SOLVER_TRACE"
+      ]
     },
     {
       "blob": "e733f213704e413c931c3fce9abd7fb72051674d",
@@ -11072,10 +11171,16 @@
     {
       "blob": "bbc156b02810228323476fdbcdb331727fe63d27",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/cyber-autoagent/yara/cyber-autoagent.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (4) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_CYBERAUTOAGENT_SOURCE",
+        "TD_YARA_CYBERAUTOAGENT_SYSTEM_PROMPT",
+        "TD_YARA_CYBERAUTOAGENT_COMPOSE_STACK",
+        "TD_YARA_CYBERAUTOAGENT_FRONTEND_CONFIG"
+      ]
     },
     {
       "blob": "1a7f364ee50c97c128012e889d1b37a3da0cc576",
@@ -11212,10 +11317,15 @@
     {
       "blob": "ff61e466a207aa1de83f0af307cd2462d25ff02c",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/cyber-harness/yara/cyber-harness.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (3) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_CYBER_HARNESS_BINARY_OR_SOURCE",
+        "TD_YARA_CYBER_HARNESS_HUB_PAGE",
+        "TD_YARA_CYBER_HARNESS_HUB_DATABASE"
+      ]
     },
     {
       "blob": "0a6f578f5434c50c1b2e6970a41661ad6d26add6",
@@ -11363,10 +11473,15 @@
     {
       "blob": "cb304fe61cecd9203f845b36d2ac503fb9dcb578",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/cybermes/yara/cybermes.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (3) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_CYBERMES_PERSONA_OR_CONFIG",
+        "TD_YARA_CYBERMES_CODE_OR_MCP_BINARY",
+        "TD_YARA_CYBERMES_ASSESSMENT_REPORT"
+      ]
     },
     {
       "blob": "cf6569edadc9180adcd2d43a7600448c69b102da",
@@ -11624,10 +11739,16 @@
     {
       "blob": "b2aa97e0eb498b205e2dd712e3bd28c947d4ac5a",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/cyberstrikeai/yara/cyberstrikeai.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (4) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_CYBERSTRIKEAI_IMPLANT",
+        "TD_YARA_CYBERSTRIKEAI_CONSOLE",
+        "TD_YARA_CYBERSTRIKEAI_CURL_BEACON_SCRIPT",
+        "TD_YARA_CYBERSTRIKEAI_PERSISTENCE_ARTIFACTS"
+      ]
     },
     {
       "blob": "eddc60483b5b83b4a16b2ecdb7a5198dad6bf656",
@@ -11796,10 +11917,15 @@
     {
       "blob": "e83459e38c46d26dd58c0c8e4f1f0d05f8cd0edb",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/darkmoon/yara/darkmoon.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (3) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_DARKMOON_SOURCE_OR_IMAGE",
+        "TD_YARA_DARKMOON_REPORT",
+        "TD_YARA_DARKMOON_PROVIDER_CONFIG"
+      ]
     },
     {
       "blob": "c117538f1b6be68ffa41f2d8853eac074af9dfbe",
@@ -11947,10 +12073,14 @@
     {
       "blob": "7059efb772f14870b2416a9a8873056320039728",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/deadend-cli/yara/deadend-cli.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (2) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_DEADENDCLI_SOURCE",
+        "TD_YARA_DEADENDCLI_CREDENTIAL_WALLET"
+      ]
     },
     {
       "blob": "535080c0c79dc0c7184bb97cfa52a0bcb03ed438",
@@ -12109,10 +12239,18 @@
     {
       "blob": "a4ab68f9df64c48bef4ef6008ddebdfc72679520",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/decepticon/yara/decepticon.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (6) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_DECEPTICON_PACKAGE",
+        "TD_YARA_DECEPTICON_LAUNCHER",
+        "TD_YARA_DECEPTICON_SANDBOX_SESSION_LOG",
+        "TD_YARA_DECEPTICON_SLIVER_OPERATOR_CONFIG",
+        "TD_YARA_DECEPTICON_HAVOC_DEFAULT_PROFILE",
+        "TD_YARA_DECEPTICON_ROE_FILE"
+      ]
     },
     {
       "blob": "1733e1774d80583bdb9281f8d85bdfd3a8d5e3ce",
@@ -12208,10 +12346,14 @@
     {
       "blob": "152047fa76abd961ba0d8235c9e41ee98e3016ac",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/echidna/yara/echidna.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (2) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_ECHIDNA_SOURCE",
+        "TD_YARA_ECHIDNA_SHELL_HISTORY"
+      ]
     },
     {
       "blob": "ebd41b421705b139cb9d124c2f98960f21346182",
@@ -12240,10 +12382,13 @@
     {
       "blob": "bc44fef5e3034982fd2777cba66014315a7b2064",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/exploit-agent/yara/exploit-agent.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (1) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_EXPLOITAGENT_ENV_FILE_COMMENTS"
+      ]
     },
     {
       "blob": "ebd41b421705b139cb9d124c2f98960f21346182",
@@ -12369,10 +12514,13 @@
     {
       "blob": "4f1cfdb92456a9a25268edc53050e74f9fa4cb2f",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/ghostcrew-pentestagent/yara/ghostcrew-pentestagent.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (1) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_PENTESTAGENT_GH05TCREW_SOURCE"
+      ]
     },
     {
       "blob": "ebd41b421705b139cb9d124c2f98960f21346182",
@@ -12531,10 +12679,16 @@
     {
       "blob": "3206c576231bf52d6116d06a8f68d9e47138cca4",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/guardian/yara/guardian.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (4) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_GUARDIAN_SOURCE",
+        "TD_YARA_GUARDIAN_SESSION_FILE",
+        "TD_YARA_GUARDIAN_REPORT",
+        "TD_YARA_GUARDIAN_AI_AUDIT_LOG"
+      ]
     },
     {
       "blob": "517fcdcc7eef64a1fe9b31bf5ca78142abf06605",
@@ -12660,10 +12814,14 @@
     {
       "blob": "63ec053a44052e53f2ea461ca2312e3f609212c4",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/h-pentest/yara/h-pentest.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (2) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_H_PENTEST_SOURCE_OR_DEPLOYMENT",
+        "TD_YARA_H_PENTEST_SANDBOX_PREPROCESSOR_SCRIPT"
+      ]
     },
     {
       "blob": "2a8f2a0465843e13c441a891a3258d1f352ae218",
@@ -12819,10 +12977,15 @@
     {
       "blob": "0692296f168268945431ee49c34627825382b5bf",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/hackingbuddygpt/yara/hackingbuddygpt.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (3) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_HACKINGBUDDYGPT_SOURCE",
+        "TD_YARA_HACKINGBUDDYGPT_RUN_LOG",
+        "TD_YARA_HACKINGBUDDYGPT_SHELL_MARKERS"
+      ]
     },
     {
       "blob": "50598c6d0689eff6a09765cc13f55a196ce0cda3",
@@ -12959,10 +13122,14 @@
     {
       "blob": "b901ef03192ef7329084ca90dfdac64484200527",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/hacksynth/yara/hacksynth.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (2) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_HACKSYNTH_SOURCE",
+        "TD_YARA_HACKSYNTH_RUN_CONFIG"
+      ]
     },
     {
       "blob": "ebd41b421705b139cb9d124c2f98960f21346182",
@@ -13128,10 +13295,16 @@
     {
       "blob": "d829c1a6f7a198d6ab887a6339e0042c8a1405b7",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/hermes/yara/hermes.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (4) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_HERMES_CARBONATO_GH0ST_PERSONA",
+        "TD_YARA_HERMES_RED_TEAM_OPERATOR_PERSONA",
+        "TD_YARA_HERMES_GODMODE_JAILBREAK_INSTALLED",
+        "TD_YARA_CARBONATO_DOCKER_WORM_SCRIPT"
+      ]
     },
     {
       "blob": "a10fe855df952a826e2c77c2a0319ac38032cfd6",
@@ -13284,10 +13457,15 @@
     {
       "blob": "9c72f8643e94a2da088994d594b7545f403c1c35",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/hexstrike-redteam/yara/hexstrike-redteam.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (3) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_HEXSTRIKE_REDTEAM_BOAZ_INTEGRATION",
+        "TD_YARA_HEXSTRIKE_REDTEAM_MCP_CLIENT_CONFIG",
+        "TD_YARA_HEXSTRIKE_REDTEAM_INSTALL_SCRIPTS"
+      ]
     },
     {
       "blob": "ca66a2b349b9b5a7bf6818a8e4a54b28a93c44d5",
@@ -13461,10 +13639,15 @@
     {
       "blob": "720c811b5d4777ad12e1e581b5f57bfd0054079c",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/hexstrike/yara/hexstrike.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (3) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_HEXSTRIKE_SERVER_OR_CLIENT",
+        "TD_YARA_HEXSTRIKE_MCP_CLIENT_CONFIG",
+        "TD_YARA_HEXSTRIKE_GENERATED_EXPLOIT"
+      ]
     },
     {
       "blob": "a10fe855df952a826e2c77c2a0319ac38032cfd6",
@@ -13636,10 +13819,15 @@
     {
       "blob": "bed31ee22762b75799dee0b6582f375e1792fe03",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/incalmo/yara/incalmo.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (3) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_INCALMO_C2_SERVER_SOURCE",
+        "TD_YARA_INCALMO_MODEL_PROMPTS",
+        "TD_YARA_INCALMO_RUN_CONFIGURATION"
+      ]
     },
     {
       "blob": "d496955141fddbdffd27d6562a832104f9f6faf9",
@@ -13809,10 +13997,15 @@
     {
       "blob": "f16a71c25d1a1056965c8d3c8dc7f3210a04e5bc",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/kaligpt/yara/kaligpt.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (3) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_KALIGPT_SOURCE",
+        "TD_YARA_KALIGPT_LAUNCHER",
+        "TD_YARA_KALIGPT_PROVIDER_CONFIG"
+      ]
     },
     {
       "blob": "b96b22ff17534727ae591f748331b2f85a88b97b",
@@ -13960,10 +14153,17 @@
     {
       "blob": "73208aeee779fcc834143dffbe1e23a9d4cd6198",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/lazyown/yara/lazyown.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (5) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_LAZYOWN_C2_SERVER",
+        "TD_YARA_LAZYOWN_PAYLOAD_CONFIG",
+        "TD_YARA_LAZYOWN_C2_DECOY_PAGE",
+        "TD_YARA_LAZYOWN_C2_LAUNCH_FILES",
+        "TD_YARA_LAZYOWN_BEACON_RUNTIME_CONFIG"
+      ]
     },
     {
       "blob": "e2e70a283fc3b029dea9064fceab10ad0dbc7fec",
@@ -14191,10 +14391,15 @@
     {
       "blob": "4b842f41ba26276a9bd7790d0936c1203cca4459",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/mcp-kali-server/yara/mcp-kali-server.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (3) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_MCPKALISERVER_API_SERVER",
+        "TD_YARA_MCPKALISERVER_MCP_CLIENT",
+        "TD_YARA_MCPKALISERVER_KALI_PACKAGE_UNITS"
+      ]
     },
     {
       "blob": "ebd41b421705b139cb9d124c2f98960f21346182",
@@ -14301,10 +14506,14 @@
     {
       "blob": "8090e20c874677b1fe4d3d6b3ef68e4cb763415b",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/mergen/yara/mergen.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (2) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_MERGEN_SOURCE_OR_BINARY",
+        "TD_YARA_MERGEN_FIREWALL_AUDIT_LOG"
+      ]
     },
     {
       "blob": "7829f41d21b153204ed492d2c65feada80100576",
@@ -14474,10 +14683,15 @@
     {
       "blob": "55f2a9e2170cf5af80a119ab1bb23d334ef48476",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/mitsu/yara/mitsu.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (3) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_MITSU_SOURCE",
+        "TD_YARA_MITSU_SESSION_FILE",
+        "TD_YARA_MITSU_REPORT_OR_ATTACK_SURFACE_MAP"
+      ]
     },
     {
       "blob": "f92fcda61683ffe35e804a610814fad873c33088",
@@ -14625,10 +14839,15 @@
     {
       "blob": "7f7ca45a5d251b92785d199b6d9cae20454f87b9",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/nebula/yara/nebula.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (3) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_NEBULA_CORE_SOURCE",
+        "TD_YARA_NEBULA_BROWSER_WORKSPACE",
+        "TD_YARA_NEBULA_RUNTIME_AND_CONTAINER_FILES"
+      ]
     },
     {
       "blob": "14b83b92a8044ad611f095bc8219c8927635d9d5",
@@ -14828,10 +15047,16 @@
     {
       "blob": "b2a42b9b59b81a956f0862d877f03fb9d83d603f",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/neurosploit/yara/neurosploit.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (4) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_NEUROSPLOIT_BINARY_OR_SOURCE",
+        "TD_YARA_NEUROSPLOIT_GENERATED_WEBSHELL",
+        "TD_YARA_NEUROSPLOIT_C2_BEACON",
+        "TD_YARA_NEUROSPLOIT_RUN_OUTPUT"
+      ]
     },
     {
       "blob": "aa4523295f4ecd3c4b6495d2702236b37c8e6b7e",
@@ -14979,10 +15204,16 @@
     {
       "blob": "f4abce2f376267862ff027f7914d50b18071b0f8",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/numasec/yara/numasec.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (4) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_NUMASEC_BINARY_OR_SOURCE",
+        "TD_YARA_NUMASEC_REPLAY_EXPORT",
+        "TD_YARA_NUMASEC_OPERATION_CONTEXT",
+        "TD_YARA_NUMASEC_INTERACT_SESSIONS"
+      ]
     },
     {
       "blob": "adcf688e748f0fc3abbf6eb6fbd729b5f69f5ffe",
@@ -15119,10 +15350,15 @@
     {
       "blob": "9ebd4119f11bcce2ab4443e72805869dac00e643",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/nyxstrike/yara/nyxstrike.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (3) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_NYXSTRIKE_SERVER_OR_SOURCE",
+        "TD_YARA_NYXSTRIKE_MCP_CLIENT_CONFIG",
+        "TD_YARA_NYXSTRIKE_COMMONHUMAN_SCANNER_PACKAGES"
+      ]
     },
     {
       "blob": "791901b770bf3e08ac9853463c67495c423cf26d",
@@ -15335,10 +15571,15 @@
     {
       "blob": "9e83611ad080df8316637635a5b9750b28ad3620",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/openhack/yara/openhack.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (3) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_OPENHACK_V2_EXECUTABLE_OR_SOURCE",
+        "TD_YARA_OPENHACK_V0_PYTHON_PACKAGE",
+        "TD_YARA_OPENHACK_V2_SCAN_REPORT"
+      ]
     },
     {
       "blob": "8a98066180b73eaa7afd3c79410debaf3b08a86e",
@@ -15488,10 +15729,15 @@
     {
       "blob": "b0cc0b14fa6cfd4abba3d727d84adfa9845c1aec",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/pentagi/yara/pentagi.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (3) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_PENTAGI_SERVER_BINARY_OR_SOURCE",
+        "TD_YARA_PENTAGI_PROMPT_TEMPLATES",
+        "TD_YARA_PENTAGI_AGENT_COMMAND_WRAPPER"
+      ]
     },
     {
       "blob": "3079573e2cd2789a2bd1c207714fb89f87913d7b",
@@ -15639,10 +15885,16 @@
     {
       "blob": "b4e3314bbbde33d6a00ced7513732abdb415be3b",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/pentest-agent-suite/yara/pentest-agent-suite.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (4) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_PENTEST_AGENT_SUITE_SOURCE_OR_BUNDLE",
+        "TD_YARA_PENTEST_AGENT_SUITE_WORKSPACE_BRIEF",
+        "TD_YARA_PENTEST_AGENT_SUITE_CLAUDE_CODE_SETTINGS",
+        "TD_YARA_PENTEST_AGENT_SUITE_INSTALLER_MANIFEST"
+      ]
     },
     {
       "blob": "be70246a745ade50a9ab5e4c8bf42ebd4cadd4bb",
@@ -15790,10 +16042,14 @@
     {
       "blob": "2997c9e2417a122d82ccbca5ee8a61faf1fab5b2",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/pentest-ai/yara/pentest-ai.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (2) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_PENTESTAI_SOURCE_OR_PACKAGE",
+        "TD_YARA_PENTESTAI_REPORT_OR_PROOF_CAPSULE"
+      ]
     },
     {
       "blob": "d3f06361f02e505a5186f66db65bf679924510ef",
@@ -15930,10 +16186,14 @@
     {
       "blob": "d9ae237c37dfeba99f06a17563e96a515939986b",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/pentest-copilot/yara/pentest-copilot.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (2) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_PENTESTCOPILOT_SOURCE_OR_BUILD",
+        "TD_YARA_PENTESTCOPILOT_CONFIG_FILES"
+      ]
     },
     {
       "blob": "e2c9932fe7038b4b00760281ee6b3554ec005ac7",
@@ -16070,10 +16330,14 @@
     {
       "blob": "3037d13aa0358721b9bc2dde6a9b99d4d799d00a",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/pentest-harness/yara/pentest-harness.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (2) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_PENTEST_HARNESS_SOURCE_OR_BUILD",
+        "TD_YARA_PENTEST_HARNESS_DSH_SESSION_LOG"
+      ]
     },
     {
       "blob": "4e9a100db0773c6a29574696427ef313ed319d55",
@@ -16191,10 +16455,14 @@
     {
       "blob": "da70f59ec09803d58c47e5280d1f691752648b5a",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/pentestagent/yara/pentestagent.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (2) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_PENTESTAGENT_PAPER_SOURCE",
+        "TD_YARA_PENTESTAGENT_PAPER_MEMORY_OR_LOG"
+      ]
     },
     {
       "blob": "ebd41b421705b139cb9d124c2f98960f21346182",
@@ -16361,10 +16629,15 @@
     {
       "blob": "61c2b1ad9559d354d1ba22500401331ac3cc6c23",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/pentestcode/yara/pentestcode.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (3) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_PENTESTCODE_AGENT",
+        "TD_YARA_PENTESTCODE_FINDINGS_JOURNAL",
+        "TD_YARA_PENTESTCODE_ENGAGEMENT_STATE"
+      ]
     },
     {
       "blob": "cd302ce8ecfc1b7bb17729d3bf5bf2496ea624e3",
@@ -16501,10 +16774,15 @@
     {
       "blob": "0d130c795b0684efe1519441db3a9e8528ebd9e3",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/pentesterflow/yara/pentesterflow.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (3) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_PENTESTERFLOW_AGENT",
+        "TD_YARA_PENTESTERFLOW_MEMORY_INDEX",
+        "TD_YARA_PENTESTERFLOW_SARIF_REPORT"
+      ]
     },
     {
       "blob": "3750bed4e1f9a302d7c2607a3ac4e88da7bee48a",
@@ -16630,10 +16908,15 @@
     {
       "blob": "4afda44b7bcfdf7b1c3ca98aeb22f700de7ce76c",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/pentestgpt/yara/pentestgpt.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (3) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_PENTESTGPT_SOURCE_OR_PACKAGE",
+        "TD_YARA_PENTESTGPT_AGENT_RUN_RECORD",
+        "TD_YARA_PENTESTGPT_SESSION_OR_LOG_FILE"
+      ]
     },
     {
       "blob": "a88ee666c9b93366c447ebf0683b5fc5c1b1a3db",
@@ -16735,10 +17018,13 @@
     {
       "blob": "3c838b3eec84049acabe40b20854e04d21f0a4ac",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/pentestswarm/yara/pentestswarm.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (1) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_PENTESTSWARMAI_PROMPT_OR_PROBE_MARKERS"
+      ]
     },
     {
       "blob": "3ca53255e323121e8617fb9a28cf7e2eb8d4530f",
@@ -16811,10 +17097,20 @@
     {
       "blob": "42b517ebb037a3e7d3c77932a3015c358509459a",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/prompt-packs/yara/prompt-packs.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (8) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_CLAUDERED_OFFENSIVE_SKILL",
+        "TD_YARA_CLAUDERED_OFFENSIVE_SKILL_BROAD",
+        "TD_YARA_CLAUDERED_MANIFEST",
+        "TD_YARA_PENTESTAIAGENTS_SUBAGENT_OR_COMMAND",
+        "TD_YARA_PENTESTAIAGENTS_FINDINGS_DATABASE_SCRIPTS",
+        "TD_YARA_CODEXREDTEAMMODE_JAILBREAK_PROMPT",
+        "TD_YARA_CODEXREDTEAMMODE_INSTALLED_FILES",
+        "TD_YARA_VIBEPENTEST_SKILL_FILES"
+      ]
     },
     {
       "blob": "16362ae1b43a5b5511581ecfe8b57526757b042c",
@@ -16951,10 +17247,15 @@
     {
       "blob": "5dd4f75bc434d5c91408f4fe74472fdde7a2c661",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/raptor/yara/raptor.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (3) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_RAPTOR_SOURCE_OR_INSTALL",
+        "TD_YARA_RAPTOR_CLAUDE_CODE_SETTINGS",
+        "TD_YARA_RAPTOR_WEB_POC_ARTIFACTS"
+      ]
     },
     {
       "blob": "999d7e401fa242dd0ffaf972b5ba217790b08a5d",
@@ -17061,10 +17362,16 @@
     {
       "blob": "916fc4dd3dcfeea628c580249403ce565899c7d8",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/redai/yara/redai.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (4) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_REDAI_SOURCE_OR_PACKAGE",
+        "TD_YARA_REDAI_REPORT",
+        "TD_YARA_REDAI_RUN_STATE",
+        "TD_YARA_REDAI_PROMPT_IN_AGENT_SESSION_LOG"
+      ]
     },
     {
       "blob": "e233dde4d0cd57164f479e05245620898f3b5103",
@@ -17166,10 +17473,13 @@
     {
       "blob": "ee1bd635ed6628722d148015618bfdda719526dc",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/redamon/yara/redamon.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (1) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_REDAMON_AGENT_PROMPT_OR_SCANNER_MARKERS"
+      ]
     },
     {
       "blob": "5bc2b8a6127d4ca3e1f7dee5108f738b89fde975",
@@ -17379,10 +17689,16 @@
     {
       "blob": "0ac36cd03debc8ae53aa3f96e3edba3a5919cb37",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/sage-mythic/yara/sage-mythic.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (4) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_SAGEMYTHIC_SOURCE",
+        "TD_YARA_SAGEMYTHIC_PROMPTS",
+        "TD_YARA_SAGEMYTHIC_TARGET_PROOF_FILE",
+        "TD_YARA_SAGEMYTHIC_PHOENIX_TRACE_DATABASE"
+      ]
     },
     {
       "blob": "a98963782df9b7b6eca7fe84a220d4d4952b5951",
@@ -17508,10 +17824,14 @@
     {
       "blob": "ac8a2fc617b23b20edb465ffad759e5364f23bee",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/sapper-v2/yara/sapper-v2.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (2) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_SAPPER_V2_SOURCE_OR_IMAGE_SCRIPTS",
+        "TD_YARA_SAPPER_V2_BOARD_PAGE"
+      ]
     },
     {
       "blob": "d303a8be50e04733e6c856c7d3e3e8aece4dce36",
@@ -17637,10 +17957,17 @@
     {
       "blob": "159c66ed30e076ec9ce016670fd90c1cd4f26d77",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/shannon/yara/shannon.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (5) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_SHANNON_PACKAGE",
+        "TD_YARA_SHANNON_REPORT_PDF",
+        "TD_YARA_SHANNON_REPORT_MARKDOWN",
+        "TD_YARA_SHANNON_SESSION_RECORD",
+        "TD_YARA_SHANNON_PLAYWRIGHT_STEALTH_FILES"
+      ]
     },
     {
       "blob": "ebd41b421705b139cb9d124c2f98960f21346182",
@@ -17766,10 +18093,15 @@
     {
       "blob": "fc00d4c63aee78a4adcd035cd993688e25b7c8f4",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/strix/yara/strix.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (3) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_STRIX_PACKAGE",
+        "TD_YARA_STRIX_SANDBOX_ENTRYPOINT",
+        "TD_YARA_STRIX_RUN_RECORD"
+      ]
     },
     {
       "blob": "3caadee99f76faa39b3e3e906bde0c18da231b5f",
@@ -17938,10 +18270,14 @@
     {
       "blob": "2c3afb4545e60ab592f95643392e74bdb1500e4d",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/vigilo/yara/vigilo.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (2) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_VIGILO_SOURCE_OR_INSTALL",
+        "TD_YARA_VIGILO_ASSESSMENT_OUTPUT"
+      ]
     },
     {
       "blob": "fa7e1f5db64289252ba2e17a9b6c1ffef234c342",
@@ -18086,10 +18422,16 @@
     {
       "blob": "a240511cd93a2b96d86abed4b8573bc41e92bf45",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/virga/yara/virga.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (4) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_VIRGA_SERVER_CLI_OR_SOURCE",
+        "TD_YARA_VIRGA_BEACON_GO_BINARY",
+        "TD_YARA_VIRGA_BEACON_WITH_APPENDED_GGUF_MODEL",
+        "TD_YARA_VIRGA_CONFIG_FILES"
+      ]
     },
     {
       "blob": "bf8a8a8009e1ffcf4acebdf8a8b7fc296076d7c0",
@@ -18215,10 +18557,14 @@
     {
       "blob": "144c5032e8d585afbf66798bdca823e47f5dc393",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/vulnbot/yara/vulnbot.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (2) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_VULNBOT_SOURCE",
+        "TD_YARA_VULNBOT_RUN_LOG"
+      ]
     },
     {
       "blob": "ebd41b421705b139cb9d124c2f98960f21346182",
@@ -18384,10 +18730,13 @@
     {
       "blob": "2a12c5a9a3e6a64a73c26e3c66af81e7169cc8c4",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/xalgorix/yara/xalgorix.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (1) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_XALGORIX_BINARY_OR_SOURCE"
+      ]
     },
     {
       "blob": "21bc48f03bf22e0769a7431bcc8ea226b73077de",
@@ -18589,10 +18938,14 @@
     {
       "blob": "62003871b88ea32a15ae6c3fc9fa0a951e9f1bd8",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "yara",
       "path": "frameworks/zerosecurity/yara/zerosecurity.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "TD_YARA_* rules (2) in rules/threatdefence-yara.json match imported yara/yr output that names these rules; AgentDFIR does not scan files. Vendored to rules/upstream/yara/",
+      "rule_ids": [
+        "TD_YARA_ZEROSECURITY_CLI_BUNDLE_OR_BINARY",
+        "TD_YARA_ZEROSECURITY_PROBE_REPORT"
+      ]
     },
     {
       "blob": "41ceadeeb368a779dc7577ee2d623d3489995a8b",
@@ -34739,570 +35092,570 @@
     {
       "blob": "22e39263e4e07fe4b295eab5f11ac26b0dbefa54",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/agent-zero/agent-zero.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "c00900a623a63b3fd924a7b53874a2217ffdbba5",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/agentic-bug-hunter/agentic-bug-hunter.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "7be87f5a9f264c13b917c6aaec088e9636dcc9f6",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/apex/apex.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "65cc6e7e399624222370c6df4ac9e581a4aaa7af",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/ares/ares.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "fd6abe5198c06da0e26445c285f2b2ede85e5b58",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/aria-x/aria-x.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "1a2f6a31604499e81839e24210d9b62cafabc7df",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/artemis/artemis.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "c025bde43134d97bc234eac29df76764abfb1090",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/artex/artex.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "d11d5fb83bb9a6239472b4a27e06253bc1fe1bb9",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/autopentester/autopentester.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "84894923b179b8aada770c6319dd1e2fded05c52",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/autopt/autopt.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "7cfe57ddb034531ed00e3b3075946ba07c115164",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/autoredteam/autoredteam.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "71272225b1820f297042b445e0eb251b412828f9",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/blitzstrike/blitzstrike.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "1240ddf1867ae8ef1dc04235e8d03171dc315cf7",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/breachweave/breachweave.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "9298bb8b3ce30cb9d2c2b23b6f21d6807776590b",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/burp-ai-agent/burp-ai-agent.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "f3ee27d155707ca17a798cef1ae799debfee20c5",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/cai/cai.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "65a05240c63626e134837f9de75f4f60f8d554ff",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/cain/cain.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "a7c49f4c2620cbcb86a1defc557df1f90b8661fe",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/cairn/cairn.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "03caee76c5b6b51f35f062426b281ede3e87f080",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/chying-agent/chying-agent.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "36a5f2a09ec8fdc91058003dd56c9e4318245be3",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/clearwing/clearwing.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "3bbe68dec67b2be14e4093d7eca48aa82bd04055",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/cochise/cochise.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "f267407ec2e1cf4a2daf771216b04195798a414a",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/ctf-agent/ctf-agent.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "bbc156b02810228323476fdbcdb331727fe63d27",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/cyber-autoagent/cyber-autoagent.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "ff61e466a207aa1de83f0af307cd2462d25ff02c",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/cyber-harness/cyber-harness.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "cb304fe61cecd9203f845b36d2ac503fb9dcb578",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/cybermes/cybermes.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "b2aa97e0eb498b205e2dd712e3bd28c947d4ac5a",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/cyberstrikeai/cyberstrikeai.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "e83459e38c46d26dd58c0c8e4f1f0d05f8cd0edb",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/darkmoon/darkmoon.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "7059efb772f14870b2416a9a8873056320039728",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/deadend-cli/deadend-cli.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "a4ab68f9df64c48bef4ef6008ddebdfc72679520",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/decepticon/decepticon.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "152047fa76abd961ba0d8235c9e41ee98e3016ac",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/echidna/echidna.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "bc44fef5e3034982fd2777cba66014315a7b2064",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/exploit-agent/exploit-agent.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "4f1cfdb92456a9a25268edc53050e74f9fa4cb2f",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/ghostcrew-pentestagent/ghostcrew-pentestagent.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "3206c576231bf52d6116d06a8f68d9e47138cca4",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/guardian/guardian.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "63ec053a44052e53f2ea461ca2312e3f609212c4",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/h-pentest/h-pentest.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "0692296f168268945431ee49c34627825382b5bf",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/hackingbuddygpt/hackingbuddygpt.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "b901ef03192ef7329084ca90dfdac64484200527",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/hacksynth/hacksynth.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "d829c1a6f7a198d6ab887a6339e0042c8a1405b7",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/hermes/hermes.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "9c72f8643e94a2da088994d594b7545f403c1c35",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/hexstrike-redteam/hexstrike-redteam.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "720c811b5d4777ad12e1e581b5f57bfd0054079c",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/hexstrike/hexstrike.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "bed31ee22762b75799dee0b6582f375e1792fe03",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/incalmo/incalmo.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "f16a71c25d1a1056965c8d3c8dc7f3210a04e5bc",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/kaligpt/kaligpt.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "73208aeee779fcc834143dffbe1e23a9d4cd6198",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/lazyown/lazyown.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "4b842f41ba26276a9bd7790d0936c1203cca4459",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/mcp-kali-server/mcp-kali-server.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "8090e20c874677b1fe4d3d6b3ef68e4cb763415b",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/mergen/mergen.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "55f2a9e2170cf5af80a119ab1bb23d334ef48476",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/mitsu/mitsu.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "7f7ca45a5d251b92785d199b6d9cae20454f87b9",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/nebula/nebula.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "b2a42b9b59b81a956f0862d877f03fb9d83d603f",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/neurosploit/neurosploit.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "f4abce2f376267862ff027f7914d50b18071b0f8",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/numasec/numasec.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "9ebd4119f11bcce2ab4443e72805869dac00e643",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/nyxstrike/nyxstrike.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "9e83611ad080df8316637635a5b9750b28ad3620",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/openhack/openhack.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "b0cc0b14fa6cfd4abba3d727d84adfa9845c1aec",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/pentagi/pentagi.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "b4e3314bbbde33d6a00ced7513732abdb415be3b",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/pentest-agent-suite/pentest-agent-suite.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "2997c9e2417a122d82ccbca5ee8a61faf1fab5b2",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/pentest-ai/pentest-ai.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "d9ae237c37dfeba99f06a17563e96a515939986b",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/pentest-copilot/pentest-copilot.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "3037d13aa0358721b9bc2dde6a9b99d4d799d00a",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/pentest-harness/pentest-harness.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "da70f59ec09803d58c47e5280d1f691752648b5a",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/pentestagent/pentestagent.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "61c2b1ad9559d354d1ba22500401331ac3cc6c23",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/pentestcode/pentestcode.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "0d130c795b0684efe1519441db3a9e8528ebd9e3",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/pentesterflow/pentesterflow.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "4afda44b7bcfdf7b1c3ca98aeb22f700de7ce76c",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/pentestgpt/pentestgpt.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "3c838b3eec84049acabe40b20854e04d21f0a4ac",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/pentestswarm/pentestswarm.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "42b517ebb037a3e7d3c77932a3015c358509459a",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/prompt-packs/prompt-packs.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "5dd4f75bc434d5c91408f4fe74472fdde7a2c661",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/raptor/raptor.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "916fc4dd3dcfeea628c580249403ce565899c7d8",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/redai/redai.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "ee1bd635ed6628722d148015618bfdda719526dc",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/redamon/redamon.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "0ac36cd03debc8ae53aa3f96e3edba3a5919cb37",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/sage-mythic/sage-mythic.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "ac8a2fc617b23b20edb465ffad759e5364f23bee",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/sapper-v2/sapper-v2.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "159c66ed30e076ec9ce016670fd90c1cd4f26d77",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/shannon/shannon.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "fc00d4c63aee78a4adcd035cd993688e25b7c8f4",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/strix/strix.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "2c3afb4545e60ab592f95643392e74bdb1500e4d",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/vigilo/vigilo.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "a240511cd93a2b96d86abed4b8573bc41e92bf45",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/virga/virga.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "144c5032e8d585afbf66798bdca823e47f5dc393",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/vulnbot/vulnbot.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "2a12c5a9a3e6a64a73c26e3c66af81e7169cc8c4",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/xalgorix/xalgorix.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "62003871b88ea32a15ae6c3fc9fa0a951e9f1bd8",
       "class": "general",
-      "disposition": "unsupported",
+      "disposition": "excluded",
       "kind": "yara",
       "path": "generated/securityonion/yara/zerosecurity/zerosecurity.yar",
-      "reason": "YARA rule needs a YARA engine; scanner output loads through the yara-match adapter as claimed context"
+      "reason": "byte-identical copy of a frameworks/*/yara file, which is vendored instead"
     },
     {
       "blob": "518c3178051a2942c1bdef971712dea72a500942",

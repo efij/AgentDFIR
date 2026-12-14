@@ -162,8 +162,17 @@ func TestEveryEmittedLogsourceRoutes(t *testing.T) {
 				continue
 			}
 			f := filepath.Join(tdFixtures, strings.ToLower(strings.TrimPrefix(r.ID, "TD_"))+".jsonl")
-			for _, ev := range positiveEvents(t, f) {
+			evs := positiveEvents(t, f)
+			if r.Match.Logsource.Product == "yara" {
+				// Upstream ships no YARA samples; the positive is the scanner's
+				// match record (correlate/yara_pack_test.go builds the files).
+				evs = []map[string][]string{{"rule": r.Match.Selections["selection"][0][0].Values}}
+			}
+			for _, ev := range evs {
 				rec := tdRecord(r.Match.Logsource)
+				if !LogsourceMatches(r.Match.Logsource, rec) {
+					continue
+				}
 				for k, v := range ev {
 					rec.SetRaw(k, v...)
 				}
