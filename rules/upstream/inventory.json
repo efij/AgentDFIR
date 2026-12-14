@@ -39,54 +39,45 @@
       "zeek-intel": 87
     },
     "iocs": {
-      "converted": 1857,
+      "converted": 1985,
       "not_converted": {
-        "account_name (too short to match safely)": 2,
-        "favicon_mmh3": 37,
-        "file_name (too short to match safely)": 1,
-        "md5": 20,
-        "port": 39,
-        "string (too short to match safely)": 22,
-        "uri_string (too short to match safely)": 2,
-        "user_agent (too short to match safely)": 7
+        "string (reviewed: no record field carries it)": 6
       },
       "past_review_by": 24,
       "reviewed_overrides": {
-        "dropped": [
+        "lowered": 17,
+        "no_record_field": [
           {
-            "framework": "autopt",
-            "reason": "glob pattern; indicators match literally, not as globs",
-            "source": "ThreatDefence review of the AutoPT source code",
-            "source_url": "https://github.com/evenhu9/AutoPT/blob/e38e208612e15bce94c828c2eb919ab1171332d6/src/autopt.py#L81-L98",
-            "type": "file_name",
-            "value": "*_FSM.jsonl"
+            "framework": "cairn",
+            "reason": "hosting ASN; no adapter records ASNs",
+            "value": "AS20473"
           },
           {
-            "framework": "artex",
-            "reason": "CIDR range stored as a domain; indicators match literally, not as ranges",
-            "source": "Cisco Talos and ReversingLabs",
-            "source_url": "https://github.com/Cisco-Talos/IOCs/blob/main/2026/11/artex-and-beyond.txt",
-            "type": "ipv4",
-            "value": "92.255.57.0/24"
+            "framework": "cairn",
+            "reason": "hosting ASN; no adapter records ASNs",
+            "value": "AS56594"
           },
           {
-            "framework": "artex",
-            "reason": "glob pattern; indicators match literally, not as globs",
-            "source": "Arctic Wolf Labs",
-            "source_url": "https://github.com/rtkwlf/wolf-tools/blob/main/pack_alerts/202611-antifox-alibaba-hosted-platforms-facilitate-web-cloud-intrusions/README.md",
-            "type": "string",
-            "value": "cfg*.txt"
+            "framework": "cairn strix hermes",
+            "reason": "proxy provider name; no adapter records the network owner",
+            "value": "IPRoyal"
           },
           {
-            "framework": "artex",
-            "reason": "glob pattern; indicators match literally, not as globs",
-            "source": "Arctic Wolf Labs",
-            "source_url": "https://github.com/rtkwlf/wolf-tools/blob/main/pack_alerts/202611-antifox-alibaba-hosted-platforms-facilitate-web-cloud-intrusions/README.md",
-            "type": "string",
-            "value": "pwn*.aspx"
+            "framework": "cairn strix hermes",
+            "reason": "two-letter table name prefix inside a database; no adapter records SQL table names",
+            "value": "ZQ"
+          },
+          {
+            "framework": "decepticon",
+            "reason": "shell prompt marker in a session log file, not in a command or log record",
+            "value": "[DCPTN:"
+          },
+          {
+            "framework": "pentestcode",
+            "reason": "occurs only as the start of longer tokens (pctsttag, pctstcmd)",
+            "value": "pctst"
           }
-        ],
-        "lowered": 15
+        ]
       },
       "rows": 1991,
       "shared_console_ips": 58,

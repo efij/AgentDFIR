@@ -258,7 +258,51 @@ IOC_KINDS = {
     "string": "string", "user_agent": "string", "http_header": "string", "uri_string": "string",
     "docker_image": "string", "account_name": "string", "file_path": "path", "file_name": "path",
     "ipv4": "domain", "ipv6": "domain", "domain": "domain", "url": "url", "sha256": "sha256",
+    "md5": "md5", "favicon_mmh3": "favicon_mmh3", "port": "port",
 }
+
+# A value too short to search free text safely is matched as a whole record
+# field value instead (kind field; a trailing - _ or / makes it a prefix).
+# Field names: internal/ioc/hunt.go fieldValues and the adapters' Raw keys.
+IOC_FIELDS = {
+    "user_agent": ["c-useragent", "cs-user-agent", "userAgent"],
+    "uri_string": ["cs-uri-stem"],
+    "account_name": ["user", "TargetUserName", "SamAccountName"],
+    "file_name": ["file_name"],
+}
+_CMD, _URL = ["cmdline"], ["url", "c-uri", "cs-uri"]
+_REQ, _RESP = ["http.http_request_body"], ["http.http_response_body"]
+# Reviewed: short upstream strings and the record fields their context names.
+# In a command line, URL or body they match as a whole token
+# (internal/ioc/hunt.go textFields).
+IOC_SHORT_STRINGS = {
+    "art18-": _CMD,                         # comment prefix on administration commands
+    "redai-": _CMD,                         # simctl clone name
+    "pc_mcp_": _CMD,                        # MCP bearer token prefix in a client command
+    "rdmncb": _URL,                         # cache buster query parameter
+    "191*193": _URL + _CMD + _REQ,          # SSTI check, bare and inside template delimiters
+    "7919191": _URL + _CMD + _REQ,          # SSTI probe operand
+    "zzblitz": _URL + _CMD + _REQ,          # marker in reproduction requests
+    "nrsplt_": IOC_FIELDS["account_name"] + _REQ,  # test account the agent registers
+    "X-h0: a": _REQ,                        # first MIME header of the php2shell body
+    "xray路径:": _RESP,                      # AutoPT /api/system/info answer
+    "oob-ok": _RESP,                        # whole callback listener answer
+    "xhackai": _RESP,                       # renamed PentAGI console title
+    "Specter": _RESP,                       # renamed PentAGI console title
+    "CSB1": ["tcp.payload"],                # first bytes of the implant's TCP stream
+}
+# Reviewed: short strings no record field AgentDFIR reads carries. Reported
+# under not_converted.
+IOC_NO_FIELD = {
+    "AS56594": "hosting ASN; no adapter records ASNs",
+    "AS20473": "hosting ASN; no adapter records ASNs",
+    "IPRoyal": "proxy provider name; no adapter records the network owner",
+    "ZQ": "two-letter table name prefix inside a database; no adapter records SQL table names",
+    "[DCPTN:": "shell prompt marker in a session log file, not in a command or log record",
+    "pctst": "occurs only as the start of longer tokens (pctsttag, pctstcmd)",
+}
+# Reviewed: upstream patterns (a * wildcard), not literals.
+IOC_GLOB = {"cfg*.txt", "pwn*.aspx", "wc*.txt", "el*.txt", "*_FSM.jsonl"}
 
 
 # Reviewed overrides, keyed by the exact upstream value. Each entry was
@@ -277,22 +321,14 @@ IOC_LOW = {
     "SystemUpdate": "common Windows task and service name",
     "/api/beacon": "common analytics and web API route",
     "750752697": "bare 9-digit number; matches unrelated IDs and timestamps",
+    "7919191": "bare 7-digit number; as a URL or command token it matches unrelated IDs",
+    "ARES-": "account prefix only; upstream asks for ARES-<8 hex>$, and hosts named ARES-* share the prefix",
     "shell_send": "generic tool-function name",
     "record_fact": "generic tool-function name",
     "hack_result": "generic tool-function name",
     "openhack": "product name; appears in docs, package names and searches",
     "0security": "product name; appears in docs, package names and searches",
 }
-# Values that can never match as written: string and domain indicators match
-# literally, so a glob or a CIDR range is not expanded. Reported in the inventory.
-IOC_DROP = {
-    "cfg*.txt": "glob pattern; indicators match literally, not as globs",
-    "pwn*.aspx": "glob pattern; indicators match literally, not as globs",
-    "*_FSM.jsonl": "glob pattern; indicators match literally, not as globs",
-    "92.255.57.0/24": "CIDR range stored as a domain; indicators match literally, not as ranges",
-}
-
-
 def ioc_usable(kind, value):
     """Mirror of ioc.Indicator.validate's length rules, so counts are honest."""
     v = value.strip()
@@ -306,27 +342,52 @@ def ioc_usable(kind, value):
         return "." in v or ":" in v
     if kind == "sha256":
         return len(v) == 64
+    if kind == "md5":
+        return len(v) == 32 and all(c in "0123456789abcdefABCDEF" for c in v)
+    if kind == "favicon_mmh3":
+        return re.fullmatch(r"-?[0-9]+", v) is not None and -2**31 <= int(v) < 2**31
+    if kind == "port":
+        return re.fullmatch(r"[0-9]+(-[0-9]+)?", v) is not None
     return False
+
+
+def ioc_kind(r):
+    """(kind, fields) for an upstream row, or (None, reason key) when not converted."""
+    t, v = r["type"], r["value"].strip()
+    if v in IOC_GLOB:
+        return "glob", None
+    if t in ("ipv4", "ipv6") and "/" in v:
+        return "cidr", None
+    kind = IOC_KINDS.get(t)
+    if not kind:
+        return None, t
+    if ioc_usable(kind, v):
+        return kind, None
+    if t == "string" and v in IOC_SHORT_STRINGS:
+        return "field", IOC_SHORT_STRINGS[v]
+    if t in IOC_FIELDS:
+        return "field", IOC_FIELDS[t]
+    if t == "string" and v in IOC_NO_FIELD:
+        return None, "string (reviewed: no record field carries it)"
+    return None, t + " (too short to match safely)"
 
 
 def convert_iocs(td, version, today):
     rows = list(csv.DictReader(io.StringIO((td / "iocs/indicators.csv").read_text(encoding="utf-8"))))
     consoles = {r["address"].strip() for r in csv.DictReader(io.StringIO((td / "exposure/consoles.csv").read_text(encoding="utf-8")))}
     incidents, counts = {}, {"rows": len(rows), "converted": 0, "shared_console_ips": 0, "past_review_by": 0, "not_converted": {}}
-    lowered, dropped = 0, []
+    lowered, no_field = 0, []
     for r in rows:
         value = r["value"].strip()
-        if value in IOC_DROP:
-            # Keep provenance: an incident's sources list only cites kept indicators.
-            dropped.append({"value": value, "type": r["type"], "framework": r["framework"], "reason": IOC_DROP[value],
-                            "source": r["source"], "source_url": r["source_url"]})
-            continue
-        kind = IOC_KINDS.get(r["type"])
-        if not kind or not ioc_usable(kind, r["value"]):
-            key = r["type"] if not kind else r["type"] + " (too short to match safely)"
-            counts["not_converted"][key] = counts["not_converted"].get(key, 0) + 1
+        kind, extra = ioc_kind(r)
+        if not kind:
+            counts["not_converted"][extra] = counts["not_converted"].get(extra, 0) + 1
+            if value in IOC_NO_FIELD and r["type"] == "string":
+                no_field.append({"value": value, "framework": r["framework"], "reason": IOC_NO_FIELD[value]})
             continue
         conf, note = r["confidence"] or "medium", f"[{r['type']}] {r['context']}".strip()
+        if kind == "port":
+            conf, note = "low", "a port is shared by unrelated software; context only. " + note
         if r["type"] in ("ipv4", "ipv6") and r["value"].strip() in consoles:
             conf, note = "low", "shared/exposed console; context only. " + note
             counts["shared_console_ips"] += 1
@@ -342,6 +403,8 @@ def convert_iocs(td, version, today):
             inc["sources"].add(r["source_url"])
         ind = {"kind": kind, "value": value, "confidence": conf, "note": note,
                "source": f"ThreatDefence ({r['source']})" if r["source"] else "ThreatDefence"}
+        if extra:
+            ind["fields"] = extra
         if r["review_by"]:
             ind["review_by"] = r["review_by"]
         inc["indicators"].append(ind)
@@ -354,7 +417,7 @@ def convert_iocs(td, version, today):
         incs.append(inc)
     feed = {l.strip() for l in (td / "feeds/ipv4.txt").read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")}
     counts["shared_console_ips_in_feeds_ipv4"] = len(feed & consoles)
-    counts["reviewed_overrides"] = {"lowered": lowered, "dropped": sorted(dropped, key=lambda x: x["value"])}
+    counts["reviewed_overrides"] = {"lowered": lowered, "no_record_field": sorted(no_field, key=lambda x: (x["value"], x["framework"]))}
     pack = {"pack": "threatdefence-iocs", "version": version,
             "note": "ThreatDefence indicators (MIT), converted by tools/sigma-import. An indicator hit is context, not proof of compromise.",
             "incidents": incs}

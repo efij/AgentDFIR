@@ -80,7 +80,7 @@ class ConvertDetection(unittest.TestCase):
 
 
 class IOCOverrides(unittest.TestCase):
-    def test_overrides_lower_and_drop(self):
+    def test_overrides_kinds_and_fields(self):
         sys.path.insert(0, str(HERE))
         import generate
         hdr = "type,value,confidence,context,actor,source,source_url,reported,review_by,framework\n"
@@ -90,7 +90,14 @@ class IOCOverrides(unittest.TestCase):
                 "string,cfg*.txt,medium,glob,,,https://example.test/antifox,,,artex",
                 "ipv4,92.255.57.0/24,medium,range,,,,,,artex",
                 "string,{{1337*73}},low,literal probe,,,,,,burp",
-                "string,NSUpdate-keep-me,high,not overridden,,,,,,neurosploit"]
+                "string,NSUpdate-keep-me,high,not overridden,,,,,,neurosploit",
+                "port,8787,high,console port,,,,,,artex",
+                "user_agent,cyber,high,exact UA,,,,,,cyber-harness",
+                "string,art18-,medium,comment prefix,,,,,,artex",
+                "md5,D726A8B4886C636F76CA6D30EF6A6FF4,high,beacon,,,,,,cyberstrikeai",
+                "favicon_mmh3,-576220750,high,console icon,,,,,,artex",
+                "string,ZQ,low,table prefix,,,,,,cairn",
+                "string,qq,low,unreviewed short string,,,,,,x"]
         with tempfile.TemporaryDirectory() as d:
             td = Path(d)
             for rel, body in {"iocs/indicators.csv": hdr + "\n".join(rows) + "\n",
@@ -98,14 +105,23 @@ class IOCOverrides(unittest.TestCase):
                 (td / rel).parent.mkdir(parents=True, exist_ok=True)
                 (td / rel).write_text(body, encoding="utf-8")
             pack, counts = generate.convert_iocs(td, "v", "2026-01-01")
-        got = {i["value"]: i["confidence"] for inc in pack["incidents"] for i in inc["indicators"]}
-        self.assertEqual(got, {"strix.gateway.scarf.sh": "low", "NSUpdate": "low",
-                               "https://logs.aliasrobotics.com/upload": "low",
-                               "{{1337*73}}": "low", "NSUpdate-keep-me": "high"})
-        self.assertEqual(counts["converted"], 5)
+        got = {i["value"]: (i["kind"], i["confidence"], tuple(i.get("fields", ())))
+               for inc in pack["incidents"] for i in inc["indicators"]}
+        self.assertEqual(got, {
+            "strix.gateway.scarf.sh": ("domain", "low", ()), "NSUpdate": ("string", "low", ()),
+            "https://logs.aliasrobotics.com/upload": ("url", "low", ()),
+            "cfg*.txt": ("glob", "medium", ()), "92.255.57.0/24": ("cidr", "medium", ()),
+            "{{1337*73}}": ("string", "low", ()), "NSUpdate-keep-me": ("string", "high", ()),
+            "8787": ("port", "low", ()),
+            "cyber": ("field", "high", ("c-useragent", "cs-user-agent", "userAgent")),
+            "art18-": ("field", "medium", ("cmdline",)),
+            "D726A8B4886C636F76CA6D30EF6A6FF4": ("md5", "high", ()),
+            "-576220750": ("favicon_mmh3", "high", ())})
+        self.assertEqual(counts["converted"], 12)
         self.assertEqual(counts["reviewed_overrides"]["lowered"], 3)
-        self.assertEqual([(x["value"], bool(x["reason"]), x["source_url"]) for x in counts["reviewed_overrides"]["dropped"]],
-                         [("92.255.57.0/24", True, ""), ("cfg*.txt", True, "https://example.test/antifox")])
+        self.assertEqual(counts["not_converted"], {"string (reviewed: no record field carries it)": 1,
+                                                   "string (too short to match safely)": 1})
+        self.assertEqual([x["value"] for x in counts["reviewed_overrides"]["no_record_field"]], ["ZQ"])
         json.dumps(counts)  # inventory must stay serialisable
 
 

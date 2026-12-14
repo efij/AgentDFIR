@@ -2,6 +2,7 @@ package ioc
 
 import (
 	"bytes"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -317,6 +318,25 @@ func TestOptInPackMatchesUpstream(t *testing.T) {
 	}
 	if !bytes.Equal(a, b) {
 		t.Fatal("internal/ioc/optin/threatdefence-iocs.json drifted from rules/upstream: run scripts/sync-packs.sh")
+	}
+	// Every upstream IOC row converts except the reviewed short strings
+	// that no record field carries (generate.py IOC_NO_FIELD).
+	var inv struct {
+		Counts struct {
+			IOCs struct {
+				NotConverted map[string]int `json:"not_converted"`
+			} `json:"iocs"`
+		} `json:"counts"`
+	}
+	ib, err := os.ReadFile("../../rules/upstream/inventory.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(ib, &inv); err != nil {
+		t.Fatal(err)
+	}
+	if nc := inv.Counts.IOCs.NotConverted; len(nc) != 1 || nc["string (reviewed: no record field carries it)"] != 6 {
+		t.Errorf("not_converted %v", nc)
 	}
 }
 

@@ -26,13 +26,17 @@ TD_UPSTREAM=<td> /tmp/sigvenv/bin/python -I tools/sigma-import/test_generate.py 
 go test ./internal/rulepack/ ./internal/ioc/ ./internal/export/
 ```
 
-IOC rows pass through a reviewed override table in `generate.py`:
-`IOC_LOW` lowers vendor telemetry hosts and generic strings to `low`
-(shown as hunt context, never a HIT alone) and `IOC_DROP` removes values
-that cannot match literally, such as globs and CIDR ranges. Each entry
-carries its reason; dropped values, with their upstream source and
-`source_url`, are listed in the inventory under
-`counts.iocs.reviewed_overrides`. Recheck both tables on every upstream bump.
+IOC rows pass through reviewed tables in `generate.py`. `IOC_LOW` lowers
+vendor telemetry hosts and generic strings to `low` (shown as hunt
+context, never a HIT alone); every `port` row is `low` too. `IOC_GLOB`
+names the upstream patterns (kind `glob`), and an address with a `/` is
+kind `cidr`. A value too short for a free-text search becomes kind
+`field`, matched in the record fields its type names (`IOC_FIELDS`) or,
+for a short `string`, the fields its context names (`IOC_SHORT_STRINGS`).
+`IOC_NO_FIELD` lists the short strings no record field carries; they are
+counted under `not_converted` and listed, with the reason, under
+`counts.iocs.reviewed_overrides`. Recheck these tables on every upstream
+bump.
 
 `test_generate.py` runs the generator twice in scratch copies and requires
 identical bytes, equal to the committed files. The generator reads upstream

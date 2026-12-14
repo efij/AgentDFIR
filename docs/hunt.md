@@ -122,9 +122,42 @@ when you name it with `--incident`, and `hunt --list` shows it marked
 `opt-in`. `--iocs rules/upstream/threatdefence-iocs.json` is still
 accepted and, for the same id, your file is the one used.
 
-Without `--incident` or `--iocs`, `hunt` does not search logs for
-indicators and its output is unchanged. `analyze` never searches logs
-for indicators.
+Some indicator kinds are matched only in named record fields, never in
+free text:
+
+| Kind | Matches |
+|---|---|
+| `sha256`, `md5` | Sysmon `Hashes` (`SHA256=`, `MD5=`) and the `sha256`/`md5` of Zeek files records |
+| `field` | the value in one of the indicator's `fields` (a raw source field, or `cmdline`, `url`, `user`, `file_name`). A command line, URL or body matches it as a whole token; any other field must hold the whole value, or start with it when the value ends in `-`, `_` or `/`. Values shorter than 8 characters are safe here. |
+| `cidr` | source or destination address in the prefix |
+| `glob` | the record's file path (a pattern without `/` matches the file name); `hunt --path` and collected files too |
+| `favicon_mmh3` | `http.favicon_mmh3` |
+| `port` | destination port, or a range `N-M`; always low confidence, so context and never a HIT alone |
+
+Without `--incident`, `--iocs` or `--decoys`, `hunt` does not search
+logs for indicators and its output is unchanged. `analyze` never
+searches logs for indicators.
+
+### Decoys
+
+`--decoys decoy_assets.csv` searches the log records for the decoys
+ThreatDefence's `decoy.py` planted: honey users and applications, AWS
+keys and IAM users, Key Vaults and canary secrets, SQL servers and
+logins, storage accounts, Microsoft 365 documents and decoy files. The
+file is `decoy.py export --splunk` output (header
+`decoy_key,decoy_kind,decoy_id,chain_id,decoy_name,planted_on,planted_by`)
+or the watchlist CSV (`Key,Kind,DecoyId,ChainId,DisplayName,PlantedOn,PlantedBy`);
+any other header or an unknown kind exits 2. Nobody has a reason to touch
+a decoy, so every hit is critical. The planter's own actions until an
+hour after `planted_on` are not hits, and neither are the events
+upstream's decoy searches ignore: Azure's own `Vault*` calls and the
+`Authentication` challenge, IAM `Get*`/`List*` calls, the document
+upload, SQL audit events other than logins, and antivirus or indexer
+reads of a decoy file.
+
+```sh
+agentdfir hunt --endpoint signin.json --endpoint cloudtrail.json --decoys decoy_assets.csv
+```
 
 ## Feeds
 

@@ -201,3 +201,36 @@ func TestHuntHomeNetFlag(t *testing.T) {
 		t.Fatalf("invalid CIDR: exit %d, stderr %q", code, msg)
 	}
 }
+
+// hunt --decoys searches the --endpoint records for decoy_assets.csv rows;
+// a decoy hit is critical and exits 1, a wrong header exits 2.
+func TestHuntDecoysFlag(t *testing.T) {
+	dir := t.TempDir()
+	logp := filepath.Join(dir, "cloudtrail.jsonl")
+	_ = os.WriteFile(logp, []byte(`{"eventTime":"2026-12-13T11:55:00Z","eventSource":"sts.amazonaws.com","eventName":"GetCallerIdentity","sourceIPAddress":"203.0.113.50","userIdentity":{"type":"IAMUser","accessKeyId":"AKIAQX3EXAMPLE7DECOY1","userName":"svc-backup-sync"}}`+"\n"), 0o600)
+	csvp := filepath.Join(dir, "decoy_assets.csv")
+	_ = os.WriteFile(csvp, []byte("decoy_key,decoy_kind,decoy_id,chain_id,decoy_name,planted_on,planted_by\nakiaqx3example7decoy1,aws_access_key,DC-aws,chain-test,svc-backup-sync,2026-12-13T09:00:00Z,planter@contoso.com\n"), 0o600)
+	code, out := capture(t, "hunt", "--endpoint", logp, "--decoys", csvp, "--json")
+	if code != 1 {
+		t.Fatalf("exit %d:\n%s", code, out)
+	}
+	var got struct {
+		Verdicts []ioc.Verdict `json:"verdicts"`
+	}
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("%v:\n%s", err, out)
+	}
+	var dv *ioc.Verdict
+	for i := range got.Verdicts {
+		if got.Verdicts[i].Incident.ID == "decoys" {
+			dv = &got.Verdicts[i]
+		}
+	}
+	if dv == nil || dv.Status != "HIT" || len(dv.Hits) != 1 || dv.Hits[0].Indicator.Severity(dv.Hits[0].Where) != "CRITICAL" {
+		t.Fatalf("decoy verdict %+v", dv)
+	}
+	_ = os.WriteFile(csvp, []byte("Key,Kind\nx,aws_access_key\n"), 0o600)
+	if code, _ := capture(t, "hunt", "--endpoint", logp, "--decoys", csvp); code != 2 {
+		t.Fatalf("bad header exit %d", code)
+	}
+}

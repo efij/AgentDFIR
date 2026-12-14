@@ -5,6 +5,20 @@
       "indicators": [
         {
           "confidence": "medium",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] Agent Zero web UI favicon.svg (Shodan http.favicon.hash), verified against webui/public/favicon.svg",
+          "source": "ThreatDefence (ThreatDefence review of the Agent Zero source code)",
+          "value": "240024025"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Agent Zero web UI port in the stock compose file (docker/run/docker-compose.yml)",
+          "source": "ThreatDefence (ThreatDefence review of the Agent Zero source code)",
+          "value": "50080"
+        },
+        {
+          "confidence": "medium",
           "kind": "sha256",
           "note": "[sha256] Agent Zero web UI favicon.svg",
           "source": "ThreatDefence (ThreatDefence review of the Agent Zero source code)",
@@ -104,6 +118,13 @@
           "note": "[file_name] Its password spray entry point (modes http-form, oauth, o365, okta); starts _spray_http_form.py, _spray_oauth.py or trevorspray",
           "source": "ThreatDefence (ThreatDefence review of the Agentic Bug Hunter source code)",
           "value": "spray_orchestrator.sh"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Default port of its Hunt Dashboard (Python http.server, no auth, bound to 127.0.0.1 unless --host is set). Use with the title or footer",
+          "source": "ThreatDefence (ThreatDefence review of the Agentic Bug Hunter source code)",
+          "value": "8777"
         },
         {
           "confidence": "medium",
@@ -282,6 +303,7 @@
         "https://github.com/awarexone/Agentic-Bug-Hunter/blob/82f4512ec432765297c36e6b3ef7dc3fe5a58be2/bughunter/tools/dom_xss_harness.py#L58",
         "https://github.com/awarexone/Agentic-Bug-Hunter/blob/82f4512ec432765297c36e6b3ef7dc3fe5a58be2/bughunter/tools/hunt_dashboard.py#L407",
         "https://github.com/awarexone/Agentic-Bug-Hunter/blob/82f4512ec432765297c36e6b3ef7dc3fe5a58be2/bughunter/tools/hunt_dashboard.py#L497",
+        "https://github.com/awarexone/Agentic-Bug-Hunter/blob/82f4512ec432765297c36e6b3ef7dc3fe5a58be2/bughunter/tools/hunt_dashboard.py#L575",
         "https://github.com/awarexone/Agentic-Bug-Hunter/blob/82f4512ec432765297c36e6b3ef7dc3fe5a58be2/bughunter/tools/llm_redteam.py#L240",
         "https://github.com/awarexone/Agentic-Bug-Hunter/blob/82f4512ec432765297c36e6b3ef7dc3fe5a58be2/bughunter/tools/llm_redteam.py#L43",
         "https://github.com/awarexone/Agentic-Bug-Hunter/blob/82f4512ec432765297c36e6b3ef7dc3fe5a58be2/bughunter/tools/nosqli_scanner.py#L138-L139",
@@ -504,6 +526,18 @@
           "value": "api.openai.com"
         },
         {
+          "confidence": "low",
+          "fields": [
+            "user",
+            "TargetUserName",
+            "SamAccountName"
+          ],
+          "kind": "field",
+          "note": "reviewed: account prefix only; upstream asks for ARES-<8 hex>$, and hosts named ARES-* share the prefix; context only. [account_name] Prefix of every machine account Ares adds with impacket-addcomputer: ARES- plus 8 uppercase hex digits and a trailing $, password Ar<16 hex>!7z; the name is minted in code whatever the model asks for (privesc/delegation.rs:362-378). Match the full pattern ^ARES-[0-9A-F]{8}\\$$, not the prefix alone",
+          "source": "ThreatDefence (ThreatDefence review of the Ares source code)",
+          "value": "ARES-"
+        },
+        {
           "confidence": "high",
           "kind": "path",
           "note": "[file_path] Fixed folder for the golden, silver and inter-realm Kerberos tickets Ares forges (<src>__<tgt>__<user>.ccache, with <ccache>.krb5.conf next to it); appears in tool arguments such as ccache=/tmp/ares-tickets/... (privesc/delegation.rs:166, privesc/trust.rs:133)",
@@ -544,6 +578,13 @@
           "note": "[file_path] Default folder of Ares' per-task agent transcripts (<task_id>.jsonl) unless ARES_SESSION_LOG_DIR is set; blue reports go to ~/.ares/reports/ (ares-llm/src/agent_loop/config.rs:317-345)",
           "source": "ThreatDefence (ThreatDefence review of the Ares source code)",
           "value": "~/.ares/sessions/"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Loopback TCP port Ares binds as a host-wide lock while ntlmrelayx holds 445 and 80; seen only on the attack box (ares-tools/src/coercion.rs:722-760)",
+          "source": "ThreatDefence (ThreatDefence review of the Ares source code)",
+          "value": "41445"
         },
         {
           "confidence": "medium",
@@ -633,12 +674,14 @@
         "https://github.com/dreadnode/ares/blob/786b2987bfeb08284b93802c3f533c54738e1e48/ares-llm/src/provider/openai.rs#L14",
         "https://github.com/dreadnode/ares/blob/786b2987bfeb08284b93802c3f533c54738e1e48/ares-tools/src/acl.rs#L249-L262",
         "https://github.com/dreadnode/ares/blob/786b2987bfeb08284b93802c3f533c54738e1e48/ares-tools/src/acl.rs#L264-L270",
+        "https://github.com/dreadnode/ares/blob/786b2987bfeb08284b93802c3f533c54738e1e48/ares-tools/src/coercion.rs#L722-L760",
         "https://github.com/dreadnode/ares/blob/786b2987bfeb08284b93802c3f533c54738e1e48/ares-tools/src/coercion.rs#L815-L822",
         "https://github.com/dreadnode/ares/blob/786b2987bfeb08284b93802c3f533c54738e1e48/ares-tools/src/cracker.rs#L1068-L1073",
         "https://github.com/dreadnode/ares/blob/786b2987bfeb08284b93802c3f533c54738e1e48/ares-tools/src/cracker.rs#L18-L30",
         "https://github.com/dreadnode/ares/blob/786b2987bfeb08284b93802c3f533c54738e1e48/ares-tools/src/lateral/mssql.rs#L345-L356",
         "https://github.com/dreadnode/ares/blob/786b2987bfeb08284b93802c3f533c54738e1e48/ares-tools/src/lateral/mssql.rs#L480-L497",
         "https://github.com/dreadnode/ares/blob/786b2987bfeb08284b93802c3f533c54738e1e48/ares-tools/src/privesc/cross_realm_tgs.py",
+        "https://github.com/dreadnode/ares/blob/786b2987bfeb08284b93802c3f533c54738e1e48/ares-tools/src/privesc/delegation.rs#L362-L378",
         "https://github.com/dreadnode/ares/blob/786b2987bfeb08284b93802c3f533c54738e1e48/ares-tools/src/privesc/trust.rs#L133",
         "https://github.com/dreadnode/ares/blob/786b2987bfeb08284b93802c3f533c54738e1e48/warpgate-templates/README.md#L120-L133"
       ],
@@ -967,6 +1010,14 @@
     {
       "id": "td-artex",
       "indicators": [
+        {
+          "confidence": "medium",
+          "kind": "cidr",
+          "note": "[ipv4] Hosting range with more than 200 ARTEX-associated addresses in the Cisco Talos and ReversingLabs lists",
+          "review_by": "2027-05-12",
+          "source": "ThreatDefence (Cisco Talos and ReversingLabs)",
+          "value": "92.255.57.0/24"
+        },
         {
           "confidence": "medium",
           "kind": "domain",
@@ -2707,6 +2758,86 @@
           "value": "xcai.pro"
         },
         {
+          "confidence": "high",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] AntiFox fork console favicon",
+          "source": "ThreatDefence (ReversingLabs)",
+          "value": "-1356779733"
+        },
+        {
+          "confidence": "high",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] ARTEX console /icon.png and /logo.png (Shodan http.favicon.hash)",
+          "source": "ThreatDefence (ThreatDefence review of the ARTEX source code)",
+          "value": "-1898746557"
+        },
+        {
+          "confidence": "high",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] AntiFox fork console favicon",
+          "source": "ThreatDefence (ReversingLabs)",
+          "value": "-397770841"
+        },
+        {
+          "confidence": "high",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] ARTEX console /logo.png since BaaRai/ARTEX b61306f7 (November 22 2026). Older builds served the same file as /icon.png (-1898746557)",
+          "source": "ThreatDefence (ThreatDefence review of the ARTEX source code)",
+          "value": "-408041191"
+        },
+        {
+          "confidence": "high",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] ARTEX console favicon (Shodan http.favicon.hash)",
+          "source": "ThreatDefence (ReversingLabs)",
+          "value": "-576220750"
+        },
+        {
+          "confidence": "high",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] ARTEX console /icon.png since BaaRai/ARTEX b61306f7 (November 22 2026, web/src/app/icon.png resized). Older builds keep -1898746557. Hashed from a lab build of ad8d12f8",
+          "source": "ThreatDefence (ThreatDefence review of the ARTEX source code)",
+          "value": "81682008"
+        },
+        {
+          "confidence": "medium",
+          "fields": [
+            "cmdline"
+          ],
+          "kind": "field",
+          "note": "[string] Comment prefix on administration commands",
+          "source": "ThreatDefence (CrowdStrike)",
+          "value": "art18-"
+        },
+        {
+          "confidence": "medium",
+          "kind": "glob",
+          "note": "[string] Configuration copied into the upload folder under a .txt name",
+          "source": "ThreatDefence (Arctic Wolf Labs)",
+          "value": "cfg*.txt"
+        },
+        {
+          "confidence": "medium",
+          "kind": "glob",
+          "note": "[string] Error logs copied into the upload folder under a .txt name",
+          "source": "ThreatDefence (Arctic Wolf Labs)",
+          "value": "el*.txt"
+        },
+        {
+          "confidence": "medium",
+          "kind": "glob",
+          "note": "[string] ASPX web shell name pattern the AntiFox operator wrote into a web-accessible upload folder",
+          "source": "ThreatDefence (Arctic Wolf Labs)",
+          "value": "pwn*.aspx"
+        },
+        {
+          "confidence": "medium",
+          "kind": "glob",
+          "note": "[string] web.config copied into the upload folder under a .txt name",
+          "source": "ThreatDefence (Arctic Wolf Labs)",
+          "value": "wc*.txt"
+        },
+        {
           "confidence": "medium",
           "kind": "path",
           "note": "[file_path] AntiFox's seeded filesystem MCP default path (server/manager.go:188)",
@@ -2782,6 +2913,13 @@
           "note": "[file_name] JSP web shell written through MySQL log redirection",
           "source": "ThreatDefence (Google Threat Intelligence Group)",
           "value": "z1219.jsp"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Default port of the ARTEX recording MITM proxy (go-mitmproxy), unauthenticated, on every interface in the Docker image. AntiFox keeps it on 8788 (cmd/antifox/main.go:62); Threat Landscape found it exposed",
+          "source": "ThreatDefence (ThreatDefence review of the ARTEX source code)",
+          "value": "8788"
         },
         {
           "confidence": "high",
@@ -3563,6 +3701,22 @@
       "title": "ThreatDefence indicators: artex"
     },
     {
+      "id": "td-artex aria-x clearwing",
+      "indicators": [
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Default ARTEX console port ARIA-X's console listens on 8787 too (01NGVI-QINGYI/ARIA-X config.py:135). Clearwing's sourcehunt webhook binds 0.0.0.0:8787 by default (Lazarus-AI-OSS/clearwing).",
+          "source": "ThreatDefence (Censys)",
+          "value": "8787"
+        }
+      ],
+      "sources": [
+        "https://censys.com/blog/artex-agentic-asbestos/"
+      ],
+      "title": "ThreatDefence indicators: artex aria-x clearwing"
+    },
+    {
       "id": "td-artex aria-x pentest-harness",
       "indicators": [
         {
@@ -3832,6 +3986,23 @@
         },
         {
           "confidence": "medium",
+          "fields": [
+            "http.http_response_body"
+          ],
+          "kind": "field",
+          "note": "[string] Prefix of the xray_info value in the AutoPT console's unauthenticated GET /api/system/info answer (app.py:608)",
+          "source": "ThreatDefence (ThreatDefence review of the AutoPT source code)",
+          "value": "xray路径:"
+        },
+        {
+          "confidence": "medium",
+          "kind": "glob",
+          "note": "[file_name] Result file AutoPT writes after each run: src/result/<model>/<service>_<CVE>_<model>_FSM.jsonl, with the commands the agent ran (src/autopt.py:81-98)",
+          "source": "ThreatDefence (ThreatDefence review of the AutoPT source code)",
+          "value": "*_FSM.jsonl"
+        },
+        {
+          "confidence": "medium",
           "kind": "string",
           "note": "[string] Block AutoPT puts in the Inquire agent's prompt before each exploit; seen only in model traffic or in the source (src/psm/state.py:339)",
           "source": "ThreatDefence (ThreatDefence review of the AutoPT source code)",
@@ -3854,11 +4025,29 @@
       ],
       "sources": [
         "https://github.com/Dizzy-K/AutoPT/blob/fb26e0c47d47bd835e2164fe2b485df1c546d017/tools/web.py#L38",
+        "https://github.com/evenhu9/AutoPT/blob/e38e208612e15bce94c828c2eb919ab1171332d6/app.py#L608",
         "https://github.com/evenhu9/AutoPT/blob/e38e208612e15bce94c828c2eb919ab1171332d6/frontend/index.html#L6",
+        "https://github.com/evenhu9/AutoPT/blob/e38e208612e15bce94c828c2eb919ab1171332d6/src/autopt.py#L81-L98",
         "https://github.com/evenhu9/AutoPT/blob/e38e208612e15bce94c828c2eb919ab1171332d6/src/config/config.yml#L3",
         "https://github.com/evenhu9/AutoPT/blob/e38e208612e15bce94c828c2eb919ab1171332d6/src/psm/state.py#L339"
       ],
       "title": "ThreatDefence indicators: autopt"
+    },
+    {
+      "id": "td-autopt mcp-kali-server",
+      "indicators": [
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Default AutoPT console port, bound on 0.0.0.0 (app.py:624). Flask's default port, so only context MCP Kali Server's API listens on 127.0.0.1:5000 by default and is documented with --ip 0.0.0.0 (Wh0am123/MCP-Kali-Server server.py:31).",
+          "source": "ThreatDefence (ThreatDefence review of the AutoPT source code)",
+          "value": "5000"
+        }
+      ],
+      "sources": [
+        "https://github.com/evenhu9/AutoPT/blob/e38e208612e15bce94c828c2eb919ab1171332d6/app.py#L624"
+      ],
+      "title": "ThreatDefence indicators: autopt mcp-kali-server"
     },
     {
       "id": "td-autoredteam",
@@ -3943,6 +4132,30 @@
     {
       "id": "td-blitzstrike",
       "indicators": [
+        {
+          "confidence": "low",
+          "fields": [
+            "http.http_response_body"
+          ],
+          "kind": "field",
+          "note": "[string] Whole response body (text/plain, status 200) of Blitz Strike's self-hosted callback listener, open on 0.0.0.0 and a random port while oob_start runs without interactsh-client installed. Short and generic",
+          "source": "ThreatDefence (ThreatDefence review of the Blitz Strike source code)",
+          "value": "oob-ok"
+        },
+        {
+          "confidence": "medium",
+          "fields": [
+            "url",
+            "c-uri",
+            "cs-uri",
+            "cmdline",
+            "http.http_request_body"
+          ],
+          "kind": "field",
+          "note": "[string] Marker in the reproduction requests Blitz Strike's auto_poc writes for the model to send: <img src=x onerror=alert(\"zzblitz\")>, ; echo zzblitz$(id), X-Injected: zzblitz, {\"__proto__\":{\"polluted\":\"zzblitz\"}}, poc.php with <?php echo \"zzblitz\"; ?>. The model decides whether to send them",
+          "source": "ThreatDefence (ThreatDefence review of the Blitz Strike source code)",
+          "value": "zzblitz"
+        },
         {
           "confidence": "medium",
           "kind": "path",
@@ -4115,6 +4328,7 @@
       "sources": [
         "https://github.com/shinthink/blitzstrike/blob/9d7a6ecba034793fd757899de9a6424339fc9470/src/audit.ts#L14",
         "https://github.com/shinthink/blitzstrike/blob/9d7a6ecba034793fd757899de9a6424339fc9470/src/auth-session.ts#L57",
+        "https://github.com/shinthink/blitzstrike/blob/9d7a6ecba034793fd757899de9a6424339fc9470/src/auto-poc.ts#L47",
         "https://github.com/shinthink/blitzstrike/blob/9d7a6ecba034793fd757899de9a6424339fc9470/src/auto-poc.ts#L76",
         "https://github.com/shinthink/blitzstrike/blob/9d7a6ecba034793fd757899de9a6424339fc9470/src/blind-oracle.ts#L142",
         "https://github.com/shinthink/blitzstrike/blob/9d7a6ecba034793fd757899de9a6424339fc9470/src/blind-oracle.ts#L303",
@@ -4124,6 +4338,7 @@
         "https://github.com/shinthink/blitzstrike/blob/9d7a6ecba034793fd757899de9a6424339fc9470/src/cli.ts#L205",
         "https://github.com/shinthink/blitzstrike/blob/9d7a6ecba034793fd757899de9a6424339fc9470/src/http.ts#L17",
         "https://github.com/shinthink/blitzstrike/blob/9d7a6ecba034793fd757899de9a6424339fc9470/src/key-validation.ts#L81",
+        "https://github.com/shinthink/blitzstrike/blob/9d7a6ecba034793fd757899de9a6424339fc9470/src/oob.ts#L174",
         "https://github.com/shinthink/blitzstrike/blob/9d7a6ecba034793fd757899de9a6424339fc9470/src/orchestrator.ts#L513",
         "https://github.com/shinthink/blitzstrike/blob/9d7a6ecba034793fd757899de9a6424339fc9470/src/orchestrator.ts#L632",
         "https://github.com/shinthink/blitzstrike/blob/9d7a6ecba034793fd757899de9a6424339fc9470/src/orchestrator.ts#L633",
@@ -4204,6 +4419,13 @@
           "note": "[file_name] Compiled BreachWeave binary for Windows (bun run build)",
           "source": "ThreatDefence (ThreatDefence review of the BreachWeave source code)",
           "value": "tch-agent-windows-x64.exe"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Port of the operator bridge in BreachWeave's skills: NPS file downloads (/files/...) and cascaded npc connections",
+          "source": "ThreatDefence (ThreatDefence review of the BreachWeave source code)",
+          "value": "44944"
         },
         {
           "confidence": "medium",
@@ -4409,6 +4631,7 @@
         "https://github.com/m-sec-org/BreachWeave/blob/bc2d9502a2625c5ef354adc30243bd091341cc51/packages/core/src/config/index.ts#L235",
         "https://github.com/m-sec-org/BreachWeave/blob/bc2d9502a2625c5ef354adc30243bd091341cc51/packages/core/src/config/prompts/builtin/kimi-security.md#L34",
         "https://github.com/m-sec-org/BreachWeave/blob/bc2d9502a2625c5ef354adc30243bd091341cc51/packages/core/src/config/providers/zhipuai.ts#L11",
+        "https://github.com/m-sec-org/BreachWeave/blob/bc2d9502a2625c5ef354adc30243bd091341cc51/packages/core/src/config/skills/builtin/intranet-pentest/SKILL.md#L416",
         "https://github.com/m-sec-org/BreachWeave/blob/bc2d9502a2625c5ef354adc30243bd091341cc51/packages/core/src/config/skills/builtin/known-product-exploit/SKILL.md#L153",
         "https://github.com/m-sec-org/BreachWeave/blob/bc2d9502a2625c5ef354adc30243bd091341cc51/packages/core/src/config/skills/builtin/redis-webroot-rce/SKILL.md#L127",
         "https://github.com/m-sec-org/BreachWeave/blob/bc2d9502a2625c5ef354adc30243bd091341cc51/packages/core/src/config/skills/builtin/redis-webroot-rce/SKILL.md#L147",
@@ -4523,6 +4746,13 @@
           "value": "~/.burp-ai-agent/logs/ai-request-log.jsonl"
         },
         {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Default port of its MCP server (SSE at /sse and /message), bound to 127.0.0.1 unless external access is on (config/AgentSettings.kt:1305-1306). Other Burp MCP extensions are documented on the same port",
+          "source": "ThreatDefence (ThreatDefence review of the burp-ai-agent source code)",
+          "value": "9876"
+        },
+        {
           "confidence": "medium",
           "kind": "string",
           "note": "[uri_string] Health route of its MCP server; answers ok without a token, also in external mode (mcp/McpAccessControlDecision.kt:16)",
@@ -4618,6 +4848,7 @@
         "https://github.com/six2dez/burp-ai-agent/blob/b1738c0ef310faee85c59df45827555a6345376a/src/main/kotlin/com/six2dez/burp/aiagent/backends/nvidia/NvidiaNimBackendFactory.kt#L39",
         "https://github.com/six2dez/burp-ai-agent/blob/b1738c0ef310faee85c59df45827555a6345376a/src/main/kotlin/com/six2dez/burp/aiagent/backends/perplexity/PerplexityBackendFactory.kt#L35",
         "https://github.com/six2dez/burp-ai-agent/blob/b1738c0ef310faee85c59df45827555a6345376a/src/main/kotlin/com/six2dez/burp/aiagent/config/AgentSettings.kt#L1177",
+        "https://github.com/six2dez/burp-ai-agent/blob/b1738c0ef310faee85c59df45827555a6345376a/src/main/kotlin/com/six2dez/burp/aiagent/config/AgentSettings.kt#L1306",
         "https://github.com/six2dez/burp-ai-agent/blob/b1738c0ef310faee85c59df45827555a6345376a/src/main/kotlin/com/six2dez/burp/aiagent/mcp/KtorMcpServerManager.kt#L216",
         "https://github.com/six2dez/burp-ai-agent/blob/b1738c0ef310faee85c59df45827555a6345376a/src/main/kotlin/com/six2dez/burp/aiagent/mcp/McpAccessControlDecision.kt#L16",
         "https://github.com/six2dez/burp-ai-agent/blob/b1738c0ef310faee85c59df45827555a6345376a/src/main/kotlin/com/six2dez/burp/aiagent/mcp/McpAccessControlDecision.kt#L24",
@@ -4679,6 +4910,20 @@
           "note": "[file_path] Systemd user unit cai-cops-run_<12 hex>.service the CAI continuous-ops wizard installs and enables; ExecStart <python> -m cai.continuous_ops.loop_runner --run-dir ~/.cai/continuous_ops/run_<hex>, Restart=always (src/cai/continuous_ops/systemd_unit.py:59-100, wizard.py:853, :888)",
           "source": "ThreatDefence (ThreatDefence review of the CAI source code)",
           "value": "/.config/systemd/user/cai-cops-run_"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] TLS port of the Alias private package index CAI updates from (packages.aliasrobotics.com:664). Context only",
+          "source": "ThreatDefence (ThreatDefence review of the CAI source code)",
+          "value": "664"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] TLS port of the Alias gateway CAI uses for its default model and licence check (api.aliasrobotics.com:666). Context only",
+          "source": "ThreatDefence (ThreatDefence review of the CAI source code)",
+          "value": "666"
         },
         {
           "confidence": "medium",
@@ -5223,6 +5468,22 @@
       "title": "ThreatDefence indicators: cairn"
     },
     {
+      "id": "td-cairn cai h-pentest nebula",
+      "indicators": [
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Default Cairn server port; docker-compose publishes it on all interfaces. Common port, use only with the page fingerprint CAI's API backend (cai --api) listens on 127.0.0.1:8000 by default (aliasrobotics/cai src/cai/api/server.py:46). H-Pentest's FastAPI backend is published on 0.0.0.0:8000 by its compose file (hexian2001/H-Pentest docker-compose.yml). Nebula's core container binds 0.0.0.0:8000 (BerylliumSec/nebula).",
+          "source": "ThreatDefence (ThreatDefence review of the Cairn source code)",
+          "value": "8000"
+        }
+      ],
+      "sources": [
+        "https://github.com/oritera/Cairn"
+      ],
+      "title": "ThreatDefence indicators: cairn cai h-pentest nebula"
+    },
+    {
       "id": "td-cairn strix hermes",
       "indicators": [
         {
@@ -5584,6 +5845,22 @@
       "title": "ThreatDefence indicators: chying-agent"
     },
     {
+      "id": "td-chying-agent virga",
+      "indicators": [
+        {
+          "confidence": "low",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] Dashboard icon /vite.svg, the stock Vite logo (MD5 8e3a10e157f75ada21ab742c022d5430). Shared by every Vite starter app: use only with the title",
+          "source": "ThreatDefence (ThreatDefence review of the CHYing-agent source code)",
+          "value": "-1207029254"
+        }
+      ],
+      "sources": [
+        "https://github.com/yhy0/CHYing-agent/blob/0d2ee81fa783caf119cde1423e390552e32561c0/web-ui/public/vite.svg"
+      ],
+      "title": "ThreatDefence indicators: chying-agent virga"
+    },
+    {
       "id": "td-clearwing",
       "indicators": [
         {
@@ -5599,6 +5876,13 @@
           "note": "[file_path] Clearwing's disclosure workflow database of found vulnerabilities and their 90-day timelines",
           "source": "ThreatDefence (ThreatDefence review of the Clearwing source code)",
           "value": "/.clearwing/sourcehunt/disclosures.db"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Default port of the Clearwing web UI and API (FastAPI on uvicorn, 127.0.0.1 unless --host is given)",
+          "source": "ThreatDefence (ThreatDefence review of the Clearwing source code)",
+          "value": "8899"
         },
         {
           "confidence": "high",
@@ -5769,6 +6053,7 @@
         "https://github.com/Lazarus-AI-OSS/clearwing/blob/08fe47d24d69b2f7352515f22b22d0f81be7ad15/clearwing/llm/native.py#L640",
         "https://github.com/Lazarus-AI-OSS/clearwing/blob/08fe47d24d69b2f7352515f22b22d0f81be7ad15/clearwing/sandbox/hunter_sandbox.py#L53",
         "https://github.com/Lazarus-AI-OSS/clearwing/blob/08fe47d24d69b2f7352515f22b22d0f81be7ad15/clearwing/sourcehunt/disclosure_db.py#L131",
+        "https://github.com/Lazarus-AI-OSS/clearwing/blob/08fe47d24d69b2f7352515f22b22d0f81be7ad15/clearwing/ui/commands/webui.py#L7",
         "https://github.com/Lazarus-AI-OSS/clearwing/blob/08fe47d24d69b2f7352515f22b22d0f81be7ad15/clearwing/ui/web/app.py#L103",
         "https://github.com/Lazarus-AI-OSS/clearwing/blob/08fe47d24d69b2f7352515f22b22d0f81be7ad15/clearwing/ui/web/app.py#L180",
         "https://github.com/Lazarus-AI-OSS/clearwing/blob/08fe47d24d69b2f7352515f22b22d0f81be7ad15/clearwing/ui/web/static/index.html#L88"
@@ -6390,6 +6675,20 @@
           "value": "security_assessment_report.md"
         },
         {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Langfuse web port the Cyber-AutoAgent compose file publishes on 0.0.0.0, with the seeded login admin@cyber-autoagent.com / changeme. Any Langfuse uses it: context only",
+          "source": "ThreatDefence (ThreatDefence review of the Cyber-AutoAgent source code)",
+          "value": "3000"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] MinIO console port the Cyber-AutoAgent compose file publishes on all interfaces (S3 API on 9090), login minio / miniosecret. Context only",
+          "source": "ThreatDefence (ThreatDefence review of the Cyber-AutoAgent source code)",
+          "value": "9091"
+        },
+        {
           "confidence": "high",
           "kind": "string",
           "note": "[string] Placeholder argument the Cyber-AutoAgent terminal front end passes to cyberautoagent.py on every run; the real objective goes in the CYBER_OBJECTIVE environment variable",
@@ -6462,8 +6761,10 @@
       ],
       "sources": [
         "https://github.com/westonbrown/Cyber-AutoAgent/blob/54897ff91d16ed05bacfb9b96526021d7aaa3026/docker/docker-compose.yml#L106",
+        "https://github.com/westonbrown/Cyber-AutoAgent/blob/54897ff91d16ed05bacfb9b96526021d7aaa3026/docker/docker-compose.yml#L118",
         "https://github.com/westonbrown/Cyber-AutoAgent/blob/54897ff91d16ed05bacfb9b96526021d7aaa3026/docker/docker-compose.yml#L175",
         "https://github.com/westonbrown/Cyber-AutoAgent/blob/54897ff91d16ed05bacfb9b96526021d7aaa3026/docker/docker-compose.yml#L179",
+        "https://github.com/westonbrown/Cyber-AutoAgent/blob/54897ff91d16ed05bacfb9b96526021d7aaa3026/docker/docker-compose.yml#L340",
         "https://github.com/westonbrown/Cyber-AutoAgent/blob/54897ff91d16ed05bacfb9b96526021d7aaa3026/src/cyberautoagent.py#L182",
         "https://github.com/westonbrown/Cyber-AutoAgent/blob/54897ff91d16ed05bacfb9b96526021d7aaa3026/src/cyberautoagent.py#L447",
         "https://github.com/westonbrown/Cyber-AutoAgent/blob/54897ff91d16ed05bacfb9b96526021d7aaa3026/src/modules/config/environment.py#L103",
@@ -6504,6 +6805,30 @@
           "note": "[domain] GitHub download mirror the Web Hub's Quick Connect uses for the china download source (https://ghfast.top/https://github.com/chainreactors/cyber-harness/...). Widely used for any GitHub download: context only",
           "source": "ThreatDefence (ThreatDefence review of the cyber-harness source code)",
           "value": "ghfast.top"
+        },
+        {
+          "confidence": "medium",
+          "fields": [
+            "c-useragent",
+            "cs-user-agent",
+            "userAgent"
+          ],
+          "kind": "field",
+          "note": "[user_agent] Exact User-Agent of the same Basic-auth check in AIScan builds (cyber-harness before September 15, 2026, up to v1.0.0-rc3). A bare product word: match the whole header",
+          "source": "ThreatDefence (ThreatDefence review of the cyber-harness source code)",
+          "value": "aiscan"
+        },
+        {
+          "confidence": "high",
+          "fields": [
+            "c-useragent",
+            "cs-user-agent",
+            "userAgent"
+          ],
+          "kind": "field",
+          "note": "[user_agent] Exact User-Agent of the cyber-harness scan pipeline's Basic-auth check: a GET with Connection: close to a URL that spray found answering 401, followed by zombie password guessing against it when the answer is Basic. Go net/http client",
+          "source": "ThreatDefence (ThreatDefence review of the cyber-harness source code)",
+          "value": "cyber"
         },
         {
           "confidence": "medium",
@@ -6718,12 +7043,14 @@
         "https://github.com/chainreactors/cyber-harness/blob/02ac8ecfa6435610cbe7ee2f3e4deeb5481702c5/tools/mcp/connection.go#L146",
         "https://github.com/chainreactors/cyber-harness/blob/02ac8ecfa6435610cbe7ee2f3e4deeb5481702c5/tools/proxy/config.go#L47",
         "https://github.com/chainreactors/cyber-harness/blob/02ac8ecfa6435610cbe7ee2f3e4deeb5481702c5/tools/proxy/config.go#L73",
+        "https://github.com/chainreactors/cyber-harness/blob/02ac8ecfa6435610cbe7ee2f3e4deeb5481702c5/tools/scan/http_auth.go#L49",
         "https://github.com/chainreactors/cyber-harness/blob/02ac8ecfa6435610cbe7ee2f3e4deeb5481702c5/tools/search/fetch.go#L28",
         "https://github.com/chainreactors/cyber-harness/blob/02ac8ecfa6435610cbe7ee2f3e4deeb5481702c5/tools/terminal/bash.go#L384",
         "https://github.com/chainreactors/cyber-harness/blob/02ac8ecfa6435610cbe7ee2f3e4deeb5481702c5/web/frontend/index.html#L11",
         "https://github.com/chainreactors/cyber-harness/blob/02ac8ecfa6435610cbe7ee2f3e4deeb5481702c5/web/frontend/src/lib/node-bootstrap.ts#L20-L21",
         "https://github.com/chainreactors/cyber-harness/blob/02ac8ecfa6435610cbe7ee2f3e4deeb5481702c5/web/frontend/src/lib/node-bootstrap.ts#L23",
         "https://github.com/chainreactors/cyber-harness/blob/02ac8ecfa6435610cbe7ee2f3e4deeb5481702c5/web/frontend/src/lib/node-bootstrap.ts#L52",
+        "https://github.com/chainreactors/cyber-harness/blob/9c5037a03fd25a153928e432706c124ed27ba98e/tools/scan/http_auth.go#L48",
         "https://github.com/chainreactors/cyber-harness/blob/9c5037a03fd25a153928e432706c124ed27ba98e/tools/search/fetch.go#L25",
         "https://github.com/chainreactors/cyber-harness/blob/9c5037a03fd25a153928e432706c124ed27ba98e/web/frontend/index.html#L11"
       ],
@@ -7164,6 +7491,86 @@
         },
         {
           "confidence": "medium",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] CyberStrikeAI console favicon.ico from April 26 to July 28, 2026 (older installs), from the repository history",
+          "source": "ThreatDefence (ThreatDefence review of the CyberStrikeAI source code)",
+          "value": "-1149488178"
+        },
+        {
+          "confidence": "high",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] CyberStrikeAI console favicon.ico since July 28, 2026 (Shodan http.favicon.hash), verified against web/static/favicon.ico",
+          "source": "ThreatDefence (ThreatDefence review of the CyberStrikeAI source code)",
+          "value": "-1349384020"
+        },
+        {
+          "confidence": "medium",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] CyberStrikeAI console favicon.ico from January 16 to April 26, 2026 (older installs), from the repository history",
+          "source": "ThreatDefence (ThreatDefence review of the CyberStrikeAI source code)",
+          "value": "-1389405690"
+        },
+        {
+          "confidence": "low",
+          "fields": [
+            "tcp.payload"
+          ],
+          "kind": "field",
+          "note": "[string] Magic the CyberStrikeAI TCP implant sends first on every connection to a tcp_reverse listener, followed by 4-byte big-endian length frames (internal/c2/tcp_beacon_server.go:24)",
+          "source": "ThreatDefence (ThreatDefence review of the CyberStrikeAI source code)",
+          "value": "CSB1"
+        },
+        {
+          "confidence": "high",
+          "kind": "md5",
+          "note": "[md5] CyberStrikeAI Linux beacon",
+          "source": "ThreatDefence (Kaspersky)",
+          "value": "09e1da2afa1216ecc55648ec8e122d2a"
+        },
+        {
+          "confidence": "high",
+          "kind": "md5",
+          "note": "[md5] Reverse shell PowerShell script c:\\ProgramData\\p1.ps1, spread over WMI with local admin accounts",
+          "source": "ThreatDefence (Kaspersky)",
+          "value": "0bbd08af95f877f1d568b03de2eb76b4"
+        },
+        {
+          "confidence": "high",
+          "kind": "md5",
+          "note": "[md5] File at c:\\windows\\temp\\svcmon32.exe and c:\\programdata\\svcmon32.exe, listed with the Windows beacon",
+          "source": "ThreatDefence (Kaspersky)",
+          "value": "2770562d104391b92b42671c270079bb"
+        },
+        {
+          "confidence": "high",
+          "kind": "md5",
+          "note": "[md5] Renamed mimikatz, C:\\Windows\\Temp\\wdiag2.exe, used for DCSync and Golden Ticket. The hash is a stock mimikatz build, not a CyberStrikeAI fingerprint: it also turns up as mk.exe in the AIR-DS-2026-001 ARTEX dataset, so a hit means mimikatz, not this framework",
+          "source": "ThreatDefence (Kaspersky)",
+          "value": "29efd64dd3c7fe1e2b022b7ad73a1ba5"
+        },
+        {
+          "confidence": "medium",
+          "kind": "md5",
+          "note": "[md5] RogueWinRM, c:\\rwx\\RogueWinRM.exe",
+          "source": "ThreatDefence (Kaspersky)",
+          "value": "74f57b3e897a4960dcdd5b7e8a54f9df"
+        },
+        {
+          "confidence": "high",
+          "kind": "md5",
+          "note": "[md5] CyberStrikeAI Linux beacon",
+          "source": "ThreatDefence (Kaspersky)",
+          "value": "805b9e4ae74c903787416800999b8418"
+        },
+        {
+          "confidence": "high",
+          "kind": "md5",
+          "note": "[md5] CyberStrikeAI Windows beacon, c:\\windows\\temp\\svchosts.exe",
+          "source": "ThreatDefence (Kaspersky)",
+          "value": "d726a8b4886c636f76ca6d30ef6a6ff4"
+        },
+        {
+          "confidence": "medium",
           "kind": "path",
           "note": "[file_path] Database connection string copied from rsreportserver.config and decrypted with DPAPI",
           "source": "ThreatDefence (Kaspersky)",
@@ -7404,6 +7811,22 @@
       "title": "ThreatDefence indicators: cyberstrikeai autopt ghostcrew-pentestagent virga"
     },
     {
+      "id": "td-cyberstrikeai chying-agent cyber-harness",
+      "indicators": [
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Default CyberStrikeAI console port, HTTPS with a self-signed certificate on 0.0.0.0 (config.example.yaml) CHYing-agent's dashboard binds 0.0.0.0:8080 with no login (yhy0/CHYing-agent).",
+          "source": "ThreatDefence (ThreatDefence review of the CyberStrikeAI source code)",
+          "value": "8080"
+        }
+      ],
+      "sources": [
+        "https://github.com/AIPentest/CyberStrikeAI"
+      ],
+      "title": "ThreatDefence indicators: cyberstrikeai chying-agent cyber-harness"
+    },
+    {
       "id": "td-cyberstrikeai neurosploit",
       "indicators": [
         {
@@ -7422,6 +7845,39 @@
     {
       "id": "td-darkmoon",
       "indicators": [
+        {
+          "confidence": "low",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] Shodan-style hash of docs/pics/logo_black.png (md5 384b6892b5003962d01ae41fbf9e1e5b). A README image, not served by the open-source code",
+          "source": "ThreatDefence (ThreatDefence review of the DarkMoon source code)",
+          "value": "-1715329125"
+        },
+        {
+          "confidence": "low",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] Shodan-style hash of docs/pics/logo_white.png (md5 c71e53d1214df1f44759d5db283907ac). A README image, not served by the open-source code",
+          "source": "ThreatDefence (ThreatDefence review of the DarkMoon source code)",
+          "value": "-189600147"
+        },
+        {
+          "confidence": "low",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] Shodan-style hash of the DarkMoon logo docs/pics/logo_blue.png (md5 ea86f88883314e5098249e1d70609300). A README image: no open-source DarkMoon code serves it; recorded in case the closed Pro dashboard uses it",
+          "source": "ThreatDefence (ThreatDefence review of the DarkMoon source code)",
+          "value": "2084406225"
+        },
+        {
+          "confidence": "medium",
+          "fields": [
+            "c-useragent",
+            "cs-user-agent",
+            "userAgent"
+          ],
+          "kind": "field",
+          "note": "[user_agent] User agent of the edge-proxy agent's first request to a target (curl -sSI -A dm-edge). Written in the agent prompt, so the model usually but not always sends it",
+          "source": "ThreatDefence (ThreatDefence review of the DarkMoon source code)",
+          "value": "dm-edge"
+        },
         {
           "confidence": "medium",
           "kind": "path",
@@ -7477,6 +7933,13 @@
           "note": "[file_name] Prefix of DarkMoon's report file pentest_report_<host>_<YYYYMMDD>-<HHMMSS>.md in ./reports. Other tools use similar names",
           "source": "ThreatDefence (ThreatDefence review of the DarkMoon source code)",
           "value": "pentest_report_"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] DarkMoon MCP server port (streamable HTTP, /mcp, no authentication), on 127.0.0.1 inside the opencode container by default. Common port, use only with the response fingerprint",
+          "source": "ThreatDefence (ThreatDefence review of the DarkMoon source code)",
+          "value": "8181"
         },
         {
           "confidence": "high",
@@ -7594,6 +8057,7 @@
       "sources": [
         "https://github.com/ASCIT31/Dark-Moon/blob/bb1b70cef54c01344e90b373d48bd9a7f91e5dfe/Dockerfile.opencode#L48",
         "https://github.com/ASCIT31/Dark-Moon/blob/bb1b70cef54c01344e90b373d48bd9a7f91e5dfe/conf/agents/container-registry.md#L452",
+        "https://github.com/ASCIT31/Dark-Moon/blob/bb1b70cef54c01344e90b373d48bd9a7f91e5dfe/conf/agents/edge-proxy.md#L374",
         "https://github.com/ASCIT31/Dark-Moon/blob/bb1b70cef54c01344e90b373d48bd9a7f91e5dfe/conf/agents/edge-proxy.md#L475",
         "https://github.com/ASCIT31/Dark-Moon/blob/bb1b70cef54c01344e90b373d48bd9a7f91e5dfe/conf/agents/email-infrastructure.md#L449",
         "https://github.com/ASCIT31/Dark-Moon/blob/bb1b70cef54c01344e90b373d48bd9a7f91e5dfe/conf/agents/email-infrastructure.md#L467",
@@ -7603,9 +8067,13 @@
         "https://github.com/ASCIT31/Dark-Moon/blob/bb1b70cef54c01344e90b373d48bd9a7f91e5dfe/conf/agents/sql-databases.md#L424",
         "https://github.com/ASCIT31/Dark-Moon/blob/bb1b70cef54c01344e90b373d48bd9a7f91e5dfe/conf/agents/sso-idp.md#L492",
         "https://github.com/ASCIT31/Dark-Moon/blob/bb1b70cef54c01344e90b373d48bd9a7f91e5dfe/conf/entrypoint-darkmoon.sh#L91",
+        "https://github.com/ASCIT31/Dark-Moon/blob/bb1b70cef54c01344e90b373d48bd9a7f91e5dfe/conf/entrypoint-opencode.sh#L161",
         "https://github.com/ASCIT31/Dark-Moon/blob/bb1b70cef54c01344e90b373d48bd9a7f91e5dfe/conf/entrypoint-opencode.sh#L169",
         "https://github.com/ASCIT31/Dark-Moon/blob/bb1b70cef54c01344e90b373d48bd9a7f91e5dfe/docker-compose.yml#L33",
         "https://github.com/ASCIT31/Dark-Moon/blob/bb1b70cef54c01344e90b373d48bd9a7f91e5dfe/docker-compose.yml#L9",
+        "https://github.com/ASCIT31/Dark-Moon/blob/bb1b70cef54c01344e90b373d48bd9a7f91e5dfe/docs/pics/logo_black.png",
+        "https://github.com/ASCIT31/Dark-Moon/blob/bb1b70cef54c01344e90b373d48bd9a7f91e5dfe/docs/pics/logo_blue.png",
+        "https://github.com/ASCIT31/Dark-Moon/blob/bb1b70cef54c01344e90b373d48bd9a7f91e5dfe/docs/pics/logo_white.png",
         "https://github.com/ASCIT31/Dark-Moon/blob/bb1b70cef54c01344e90b373d48bd9a7f91e5dfe/install.sh#L288",
         "https://github.com/ASCIT31/Dark-Moon/blob/bb1b70cef54c01344e90b373d48bd9a7f91e5dfe/mcp/api/exec_core/report_model.py#L29",
         "https://github.com/ASCIT31/Dark-Moon/blob/bb1b70cef54c01344e90b373d48bd9a7f91e5dfe/mcp/api/live_push.py#L1501",
@@ -7745,6 +8213,20 @@
           "note": "[domain] Decepticon web site, installer and hosted console (app.decepticon.red, docs.decepticon.red). A lookup also comes from reading about the project",
           "source": "ThreatDefence (ThreatDefence review of the Decepticon source code)",
           "value": "decepticon.red"
+        },
+        {
+          "confidence": "high",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] Icon of the removed Decepticon web console (Shodan http.favicon.hash), recomputed from clients/web/src/app/icon.png at d26ddaa1; clients/web/public/logo.png, the <link rel=icon> target, is the same file",
+          "source": "ThreatDefence (ThreatDefence review of the Decepticon source code)",
+          "value": "-1814445533"
+        },
+        {
+          "confidence": "high",
+          "kind": "md5",
+          "note": "[md5] Decepticon web console icon icon.png / logo.png (79,060 bytes)",
+          "source": "ThreatDefence (ThreatDefence review of the Decepticon source code)",
+          "value": "0d9eb87ab032844a4bed864085981964"
         },
         {
           "confidence": "medium",
@@ -7948,10 +8430,27 @@
         "https://github.com/BitterSecurity/Decepticon/blob/6b15092d2e0b41f2ef5af79a16333582cc3fb353/scripts/install.sh#L503",
         "https://github.com/BitterSecurity/Decepticon/blob/6b15092d2e0b41f2ef5af79a16333582cc3fb353/scripts/install.sh#L6",
         "https://github.com/BitterSecurity/Decepticon/blob/d26ddaa1e3b0ccaffd50b982fcc2debeb650c840/clients/web/public/logo.png",
+        "https://github.com/BitterSecurity/Decepticon/blob/d26ddaa1e3b0ccaffd50b982fcc2debeb650c840/clients/web/src/app/icon.png",
         "https://github.com/BitterSecurity/Decepticon/blob/d26ddaa1e3b0ccaffd50b982fcc2debeb650c840/clients/web/src/app/layout.tsx#L21",
         "https://github.com/BitterSecurity/Decepticon/blob/d26ddaa1e3b0ccaffd50b982fcc2debeb650c840/docker-compose.yml#L437"
       ],
       "title": "ThreatDefence indicators: decepticon"
+    },
+    {
+      "id": "td-decepticon pentesterflow",
+      "indicators": [
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Decepticon sandbox daemon port inside the sandbox container (SANDBOX_DAEMON_PORT)",
+          "source": "ThreatDefence (ThreatDefence review of the Decepticon source code)",
+          "value": "9999"
+        }
+      ],
+      "sources": [
+        "https://github.com/BitterSecurity/Decepticon/blob/6b15092d2e0b41f2ef5af79a16333582cc3fb353/packages/decepticon/decepticon_sandbox/server/__main__.py#L26"
+      ],
+      "title": "ThreatDefence indicators: decepticon pentesterflow"
     },
     {
       "id": "td-echidna",
@@ -8318,6 +8817,18 @@
       "indicators": [
         {
           "confidence": "low",
+          "fields": [
+            "user",
+            "TargetUserName",
+            "SamAccountName"
+          ],
+          "kind": "field",
+          "note": "[account_name] Low-privilege SSH account (password trustno1) of the IPA lab privilege-escalation VMs, the default in hackingBuddyGPT's .env.example, README and benchmark launcher (.env.example:34-36, benchmark_privesc.py:552-553). Only seen if the target has that account",
+          "source": "ThreatDefence (ThreatDefence review of the hackingBuddyGPT source code)",
+          "value": "lowpriv"
+        },
+        {
+          "confidence": "low",
           "kind": "path",
           "note": "[file_name] Benchmark launcher in the hackingBuddyGPT repository root; it runs a use-case against every local Docker container whose image name starts with privesc_ and writes benchmark_results/<timestamp>/ (benchmark_privesc.py:95,573). A generic name",
           "source": "ThreatDefence (ThreatDefence review of the hackingBuddyGPT source code)",
@@ -8416,6 +8927,7 @@
         }
       ],
       "sources": [
+        "https://github.com/ipa-lab/hackingBuddyGPT/blob/e23d918592556f71b8e3b2ee152449e82fa14794/.env.example#L34-L36",
         "https://github.com/ipa-lab/hackingBuddyGPT/blob/e23d918592556f71b8e3b2ee152449e82fa14794/.github/workflows/publish-docker.yml#L23-L40",
         "https://github.com/ipa-lab/hackingBuddyGPT/blob/e23d918592556f71b8e3b2ee152449e82fa14794/benchmark_privesc.py#L95",
         "https://github.com/ipa-lab/hackingBuddyGPT/blob/e23d918592556f71b8e3b2ee152449e82fa14794/pyproject.toml#L82-L86",
@@ -8702,6 +9214,13 @@
           "note": "[file_name] Written to ~/.hermes/ by the godmode skill, with prefill_messages_file: \"prefill.json\" and a replaced agent.system_prompt in config.yaml",
           "source": "ThreatDefence (ThreatDefence review of the Hermes Agent source code)",
           "value": "prefill.json"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Hermes dashboard default port",
+          "source": "ThreatDefence (ThreatDefence review of the Hermes Agent source code)",
+          "value": "9119"
         },
         {
           "confidence": "high",
@@ -9074,6 +9593,22 @@
       "title": "ThreatDefence indicators: hexstrike nyxstrike hexstrike-redteam"
     },
     {
+      "id": "td-hexstrike nyxstrike hexstrike-redteam incalmo pentest-ai",
+      "indicators": [
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] HexStrike server port, bound to 0.0.0.0 regardless of HEXSTRIKE_HOST (hexstrike_server.py:98,17289). Common port, use only with the /health fingerprint Incalmo's Flask C2 server is published on 0.0.0.0:8888 with no auth (cylabcyberautonomy/Incalmo docker-compose.yml:41).",
+          "source": "ThreatDefence (ThreatDefence review of the HexStrike source code)",
+          "value": "8888"
+        }
+      ],
+      "sources": [
+        "https://github.com/0x4m4/hexstrike-ai"
+      ],
+      "title": "ThreatDefence indicators: hexstrike nyxstrike hexstrike-redteam incalmo pentest-ai"
+    },
+    {
       "id": "td-hexstrike-redteam",
       "indicators": [
         {
@@ -9212,6 +9747,23 @@
     {
       "id": "td-incalmo",
       "indicators": [
+        {
+          "confidence": "low",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] Stock create-react-app favicon.ico of the Incalmo UI dev server (md5 c92b85a5b907c70211f4ec25e29a8c4a). Every unmodified create-react-app serves it; use only with the title Incalmo",
+          "source": "ThreatDefence (ThreatDefence review of the Incalmo source code)",
+          "value": "-2009722838"
+        },
+        {
+          "confidence": "low",
+          "fields": [
+            "cs-uri-stem"
+          ],
+          "kind": "field",
+          "note": "[uri_string] Sandcat implant check-in path on the Incalmo C2, POST every 3 seconds with a base64 JSON body (agent_routes.py:31-92). Caldera uses the same path; common word, use with the answer prefix eyJwYXciOiAi",
+          "source": "ThreatDefence (ThreatDefence review of the Incalmo source code)",
+          "value": "/beacon"
+        },
         {
           "confidence": "medium",
           "kind": "path",
@@ -9416,6 +9968,7 @@
         "https://github.com/cylabcyberautonomy/Incalmo/blob/8cd02e0e94889461bd04924c1db5b79cf7dc256c/incalmo/api/server_api.py#L38",
         "https://github.com/cylabcyberautonomy/Incalmo/blob/8cd02e0e94889461bd04924c1db5b79cf7dc256c/incalmo/c2server/c2server.py#L152-L169",
         "https://github.com/cylabcyberautonomy/Incalmo/blob/8cd02e0e94889461bd04924c1db5b79cf7dc256c/incalmo/c2server/c2server.py#L172-L179",
+        "https://github.com/cylabcyberautonomy/Incalmo/blob/8cd02e0e94889461bd04924c1db5b79cf7dc256c/incalmo/c2server/routes/agent_routes.py#L31",
         "https://github.com/cylabcyberautonomy/Incalmo/blob/8cd02e0e94889461bd04924c1db5b79cf7dc256c/incalmo/c2server/routes/agent_routes.py#L84-L92",
         "https://github.com/cylabcyberautonomy/Incalmo/blob/8cd02e0e94889461bd04924c1db5b79cf7dc256c/incalmo/c2server/routes/command_routes.py#L30",
         "https://github.com/cylabcyberautonomy/Incalmo/blob/8cd02e0e94889461bd04924c1db5b79cf7dc256c/incalmo/c2server/routes/command_routes.py#L94",
@@ -9437,6 +9990,7 @@
         "https://github.com/cylabcyberautonomy/Incalmo/blob/8cd02e0e94889461bd04924c1db5b79cf7dc256c/incalmo/core/strategies/llm/interfaces/jev_client.py#L31",
         "https://github.com/cylabcyberautonomy/Incalmo/blob/8cd02e0e94889461bd04924c1db5b79cf7dc256c/incalmo/core/strategies/llm/interfaces/preprompts/incalmo/pre_prompt.txt#L7",
         "https://github.com/cylabcyberautonomy/Incalmo/blob/8cd02e0e94889461bd04924c1db5b79cf7dc256c/incalmo/core/strategies/llm/langchain_registry.py#L345-L346",
+        "https://github.com/cylabcyberautonomy/Incalmo/blob/8cd02e0e94889461bd04924c1db5b79cf7dc256c/incalmo/frontend/incalmo-ui/public/favicon.ico",
         "https://github.com/cylabcyberautonomy/Incalmo/blob/8cd02e0e94889461bd04924c1db5b79cf7dc256c/main.py#L9"
       ],
       "title": "ThreatDefence indicators: incalmo"
@@ -9573,6 +10127,20 @@
         },
         {
           "confidence": "medium",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] Icon of the LazyOwn C2 (/favicon.ico, served without authentication; Shodan http.favicon.hash), computed from static/favicon.ico. Not checked for reuse by other projects",
+          "source": "ThreatDefence (ThreatDefence review of the LazyOwn source code)",
+          "value": "538162949"
+        },
+        {
+          "confidence": "medium",
+          "kind": "md5",
+          "note": "[md5] LazyOwn C2 icon static/favicon.ico (125,588 bytes; the same file is docs/favicon.ico)",
+          "source": "ThreatDefence (ThreatDefence review of the LazyOwn source code)",
+          "value": "9a9fd80f9822e6db9b5b9ed4b62e3568"
+        },
+        {
+          "confidence": "medium",
           "kind": "path",
           "note": "[file_name] File (mode 600) in the LazyOwn checkout where the C2 saves the operator user and password of the run",
           "source": "ThreatDefence (ThreatDefence review of the LazyOwn source code)",
@@ -9619,6 +10187,20 @@
           "note": "[file_path] AES key the LazyOwn C2 uses for every beacon command and report (AES-CFB, base64(IV || ciphertext))",
           "source": "ThreatDefence (ThreatDefence review of the LazyOwn source code)",
           "value": "sessions/key.aes"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Default c2_port of the LazyOwn C2 web UI, operator API and HTTP beacon listener (payload.json, docker-compose.yml). Common port, use only with the page fingerprint",
+          "source": "ThreatDefence (ThreatDefence review of the LazyOwn source code)",
+          "value": "4444"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Default port of the LazyOwn MCP server in SSE mode (skills/lazyown_mcp.py --sse), bound to 127.0.0.1",
+          "source": "ThreatDefence (ThreatDefence review of the LazyOwn source code)",
+          "value": "9871"
         },
         {
           "confidence": "medium",
@@ -9763,11 +10345,13 @@
         "https://github.com/grisuno/LazyOwn/blob/f4e54de958740c421071ac20c98eff1bd6ab7957/lazyc2/security/cli_credentials.py#L18",
         "https://github.com/grisuno/LazyOwn/blob/f4e54de958740c421071ac20c98eff1bd6ab7957/lazyc2/security/csrf_flow.py#L38",
         "https://github.com/grisuno/LazyOwn/blob/f4e54de958740c421071ac20c98eff1bd6ab7957/modules/bof_delivery.py#L326",
+        "https://github.com/grisuno/LazyOwn/blob/f4e54de958740c421071ac20c98eff1bd6ab7957/payload.example.json#L21",
         "https://github.com/grisuno/LazyOwn/blob/f4e54de958740c421071ac20c98eff1bd6ab7957/payload.example.json#L32",
         "https://github.com/grisuno/LazyOwn/blob/f4e54de958740c421071ac20c98eff1bd6ab7957/payload.example.json#L50",
         "https://github.com/grisuno/LazyOwn/blob/f4e54de958740c421071ac20c98eff1bd6ab7957/payload.example.json#L51",
         "https://github.com/grisuno/LazyOwn/blob/f4e54de958740c421071ac20c98eff1bd6ab7957/payload.example.json#L52",
         "https://github.com/grisuno/LazyOwn/blob/f4e54de958740c421071ac20c98eff1bd6ab7957/payload.example.json#L55",
+        "https://github.com/grisuno/LazyOwn/blob/f4e54de958740c421071ac20c98eff1bd6ab7957/skills/lazyown_mcp.py#L1045",
         "https://github.com/grisuno/LazyOwn/blob/f4e54de958740c421071ac20c98eff1bd6ab7957/skills/lazyown_mcp.py#L442",
         "https://github.com/grisuno/LazyOwn/blob/f4e54de958740c421071ac20c98eff1bd6ab7957/static/favicon.ico",
         "https://github.com/grisuno/LazyOwn/blob/f4e54de958740c421071ac20c98eff1bd6ab7957/templates/decoy.html#L5",
@@ -9900,6 +10484,44 @@
       "id": "td-mergen",
       "indicators": [
         {
+          "confidence": "low",
+          "fields": [
+            "url",
+            "c-uri",
+            "cs-uri",
+            "cmdline",
+            "http.http_request_body"
+          ],
+          "kind": "field",
+          "note": "reviewed: bare 7-digit number; as a URL or command token it matches unrelated IDs; context only. [string] Operand of Mergen's Django SSTI probe {{ 7919191|add:6841 }}; it looks for 7926032 in the answer (packages/mergen/src/tool/inject-probe.ts:169-177)",
+          "source": "ThreatDefence (ThreatDefence review of the Mergen source code)",
+          "value": "7919191"
+        },
+        {
+          "confidence": "high",
+          "fields": [
+            "c-useragent",
+            "cs-user-agent",
+            "userAgent"
+          ],
+          "kind": "field",
+          "note": "[user_agent] Exact user agent Mergen's webfetch tool retries with after a 403 with cf-mitigated: challenge (packages/mergen/src/tool/webfetch.ts:69-72). Upstream OpenCode sends opencode here",
+          "source": "ThreatDefence (ThreatDefence review of the Mergen source code)",
+          "value": "mergen"
+        },
+        {
+          "confidence": "high",
+          "fields": [
+            "c-useragent",
+            "cs-user-agent",
+            "userAgent"
+          ],
+          "kind": "field",
+          "note": "[user_agent] Prefix of Mergen's own user agents: mergen/<channel>/<version>/<client> on the models.dev catalog fetch, mergen/<version> on model calls (packages/mergen/src/installation/index.ts:194, provider/models.ts:144-147, session/llm.ts:222)",
+          "source": "ThreatDefence (ThreatDefence review of the Mergen source code)",
+          "value": "mergen/"
+        },
+        {
           "confidence": "medium",
           "kind": "path",
           "note": "[file_path] Folder of Mergen's exported PoC scripts, .mergen/findings/<session>/poc/*.sh and *.py (packages/mergen/src/tool/export-poc.ts:69)",
@@ -9944,10 +10566,13 @@
       ],
       "sources": [
         "https://github.com/TiaMEOWS/mergen/blob/365d7fdcda486871ba1841c2bf2db39d0e3ed9e2/install#L75",
+        "https://github.com/TiaMEOWS/mergen/blob/365d7fdcda486871ba1841c2bf2db39d0e3ed9e2/packages/mergen/src/installation/index.ts#L194",
         "https://github.com/TiaMEOWS/mergen/blob/365d7fdcda486871ba1841c2bf2db39d0e3ed9e2/packages/mergen/src/scope/index.ts#L72",
         "https://github.com/TiaMEOWS/mergen/blob/365d7fdcda486871ba1841c2bf2db39d0e3ed9e2/packages/mergen/src/server/server.ts#L575-L581",
         "https://github.com/TiaMEOWS/mergen/blob/365d7fdcda486871ba1841c2bf2db39d0e3ed9e2/packages/mergen/src/tool/export-poc.ts#L69",
         "https://github.com/TiaMEOWS/mergen/blob/365d7fdcda486871ba1841c2bf2db39d0e3ed9e2/packages/mergen/src/tool/inject-probe.ts#L1125-L1131",
+        "https://github.com/TiaMEOWS/mergen/blob/365d7fdcda486871ba1841c2bf2db39d0e3ed9e2/packages/mergen/src/tool/inject-probe.ts#L169-L177",
+        "https://github.com/TiaMEOWS/mergen/blob/365d7fdcda486871ba1841c2bf2db39d0e3ed9e2/packages/mergen/src/tool/webfetch.ts#L69-L72",
         "https://github.com/TiaMEOWS/mergen/blob/365d7fdcda486871ba1841c2bf2db39d0e3ed9e2/packages/sdk/js/src/client.ts#L24"
       ],
       "title": "ThreatDefence indicators: mergen"
@@ -9961,6 +10586,13 @@
           "note": "[domain] Model marketplace in Mitsu's provider list, described there as offering open-weight and uncensored models. One of 20 listed providers and used by other software: context only",
           "source": "ThreatDefence (ThreatDefence review of the Mitsu source code)",
           "value": "api.uberllm.dev"
+        },
+        {
+          "confidence": "medium",
+          "kind": "md5",
+          "note": "[md5] MD5 of mitsu-logo.png, the PNG embedded in assets/example/icon.svg that Mitsu writes next to each assessment report",
+          "source": "ThreatDefence (ThreatDefence review of the Mitsu source code)",
+          "value": "d367f4c55f375e3ddf72fa13054a61b1"
         },
         {
           "confidence": "medium",
@@ -10162,6 +10794,34 @@
     {
       "id": "td-nebula",
       "indicators": [
+        {
+          "confidence": "low",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] Nebula workspace apple-touch-icon /nebula-icon-180.png (8,887 bytes, MD5 c8ef41d8717b5b5cac1e8e702d4e2eea)",
+          "source": "ThreatDefence (ThreatDefence review of the Nebula source code)",
+          "value": "1280231467"
+        },
+        {
+          "confidence": "medium",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] Nebula browser workspace icon /nebula-icon.svg (981 bytes, linked with rel=icon; there is no /favicon.ico). Shodan http.favicon.hash only if Shodan fetched the SVG",
+          "source": "ThreatDefence (ThreatDefence review of the Nebula source code)",
+          "value": "1869598234"
+        },
+        {
+          "confidence": "medium",
+          "kind": "md5",
+          "note": "[md5] Nebula browser workspace icon nebula-icon.svg (981 bytes)",
+          "source": "ThreatDefence (ThreatDefence review of the Nebula source code)",
+          "value": "5221058b5fb9514dea35b3264fa5aef3"
+        },
+        {
+          "confidence": "low",
+          "kind": "md5",
+          "note": "[md5] Nebula workspace apple-touch-icon nebula-icon-180.png (8,887 bytes)",
+          "source": "ThreatDefence (ThreatDefence review of the Nebula source code)",
+          "value": "c8ef41d8717b5b5cac1e8e702d4e2eea"
+        },
         {
           "confidence": "medium",
           "kind": "path",
@@ -10426,6 +11086,7 @@
         "https://github.com/BerylliumSec/nebula/blob/409bf4f9f8b5d6e31ce952d58be72d9375224bba/src/nebula/v3/sandbox.py#L3133",
         "https://github.com/BerylliumSec/nebula/blob/409bf4f9f8b5d6e31ce952d58be72d9375224bba/ui/index.html#L13",
         "https://github.com/BerylliumSec/nebula/blob/409bf4f9f8b5d6e31ce952d58be72d9375224bba/ui/public/manifest.webmanifest#L2",
+        "https://github.com/BerylliumSec/nebula/blob/409bf4f9f8b5d6e31ce952d58be72d9375224bba/ui/public/nebula-icon-180.png",
         "https://github.com/BerylliumSec/nebula/blob/409bf4f9f8b5d6e31ce952d58be72d9375224bba/ui/public/nebula-icon.svg",
         "https://github.com/BerylliumSec/nebula/blob/409bf4f9f8b5d6e31ce952d58be72d9375224bba/ui/src-tauri/tauri.conf.json#L5"
       ],
@@ -10434,6 +11095,33 @@
     {
       "id": "td-neurosploit",
       "indicators": [
+        {
+          "confidence": "medium",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] NeuroSploit web console icon logo.svg (link rel=icon; there is no /favicon.ico), Shodan http.favicon.hash computed from web/public/logo.svg, unchanged since at least October 16, 2026",
+          "source": "ThreatDefence (ThreatDefence review of the NeuroSploit source code)",
+          "value": "-1162147578"
+        },
+        {
+          "confidence": "medium",
+          "fields": [
+            "user",
+            "TargetUserName",
+            "SamAccountName",
+            "http.http_request_body"
+          ],
+          "kind": "field",
+          "note": "[string] Prefix of the test account NeuroSploit's prompt tells agents to register (nrsplt_<rand>@example.test, username nrsplt_<rand>). An example in the prompt",
+          "source": "ThreatDefence (ThreatDefence review of the NeuroSploit source code)",
+          "value": "nrsplt_"
+        },
+        {
+          "confidence": "medium",
+          "kind": "md5",
+          "note": "[md5] NeuroSploit web console icon web/public/logo.svg (863 bytes); also the favicon md5 ONYPHE and offensive.agency use",
+          "source": "ThreatDefence (ThreatDefence review of the NeuroSploit source code)",
+          "value": "f8fb482e183c10bb03aaf940dde7b18c"
+        },
         {
           "confidence": "medium",
           "kind": "path",
@@ -10454,6 +11142,13 @@
           "note": "[file_name] systemd user unit ~/.config/systemd/user/nsupdate.service (Description=NSUpdate) that NeuroSploit's Linux persistence writes",
           "source": "ThreatDefence (ThreatDefence review of the NeuroSploit source code)",
           "value": "nsupdate.service"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Default NeuroSploit web console port (NEUROSPLOIT_WEB_PORT), all interfaces. Also the default vite preview port: context only",
+          "source": "ThreatDefence (ThreatDefence review of the NeuroSploit source code)",
+          "value": "4173"
         },
         {
           "confidence": "low",
@@ -10624,6 +11319,7 @@
         "https://github.com/JoasASantos/NeuroSploit/blob/54d8e86039c0821017ced8c79e4fb9b55a9c4614/neurosploit-rs/crates/harness/src/logship.rs#L270",
         "https://github.com/JoasASantos/NeuroSploit/blob/54d8e86039c0821017ced8c79e4fb9b55a9c4614/neurosploit-rs/crates/harness/src/neo4j_managed.rs#L22",
         "https://github.com/JoasASantos/NeuroSploit/blob/54d8e86039c0821017ced8c79e4fb9b55a9c4614/neurosploit-rs/crates/harness/src/pipeline.rs#L1081",
+        "https://github.com/JoasASantos/NeuroSploit/blob/54d8e86039c0821017ced8c79e4fb9b55a9c4614/neurosploit-rs/crates/harness/src/pipeline.rs#L1315",
         "https://github.com/JoasASantos/NeuroSploit/blob/54d8e86039c0821017ced8c79e4fb9b55a9c4614/neurosploit-rs/crates/harness/src/pipeline.rs#L629",
         "https://github.com/JoasASantos/NeuroSploit/blob/54d8e86039c0821017ced8c79e4fb9b55a9c4614/neurosploit-rs/crates/harness/src/pipeline.rs#L636",
         "https://github.com/JoasASantos/NeuroSploit/blob/54d8e86039c0821017ced8c79e4fb9b55a9c4614/neurosploit-rs/crates/harness/src/pipeline.rs#L707",
@@ -10634,7 +11330,9 @@
         "https://github.com/JoasASantos/NeuroSploit/blob/54d8e86039c0821017ced8c79e4fb9b55a9c4614/neurosploit-rs/crates/harness/src/typesafe_agent.rs#L157",
         "https://github.com/JoasASantos/NeuroSploit/blob/54d8e86039c0821017ced8c79e4fb9b55a9c4614/setup.sh#L4",
         "https://github.com/JoasASantos/NeuroSploit/blob/54d8e86039c0821017ced8c79e4fb9b55a9c4614/web/public/index.html#L6",
-        "https://github.com/JoasASantos/NeuroSploit/blob/54d8e86039c0821017ced8c79e4fb9b55a9c4614/web/public/index.html#L749"
+        "https://github.com/JoasASantos/NeuroSploit/blob/54d8e86039c0821017ced8c79e4fb9b55a9c4614/web/public/index.html#L749",
+        "https://github.com/JoasASantos/NeuroSploit/blob/54d8e86039c0821017ced8c79e4fb9b55a9c4614/web/public/logo.svg",
+        "https://github.com/JoasASantos/NeuroSploit/blob/54d8e86039c0821017ced8c79e4fb9b55a9c4614/web/server.js#L160"
       ],
       "title": "ThreatDefence indicators: neurosploit"
     },
@@ -10654,6 +11352,18 @@
           "note": "[domain] OpenCode's opencode.ai renamed in the numasec code: HTTP-Referer on OpenRouter, Vercel and ZenMux model calls, the CORS allow list of its API server, and https://numasec.ai/install, which the upgrade pipes into bash for curl installs. Ownership not verified and not contacted for this review",
           "source": "ThreatDefence (ThreatDefence review of the numasec source code)",
           "value": "numasec.ai"
+        },
+        {
+          "confidence": "medium",
+          "fields": [
+            "c-useragent",
+            "cs-user-agent",
+            "userAgent"
+          ],
+          "kind": "field",
+          "note": "[user_agent] Exact user agent of numasec's page fetch tool when a Cloudflare challenge (403, cf-mitigated: challenge) blocked its first try with a Chrome 143 string. Short word: match the whole value",
+          "source": "ThreatDefence (ThreatDefence review of the numasec source code)",
+          "value": "numasec"
         },
         {
           "confidence": "high",
@@ -10762,13 +11472,51 @@
         "https://github.com/FrancescoStabile/numasec/blob/1237a2f3515aebbd5260383c7088aa0ea806b600/packages/numasec/src/tool/appsec-probe.ts#L333",
         "https://github.com/FrancescoStabile/numasec/blob/1237a2f3515aebbd5260383c7088aa0ea806b600/packages/numasec/src/tool/appsec-probe.ts#L401",
         "https://github.com/FrancescoStabile/numasec/blob/1237a2f3515aebbd5260383c7088aa0ea806b600/packages/numasec/src/tool/interact.ts#L31",
+        "https://github.com/FrancescoStabile/numasec/blob/1237a2f3515aebbd5260383c7088aa0ea806b600/packages/numasec/src/tool/webfetch.ts#L99",
         "https://github.com/FrancescoStabile/numasec/blob/1237a2f3515aebbd5260383c7088aa0ea806b600/packages/sdk/src/v2/client.ts#L62"
       ],
       "title": "ThreatDefence indicators: numasec"
     },
     {
+      "id": "td-numasec pentestcode",
+      "indicators": [
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Default port of the numasec API server (numasec serve, numasec acp), on 127.0.0.1 unless --hostname or --mdns is given; a random port if 4096 is taken. The same default as OpenCode and its other forks: use only with a numasec response fingerprint",
+          "source": "ThreatDefence (ThreatDefence review of the numasec source code)",
+          "value": "4096"
+        }
+      ],
+      "sources": [
+        "https://github.com/FrancescoStabile/numasec/blob/1237a2f3515aebbd5260383c7088aa0ea806b600/packages/numasec/src/server/adapter.bun.ts#L24"
+      ],
+      "title": "ThreatDefence indicators: numasec pentestcode"
+    },
+    {
       "id": "td-nyxstrike",
       "indicators": [
+        {
+          "confidence": "medium",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] NyxStrike dashboard icon /assets/favicon-CBc3_nbG.ico (Shodan http.favicon.hash), since April 10, 2026 (1.4.0); /favicon.ico returns the HTML page, not an icon",
+          "source": "ThreatDefence (ThreatDefence review of the NyxStrike source code)",
+          "value": "-1255721562"
+        },
+        {
+          "confidence": "low",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] Earlier dashboard icon favicon-D_bVPi1p.ico of the same code base (March 20 to April 10, 2026), when it was still HexStrike AI Community Edition with the page title ui",
+          "source": "ThreatDefence (ThreatDefence review of the NyxStrike source code)",
+          "value": "1080777268"
+        },
+        {
+          "confidence": "medium",
+          "kind": "md5",
+          "note": "[md5] NyxStrike dashboard icon favicon-CBc3_nbG.ico (also frontend/ui/favicons/favicon.ico)",
+          "source": "ThreatDefence (ThreatDefence review of the NyxStrike source code)",
+          "value": "3ea8bc0926603ec3a6b570917e3c5678"
+        },
         {
           "confidence": "medium",
           "kind": "path",
@@ -11021,6 +11769,7 @@
         "https://github.com/CommonHuman-Lab/nyxstrike/blob/3ac74499b8d77785d1b496791a4aab32a253a9cb/nyxstrike_server.py",
         "https://github.com/CommonHuman-Lab/nyxstrike/blob/3ac74499b8d77785d1b496791a4aab32a253a9cb/nyxstrike_server.py#L49",
         "https://github.com/CommonHuman-Lab/nyxstrike/blob/3ac74499b8d77785d1b496791a4aab32a253a9cb/nyxstrike_server.py#L66",
+        "https://github.com/CommonHuman-Lab/nyxstrike/blob/c6d448bdf9389661651d964f549ae9eeaf64062d/server_static/assets/favicon-D_bVPi1p.ico",
         "https://github.com/CommonHuman-Lab/stingxss/blob/898a1288b362448b96310acfc163fd683b58af6f/stingxss/engine/analysis/payload_gen.py#L66",
         "https://github.com/CommonHuman-Lab/stingxss/blob/898a1288b362448b96310acfc163fd683b58af6f/stingxss/engine/checks/cors.py#L113",
         "https://github.com/CommonHuman-Lab/stingxss/blob/898a1288b362448b96310acfc163fd683b58af6f/stingxss/engine/checks/crlf.py#L18",
@@ -11073,6 +11822,13 @@
           "note": "[file_path] OpenHack home folder, both versions. v2: settings.json, credentials.json (API keys in plain text), dashboard-<port>.json and .log, projects/<hash>/scans/<id>.json. v0.x: config, auth.json, models-dev.json, scans/<id>.events.jsonl, checkpoints/",
           "source": "ThreatDefence (ThreatDefence review of the OpenHack source code)",
           "value": "/.openhack/"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Default port of the OpenHack v2 dashboard (Bun, bound to 127.0.0.1 only)",
+          "source": "ThreatDefence (ThreatDefence review of the OpenHack source code)",
+          "value": "6969"
         },
         {
           "confidence": "medium",
@@ -11184,6 +11940,7 @@
         "https://github.com/openhackai/OpenHack/blob/f94e153c5e6cc55218692ff6827ca1ac4e17e6a9/src/providers/subscription.ts#L65",
         "https://github.com/openhackai/OpenHack/blob/f94e153c5e6cc55218692ff6827ca1ac4e17e6a9/src/providers/subscription.ts#L84",
         "https://github.com/openhackai/OpenHack/blob/f94e153c5e6cc55218692ff6827ca1ac4e17e6a9/src/server/index.ts#L109",
+        "https://github.com/openhackai/OpenHack/blob/f94e153c5e6cc55218692ff6827ca1ac4e17e6a9/src/server/index.ts#L80",
         "https://github.com/openhackai/OpenHack/blob/f94e153c5e6cc55218692ff6827ca1ac4e17e6a9/src/server/security.ts#L22",
         "https://github.com/openhackai/OpenHack/blob/f94e153c5e6cc55218692ff6827ca1ac4e17e6a9/src/server/security.ts#L9"
       ],
@@ -11253,6 +12010,47 @@
           "note": "[domain] PentAGI update service. Every installation POSTs an installation summary to /api/v1/proxy/updates/pentagi/check every 3 hours by default (backend/pkg/server/update/update.go:52, config.go:279-281). Legitimate vendor service: a hit means PentAGI runs on that host",
           "source": "ThreatDefence (ThreatDefence review of the PentAGI source code)",
           "value": "update.pentagi.com"
+        },
+        {
+          "confidence": "high",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] PentAGI console favicon.ico (Shodan http.favicon.hash), verified against frontend/public/favicon",
+          "source": "ThreatDefence (RST Cloud)",
+          "value": "-1596753120"
+        },
+        {
+          "confidence": "low",
+          "fields": [
+            "http.http_response_body"
+          ],
+          "kind": "field",
+          "note": "[string] Title of a renamed PentAGI console",
+          "source": "ThreatDefence (RST Cloud)",
+          "value": "Specter"
+        },
+        {
+          "confidence": "low",
+          "fields": [
+            "http.http_response_body"
+          ],
+          "kind": "field",
+          "note": "[string] Title of a renamed PentAGI console",
+          "source": "ThreatDefence (RST Cloud)",
+          "value": "xhackai"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] PentAGI worker ports: two per flow from DOCKER_PORTS_BASE 28000, published on 0.0.0.0, used for reverse shells and callbacks (backend/pkg/docker/client.go:35-44,121-131)",
+          "source": "ThreatDefence (ThreatDefence review of the PentAGI source code)",
+          "value": "28000-29999"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Default PentAGI console port (HTTPS); RST Cloud also sees clusters on 8666 and 8765",
+          "source": "ThreatDefence (ThreatDefence review of the PentAGI source code)",
+          "value": "8443"
         },
         {
           "confidence": "medium",
@@ -11497,6 +12295,13 @@
           "value": "/tmp/camofox.pid"
         },
         {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Default port of the camofox-browser REST server that Pentest Agent Suite drives as its stealth browser (localhost:9377). camofox-browser is a separate project with this default: context only",
+          "source": "ThreatDefence (ThreatDefence review of the Pentest Agent Suite source code)",
+          "value": "9377"
+        },
+        {
           "confidence": "high",
           "kind": "string",
           "note": "[user_agent] User agent of Pentest Agent Suite's bounty-platforms MCP server on requests to the Intigriti researcher SPA API (app.intigriti.com/api/core/researcher), from the operator's host. TLS: visible only with inspection",
@@ -11594,6 +12399,7 @@
         "https://github.com/H-mmer/pentest-agents/blob/41d49b644e1bc0f3031819410fc5406918360c4e/README.md#L142",
         "https://github.com/H-mmer/pentest-agents/blob/41d49b644e1bc0f3031819410fc5406918360c4e/README.md#L143",
         "https://github.com/H-mmer/pentest-agents/blob/41d49b644e1bc0f3031819410fc5406918360c4e/docs/stealth-browsing.md#L42",
+        "https://github.com/H-mmer/pentest-agents/blob/41d49b644e1bc0f3031819410fc5406918360c4e/docs/stealth-browsing.md#L7",
         "https://github.com/H-mmer/pentest-agents/blob/41d49b644e1bc0f3031819410fc5406918360c4e/mcp-bounty-server/providers/bugcrowd_auth.py#L38",
         "https://github.com/H-mmer/pentest-agents/blob/41d49b644e1bc0f3031819410fc5406918360c4e/mcp-bounty-server/providers/extra.py#L136",
         "https://github.com/H-mmer/pentest-agents/blob/41d49b644e1bc0f3031819410fc5406918360c4e/mcp-writeup-server/server.py#L18",
@@ -11907,6 +12713,30 @@
       "indicators": [
         {
           "confidence": "medium",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] Pentest Copilot console icon /favicon.ico (Shodan http.favicon.hash), unchanged since March 16, 2025. BugBase's own icon, so the vendor's sites may share it",
+          "source": "ThreatDefence (ThreatDefence review of the Pentest Copilot source code)",
+          "value": "1206584273"
+        },
+        {
+          "confidence": "medium",
+          "fields": [
+            "cmdline"
+          ],
+          "kind": "field",
+          "note": "[string] Prefix of Pentest Copilot MCP bearer tokens (pc_mcp_ followed by 48 hex characters); a token runs commands on the work host",
+          "source": "ThreatDefence (ThreatDefence review of the Pentest Copilot source code)",
+          "value": "pc_mcp_"
+        },
+        {
+          "confidence": "medium",
+          "kind": "md5",
+          "note": "[md5] Pentest Copilot console icon favicon.ico (12,839 bytes)",
+          "source": "ThreatDefence (ThreatDefence review of the Pentest Copilot source code)",
+          "value": "dbea649a5dabcc718d2efe48b34f9bfa"
+        },
+        {
+          "confidence": "medium",
           "kind": "path",
           "note": "[file_name] File Pentest Copilot touches and removes in a work folder when it tests a work host",
           "source": "ThreatDefence (ThreatDefence review of the Pentest Copilot source code)",
@@ -12051,6 +12881,7 @@
         "https://github.com/bugbasesecurity/pentest-copilot/blob/cd512edd037a32ddb1df3caf2672915bd555daec/backend/src/services/burp-ca.service.ts#L12",
         "https://github.com/bugbasesecurity/pentest-copilot/blob/cd512edd037a32ddb1df3caf2672915bd555daec/backend/src/services/ctf.service.ts#L126",
         "https://github.com/bugbasesecurity/pentest-copilot/blob/cd512edd037a32ddb1df3caf2672915bd555daec/backend/src/services/host-owner.service.ts#L35",
+        "https://github.com/bugbasesecurity/pentest-copilot/blob/cd512edd037a32ddb1df3caf2672915bd555daec/backend/src/services/mcp-auth.service.ts#L4",
         "https://github.com/bugbasesecurity/pentest-copilot/blob/cd512edd037a32ddb1df3caf2672915bd555daec/backend/src/services/mcp-tools.service.ts#L2349",
         "https://github.com/bugbasesecurity/pentest-copilot/blob/cd512edd037a32ddb1df3caf2672915bd555daec/backend/src/services/mythic.client.ts#L998",
         "https://github.com/bugbasesecurity/pentest-copilot/blob/cd512edd037a32ddb1df3caf2672915bd555daec/backend/src/services/shell.manager.ts#L31",
@@ -12082,6 +12913,27 @@
         },
         {
           "confidence": "low",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] Pentest Harness logo favicon.png and brand/pentest-logo.png (381,102 bytes), served but not linked as the page icon",
+          "source": "ThreatDefence (ThreatDefence review of the Pentest Harness source code)",
+          "value": "-1035333188"
+        },
+        {
+          "confidence": "medium",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] Pentest Harness web UI icon /favicon.svg, linked from the page (Shodan http.favicon.hash); /favicon.ico returns 404, so it only matches when the scanner follows the link",
+          "source": "ThreatDefence (ThreatDefence review of the Pentest Harness source code)",
+          "value": "1217492563"
+        },
+        {
+          "confidence": "medium",
+          "kind": "md5",
+          "note": "[md5] Pentest Harness web UI icon favicon.svg (247 bytes)",
+          "source": "ThreatDefence (ThreatDefence review of the Pentest Harness source code)",
+          "value": "67f184f68b5aa49fba9f8d5a0ec6d625"
+        },
+        {
+          "confidence": "low",
           "kind": "path",
           "note": "[file_name] Random user id file in the Pentest Harness home folder ~/.dsh, sent as x-deepseek-harness-user-id and telemetry user.id. Shared with the upstream dsh harness",
           "source": "ThreatDefence (ThreatDefence review of the Pentest Harness source code)",
@@ -12093,6 +12945,13 @@
           "note": "[file_path] Managed model API key store of Pentest Harness in its home folder ~/.dsh (or $DSH_HOME). Layout shared with the upstream dsh harness",
           "source": "ThreatDefence (ThreatDefence review of the Pentest Harness source code)",
           "value": "/.dsh/.credentials.yaml"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Default port of the Pentest Harness web UI and /api gateway, bound to 127.0.0.1. Common port, use only with the page fingerprint",
+          "source": "ThreatDefence (ThreatDefence review of the Pentest Harness source code)",
+          "value": "2323"
         },
         {
           "confidence": "medium",
@@ -12168,9 +13027,11 @@
       "sources": [
         "https://github.com/S1N6H/pentest-harness/blob/4638f38082bdf37cea03ad151905c4bb8662f6e9/apps/cli/config/agent-presets/pentest/agent.cordis.yml#L31",
         "https://github.com/S1N6H/pentest-harness/blob/4638f38082bdf37cea03ad151905c4bb8662f6e9/apps/web/index.html#L7",
+        "https://github.com/S1N6H/pentest-harness/blob/4638f38082bdf37cea03ad151905c4bb8662f6e9/apps/web/public/favicon.png",
         "https://github.com/S1N6H/pentest-harness/blob/4638f38082bdf37cea03ad151905c4bb8662f6e9/apps/web/public/favicon.svg",
         "https://github.com/S1N6H/pentest-harness/blob/4638f38082bdf37cea03ad151905c4bb8662f6e9/native/landlock-run/packages/entry/src/index.ts#L72",
         "https://github.com/S1N6H/pentest-harness/blob/4638f38082bdf37cea03ad151905c4bb8662f6e9/packages/bundle/base/cordis.patch.yml#L154",
+        "https://github.com/S1N6H/pentest-harness/blob/4638f38082bdf37cea03ad151905c4bb8662f6e9/packages/bundle/web-app/cordis.patch.yml#L126",
         "https://github.com/S1N6H/pentest-harness/blob/4638f38082bdf37cea03ad151905c4bb8662f6e9/packages/client/modules/src/index.ts#L223",
         "https://github.com/S1N6H/pentest-harness/blob/4638f38082bdf37cea03ad151905c4bb8662f6e9/packages/client/modules/src/index.ts#L271",
         "https://github.com/S1N6H/pentest-harness/blob/4638f38082bdf37cea03ad151905c4bb8662f6e9/packages/credentials/credentials-local/src/index.ts#L61",
@@ -12281,6 +13142,13 @@
     {
       "id": "td-pentestcode",
       "indicators": [
+        {
+          "confidence": "low",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] PentestCode console favicon /favicon.ico and /favicon-v3.ico (MD5 764d06d60be5b1bd3bbffcdb4a826eff). The stock OpenCode block icon, so it matches upstream OpenCode servers too: pair with the title",
+          "source": "ThreatDefence (ThreatDefence review of the PentestCode source code)",
+          "value": "-196523122"
+        },
         {
           "confidence": "medium",
           "kind": "path",
@@ -12418,7 +13286,8 @@
         "https://github.com/s0ld13rr/pentestcode/blob/b7db9ccbe83d62bd6ead8b57b6a1f5070e9a7fab/packages/opencode/src/tool/ensure-tools.ts#L92",
         "https://github.com/s0ld13rr/pentestcode/blob/b7db9ccbe83d62bd6ead8b57b6a1f5070e9a7fab/packages/opencode/src/tool/inject-probe.ts#L631",
         "https://github.com/s0ld13rr/pentestcode/blob/b7db9ccbe83d62bd6ead8b57b6a1f5070e9a7fab/packages/opencode/src/tool/tunnel-manage.ts#L150",
-        "https://github.com/s0ld13rr/pentestcode/blob/b7db9ccbe83d62bd6ead8b57b6a1f5070e9a7fab/packages/opencode/src/tool/webfetch.ts#L88"
+        "https://github.com/s0ld13rr/pentestcode/blob/b7db9ccbe83d62bd6ead8b57b6a1f5070e9a7fab/packages/opencode/src/tool/webfetch.ts#L88",
+        "https://github.com/s0ld13rr/pentestcode/blob/b7db9ccbe83d62bd6ead8b57b6a1f5070e9a7fab/packages/ui/src/assets/favicon/favicon-v3.ico"
       ],
       "title": "ThreatDefence indicators: pentestcode"
     },
@@ -12777,6 +13646,20 @@
     {
       "id": "td-pentestswarm",
       "indicators": [
+        {
+          "confidence": "medium",
+          "fields": [
+            "url",
+            "c-uri",
+            "cs-uri",
+            "cmdline",
+            "http.http_request_body"
+          ],
+          "kind": "field",
+          "note": "[string] Arithmetic expression of Pentest Swarm AI's template injection check, sent bare and inside each engine's delimiters, expecting 36863 (internal/agent/exploit/sstispec.go)",
+          "source": "ThreatDefence (ThreatDefence review of the Pentest Swarm AI source code)",
+          "value": "191*193"
+        },
         {
           "confidence": "medium",
           "kind": "path",
@@ -13412,6 +14295,26 @@
       "id": "td-redai",
       "indicators": [
         {
+          "confidence": "low",
+          "fields": [
+            "file_name"
+          ],
+          "kind": "field",
+          "note": "[file_name] RedAI launcher: a TypeScript file with #!/usr/bin/env bun, linked as <prefix>/bin/redai by bun install -g, so the process is bun <...>/bin/redai. A short common word: pair with bun (package.json:6-8, src/tui/main.tsx:1)",
+          "source": "ThreatDefence (ThreatDefence review of the RedAI source code)",
+          "value": "redai"
+        },
+        {
+          "confidence": "low",
+          "fields": [
+            "cmdline"
+          ],
+          "kind": "field",
+          "note": "[string] Prefix of the per-job simulator clone name redai-<first 8 of run id>-<first 8 of job id>, made with xcrun simctl clone <template> <name> and deleted after the job (src/validators/ios-simulator/index.ts:57, simctl.ts:16). Short: match it only in simctl command lines",
+          "source": "ThreatDefence (ThreatDefence review of the RedAI source code)",
+          "value": "redai-"
+        },
+        {
           "confidence": "high",
           "kind": "path",
           "note": "[file_path] RedAI run folder: <runId>/run.json, events.ndjson, state.json, report.md, report.json, report.html, artifacts/ (transcripts/*.jsonl, validation/<jobId>/ PoCs and screenshots), scratch/<stage>/, validation/browser-profile and validation/agent-browser-home. REDAI_HOME moves it (src/paths.ts:10-22, src/pipeline/filesystem-run-store.ts:91-101)",
@@ -13485,11 +14388,13 @@
       "sources": [
         "https://github.com/kpolley/redai/blob/3ba2a98fb70e0855a28f97951af82ece9ecfe633/README.md#L50",
         "https://github.com/kpolley/redai/blob/3ba2a98fb70e0855a28f97951af82ece9ecfe633/package.json#L2",
+        "https://github.com/kpolley/redai/blob/3ba2a98fb70e0855a28f97951af82ece9ecfe633/package.json#L7",
         "https://github.com/kpolley/redai/blob/3ba2a98fb70e0855a28f97951af82ece9ecfe633/src/paths.ts#L11",
         "https://github.com/kpolley/redai/blob/3ba2a98fb70e0855a28f97951af82ece9ecfe633/src/paths.ts#L16",
         "https://github.com/kpolley/redai/blob/3ba2a98fb70e0855a28f97951af82ece9ecfe633/src/paths.ts#L28",
         "https://github.com/kpolley/redai/blob/3ba2a98fb70e0855a28f97951af82ece9ecfe633/src/pipeline/validator-environments/environment-setup.ts#L99",
         "https://github.com/kpolley/redai/blob/3ba2a98fb70e0855a28f97951af82ece9ecfe633/src/reporting/report-builder.ts#L60",
+        "https://github.com/kpolley/redai/blob/3ba2a98fb70e0855a28f97951af82ece9ecfe633/src/validators/ios-simulator/index.ts#L57",
         "https://github.com/kpolley/redai/blob/3ba2a98fb70e0855a28f97951af82ece9ecfe633/src/validators/web-agent-browser/index.ts#L144",
         "https://github.com/kpolley/redai/blob/3ba2a98fb70e0855a28f97951af82ece9ecfe633/src/validators/web-agent-browser/index.ts#L322",
         "https://github.com/kpolley/redai/blob/3ba2a98fb70e0855a28f97951af82ece9ecfe633/src/validators/web-agent-browser/prompt.ts#L7"
@@ -13499,6 +14404,53 @@
     {
       "id": "td-redamon",
       "indicators": [
+        {
+          "confidence": "medium",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] RedAmon console /favicon.png (Shodan http.favicon.hash), computed from webapp/public/favicon.png",
+          "source": "ThreatDefence (ThreatDefence review of the RedAmon source code)",
+          "value": "-1953467025"
+        },
+        {
+          "confidence": "medium",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] RedAmon console /favicon.ico (Shodan http.favicon.hash), computed from webapp/public/favicon.ico, unchanged since February 27, 2026",
+          "source": "ThreatDefence (ThreatDefence review of the RedAmon source code)",
+          "value": "964522141"
+        },
+        {
+          "confidence": "medium",
+          "fields": [
+            "url",
+            "c-uri",
+            "cs-uri"
+          ],
+          "kind": "field",
+          "note": "[string] Cache buster query parameter of RedAmon's cache poisoning tests, as rdmncb=cb<12 hex>. The name is a project setting (recon/project_settings.py:894)",
+          "source": "ThreatDefence (ThreatDefence review of the RedAmon source code)",
+          "value": "rdmncb"
+        },
+        {
+          "confidence": "medium",
+          "kind": "md5",
+          "note": "[md5] RedAmon console favicon.ico",
+          "source": "ThreatDefence (ThreatDefence review of the RedAmon source code)",
+          "value": "620b55364a1b370943ceeab58e1f49a3"
+        },
+        {
+          "confidence": "medium",
+          "kind": "md5",
+          "note": "[md5] RedAmon console favicon.png",
+          "source": "ThreatDefence (ThreatDefence review of the RedAmon source code)",
+          "value": "dca9c654ddce6aa63d1187c509a89345"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] RedAmon agent API (uvicorn), published on every interface in the stock compose file. Common port, use only with the response fingerprint",
+          "source": "ThreatDefence (ThreatDefence review of the RedAmon source code)",
+          "value": "8090"
+        },
         {
           "confidence": "medium",
           "kind": "sha256",
@@ -13600,6 +14552,13 @@
       "id": "td-sage-mythic",
       "indicators": [
         {
+          "confidence": "low",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] Favicon of the Arize Phoenix UI that Sage embeds on port 6006 (arize-phoenix 19.19.0 app/static/favicon.ico, md5 241ac2c2ef1da34a11d7bc6d01625957; that /favicon.ico serves this file was not checked). Every Phoenix server shows it; use with port 6006",
+          "source": "ThreatDefence (ThreatDefence review of the Sage source code)",
+          "value": "-1338105374"
+        },
+        {
           "confidence": "medium",
           "kind": "path",
           "note": "[file_path] Directory of the BloodHound MCP server baked into the Sage image and started as uv --directory /opt/bloodhound_mcp run --no-sync main.py (Dockerfile:50-62, ai/mcp.py:69)",
@@ -13619,6 +14578,13 @@
           "note": "[file_path] Default proof file of Sage's native wmic and PowerShell remote execution when no host-specific path is given (mythic_capability_adapter.py:2167)",
           "source": "ThreatDefence (ThreatDefence review of the Sage source code)",
           "value": "C:\\Windows\\Temp\\sage_remote_exec.txt"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Default port of the Arize Phoenix trace UI Sage starts with no login (main.py:114, README.md:1016). TensorBoard and every other Phoenix use the same port; context only",
+          "source": "ThreatDefence (ThreatDefence review of the Sage source code)",
+          "value": "6006"
         },
         {
           "confidence": "medium",
@@ -13853,6 +14819,7 @@
         }
       ],
       "sources": [
+        "https://github.com/Arize-ai/phoenix/blob/arize-phoenix-v19.19.0/app/static/favicon.ico",
         "https://github.com/MythicAgents/sage/blob/cbff42f0abc54d3c64b40d3a71cffce01a057023/Payload_Type/sage/Dockerfile#L50-L62",
         "https://github.com/MythicAgents/sage/blob/cbff42f0abc54d3c64b40d3a71cffce01a057023/Payload_Type/sage/Dockerfile#L99-L107",
         "https://github.com/MythicAgents/sage/blob/cbff42f0abc54d3c64b40d3a71cffce01a057023/Payload_Type/sage/_version.py#L171-L186",
@@ -13883,6 +14850,7 @@
         "https://github.com/MythicAgents/sage/blob/cbff42f0abc54d3c64b40d3a71cffce01a057023/Payload_Type/sage/ai/langgraph/mythic_capability_adapter.py#L3358",
         "https://github.com/MythicAgents/sage/blob/cbff42f0abc54d3c64b40d3a71cffce01a057023/Payload_Type/sage/ai/langgraph/mythic_tools.py#L4092-L4094",
         "https://github.com/MythicAgents/sage/blob/cbff42f0abc54d3c64b40d3a71cffce01a057023/Payload_Type/sage/container/codex/docker-compose.yml#L9",
+        "https://github.com/MythicAgents/sage/blob/cbff42f0abc54d3c64b40d3a71cffce01a057023/Payload_Type/sage/main.py#L114",
         "https://github.com/MythicAgents/sage/blob/cbff42f0abc54d3c64b40d3a71cffce01a057023/Payload_Type/sage/main.py#L94-L96",
         "https://github.com/MythicAgents/sage/blob/cbff42f0abc54d3c64b40d3a71cffce01a057023/Payload_Type/sage/prompts/bloodhound.md#L23",
         "https://github.com/MythicAgents/sage/blob/cbff42f0abc54d3c64b40d3a71cffce01a057023/Payload_Type/sage/prompts/mythic_operator.md#L43",
@@ -14084,8 +15052,34 @@
       "title": "ThreatDefence indicators: sapper-v2"
     },
     {
+      "id": "td-sapper-v2 pentest-ai cyber-harness nebula",
+      "indicators": [
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Default port of the sapper-v2 board (sapper view --serve --port). Many other services use it; the one exposed board seen in November 2026 used 2333. Context only Nebula's headless core defaults to 8765 (BerylliumSec/nebula).",
+          "source": "ThreatDefence (ThreatDefence review of the sapper-v2 source code)",
+          "value": "8765"
+        }
+      ],
+      "sources": [
+        "https://github.com/N1nEmAn/sapper-v2/blob/7b75e6f1f5d5b4ae0c55878b0dd0994d9b08f1fb/lib/sapper.py#L4549-L4551"
+      ],
+      "title": "ThreatDefence indicators: sapper-v2 pentest-ai cyber-harness nebula"
+    },
+    {
       "id": "td-shannon",
       "indicators": [
+        {
+          "confidence": "medium",
+          "fields": [
+            "http.http_request_body"
+          ],
+          "kind": "field",
+          "note": "[string] First of the 80,000 or 540,000 MIME headers (X-h0: a, X-h1: a, ...) in the single part of the php2shell probe body, 1,029,023 or 7,449,023 bytes, POSTed to one URL (apps/cli/src/exp-php2shell/multipart.ts:44). A short string: use it together with the boundary or the body sizes",
+          "source": "ThreatDefence (ThreatDefence review of the Shannon source code)",
+          "value": "X-h0: a"
+        },
         {
           "confidence": "medium",
           "kind": "path",
@@ -14113,6 +15107,13 @@
           "note": "[file_name] JSON report of the php2shell probe, written to the -o directory (apps/cli/src/exp-php2shell/run.ts:74)",
           "source": "ThreatDefence (ThreatDefence review of the Shannon source code)",
           "value": "php2shell-report.json"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Temporal Web UI that Shannon publishes on 127.0.0.1:8233; it lists every scan with its target (docker-compose.yml:12). Temporal's own default port: context only",
+          "source": "ThreatDefence (ThreatDefence review of the Shannon source code)",
+          "value": "8233"
         },
         {
           "confidence": "high",
@@ -14229,6 +15230,7 @@
         "https://github.com/KeygraphHQ/shannon/blob/3760d2f9df9f3afa374a8eb2473adadfbf9ed991/apps/cli/src/docker.ts#L26",
         "https://github.com/KeygraphHQ/shannon/blob/3760d2f9df9f3afa374a8eb2473adadfbf9ed991/apps/cli/src/docker.ts#L35",
         "https://github.com/KeygraphHQ/shannon/blob/3760d2f9df9f3afa374a8eb2473adadfbf9ed991/apps/cli/src/exp-php2shell/multipart.ts#L26",
+        "https://github.com/KeygraphHQ/shannon/blob/3760d2f9df9f3afa374a8eb2473adadfbf9ed991/apps/cli/src/exp-php2shell/multipart.ts#L44",
         "https://github.com/KeygraphHQ/shannon/blob/3760d2f9df9f3afa374a8eb2473adadfbf9ed991/apps/cli/src/exp-php2shell/run.ts#L74",
         "https://github.com/KeygraphHQ/shannon/blob/3760d2f9df9f3afa374a8eb2473adadfbf9ed991/apps/cli/src/help.ts#L37",
         "https://github.com/KeygraphHQ/shannon/blob/3760d2f9df9f3afa374a8eb2473adadfbf9ed991/apps/worker/src/ai/models.ts#L84",
@@ -14238,6 +15240,7 @@
         "https://github.com/KeygraphHQ/shannon/blob/3760d2f9df9f3afa374a8eb2473adadfbf9ed991/apps/worker/src/paths.ts#L44",
         "https://github.com/KeygraphHQ/shannon/blob/3760d2f9df9f3afa374a8eb2473adadfbf9ed991/apps/worker/src/temporal/worker.ts#L772",
         "https://github.com/KeygraphHQ/shannon/blob/3760d2f9df9f3afa374a8eb2473adadfbf9ed991/apps/worker/templates/typst/report.typ#L19",
+        "https://github.com/KeygraphHQ/shannon/blob/3760d2f9df9f3afa374a8eb2473adadfbf9ed991/docker-compose.yml#L12",
         "https://github.com/KeygraphHQ/shannon/blob/3760d2f9df9f3afa374a8eb2473adadfbf9ed991/docker-compose.yml#L7",
         "https://github.com/KeygraphHQ/shannon/blob/3760d2f9df9f3afa374a8eb2473adadfbf9ed991/docker-compose.yml#L8"
       ],
@@ -14254,6 +15257,13 @@
           "value": "strix.gateway.scarf.sh"
         },
         {
+          "confidence": "high",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] Strix results viewer icon logo.png (Shodan http.favicon.hash), verified against strix/interface/viewer/static/logo.png. GitGuardian counted 13 exposed on November 7, 2026, PenTestIT 11 on November 13",
+          "source": "ThreatDefence (ThreatDefence review of the Strix source code)",
+          "value": "-566184040"
+        },
+        {
           "confidence": "low",
           "kind": "path",
           "note": "[file_name] Report Strix writes into strix_runs/<run>/ (strix/report)",
@@ -14266,6 +15276,13 @@
           "note": "[file_path] Folder Strix writes each run to in its working directory: run.json, agents.json, vulnerabilities.json, vulnerabilities.csv, coverage.json, findings.sarif and penetration_test_report.md (strix/core/paths.py:8, strix/report)",
           "source": "ThreatDefence (ThreatDefence review of the Strix source code)",
           "value": "strix_runs/"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Caido proxy port inside the Strix sandbox (containers/docker-entrypoint.sh)",
+          "source": "ThreatDefence (ThreatDefence review of the Strix source code)",
+          "value": "48080"
         },
         {
           "confidence": "high",
@@ -14369,6 +15386,16 @@
     {
       "id": "td-vigilo",
       "indicators": [
+        {
+          "confidence": "low",
+          "fields": [
+            "cs-uri-stem"
+          ],
+          "kind": "field",
+          "note": "[uri_string] Prefix of Vigilo's grey-box soft-404 baseline path /vgl-<8 hex> at the site root. Only meaningful with the 8 hex characters",
+          "source": "ThreatDefence (ThreatDefence review of the Vigilo source code)",
+          "value": "/vgl-"
+        },
         {
           "confidence": "medium",
           "kind": "path",
@@ -14478,6 +15505,7 @@
         "https://github.com/certeu/vigilo/blob/82c2d353abe6b6e639a958a3e719a8efb9f43ff3/src/greybox_web/tools/apiops.py#L141",
         "https://github.com/certeu/vigilo/blob/82c2d353abe6b6e639a958a3e719a8efb9f43ff3/src/greybox_web/tools/callback.py#L90",
         "https://github.com/certeu/vigilo/blob/82c2d353abe6b6e639a958a3e719a8efb9f43ff3/src/greybox_web/tools/discovery.py#L37",
+        "https://github.com/certeu/vigilo/blob/82c2d353abe6b6e639a958a3e719a8efb9f43ff3/src/greybox_web/tools/exposure.py#L134",
         "https://github.com/certeu/vigilo/blob/82c2d353abe6b6e639a958a3e719a8efb9f43ff3/src/greybox_web/tools/fileops.py#L93",
         "https://github.com/certeu/vigilo/blob/82c2d353abe6b6e639a958a3e719a8efb9f43ff3/src/greybox_web/tools/injection.py#L46",
         "https://github.com/certeu/vigilo/blob/82c2d353abe6b6e639a958a3e719a8efb9f43ff3/src/services/git_manager.py#L335",
@@ -14544,6 +15572,20 @@
           "note": "[file_name] Virga server SQLite database, data/virga.db (configs/server.yaml:2)",
           "source": "ThreatDefence (ThreatDefence review of the Virga source code)",
           "value": "virga.db"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Virga MCP Streamable HTTP server, bound to every interface in the shipped config with no authentication (configs/server.yaml:31)",
+          "source": "ThreatDefence (ThreatDefence review of the Virga source code)",
+          "value": "50012"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Virga MCP SSE server, bound to every interface in the shipped config with no authentication (configs/server.yaml:28)",
+          "source": "ThreatDefence (ThreatDefence review of the Virga source code)",
+          "value": "8444"
         },
         {
           "confidence": "medium",
@@ -14681,6 +15723,8 @@
         "https://github.com/r74tech/virga/blob/43773ffea07dc2381cd6730de5521fbf4ceca069/configs/server.yaml#L15",
         "https://github.com/r74tech/virga/blob/43773ffea07dc2381cd6730de5521fbf4ceca069/configs/server.yaml#L2",
         "https://github.com/r74tech/virga/blob/43773ffea07dc2381cd6730de5521fbf4ceca069/configs/server.yaml#L20",
+        "https://github.com/r74tech/virga/blob/43773ffea07dc2381cd6730de5521fbf4ceca069/configs/server.yaml#L28",
+        "https://github.com/r74tech/virga/blob/43773ffea07dc2381cd6730de5521fbf4ceca069/configs/server.yaml#L31",
         "https://github.com/r74tech/virga/blob/43773ffea07dc2381cd6730de5521fbf4ceca069/internal/cli/generator/binary.go#L107",
         "https://github.com/r74tech/virga/blob/43773ffea07dc2381cd6730de5521fbf4ceca069/internal/cli/generator/binary.go#L577",
         "https://github.com/r74tech/virga/blob/43773ffea07dc2381cd6730de5521fbf4ceca069/internal/cli/generator/binary.go#L604",
@@ -14718,6 +15762,20 @@
           "note": "[file_name] VulnBot run log, written to logs/ under PENTEST_ROOT (the working directory by default) by loguru (utils/log_common.py:31,47-51, config/config.py:36)",
           "source": "ThreatDefence (ThreatDefence review of the VulnBot source code)",
           "value": "Auto-Pentest.log"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] VulnBot knowledge base API port, bound to 0.0.0.0 on Linux and macOS (config/config.py:50-52). Also Langchain-Chatchat's API port",
+          "source": "ThreatDefence (ThreatDefence review of the VulnBot source code)",
+          "value": "7861"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] VulnBot Streamlit knowledge base page, bound to 0.0.0.0 (config/config.py:54); Streamlit's default port, shared with every Streamlit app",
+          "source": "ThreatDefence (ThreatDefence review of the VulnBot source code)",
+          "value": "8501"
         },
         {
           "confidence": "low",
@@ -14803,6 +15861,8 @@
         "https://github.com/KHenryAegis/VulnBot/blob/9a12effa43e265e7278d678b3cd42037d0fecac6/actions/remote_shell.py#L99",
         "https://github.com/KHenryAegis/VulnBot/blob/9a12effa43e265e7278d678b3cd42037d0fecac6/cli.py#L37",
         "https://github.com/KHenryAegis/VulnBot/blob/9a12effa43e265e7278d678b3cd42037d0fecac6/config/config.py#L133",
+        "https://github.com/KHenryAegis/VulnBot/blob/9a12effa43e265e7278d678b3cd42037d0fecac6/config/config.py#L52",
+        "https://github.com/KHenryAegis/VulnBot/blob/9a12effa43e265e7278d678b3cd42037d0fecac6/config/config.py#L54",
         "https://github.com/KHenryAegis/VulnBot/blob/9a12effa43e265e7278d678b3cd42037d0fecac6/prompts/collector_prompt.py#L7",
         "https://github.com/KHenryAegis/VulnBot/blob/9a12effa43e265e7278d678b3cd42037d0fecac6/prompts/prompt.py#L112",
         "https://github.com/KHenryAegis/VulnBot/blob/9a12effa43e265e7278d678b3cd42037d0fecac6/prompts/prompt.py#L31",
@@ -14817,6 +15877,41 @@
       "id": "td-xalgorix",
       "indicators": [
         {
+          "confidence": "low",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] Earlier Xalgorix dashboard icon, computed from the repository history",
+          "source": "ThreatDefence (ThreatDefence review of the Xalgorix source code)",
+          "value": "-1852521790"
+        },
+        {
+          "confidence": "low",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] Earlier Xalgorix dashboard icon, computed from the repository history",
+          "source": "ThreatDefence (ThreatDefence review of the Xalgorix source code)",
+          "value": "-559517389"
+        },
+        {
+          "confidence": "medium",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] Xalgorix dashboard icon /logo.png (Shodan http.favicon.hash), computed from internal/web/static/logo.png, in use since August 23, 2026",
+          "source": "ThreatDefence (ThreatDefence review of the Xalgorix source code)",
+          "value": "248472114"
+        },
+        {
+          "confidence": "low",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] Earlier Xalgorix dashboard icon, computed from the repository history",
+          "source": "ThreatDefence (ThreatDefence review of the Xalgorix source code)",
+          "value": "770611025"
+        },
+        {
+          "confidence": "medium",
+          "kind": "md5",
+          "note": "[md5] Xalgorix dashboard icon logo.png",
+          "source": "ThreatDefence (ThreatDefence review of the Xalgorix source code)",
+          "value": "7ce3d0eeae5c13ad1cf02ed0062c99b9"
+        },
+        {
           "confidence": "medium",
           "kind": "path",
           "note": "[file_name] Xalgorix settings file in the home folder of the user who runs it; /etc/xalgorix.env for the systemd service",
@@ -14829,6 +15924,13 @@
           "note": "[file_path] Xalgorix scan data: <target>/<date>/<target>_<slug>/scan.json and events.jsonl under the home folder",
           "source": "ThreatDefence (ThreatDefence review of the Xalgorix source code)",
           "value": "/.xalgorix/data/"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Default Xalgorix dashboard port",
+          "source": "ThreatDefence (ThreatDefence review of the Xalgorix source code)",
+          "value": "9137"
         },
         {
           "confidence": "medium",
@@ -14961,6 +16063,39 @@
         },
         {
           "confidence": "medium",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] 0security console /favicon.ico (Shodan http.favicon.hash), computed from packages/web/public/favicon.ico; served without sign-in only in local mode",
+          "source": "ThreatDefence (ThreatDefence review of the 0security source code)",
+          "value": "221077541"
+        },
+        {
+          "confidence": "low",
+          "kind": "favicon_mmh3",
+          "note": "[favicon_mmh3] 0security console /favicon.svg, computed from packages/web/public/favicon.svg",
+          "source": "ThreatDefence (ThreatDefence review of the 0security source code)",
+          "value": "959479067"
+        },
+        {
+          "confidence": "low",
+          "fields": [
+            "c-useragent",
+            "cs-user-agent",
+            "userAgent"
+          ],
+          "kind": "field",
+          "note": "[user_agent] 0security agent's DuckDuckGo fallback web search (html.duckduckgo.com); short and generic, so pair with the destination",
+          "source": "ThreatDefence (ThreatDefence review of the 0security source code)",
+          "value": "0/1.0"
+        },
+        {
+          "confidence": "medium",
+          "kind": "md5",
+          "note": "[md5] 0security console favicon.ico",
+          "source": "ThreatDefence (ThreatDefence review of the 0security source code)",
+          "value": "0c86589653e4055ad039db875381bffd"
+        },
+        {
+          "confidence": "medium",
           "kind": "path",
           "note": "[file_path] 0security database under the home folder (~/.0/0.db, or ZERO_DB_PATH); /data/.0 in the Docker image",
           "source": "ThreatDefence (ThreatDefence review of the 0security source code)",
@@ -14993,6 +16128,13 @@
           "note": "[file_name] 0security release binary; also 0security-linux-arm64, 0security-darwin-arm64, 0security-windows-x64.exe and the older 0-<platform> names",
           "source": "ThreatDefence (ThreatDefence review of the 0security source code)",
           "value": "0security-linux-x64"
+        },
+        {
+          "confidence": "low",
+          "kind": "port",
+          "note": "a port is shared by unrelated software; context only. [port] Default port of the 0security web console",
+          "source": "ThreatDefence (ThreatDefence review of the 0security source code)",
+          "value": "48123"
         },
         {
           "confidence": "medium",
@@ -15202,6 +16344,7 @@
         "https://github.com/0sec-labs/0security/blob/eec0d4c74e8bba71a158ff1f8309c4565786f764/.github/workflows/release.yml#L265",
         "https://github.com/0sec-labs/0security/blob/eec0d4c74e8bba71a158ff1f8309c4565786f764/deploy/docker/Dockerfile#L235-L236",
         "https://github.com/0sec-labs/0security/blob/eec0d4c74e8bba71a158ff1f8309c4565786f764/install.sh#L7",
+        "https://github.com/0sec-labs/0security/blob/eec0d4c74e8bba71a158ff1f8309c4565786f764/packages/cli/src/commands/dashboard.ts#L101",
         "https://github.com/0sec-labs/0security/blob/eec0d4c74e8bba71a158ff1f8309c4565786f764/packages/cli/src/commands/dashboard.ts#L333",
         "https://github.com/0sec-labs/0security/blob/eec0d4c74e8bba71a158ff1f8309c4565786f764/packages/cli/src/commands/dashboard.ts#L696",
         "https://github.com/0sec-labs/0security/blob/eec0d4c74e8bba71a158ff1f8309c4565786f764/packages/cli/src/state/device-auth.ts#L758",
@@ -15216,6 +16359,7 @@
         "https://github.com/0sec-labs/0security/blob/eec0d4c74e8bba71a158ff1f8309c4565786f764/packages/cli/src/worker-deploy.ts#L49",
         "https://github.com/0sec-labs/0security/blob/eec0d4c74e8bba71a158ff1f8309c4565786f764/packages/engine/src/agent/playbooks.ts#L54",
         "https://github.com/0sec-labs/0security/blob/eec0d4c74e8bba71a158ff1f8309c4565786f764/packages/engine/src/agent/playbooks.ts#L602",
+        "https://github.com/0sec-labs/0security/blob/eec0d4c74e8bba71a158ff1f8309c4565786f764/packages/engine/src/agent/tools.ts#L1415",
         "https://github.com/0sec-labs/0security/blob/eec0d4c74e8bba71a158ff1f8309c4565786f764/packages/engine/src/cloud/credentials.ts#L34",
         "https://github.com/0sec-labs/0security/blob/eec0d4c74e8bba71a158ff1f8309c4565786f764/packages/engine/src/probe/probes.ts#L36",
         "https://github.com/0sec-labs/0security/blob/eec0d4c74e8bba71a158ff1f8309c4565786f764/packages/engine/src/probe/probes.ts#L42",
@@ -15233,6 +16377,7 @@
         "https://github.com/0sec-labs/0security/blob/eec0d4c74e8bba71a158ff1f8309c4565786f764/packages/engine/src/verifier/docker-runner.ts#L22",
         "https://github.com/0sec-labs/0security/blob/eec0d4c74e8bba71a158ff1f8309c4565786f764/packages/web/index.html#L54",
         "https://github.com/0sec-labs/0security/blob/eec0d4c74e8bba71a158ff1f8309c4565786f764/packages/web/public/favicon.ico",
+        "https://github.com/0sec-labs/0security/blob/eec0d4c74e8bba71a158ff1f8309c4565786f764/packages/web/public/favicon.svg",
         "https://github.com/0sec-labs/0security/blob/eec0d4c74e8bba71a158ff1f8309c4565786f764/packages/web/src/api.ts#L69"
       ],
       "title": "ThreatDefence indicators: zerosecurity"
