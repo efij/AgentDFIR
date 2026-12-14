@@ -40,6 +40,8 @@ type HuntOptions struct {
 	// (hunt --endpoint) for indicators. False ignores Records.
 	Logs    bool
 	Records []endpoint.Record
+	// Decoys is the hunt --decoys incident, searched with the others.
+	Decoys []ioc.Incident
 }
 
 // ExtRefs turns an extension inventory into hunt inputs.
@@ -89,6 +91,7 @@ func HuntCase(pkg string, inv *mcpaudit.Inventory, o HuntOptions) ([]ioc.Verdict
 	if err != nil {
 		return nil, nil, err
 	}
+	incs = append(incs, o.Decoys...)
 	man, err := casepkg.ReadManifest(pkg)
 	if err != nil {
 		return nil, nil, err

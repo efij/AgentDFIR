@@ -35,6 +35,7 @@ func cmdHunt(args []string) int {
 	fs.Var(&endpointLogs, "endpoint", "run the rule packs' field rules over this OS, network or cloud log, or alert export; no case or transcript needed; repeatable")
 	rulesDir := fs.String("rules", "", "with --endpoint: directory of extra JSON rule packs")
 	format := fs.String("format", "auto", "with --endpoint: log format (auto sniffs it; same names as correlate --format)")
+	decoys := fs.String("decoys", "", "also search the log records for the decoys in this decoy_assets.csv (ThreatDefence decoy.py export); any hit is critical")
 	homeNet := fs.String("home-net", "", "with --endpoint: comma-separated CIDRs for the rules' %home_net% (default 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16)")
 	pkg, rest := splitPositional(args)
 	if err := fs.Parse(rest); err != nil {
@@ -66,7 +67,19 @@ func cmdHunt(args []string) int {
 	// Log records are searched for indicators only when the user names
 	// incidents or feeds; without them hunt behaves as it always has.
 	explicit := false
-	fs.Visit(func(f *flag.Flag) { explicit = explicit || f.Name == "incident" || f.Name == "iocs" })
+	fs.Visit(func(f *flag.Flag) {
+		explicit = explicit || f.Name == "incident" || f.Name == "iocs" || f.Name == "decoys"
+	})
+	var decoyInc []ioc.Incident
+	if *decoys != "" {
+		inds, err := ioc.LoadDecoys(*decoys)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "hunt: --decoys:", err)
+			return 2
+		}
+		decoyInc = []ioc.Incident{{ID: "decoys", Title: "Decoy asset touched (" + *decoys + ")", Indicators: inds,
+			Summary: "A decoy from decoy_assets.csv was used; nobody has a reason to touch one."}}
+	}
 	var ext *correlate.ExternalResult
 	var recs []endpoint.Record
 	if len(endpointLogs) > 0 {
@@ -80,7 +93,7 @@ func cmdHunt(args []string) int {
 			if !explicit {
 				return printHuntEndpoint(ext, *asJSON)
 			}
-			return huntEndpointIOC(ext, recs, iocs, ids, *asJSON)
+			return huntEndpointIOC(ext, recs, iocs, ids, decoyInc, *asJSON)
 		}
 	}
 	if pkg == "" {
@@ -98,6 +111,7 @@ func cmdHunt(args []string) int {
 			fmt.Fprintln(os.Stderr, "error:", err)
 			return 2
 		}
+		incs = append(incs, decoyInc...)
 		in := ioc.Inputs{Path: *dir}
 		if explicit {
 			in.Records = recs
@@ -112,7 +126,7 @@ func cmdHunt(args []string) int {
 			return 1
 		}
 		var err error
-		verdicts, notes, err = analysis.HuntCase(pkg, nil, analysis.HuntOptions{Incidents: ids, IOCFiles: iocs, RawTranscripts: !*noRaw, Path: *dir, Records: recs, Logs: explicit})
+		verdicts, notes, err = analysis.HuntCase(pkg, nil, analysis.HuntOptions{Incidents: ids, IOCFiles: iocs, RawTranscripts: !*noRaw, Path: *dir, Records: recs, Logs: explicit, Decoys: decoyInc})
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "error:", err)
 			return 2
@@ -149,12 +163,13 @@ func cmdHunt(args []string) int {
 // huntEndpointIOC is the transcript-free hunt with --incident or --iocs:
 // the field rules plus the incident indicators over the log records. Exit 1
 // on a finding or a HIT.
-func huntEndpointIOC(ext *correlate.ExternalResult, recs []endpoint.Record, iocs, ids []string, asJSON bool) int {
+func huntEndpointIOC(ext *correlate.ExternalResult, recs []endpoint.Record, iocs, ids []string, decoys []ioc.Incident, asJSON bool) int {
 	incs, err := loadIncidents(iocs, ids)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		return 2
 	}
+	incs = append(incs, decoys...)
 	verdicts := ioc.Hunt(incs, ioc.Inputs{Records: recs})
 	rc := 0
 	if len(ext.Findings) > 0 {

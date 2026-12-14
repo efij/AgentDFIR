@@ -6,10 +6,13 @@ import (
 	"encoding/hex"
 	"fmt"
 	"io"
+	"net/netip"
+	"net/url"
 	"os"
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -286,6 +289,13 @@ func Hunt(incs []Incident, in Inputs) []Verdict {
 			ts, tsrc = r.Time.UTC().Format(time.RFC3339), "log"
 		}
 		scanText(cols, strings.ToLower(blob.String()), WhereObserved, "endpoint_log", r.Ref+" ("+r.Source+")", ts, tsrc)
+		for _, c := range cols {
+			for _, ind := range c.inc.Indicators {
+				if recordHit(ind, r) {
+					c.add(ind, WhereObserved, "endpoint_log", r.Ref+" ("+r.Source+")", ts, tsrc, schema.StateObserved)
+				}
+			}
+		}
 	}
 
 	// ---- collected artifacts
@@ -305,7 +315,8 @@ func Hunt(incs []Incident, in Inputs) []Verdict {
 					switch {
 					case ind.Kind == KindSHA256 && ind.Value == a.ArtifactID:
 						c.add(ind, WhereObserved, "artifact_hash", ref, a.ModTimeUTC, "file_mtime", schema.StateObserved)
-					case ind.Kind == KindPath && pathMatch(a.LogicalPath, ind.Value):
+					case ind.Kind == KindPath && pathMatch(a.LogicalPath, ind.Value),
+						ind.Kind == KindGlob && globMatch(ind, a.LogicalPath):
 						c.add(ind, WhereObserved, "filesystem", ref, a.ModTimeUTC, "file_mtime", schema.StateObserved)
 					}
 				}
@@ -637,7 +648,8 @@ func walkPath(cols []*collector, root string) []string {
 		}
 		for _, c := range cols {
 			for _, ind := range c.inc.Indicators {
-				if ind.Kind == KindPath && strings.Contains(ind.Value, "/") && pathMatch(p, ind.Value) {
+				if ind.Kind == KindPath && strings.Contains(ind.Value, "/") && pathMatch(p, ind.Value) ||
+					ind.Kind == KindGlob && globMatch(ind, p) {
 					c.add(ind, WhereObserved, "filesystem", p, mtime(d), "file_mtime", schema.StateObserved)
 				}
 			}
@@ -685,4 +697,151 @@ func hashFile(p string) string {
 		return ""
 	}
 	return hex.EncodeToString(h.Sum(nil))
+}
+
+// ---- record-only kinds: named fields of one log record, never free text
+
+// recordHit matches the kinds that only log record fields carry.
+func recordHit(ind Indicator, r endpoint.Record) bool {
+	switch ind.Kind {
+	case KindSHA256, KindMD5:
+		return hashIn(r, ind.Kind, ind.Value)
+	case KindField:
+		if ind.skip != nil && ind.skip(r) || ind.inPlanting(r) {
+			return false
+		}
+		want := ind.low
+		if want == "" { // built without Parse
+			want = strings.ToLower(ind.Value)
+		}
+		for _, f := range ind.Fields {
+			for _, v := range fieldValues(r, f) {
+				if v != "" && fieldMatch(f, strings.ToLower(v), want, ind.children) {
+					return true
+				}
+			}
+		}
+	case KindCIDR:
+		for _, s := range []string{r.SourceIP, r.DestIP} {
+			a, err := netip.ParseAddr(s)
+			if err != nil {
+				ap, err2 := netip.ParseAddrPort(s) // Azure storage logs write ip:port
+				a, err = ap.Addr(), err2
+			}
+			if err == nil && ind.pfx.Contains(a.Unmap()) {
+				return true
+			}
+		}
+	case KindGlob:
+		return r.FilePath != "" && globMatch(ind, r.FilePath)
+	case KindFavicon:
+		return slices.Contains(r.Raw["http.favicon_mmh3"], ind.Value)
+	case KindPort:
+		lo, hi, _ := portRange(ind.Value)
+		return r.DestPort >= lo && r.DestPort <= hi
+	}
+	return false
+}
+
+// hashIn: Sysmon Hashes (SHA1=…,MD5=…,SHA256=…) and the md5 and sha256
+// fields of Zeek files records.
+func hashIn(r endpoint.Record, kind, want string) bool {
+	for _, v := range r.Raw[kind] {
+		if strings.EqualFold(v, want) {
+			return true
+		}
+	}
+	for _, hs := range r.Raw["Hashes"] {
+		for _, h := range strings.Split(hs, ",") {
+			if k, v, ok := strings.Cut(strings.TrimSpace(h), "="); ok && strings.EqualFold(k, kind) && strings.EqualFold(v, want) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// fieldValues returns a record field by name: cmdline, url, user and
+// file_name read the normalized record, any other name a Raw source key.
+func fieldValues(r endpoint.Record, f string) []string {
+	switch f {
+	case "cmdline":
+		return []string{r.Cmdline}
+	case "url":
+		return []string{r.URL}
+	case "user":
+		return []string{r.User, r.SubjectUser}
+	case "file_name":
+		var out []string
+		for _, p := range []string{r.FilePath, r.Exe} {
+			if p != "" {
+				out = append(out, path.Base(strings.ReplaceAll(p, `\`, "/")))
+			}
+		}
+		return out
+	}
+	return r.Raw[f]
+}
+
+// textFields hold free text (a command line, a URL, a body): a value
+// matches there as a whole token. Every other field holds one value.
+var textFields = map[string]bool{"cmdline": true, "url": true, "c-uri": true, "cs-uri": true, "cs-uri-query": true,
+	"RequestUri": true, "http.http_request_body": true, "http.http_response_body": true, "tcp.payload": true}
+
+// fieldMatch compares lowercased values. In a one-value field the value
+// is whole, or a prefix when it ends in - _ or / (ARES-, mergen/), or with
+// children the parent of a path (a resource id, a secret URI).
+func fieldMatch(f, got, want string, children bool) bool {
+	if textFields[f] {
+		if f == "url" || f == "c-uri" || f == "cs-uri" || f == "cs-uri-query" || f == "RequestUri" {
+			if u, err := url.QueryUnescape(got); err == nil {
+				got = u
+			}
+		}
+		return tokenIn(got, want)
+	}
+	switch {
+	case got == want:
+		return true
+	case strings.HasSuffix(want, "-") || strings.HasSuffix(want, "_") || strings.HasSuffix(want, "/"):
+		return strings.HasPrefix(got, want)
+	case children:
+		return strings.HasPrefix(got, want+"/") || strings.HasPrefix(got, want+"?")
+	}
+	return false
+}
+
+// tokenIn: want occurs in got, and an edge of want that is a letter or
+// digit is not glued to another letter or digit (art18- in "# art18-x").
+func tokenIn(got, want string) bool {
+	for off := 0; want != ""; {
+		i := strings.Index(got[off:], want)
+		if i < 0 {
+			return false
+		}
+		i += off
+		end := i + len(want)
+		if (i == 0 || !alnum(want[0]) || !alnum(got[i-1])) && (end == len(got) || !alnum(want[len(want)-1]) || !alnum(got[end])) {
+			return true
+		}
+		off = i + 1
+	}
+	return false
+}
+
+func alnum(c byte) bool { return c >= 'a' && c <= 'z' || c >= '0' && c <= '9' }
+
+// globMatch: a pattern without a slash matches the file name, one with a
+// slash the whole path; case-insensitive, with \ read as /.
+func globMatch(ind Indicator, p string) bool {
+	pat := ind.low
+	if pat == "" {
+		pat = strings.ToLower(ind.Value)
+	}
+	p = strings.ToLower(strings.ReplaceAll(p, `\`, "/"))
+	if !strings.Contains(pat, "/") {
+		p = path.Base(p)
+	}
+	ok, _ := path.Match(pat, p)
+	return ok
 }

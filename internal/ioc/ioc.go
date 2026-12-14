@@ -17,13 +17,16 @@ import (
 	"embed"
 	"encoding/json"
 	"fmt"
+	"net/netip"
 	"os"
+	"path"
 	"regexp"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/efij/AgentDFIR/v5/internal/endpoint"
 	"github.com/efij/AgentDFIR/v5/internal/sanitize"
 )
 
@@ -44,6 +47,14 @@ const (
 	// (VS Code, its forks and Open VSX share the id), optional Versions,
 	// FromVersion or BelowVersion like a package.
 	KindVSCodeExtension = "vscode_extension"
+	// Kinds matched only against named fields of log records (hunt.go
+	// scanRecord), never against free text.
+	KindMD5     = "md5"          // Sysmon Hashes MD5=, Zeek files md5
+	KindField   = "field"        // Value in one of Fields; short values are safe here
+	KindCIDR    = "cidr"         // netip prefix over source and destination addresses
+	KindGlob    = "glob"         // path.Match pattern over file paths and names
+	KindFavicon = "favicon_mmh3" // Shodan http.favicon.hash, equality
+	KindPort    = "port"         // destination port or range N-M; always low: context, never a HIT alone
 )
 
 // Indicator is one observable.
@@ -61,13 +72,24 @@ type Indicator struct {
 	// FileName, for a sha256 indicator, names the file the hash belongs to,
 	// so a directory walk hashes only files of that name.
 	FileName string `json:"file_name,omitempty"`
+	// Fields names the record fields a field indicator is matched in: a
+	// Raw source key, or cmdline, url, user or file_name (fieldValues).
+	Fields []string `json:"fields,omitempty"`
 	// Source names who reported the indicator. ReviewBy (YYYY-MM-DD) is
 	// when it needs review again; past that date Parse skips it as stale.
 	Source   string `json:"source,omitempty"`
 	ReviewBy string `json:"review_by,omitempty"`
 
 	re  *regexp.Regexp
-	low string // Value lowercased once by Parse (path, repo_name, string)
+	low string // Value lowercased once by Parse (path, repo_name, string, field)
+	pfx netip.Prefix
+	// Decoys (decoys.go): the planting run's records in the hour after
+	// PlantedOn are not hits, and skip drops records the decoy's rule ignores.
+	planter       string
+	plantedAt     time.Time
+	afterPlanting bool
+	skip          func(endpoint.Record) bool
+	children      bool // field: the value also matches as the parent of a path
 }
 
 // Incident is one named incident and its indicators.
@@ -273,6 +295,35 @@ func (ind *Indicator) validate() (bool, error) {
 			return false, nil
 		}
 		return true, nil
+	case KindMD5:
+		ind.Value = strings.ToLower(ind.Value)
+		return len(ind.Value) == 32 && strings.Trim(ind.Value, "0123456789abcdef") == "", nil
+	case KindField:
+		if len(ind.Fields) == 0 {
+			return false, fmt.Errorf("field indicator %q names no fields", ind.Value)
+		}
+		ind.low = strings.ToLower(ind.Value)
+		return true, nil
+	case KindCIDR:
+		p, err := netip.ParsePrefix(ind.Value)
+		if err != nil {
+			return false, fmt.Errorf("cidr %q: %w", ind.Value, err)
+		}
+		ind.pfx = p.Masked()
+		return true, nil
+	case KindGlob:
+		ind.low = strings.ToLower(strings.ReplaceAll(ind.Value, `\`, "/"))
+		if _, err := path.Match(ind.low, ""); err != nil {
+			return false, fmt.Errorf("glob %q: %w", ind.Value, err)
+		}
+		return true, nil
+	case KindFavicon:
+		_, err := strconv.ParseInt(ind.Value, 10, 32)
+		return err == nil, nil
+	case KindPort:
+		lo, hi, ok := portRange(ind.Value)
+		ind.Confidence = "low" // a port is shared by unrelated software: context only
+		return ok && lo <= hi, nil
 	case KindPath, KindRepoName:
 		ind.low = strings.ToLower(ind.Value)
 		return len(ind.Value) >= 6, nil
@@ -292,6 +343,17 @@ func (ind *Indicator) validate() (bool, error) {
 		return true, nil
 	}
 	return false, nil
+}
+
+// portRange parses "N" or "N-M" (1-65535).
+func portRange(v string) (int, int, bool) {
+	a, b, isRange := strings.Cut(v, "-")
+	lo, err1 := strconv.Atoi(a)
+	hi, err2 := lo, error(nil)
+	if isRange {
+		hi, err2 = strconv.Atoi(b)
+	}
+	return lo, hi, err1 == nil && err2 == nil && lo >= 1 && hi <= 65535
 }
 
 // refang undoes the defanging threat reports use: hxxp, [.], (.), [:].
@@ -478,6 +540,8 @@ func (ind Indicator) Label() string {
 			v = "@<" + ind.BelowVersion
 		}
 		return ind.Kind + ":" + ind.Value + v
+	case KindField:
+		return ind.Kind + ":" + strings.Join(ind.Fields, "|") + "=" + ind.Value
 	}
 	return ind.Kind + ":" + ind.Value
 }
