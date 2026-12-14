@@ -324,7 +324,7 @@ func TestStatFirstSeenNeedsLookback(t *testing.T) {
 		note     string
 	}{
 		{"egress, 10 days of evidence", "TD_EGRESS_VOLUME_SPIKE", []endpoint.Record{flow(statT0, "1"), flow(statT0.Add(10*day), "900000000")}, false,
-			"TD_EGRESS_VOLUME_SPIKE: evidence covers 10 days, the hunt needs 14 before the event"},
+			"TD_EGRESS_VOLUME_SPIKE: 1 event(s) in the first 14 days of evidence were not judged (the hunt needs 14 days before an event)"},
 		{"egress, 15 days", "TD_EGRESS_VOLUME_SPIKE", []endpoint.Record{flow(statT0, "1"), flow(statT0.Add(15*day), "900000000")}, true, ""},
 		{"egress, 15 days, busy baseline", "TD_EGRESS_VOLUME_SPIKE", []endpoint.Record{flow(statT0, "1"), flow(statT0.Add(10*day), "300000000"), flow(statT0.Add(15*day), "900000000")}, false, ""},
 	} {
@@ -348,6 +348,29 @@ func tdFinding(rule, tech string) schema.Finding {
 // tests/eve/run_tests.py:80-99: the alert is a TD finding on the host.
 // 50 MB is the hunt's default (eve_hunts.py:196); the cases send 60 MB
 // where upstream's test lowers the threshold to 200 KB (:149).
+// A first-seen hunt never claims "new" after it dropped a key: host A's
+// 900 MB days are evicted (two keys at most), and its 1 GB last day would
+// otherwise be judged against an empty baseline.
+func TestStatEgressNotNewAfterEviction(t *testing.T) {
+	day := func(d int) time.Time { return statT0.Add(time.Duration(d) * 24 * time.Hour) }
+	flow := func(at time.Time, src, b string) endpoint.Record {
+		return rec(endpoint.Record{Time: at, Kind: "network", Source: "zeek-conn", SourceIP: src, DestIP: "198.51.100.1"}, "orig_bytes", b)
+	}
+	recs := []endpoint.Record{flow(day(0), "10.0.0.9", "1")}
+	for d := 1; d < 15; d++ {
+		recs = append(recs, flow(day(d), "10.0.0.1", "900000000"))
+	}
+	recs = append(recs, flow(day(15), "10.0.0.2", "1"), flow(day(15).Add(time.Minute), "10.0.0.3", "1"), flow(day(15).Add(2*time.Minute), "10.0.0.1", "1000000000"))
+	s := NewStats(2, nil)
+	for _, r := range recs {
+		s.Observe(r)
+	}
+	hits, _ := s.Finish()
+	if s.evicted[hEgress] == 0 || len(hits) != 0 {
+		t.Fatalf("evicted %d hits %+v", s.evicted[hEgress], hits)
+	}
+}
+
 func TestStatUploadAfterAlert(t *testing.T) {
 	big, small := 60e6, 10e3
 	alert := func(at float64, host string) [2]any {

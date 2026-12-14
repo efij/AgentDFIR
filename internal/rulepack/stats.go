@@ -36,6 +36,9 @@ import (
 // 31 MiB. About 121 MiB, under the 256 MiB W3 gate; TestStatsMemoryBound
 // measures 90 MiB of heap for 100,000 keys (a 128-byte part each)
 // holding 500,000 values.
+// Hits: at most one per key, or per key and closed 40-minute bin
+// (TD_ROTATING_PROXY_PROBING, which needs 50 sources each), or per kept
+// large flow (TD_EVE_UPLOAD_AFTER_ALERT, 64 a host).
 
 // StatHunt describes one built-in statistics hunt.
 type StatHunt struct {
@@ -106,7 +109,7 @@ type Stats struct {
 	first    [nHunts]time.Time // each hunt's first and last record time (its evidence span)
 	last     [nHunts]time.Time
 	evicted  [nHunts]int
-	short    [nHunts]bool // a candidate fell inside the lookback
+	short    [nHunts]int // events inside the first Lookback of evidence, not judged
 	trunc    [nHunts]int
 	disorder [nHunts]int
 	hits     []StatHit
@@ -278,7 +281,7 @@ func (s *Stats) covered(h int, t time.Time) bool {
 	if t.Sub(s.first[h]) >= StatHunts[h].Lookback {
 		return true
 	}
-	s.short[h] = true
+	s.short[h]++
 	return false
 }
 
@@ -667,9 +670,9 @@ func (s *Stats) Finish() ([]StatHit, []string) {
 	var notes []string
 	for h := range StatHunts {
 		id := StatHunts[h].ID
-		if s.short[h] {
-			notes = append(notes, fmt.Sprintf("%s: evidence covers %d days, the hunt needs %d before the event", id,
-				int(s.last[h].Sub(s.first[h])/(24*time.Hour)), int(StatHunts[h].Lookback/(24*time.Hour))))
+		if n := s.short[h]; n > 0 {
+			m := int(StatHunts[h].Lookback / (24 * time.Hour))
+			notes = append(notes, fmt.Sprintf("%s: %d event(s) in the first %d days of evidence were not judged (the hunt needs %d days before an event)", id, n, m, m))
 		}
 		if s.evicted[h] > 0 {
 			notes = append(notes, fmt.Sprintf("%s: %d key(s) dropped at the state cap (%d keys, %d values); results may be missing", id, s.evicted[h], s.maxKeys, maxStatValues))
