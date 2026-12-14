@@ -1,0 +1,8 @@
+#separator 	
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	ssh
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	version	auth_success	auth_attempts	direction	client	server	cipher_alg	mac_alg	compression_alg	kex_alg	host_key_alg	host_key
+#types	time	string	addr	port	addr	port	count	bool	count	enum	string	string	string	string	string	string	string	string
+1600263558.425492	C72qTo2v3FBhwysEIc	192.168.4.142	54161	192.168.4.1	22	2	T	1	-	SSH-2.0-SecureBlackbox	SSH-2.0-OpenSSH_6.6.1p1 Debian-4~bpo70+1	aes128-ctr	umac-64@openssh.com	none	diffie-hellman-group1-sha1	ssh-rsa	f9:1f:45:88:dd:da:82:c5:7c:9d:75:c3:ac:e6:f4:f6

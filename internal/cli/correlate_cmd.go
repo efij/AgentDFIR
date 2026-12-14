@@ -25,7 +25,7 @@ Second witness: match the agent transcript against OS telemetry.
   evtx        raw .evtx files: Sysmon, Security 4688, PowerShell 4104, service installs, log clears
   jsonl/csv   Velociraptor, osquery, evtx_dump JSON, macOS eslogger — field names auto-mapped
   eslogger    macOS Endpoint Security (eslogger --format json); unifiedlog  log show --style ndjson|json
-  zeek, dns-log, squid    Zeek dns/http/ssl, BIND/dnsmasq/Pi-hole/Unbound/Windows DNS, Squid
+  zeek, dns-log, squid    Zeek dns/http/ssl/conn/notice/kerberos/x509/files/ssh, BIND/dnsmasq/Pi-hole/Unbound/Windows DNS, Squid
   authlog, journald       /var/log/auth.log or /var/log/secure, journalctl -o json
   k8s-audit, git-audit, storage-access   Kubernetes audit, GitHub/GitLab audit export, S3/GCS/Azure Storage logs
   (these corroborate only: they never contradict a tool call)

@@ -226,3 +226,20 @@ func positiveEvents(t *testing.T, path string) []map[string][]string {
 	}
 	return out
 }
+
+// TestZeekV6SourcesRouteNowhere: the Zeek logs read from v6 (conn, notice,
+// kerberos, x509, files, ssh) reach no v5 logsource. zeek-files is kind
+// file but a network sensor's view of a transfer, not a host file_event.
+// Rules for them name their own routing (PR 4d-2).
+func TestZeekV6SourcesRouteNowhere(t *testing.T) {
+	kinds := map[string]string{"zeek-conn": "network", "zeek-notice": endpoint.KindExternalAlert, "zeek-kerberos": "auth",
+		"zeek-x509": "network", "zeek-files": "file", "zeek-ssh": "network"}
+	for src, k := range kinds {
+		for _, ls := range v5Logsources {
+			l, rec := ls, endpoint.Record{Source: src, Kind: k}
+			if LogsourceMatches(&l, rec) {
+				t.Errorf("routes: %s", routeKey(ls, rec))
+			}
+		}
+	}
+}

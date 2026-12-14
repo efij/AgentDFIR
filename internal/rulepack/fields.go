@@ -847,6 +847,9 @@ func LogsourceMatches(ls *Logsource, rec endpoint.Record) bool {
 	if !ok || rec.Kind != kind {
 		return false
 	}
+	if rec.Source == "zeek-files" { // a transfer the sensor saw, not a host file_event
+		return false
+	}
 	if ls.Product == "" {
 		return true
 	}

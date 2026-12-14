@@ -27,7 +27,7 @@ import (
 // engine which records those are.
 
 const (
-	FormatZeek    Format = "zeek"           // Zeek dns.log / http.log / ssl.log, TSV or JSON
+	FormatZeek    Format = "zeek"           // Zeek dns, http, ssl, conn, notice, kerberos, x509, files and ssh logs, TSV or JSON
 	FormatDNSLog  Format = "dns-log"        // BIND, dnsmasq, Pi-hole, Unbound, Windows DNS Server debug log
 	FormatSquid   Format = "squid"          // Squid access.log, native or common format
 	FormatAuthLog Format = "authlog"        // /var/log/auth.log, /var/log/secure
@@ -42,7 +42,8 @@ const (
 // sightingSources are the adapters whose records corroborate but never
 // give coverage (see the package comment above).
 var sightingSources = map[string]bool{
-	"zeek-dns": true, "zeek-http": true, "zeek-ssl": true,
+	"zeek-dns": true, "zeek-http": true, "zeek-ssl": true, "zeek-conn": true, "zeek-notice": true, "zeek-kerberos": true,
+	"zeek-x509": true, "zeek-files": true, "zeek-ssh": true,
 	"bind": true, "dnsmasq": true, "pihole": true, "unbound": true, "windows-dns": true,
 	"squid": true, "proxy-export": true,
 	"authlog": true, "journald": true,
@@ -116,6 +117,9 @@ func sniffTelemetry(head []byte) Format {
 		case has("__REALTIME_TIMESTAMP"):
 			return FormatJournal
 		case has("id.orig_h") && (has("query") || has("uri") || has("server_name")):
+			return FormatZeek
+		case has("id.orig_h") && (has("conn_state") || has("note") || has("request_type") || has("fuid") || has("kex_alg") || has("auth_attempts")),
+			has("certificate.subject") && has("certificate.issuer"):
 			return FormatZeek
 		case githubActionRe.Match(head) && has("actor"):
 			return FormatGitAud

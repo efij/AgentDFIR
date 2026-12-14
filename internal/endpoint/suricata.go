@@ -16,8 +16,17 @@ import (
 //	http   → kind network: http.hostname, http.url, http.http_method; also
 //	         the webserver and proxy field names (cs-host, c-useragent …) and
 //	         cs-headers from http.request_headers when dump-all-headers is on
-//	tls    → kind network: tls.sni (an event without SNI is counted, not kept)
-//	flow   → kind network: dest_ip, dest_port, proto
+//	tls    → kind network: tls.sni. An event without SNI is kept when it
+//	         carries a certificate (tls.subject, tls.issuerdn or tls.issuer,
+//	         tls.fingerprint) or a client fingerprint (tls.ja3, tls.ja4, both
+//	         need extended logging); otherwise it is counted, not kept.
+//	         tls.issuer (the field list's name) is also stored as
+//	         tls.issuerdn (the name every example prints). JA3/JA4 are
+//	         passed through as logged, never computed here.
+//	ssh    → kind network, Operation SSH: ssh.client.software_version and
+//	         ssh.server.software_version
+//	flow   → kind network: dest_ip, dest_port, proto, flow.bytes_toserver
+//	         and flow.bytes_toclient
 //
 // Other event types are UNSUPPORTED and counted. Every field stays in
 // Raw under its EVE name (src_ip, dest_port, alert.signature_id,
@@ -83,11 +92,18 @@ func loadSuricata(path string) (*LoadResult, error) {
 				alias(&r, "cs-headers", strings.Join(lines, "\n"))
 			}
 		case "tls":
-			if leaf(doc, "tls.sni") == "" {
+			issuer := firstNonEmpty(leaf(doc, "tls.issuerdn"), leaf(doc, "tls.issuer"))
+			if leaf(doc, "tls.sni") == "" && issuer == "" && leaf(doc, "tls.subject") == "" && leaf(doc, "tls.fingerprint") == "" &&
+				leaf(doc, "tls.ja3.hash") == "" && leaf(doc, "tls.ja3") == "" && leaf(doc, "tls.ja4") == "" {
 				res.ignore()
 				return
 			}
 			r.Kind, r.DestHost, r.Operation = "network", normName(leaf(doc, "tls.sni")), "TLS"
+			if leaf(doc, "tls.issuerdn") == "" {
+				alias(&r, "tls.issuerdn", issuer)
+			}
+		case "ssh":
+			r.Kind, r.Operation = "network", "SSH"
 		case "flow":
 			if r.DestIP == "" {
 				res.problem(ref + ": flow without dest_ip")
