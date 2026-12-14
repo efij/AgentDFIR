@@ -106,5 +106,34 @@ class IOCOverrides(unittest.TestCase):
         json.dumps(counts)  # inventory must stay serialisable
 
 
+class YaraRules(unittest.TestCase):
+    def test_names_and_meta_only_from_real_rules(self):
+        sys.path.insert(0, str(HERE))
+        import generate
+        src = r"""/* rule Commented_Out { condition: true } */
+rule A_One // rule Not_A_Rule
+{
+    meta:
+        description = "says \"hi\" { not a brace"
+        confidence = "high"
+        score = 80
+    strings:
+        $re = /https?:\/\/x\/\/y/ ascii
+        $hex = { 7B 7D }
+        $s = "rule Fake {" ascii
+    condition:
+        filesize < 1MB and ($re or $hex or $s)
+}
+rule B_Two { condition: true }
+"""
+        self.assertEqual(generate.yara_rules("t.yar", src),
+                         [("A_One", {"description": 'says "hi" { not a brace', "confidence": "high", "score": "80"}),
+                          ("B_Two", {})])
+        for bad in ('import "pe"\nrule X { condition: true }', "private rule X { condition: true }",
+                    "rule X : tag { condition: true }", 'rule X { meta: d = "a\\x01" condition: true }'):
+            with self.assertRaises(SystemExit):
+                generate.yara_rules("t.yar", bad)
+
+
 if __name__ == "__main__":
     unittest.main()
