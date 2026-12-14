@@ -4,9 +4,12 @@ package rulepack_test
 // and correlate imports rulepack.
 
 import (
+	"bytes"
+	"encoding/binary"
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/efij/AgentDFIR/v5/internal/correlate"
@@ -142,5 +145,77 @@ func TestAzureWebLogsReachWebRules(t *testing.T) {
 	wantOnce(t, ruleCounts(loadOne(t, endpoint.FormatCloud, fmt.Sprintf(fd, "https://shop.example.com/a b/x?q=<script>numasec-xss</script>")), td), "TD_WEB_NUMASEC_PROBE_MARKERS")
 	if got := ruleCounts(loadOne(t, endpoint.FormatCloud, fmt.Sprintf(appgw, "//static/etc/app.css")), td); len(got) > 0 {
 		t.Errorf("benign twin fired %v", got)
+	}
+}
+
+// rawPcap writes a raw-IPv4 pcap of TCP segments from 10.0.0.50:41000
+// (toServer) or 198.51.100.7:80, without handshake.
+func rawPcap(t *testing.T, segs ...struct {
+	toServer bool
+	data     string
+}) string {
+	var b bytes.Buffer
+	le := binary.LittleEndian
+	b.Write(le.AppendUint32(le.AppendUint32(le.AppendUint32(le.AppendUint32(le.AppendUint32(nil, 0xa1b2c3d4), 4<<16|2), 0), 0), 65535))
+	b.Write(le.AppendUint32(nil, 101))
+	seq := [2]uint32{1, 1}
+	for i, s := range segs {
+		c, sv := []byte{10, 0, 0, 50, 0xa0, 0x28}, []byte{198, 51, 100, 7, 0, 80}
+		src, dst, d := sv, c, 1
+		if s.toServer {
+			src, dst, d = c, sv, 0
+		}
+		ip := binary.BigEndian.AppendUint16([]byte{0x45, 0}, uint16(40+len(s.data)))
+		ip = append(append(append(ip, 0, 0, 0, 0, 64, 6, 0, 0), src[:4]...), dst[:4]...)
+		ip = append(append(ip, src[4:]...), dst[4:]...)
+		ip = binary.BigEndian.AppendUint32(ip, seq[d])
+		ip = append(append(ip, 0, 0, 0, 0, 5<<4, 0x18, 0, 0, 0, 0, 0, 0), s.data...)
+		seq[d] += uint32(len(s.data))
+		b.Write(le.AppendUint32(le.AppendUint32(le.AppendUint32(le.AppendUint32(nil, uint32(1796551200+i)), 0), uint32(len(ip))), uint32(len(ip))))
+		b.Write(ip)
+	}
+	p := filepath.Join(t.TempDir(), "in.pcap")
+	if err := os.WriteFile(p, b.Bytes(), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
+// A pcap HTTP request carries cs-headers like Suricata EVE with
+// dump-all-headers, so the existing header rule fires on it; the vendored
+// benign capture fires no ThreatDefence rule.
+func TestPcapHeadersMatchExistingWebRules(t *testing.T) {
+	td := tdPack(t)
+	type seg = struct {
+		toServer bool
+		data     string
+	}
+	load := func(p string) []endpoint.Record {
+		res, err := endpoint.Load(p, endpoint.FormatAuto)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return res.Records
+	}
+	hit := rawPcap(t, seg{true, "GET /api/health HTTP/1.1\r\nHost: shop.example.test\r\nX-ARTX-KEY: k1\r\nUser-Agent: " + firefoxUA + "\r\n\r\n"},
+		seg{false, "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok"})
+	wantOnce(t, ruleCounts(load(hit), td), "TD_WEB_ARTEX_PROBE_HEADER")
+	// a body past the reader's message cap does not hide the next request
+	var big []seg
+	for b := fmt.Sprintf("POST /up HTTP/1.1\r\nHost: shop.example.test\r\nContent-Length: %d\r\n\r\n%s", 100<<10, strings.Repeat("a", 100<<10)); len(b) > 0; {
+		n := min(len(b), 1400)
+		big, b = append(big, seg{true, b[:n]}), b[n:]
+	}
+	big = append(big, seg{false, "HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n"},
+		seg{true, "GET /second HTTP/1.1\r\nHost: shop.example.test\r\nX-ARTX-KEY: k1\r\nUser-Agent: " + firefoxUA + "\r\n\r\n"},
+		seg{false, "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok"})
+	wantOnce(t, ruleCounts(load(rawPcap(t, big...)), td), "TD_WEB_ARTEX_PROBE_HEADER")
+	twin := rawPcap(t, seg{true, "GET /api/health HTTP/1.1\r\nHost: shop.example.test\r\nX-Request-ID: k1\r\nUser-Agent: " + firefoxUA + "\r\n\r\n"},
+		seg{false, "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok"})
+	if got := ruleCounts(load(twin), td); len(got) > 0 {
+		t.Errorf("benign twin fired %v", got)
+	}
+	if got := ruleCounts(load(filepath.Join("..", "endpoint", "testdata", "pcap", "benign-baseline.pcap")), td); len(got) > 0 {
+		t.Errorf("benign-baseline.pcap fired %v", got)
 	}
 }

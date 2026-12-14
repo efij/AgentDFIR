@@ -825,13 +825,13 @@ var (
 		"registry_set":     "registry",
 		AlertCategory:      endpoint.KindExternalAlert,
 	}
-	// A network sensor cannot tell inbound from outbound, so its http
-	// records carry both logsources. Azure App Gateway and Front Door
-	// access logs and IIS W3C logs are the web server's own record of a
-	// request.
+	// A network sensor (or a capture) cannot tell inbound from outbound,
+	// so its http records carry both logsources. Azure App Gateway and
+	// Front Door access logs and IIS W3C logs are the web server's own
+	// record of a request.
 	categorySources = map[string][]string{
-		"webserver": {"webaccess", "zeek-http", "suricata", "azure-appgw", "azure-frontdoor", "iis-w3c"},
-		"proxy":     {"squid", "proxy-json", "zeek-http", "suricata"},
+		"webserver": {"webaccess", "zeek-http", "suricata", "azure-appgw", "azure-frontdoor", "iis-w3c", "pcap"},
+		"proxy":     {"squid", "proxy-json", "zeek-http", "suricata", "pcap"},
 	}
 	productSources = map[string][]string{
 		"windows": {"sysmon", "security", "eventlog", "export"},
