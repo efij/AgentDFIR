@@ -10,16 +10,18 @@ import (
 )
 
 // Bounded TCP reassembly for the pcap reader. Each stream keeps, per
-// direction, the first pcapMaxPayload in-order bytes and the out-of-order
-// segments past a gap. Every buffer is capped: per direction
-// (pcapMaxOutOfOrder bytes, each segment charged pcapSegOverhead, and
-// pcapMaxSegments segments), per file (pcapMaxStreams concurrent streams,
-// pcapMaxBuffered bytes over all streams, payloads included, evicting the
-// least recently active stream). Overlapping bytes keep the data seen
-// first: a segment keeps only the bytes no read or buffered segment holds
-// yet. A gap that never fills, a snaplen-truncated segment or a cap ends
-// reassembly of that direction. Sequence numbers are compared as int64
-// deltas: a delta of exactly 2^31 is old data.
+// direction, the in-order bytes its parser has not consumed yet, the
+// first pcapMaxPayload in-order bytes and the out-of-order segments past a
+// gap. Every buffer is capped: per direction (pcapMaxOutOfOrder bytes, each
+// segment charged pcapSegOverhead, pcapMaxSegments segments, and
+// pcapMaxMessage for one unfinished message), per file (pcapMaxStreams
+// concurrent streams, pcapMaxBuffered bytes over all streams, payloads
+// included, evicting the least recently active stream). Overlapping bytes
+// keep the data seen first: a segment keeps only the bytes no read or
+// buffered segment holds yet. A gap that never fills, a snaplen-truncated
+// segment or a cap ends reassembly of that direction: what was read so far
+// is still parsed. Sequence numbers are compared as int64 deltas: a delta
+// of exactly 2^31 is old data.
 
 type flowKey struct{ a, b netip.AddrPort }
 
@@ -40,10 +42,13 @@ type tcpHalf struct {
 	init     bool
 	ooo      []tcpSeg
 	oooBytes int
+	data     []byte // in-order bytes the parser has not consumed
+	start    time.Time
+	startPkt int
 	seenData bool
 	firstLen int
 	payload  []byte // the first pcapMaxPayload bytes
-	stop     bool   // no more bytes are reassembled
+	stop     bool   // no more bytes are reassembled or parsed
 	fin      bool
 }
 
@@ -54,8 +59,16 @@ type tcpStream struct {
 	pkt            int // first packet
 	time           time.Time
 	half           [2]tcpHalf // 0: client to server, 1: server to client
+	proto          byte       // 0 not yet known, 'h' HTTP/1.x, 't' TLS, 'o' other
 	established    bool
 	bytes          int // buffered bytes counted in pcapAsm.buffered
+	pending        []*httpMsg
+	tcpEmitted     bool
+	sni, ja4       string
+	subject        string
+	issuer         string
+	tls13          bool
+	tlsDone        [2]bool
 }
 
 // stream returns the stream of a packet and the packet's direction,
@@ -177,12 +190,58 @@ func (a *pcapAsm) buffer(h *tcpHalf, seq uint32, p []byte) bool {
 	return true
 }
 
-// deliver keeps the first pcapMaxPayload in-order bytes.
+// deliver hands in-order bytes to the stream's parser.
 func (a *pcapAsm) deliver(s *tcpStream, dir int, p []byte) {
 	h := &s.half[dir]
 	if n := pcapMaxPayload - len(h.payload); n > 0 {
 		h.payload = append(h.payload, p[:min(n, len(p))]...)
 	}
+	if s.proto == 0 {
+		s.proto = classify(s.half[0].payload, dir == 1)
+	}
+	if s.proto == 'o' || h.stop || (s.proto == 't' && s.tlsDone[dir]) {
+		h.data = nil
+		return
+	}
+	if len(h.data) == 0 {
+		h.start, h.startPkt = a.ts, a.pkt
+	}
+	h.data = append(h.data, p...)
+	switch s.proto {
+	case 'h':
+		a.parseHTTP(s, dir, false)
+	case 't':
+		a.parseTLS(s, dir)
+	default:
+		if len(h.data) > pcapMaxMessage {
+			s.proto = 'o'
+			h.data = nil
+		}
+	}
+}
+
+// classify names the protocol from the client's first bytes: an HTTP/1.x
+// method token and a space, or a TLS handshake record. Server bytes before
+// any client byte mean a server-first protocol.
+func classify(c []byte, serverFirst bool) byte {
+	if len(c) == 0 {
+		if serverFirst {
+			return 'o'
+		}
+		return 0
+	}
+	if len(c) >= 2 && c[0] == 0x16 && c[1] == 3 {
+		return 't'
+	}
+	for i, ch := range c {
+		switch {
+		case ch == ' ' && i >= 3:
+			return 'h'
+		case ch < 'A' || ch > 'Z' || i >= 12:
+			return 'o'
+		}
+	}
+	return 0
 }
 
 // account updates the global buffered-bytes total after a stream changed
@@ -193,7 +252,7 @@ func (a *pcapAsm) account(s *tcpStream) {
 	}
 	n := 0
 	for i := range s.half {
-		n += s.half[i].oooBytes + cap(s.half[i].payload)
+		n += len(s.half[i].data) + s.half[i].oooBytes + cap(s.half[i].payload)
 	}
 	a.buffered += n - s.bytes
 	s.bytes = n
@@ -204,20 +263,32 @@ func (a *pcapAsm) account(s *tcpStream) {
 	a.maxBuffered = max(a.maxBuffered, a.buffered)
 }
 
-// close emits the stream's record and forgets it.
+// close parses what the stream still holds, emits its records and
+// forgets it.
 func (a *pcapAsm) close(s *tcpStream) {
 	if a.streams[s.key] != s {
 		return
 	}
 	delete(a.streams, s.key)
 	a.lru.Remove(s.elem)
-	if s.half[0].seenData || s.half[1].seenData {
+	switch s.proto {
+	case 'h':
+		a.parseHTTP(s, 0, true)
+		a.parseHTTP(s, 1, true)
+		for _, m := range s.pending {
+			a.emitHTTP(s, m, nil)
+		}
+		s.pending = nil
+	case 't':
+		a.emitTLS(s)
+	}
+	if !s.tcpEmitted && (s.half[0].seenData || s.half[1].seenData) { // also an HTTP stream with no message read
 		r := a.streamRecord(s, s.pkt, s.time)
 		a.tcpFields(&r, s)
 		a.emit(r)
 	}
 	for i := range s.half {
-		s.half[i].ooo, s.half[i].oooBytes, s.half[i].stop = nil, 0, true
+		s.half[i].data, s.half[i].ooo, s.half[i].oooBytes, s.half[i].stop = nil, nil, 0, true
 	}
 	a.buffered -= s.bytes
 	s.bytes = 0
@@ -232,4 +303,6 @@ var pcapCapNotes = []struct{ key, msg string }{
 	{"buffered", fmt.Sprintf("streams evicted (least recently active) at pcapMaxBuffered=%d bytes buffered over all streams", pcapMaxBuffered)},
 	{"ooo", fmt.Sprintf("stream directions stopped at a gap: out-of-order bytes past pcapMaxOutOfOrder=%d or segments past pcapMaxSegments=%d, or a gap after a truncated segment", pcapMaxOutOfOrder, pcapMaxSegments)},
 	{"interfaces", fmt.Sprintf("pcapng interfaces past pcapMaxIfaces=%d per section not kept (their packets count as malformed blocks)", pcapMaxIfaces)},
+	{"message", fmt.Sprintf("HTTP messages or TLS handshakes cut at pcapMaxMessage=%d bytes (rest of that direction not parsed)", pcapMaxMessage)},
+	{"body", fmt.Sprintf("HTTP bodies cut at pcapMaxBody=%d bytes (decompressed)", pcapMaxBody)},
 }

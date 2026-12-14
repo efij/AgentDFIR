@@ -2599,6 +2599,10 @@
       "path": "iocs/indicators.csv"
     },
     {
+      "blob": "91d45aa6c88a764b98e66ba4ca570935e36c4bf9",
+      "path": "lab/tls-fingerprints/captures.jsonl"
+    },
+    {
       "blob": "cbfd045728fd01fa811a7fe4b60237e45bdf6d1a",
       "path": "retired/mapta/sigma/file_event/file_event_mapta_files.yml"
     },

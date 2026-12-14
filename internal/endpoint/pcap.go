@@ -20,14 +20,39 @@ import (
 // IPv4/IPv6 link types, reassembles TCP (tcpstream.go) and emits records
 // only for:
 //
-//   - each TCP stream that carried data, with its first segment;
+//   - each HTTP/1.x transaction (request paired with its response, also
+//     pipelined): Suricata EVE http.* names plus the webserver/proxy
+//     aliases, so one rule set serves EVE and pcap;
+//   - each TLS handshake: tls.sni, tls.ja4 (tlsmeta.go), and for TLS 1.2
+//     and older the certificate's tls.subject and tls.issuerdn;
+//   - each other TCP stream that carried data: its first segment;
 //   - each SYN, and each RST that refused a connection (tcp.flags).
 //
-// A stream record carries tcp.first_segment_len and tcp.payload (the
+// Every stream record carries tcp.first_segment_len and tcp.payload (the
 // first pcapMaxPayload bytes) for the client direction and
 // tcp.toclient.first_segment_len and tcp.toclient.payload for the server
 // direction. UDP, ICMP and non-IP frames give no record. Inputs are hostile:
 // every buffer is capped and each cap hit is reported in Problems.
+//
+// HTTP buffers follow the Suricata 8.0.8 documentation
+// (https://docs.suricata.io/en/suricata-8.0.8/rules/http-keywords.html):
+//
+//	http.header        "Name: value\r\n" lines, no request or status line,
+//	                   Cookie (Set-Cookie for a response) left out,
+//	                   duplicate names joined with ", ", trailing blanks
+//	                   trimmed (8.13.2, 8.13.29, 8.13.30)
+//	http.header_names  "\r\n" + each name + "\r\n", then an extra "\r\n" (8.13.32)
+//	http.cookie        the Cookie value, no leading space or CRLF (8.13.29)
+//	http.content_type  the Content-Type value
+//	http.uri           the request target with a leading "//" made "/", the
+//	                   one normalization the docs show (8.13.14); http.url
+//	                   is the target as sent
+//
+// The http.response_* names are the same buffers for the response.
+// Bodies (http.http_request_body, http.http_response_body) are decoded
+// (chunked, gzip), capped at pcapMaxBody, printable (bytes outside
+// printable ASCII, tab, CR and LF become "."), and share the record's
+// MaxRawBytes budget.
 
 const (
 	FormatPcap Format = "pcap"
@@ -35,6 +60,7 @@ const (
 	pcapMaxStreams    = 65536
 	pcapMaxOutOfOrder = 256 << 10
 	pcapMaxBuffered   = 64 << 20
+	pcapMaxBody       = 64 << 10
 	pcapMaxPayload    = 4 << 10
 	// pcapMaxSegments bounds the out-of-order segments held per direction,
 	// so inserting one costs at most that many moves. pcapSegOverhead is
@@ -45,6 +71,9 @@ const (
 	pcapMaxSegments = 1024
 	pcapSegOverhead = 96
 	pcapMaxIfaces   = 1024 // pcapng interfaces kept per section
+	// pcapMaxMessage bounds the bytes held per direction for one
+	// unfinished HTTP message or TLS handshake.
+	pcapMaxMessage = pcapMaxBody + 32<<10
 	// pcapMaxPacket bounds one captured packet or pcapng block; a larger
 	// length means a corrupt file.
 	pcapMaxPacket = 256 << 10
@@ -55,6 +84,7 @@ const (
 	pcapMaxRecords     = 30_000
 	pcapMaxRecordBytes = 128 << 20
 	pcapRecordOverhead = 4096
+	pcapMaxPending     = 64 // requests waiting for a response, per stream
 )
 
 const (
@@ -521,8 +551,13 @@ func (a *pcapAsm) streamRecord(s *tcpStream, pkt int, t time.Time) Record {
 	return r
 }
 
-// tcpFields adds the first segment and payload of both directions.
+// tcpFields adds the first segment and payload of both directions, once
+// per stream.
 func (a *pcapAsm) tcpFields(r *Record, s *tcpStream) {
+	if s.tcpEmitted {
+		return
+	}
+	s.tcpEmitted = true
 	for dir, pre := range []string{"tcp.", "tcp.toclient."} {
 		if h := &s.half[dir]; h.seenData {
 			r.SetRaw(pre+"first_segment_len", strconv.Itoa(h.firstLen))

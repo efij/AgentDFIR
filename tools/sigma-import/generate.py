@@ -802,8 +802,9 @@ def main():
         "rules/upstream/inventory.json": dump(inventory),
         "rules/" + SURI_PACK + ".json": dump(suri_pack),
     }
-    # The pcaps are vendored unchanged as test data under internal/endpoint/testdata/.
-    vendored = {p for p in tracked if p.endswith(".pcap")}
+    # The pcaps and captures.jsonl are vendored unchanged as test data under
+    # internal/endpoint/testdata/ (pcap reader, JA4 vectors).
+    vendored = {p for p in tracked if p.endswith(".pcap")} | {"lab/tls-fingerprints/captures.jsonl"}
     consumed = sorted({it["path"] for it in sig} | {"LICENSE", "iocs/indicators.csv", "exposure/consoles.csv"}
                       | {f"tests/sigma/fixtures/{s}.jsonl" for s in fixtures} | set(yara_ids) | set(suri_items) | vendored)
     lock = {

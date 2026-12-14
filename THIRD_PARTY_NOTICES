@@ -30,6 +30,8 @@ Used in:
   internal/endpoint/testdata/pcap/        sample captures (frameworks/*/tests/,
                                           behaviors/zeek/tests/ and
                                           tests/benign/network/), copied unchanged
+  internal/endpoint/testdata/tls/         lab/tls-fingerprints/captures.jsonl,
+                                          copied unchanged (JA4 test vectors)
 
 The conversion is done by tools/sigma-import/generate.py. Per-file blob
 SHAs are recorded in rules/upstream/threatdefence.lock.json.
@@ -55,6 +57,34 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+================================================================================
+JA4: TLS Client Fingerprinting (BSD 3-Clause)
+https://github.com/FoxIO-LLC/ja4 (technical_details/JA4.md, LICENSE-JA4)
+
+JA4 is a trademark of FoxIO.
+
+Used in AgentDFIR: internal/endpoint/tlsmeta.go computes the JA4
+fingerprint of a TLS ClientHello, written from the JA4 specification. No
+FoxIO code is copied. Only JA4 is implemented; the other JA4+ methods are
+under a different licence and are not used.
+
+THIS LICENSE IS FOR JA4 ONLY (TLS CLIENT FINGERPRINTING) AND NOT FOR THE REST OF JA4+ (JA4PLUS). THE JA4+ LICENSE IS HERE: https://github.com/FoxIO-LLC/ja4/blob/main/LICENSE
+THE JA4+ LICENSE FAQ IS HERE: https://github.com/FoxIO-LLC/ja4/blob/main/License%20FAQ.md
+
+Copyright (c) 2026 FoxIO
+All rights reserved.
+Software: JA4 (TLS client fingerprinting)
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+* Neither the name of FoxIO nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
 Pipelock (Apache-2.0)
