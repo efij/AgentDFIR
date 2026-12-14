@@ -36,6 +36,21 @@ func TestStatSpray(t *testing.T) {
 	}
 }
 
+// datetime_diff('second', b, a) counts second boundaries crossed: 0.9 s to
+// 1.1 s past a whole second is 1, and 0.1 s to 0.9 s is 0.
+func TestStatSprayGapIsDatetimeDiff(t *testing.T) {
+	base := statT0.Add(10 * time.Second)
+	s := observe([]endpoint.Record{
+		signin(base.Add(900*time.Millisecond), "203.0.113.9", "a", "u1", "50126"),
+		signin(base.Add(1100*time.Millisecond), "203.0.113.9", "a", "u2", "50126"),
+		signin(base.Add(1900*time.Millisecond), "203.0.113.9", "a", "u3", "50126"),
+	})
+	p := s.keys["TD_AZURE_SPRAY_FAST\x00203.0.113.9\x00a"].Value.(*statEntry).state.(*sprayState)
+	if !slices.Equal(p.gaps, []float64{1, 0}) {
+		t.Fatalf("gaps %v, want [1 0]", p.gaps)
+	}
+}
+
 func TestStatSprayBounded(t *testing.T) {
 	var recs []endpoint.Record
 	for k := 0; k < 3000; k++ {
@@ -69,12 +84,12 @@ func TestStatAzureFirstSeenNeedsLookback(t *testing.T) {
 		note     string
 	}{
 		{"sp, 20 days", "TD_AZURE_SP_NEW_RESOURCES", append([]endpoint.Record{sp(statT0, "Microsoft Graph")}, spBurst(statT0.Add(20*day))...), false,
-			"TD_AZURE_SP_NEW_RESOURCES: evidence covers 20 days, the hunt needs 30 before the event"},
+			"TD_AZURE_SP_NEW_RESOURCES: 1 event(s) in the first 30 days of evidence were not judged (the hunt needs 30 days before an event)"},
 		{"sp, 31 days", "TD_AZURE_SP_NEW_RESOURCES", append([]endpoint.Record{sp(statT0, "Microsoft Graph")}, spBurst(statT0.Add(31*day))...), true, ""},
 		{"sp, 31 days, burst 10 days before", "TD_AZURE_SP_NEW_RESOURCES", append(append([]endpoint.Record{sp(statT0, "Microsoft Graph")}, spBurst(statT0.Add(21*day))...), spBurst(statT0.Add(31*day))...), false, ""},
 		{"sp, two resources", "TD_AZURE_SP_NEW_RESOURCES", append([]endpoint.Record{sp(statT0, "Microsoft Graph")}, spBurst(statT0.Add(31 * day))[:2]...), false, ""},
 		{"app service, 30 days", "TD_APPSERVICE_PUBLISH_NEW_ADDRESS", []endpoint.Record{app(statT0, "203.0.113.1"), app(statT0.Add(30*day), "203.0.113.2")}, false,
-			"TD_APPSERVICE_PUBLISH_NEW_ADDRESS: evidence covers 30 days, the hunt needs 90 before the event"},
+			"TD_APPSERVICE_PUBLISH_NEW_ADDRESS: 2 event(s) in the first 90 days of evidence were not judged (the hunt needs 90 days before an event)"},
 		{"app service, 91 days", "TD_APPSERVICE_PUBLISH_NEW_ADDRESS", []endpoint.Record{app(statT0, "203.0.113.1"), app(statT0.Add(91*day), "203.0.113.2")}, true, ""},
 		{"app service, known address", "TD_APPSERVICE_PUBLISH_NEW_ADDRESS", []endpoint.Record{app(statT0, "203.0.113.1"), app(statT0.Add(50*day), "203.0.113.2"), app(statT0.Add(91*day), "203.0.113.2")}, false, ""},
 	} {
@@ -84,6 +99,41 @@ func TestStatAzureFirstSeenNeedsLookback(t *testing.T) {
 		}
 		if c.note != "" && !slices.Contains(notes, c.note) {
 			t.Errorf("%s: notes %q, want %q", c.name, notes, c.note)
+		}
+	}
+}
+
+// A first-seen hunt never claims "new" after it dropped a key (two keys at
+// most here): the site's known address, and the service principal's
+// earlier burst, are evicted before the event that would look new.
+func TestStatAzureNotNewAfterEviction(t *testing.T) {
+	day := func(d int) time.Time { return statT0.Add(time.Duration(d) * 24 * time.Hour) }
+	app := func(at time.Time, site, addr string) endpoint.Record {
+		return rec(endpoint.Record{Time: at, Kind: "cloud", Provider: "azure", Resource: site}, "category", "AppServiceAuditLogs", "properties.UserAddress", addr)
+	}
+	sp := func(at time.Time, id, res string) endpoint.Record {
+		return rec(endpoint.Record{Time: at, Kind: "cloud", Provider: "azure"}, "category", "ServicePrincipalSignInLogs", "ResultType", "0",
+			"properties.servicePrincipalId", id, "properties.resourceDisplayName", res)
+	}
+	for _, c := range []struct {
+		name string
+		h    int
+		recs []endpoint.Record
+	}{
+		{"app service", hAppSvc, []endpoint.Record{app(day(0), "a", "203.0.113.1"), app(day(50), "a", "203.0.113.1"),
+			app(day(60), "b", "203.0.113.2"), app(day(61), "c", "203.0.113.3"), app(day(100), "a", "203.0.113.1")}},
+		{"service principal", hSPNew, []endpoint.Record{sp(day(0), "sp-0", "Graph"),
+			sp(day(31), "sp-1", "Graph"), sp(day(31).Add(time.Minute), "sp-1", "Key Vault"), sp(day(31).Add(2*time.Minute), "sp-1", "Storage"),
+			sp(day(32), "sp-2", "Graph"), sp(day(33), "sp-3", "Graph"),
+			sp(day(40), "sp-1", "Graph"), sp(day(40).Add(time.Minute), "sp-1", "Key Vault"), sp(day(40).Add(2*time.Minute), "sp-1", "Storage")}},
+	} {
+		s := NewStats(2, nil)
+		for _, r := range c.recs {
+			s.Observe(r)
+		}
+		hits, _ := s.Finish()
+		if s.evicted[c.h] == 0 || len(hits) != 0 {
+			t.Errorf("%s: evicted %d hits %+v", c.name, s.evicted[c.h], hits)
 		}
 	}
 }
@@ -143,6 +193,47 @@ func TestStatMultiTactic(t *testing.T) {
 		if got := len(hits["TD_MULTI_TACTIC_ENTITY"]) > 0; got != c.want {
 			t.Errorf("%s: got %v, want %v", c.name, got, c.want)
 		}
+	}
+}
+
+// Each of the three rules must bring a tactic of its own: one rule whose
+// technique spans four tactics (T1078.004) and two Execution rules give a
+// matching of two, not three.
+func TestStatMultiTacticNeedsOneTacticPerRule(t *testing.T) {
+	at := func(m int) endpoint.Record {
+		return rec(endpoint.Record{Time: statT0.Add(time.Duration(m) * time.Minute), Kind: "process", Source: "sysmon", Host: "h1"})
+	}
+	run := func(third string) int {
+		hits, _, _ := runStats(nil, [2]any{tdFinding("A", "T1078.004"), at(1)}, [2]any{tdFinding("B", "T1059"), at(2)}, [2]any{tdFinding("C", third), at(3)})
+		return len(hits["TD_MULTI_TACTIC_ENTITY"])
+	}
+	if n := run("T1059"); n != 0 {
+		t.Fatalf("one rule supplied two of the three tactics: %d hits", n)
+	}
+	if n := run("T1110"); n != 1 {
+		t.Fatalf("three rules with a tactic each: %d hits", n)
+	}
+}
+
+// Well-known local accounts are keyed by host: root on three hosts is three
+// accounts, not one.
+func TestStatMultiTacticLocalAccountsPerHost(t *testing.T) {
+	f := func(rule, tech, host, user string, m int) [2]any {
+		return [2]any{tdFinding(rule, tech), rec(endpoint.Record{Time: statT0.Add(time.Duration(m) * time.Minute), Kind: "process", Source: "sysmon", Host: host, User: user})}
+	}
+	for _, user := range []string{"root", "0", `NT AUTHORITY\SYSTEM`, "Administrator", "LocalSystem"} {
+		hits, _, _ := runStats(nil, f("A", "T1190", "web1", user, 1), f("B", "T1110", "web2", user, 2), f("C", "T1572", "web3", user, 3))
+		if len(hits["TD_MULTI_TACTIC_ENTITY"]) != 0 {
+			t.Fatalf("%s joined across hosts: %+v", user, hits["TD_MULTI_TACTIC_ENTITY"])
+		}
+		hits, _, _ = runStats(nil, f("A", "T1190", "web1", user, 1), f("B", "T1110", "web1", user, 2), f("C", "T1572", "web1", user, 3))
+		if len(hits["TD_MULTI_TACTIC_ENTITY"]) != 2 { // the host and the host's account
+			t.Fatalf("%s on one host: %+v", user, hits["TD_MULTI_TACTIC_ENTITY"])
+		}
+	}
+	hits, _, _ := runStats(nil, f("A", "T1190", "web1", "alice", 1), f("B", "T1110", "web2", "alice", 2), f("C", "T1572", "web3", "alice", 3))
+	if !hitFor(hits["TD_MULTI_TACTIC_ENTITY"], "account alice") {
+		t.Fatalf("a named account is one entity across hosts: %+v", hits)
 	}
 }
 

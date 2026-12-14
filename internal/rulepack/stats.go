@@ -5,6 +5,7 @@ import (
 	"container/list"
 	"fmt"
 	"hash/fnv"
+	"maps"
 	"math"
 	"math/bits"
 	"net/netip"
@@ -40,7 +41,9 @@ import (
 // holding 500,000 values.
 // Hits: at most one per key, or per key and closed 40-minute bin
 // (TD_ROTATING_PROXY_PROBING, which needs 50 sources each), or per kept
-// large flow (TD_EVE_UPLOAD_AFTER_ALERT, 64 a host).
+// large flow (TD_EVE_UPLOAD_AFTER_ALERT, 64 a host), or per address a site
+// stores (TD_APPSERVICE_PUBLISH_NEW_ADDRESS: each stored address is a value,
+// so its hits stay under maxStatValues; none after an eviction).
 
 // StatHunt describes one built-in statistics hunt.
 type StatHunt struct {
@@ -722,7 +725,7 @@ func (s *Stats) spray(rec endpoint.Record) {
 		p.bin, p.attempts, p.users, p.gaps, e.refs = bin, 0, map[uint64]struct{}{}, nil, nil
 	}
 	if !p.last.IsZero() {
-		g := math.Floor(rec.Time.Sub(p.last).Seconds()) // datetime_diff('second', ...)
+		g := float64(rec.Time.Unix() - p.last.Unix()) // datetime_diff('second', ...): second boundaries crossed
 		if len(p.gaps) < sprayMaxGaps {
 			p.gaps = append(p.gaps, g)
 			s.grow(e, 1)
@@ -883,8 +886,16 @@ func (s *Stats) multi(f schema.Finding, rec endpoint.Record) {
 	}
 	s.span(hMulti, rec.Time)
 	// The acting side only: a destination (a resolver, a proxy) would join
-	// the findings of every host that talks to it.
-	for _, ent := range [][2]string{{"host", strings.ToLower(rec.Host)}, {"account", strings.ToLower(rec.User)}, {"ip", rec.SourceIP}} {
+	// the findings of every host that talks to it. A built-in local account
+	// exists on every host, so it is one entity per host.
+	acct := strings.ToLower(rec.User)
+	if localAccount(acct) {
+		acct = strings.ToLower(rec.Host) + `\` + acct
+		if rec.Host == "" {
+			acct = "" // no host to tell it apart
+		}
+	}
+	for _, ent := range [][2]string{{"host", strings.ToLower(rec.Host)}, {"account", acct}, {"ip", rec.SourceIP}} {
 		if ent[1] == "" {
 			continue
 		}
@@ -900,10 +911,51 @@ func (s *Stats) multi(f schema.Finding, rec endpoint.Record) {
 	}
 }
 
+// localAccount: built-in accounts every host has (Linux root and uid 0;
+// the Windows service and admin accounts), with or without a domain part.
+func localAccount(u string) bool {
+	if i := strings.LastIndexAny(u, `\\/`); i >= 0 {
+		u = u[i+1:]
+	}
+	switch u {
+	case "root", "0", "system", "localsystem", "local system", "administrator", "networkservice", "network service",
+		"localservice", "local service", "defaultaccount", "guest", "nobody", "daemon":
+		return true
+	}
+	return false
+}
+
+// tacticMatching is the most rules that can each be given a tactic of its
+// own (bipartite matching, augmenting paths): masks has one tactic set per
+// rule. At most alertsMax rules and 16 tactics.
+func tacticMatching(masks []uint32) int {
+	var owner [32]int // tactic bit -> rule index + 1
+	var try func(r int, seen *uint32) bool
+	try = func(r int, seen *uint32) bool {
+		for m := masks[r] &^ *seen; m != 0; m &= m - 1 {
+			b := bits.TrailingZeros32(m)
+			*seen |= 1 << b
+			if owner[b] == 0 || try(owner[b]-1, seen) {
+				owner[b] = r + 1
+				return true
+			}
+		}
+		return false
+	}
+	n := 0
+	for r := range masks {
+		var seen uint32
+		if try(r, &seen) {
+			n++
+		}
+	}
+	return n
+}
+
 func (s *Stats) finishMulti(e *statEntry) {
 	p := e.state.(*multiState)
 	const step, window = int64(5 * time.Minute), int64(15 * time.Minute)
-	best, bestRules, bestStart := 0, 0, int64(0)
+	best, bestTactics, bestRules, bestStart := 0, 0, 0, int64(0)
 	var bestRefs []string
 	starts := map[int64]bool{}
 	for _, h := range p.hits {
@@ -919,19 +971,26 @@ func (s *Stats) finishMulti(e *statEntry) {
 	slices.Sort(keys)
 	for _, w := range keys {
 		var mask uint32
-		rules := map[string]bool{}
+		rules := map[string]uint32{}
 		var refs []string
 		for _, h := range p.hits {
 			if h.t >= w && h.t < w+window {
 				mask |= h.tactics
-				rules[h.rule] = true
+				rules[h.rule] |= h.tactics
 				if len(refs) < statMaxRefs && !slices.Contains(refs, h.ref) {
 					refs = append(refs, h.ref)
 				}
 			}
 		}
-		if n := bits.OnesCount32(mask); len(rules) >= 3 && n >= 3 && n > best {
-			best, bestRules, bestStart, bestRefs = n, len(rules), w, refs
+		ids := slices.Sorted(maps.Keys(rules))
+		masks := make([]uint32, len(ids))
+		for i, id := range ids {
+			masks[i] = rules[id]
+		}
+		// Three rules that each bring a tactic of their own; one rule whose
+		// technique spans several tactics supplies only one of them.
+		if n := tacticMatching(masks); n >= 3 && n > best {
+			best, bestTactics, bestRules, bestStart, bestRefs = n, bits.OnesCount32(mask), len(rules), w, refs
 		}
 	}
 	if best == 0 {
@@ -939,8 +998,8 @@ func (s *Stats) finishMulti(e *statEntry) {
 	}
 	k := strings.Split(e.key, "\x00")
 	e.refs = bestRefs
-	s.hit(hMulti, e, time.Unix(0, bestStart+window).UTC(), fmt.Sprintf("%s %s: %d rules covering %d ATT&CK tactics in the 15 minutes from %s.",
-		k[1], k[2], bestRules, best, time.Unix(0, bestStart).UTC().Format(time.RFC3339)))
+	s.hit(hMulti, e, time.Unix(0, bestStart+window).UTC(), fmt.Sprintf("%s %s: %d rules covering %d ATT&CK tactics, %d of the rules each with a tactic of its own, in the 15 minutes from %s.",
+		k[1], k[2], bestRules, bestTactics, best, time.Unix(0, bestStart).UTC().Format(time.RFC3339)))
 }
 
 // Finish judges every open key and returns the hits in hunt order (key

@@ -39,8 +39,9 @@ const (
 	atlasCount   = 208 // 120 techniques + 88 sub-techniques
 
 	attackVersion = "20.0"
-	attackURL     = "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack-20.0.json"
-	attackSHA256  = "81113ba98afa2928f3dcff62022539f7ce30c315c32e14422f11ff95ce534352"
+	// The commit whose bytes match attackSHA256: master's copy changed later.
+	attackURL    = "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/20664a889568dce884a1dac0ec7b12ae3a199f51/enterprise-attack/enterprise-attack-20.0.json"
+	attackSHA256 = "81113ba98afa2928f3dcff62022539f7ce30c315c32e14422f11ff95ce534352"
 )
 
 // maxSource bounds a download or local read; the ATT&CK bundle is ~55 MB.

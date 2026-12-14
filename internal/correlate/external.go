@@ -451,15 +451,15 @@ func (e *ExternalEngine) statFindings(fs []schema.Finding, rec endpoint.Record) 
 // statFinding reports a statistics hunt, citing its contributing records
 // the way a native finding cites its one record.
 func (e *ExternalEngine) statFinding(h rulepack.StatHit) schema.Finding {
-	src := "network"
+	src := "on network telemetry"
 	if strings.HasPrefix(h.Hunt.ID, "TD_AZURE") || strings.HasPrefix(h.Hunt.ID, "TD_APPSERVICE") {
-		src = "Azure"
+		src = "on Azure telemetry"
 	} else if h.Hunt.ID == "TD_MULTI_TACTIC_ENTITY" {
-		src = "AgentDFIR finding"
+		src = "over its own findings"
 	}
 	f := schema.Finding{
 		RuleID: h.Hunt.ID, Severity: h.Hunt.Severity, Title: h.Hunt.Title,
-		Description:  h.Hunt.Description + " " + h.Detail + " Built-in statistics hunt evaluated by AgentDFIR on " + src + " telemetry; no agent transcript was involved.",
+		Description:  h.Hunt.Description + " " + h.Detail + " Built-in statistics hunt evaluated by AgentDFIR " + src + "; no agent transcript was involved.",
 		EvidenceRefs: h.Refs, Status: schema.StateObserved, Endpoint: schema.StateObserved,
 		MitreATTACK: h.Hunt.MITRE, FalsePositive: h.Hunt.FalsePositive,
 		SourceKind: "native", Attribution: unknownAttribution(),
