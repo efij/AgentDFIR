@@ -2891,6 +2891,10 @@
       "path": "iocs/indicators.csv"
     },
     {
+      "blob": "91d45aa6c88a764b98e66ba4ca570935e36c4bf9",
+      "path": "lab/tls-fingerprints/captures.jsonl"
+    },
+    {
       "blob": "cbfd045728fd01fa811a7fe4b60237e45bdf6d1a",
       "path": "retired/mapta/sigma/file_event/file_event_mapta_files.yml"
     },
@@ -4370,9 +4374,9 @@
     "rules/threatdefence-network.json": "676d07b0fa2681d74aff2f828016d820b8a9bd24a94ae5cb4f097d3f55d3a31c",
     "rules/threatdefence-sigma.json": "f87d82b5a4b247673d38edc95050d7b2be545d6b6cc526014925b9920e1b29ef",
     "rules/threatdefence-yara.json": "17422527cd6a57b448bf81506a603472c219ccf694c666ec1b0dbafc94181708",
-    "rules/upstream/inventory.json": "a40df2f0be4fe7cdf9cdc8fc9e3656ac1cbf387f9a82e22f82b3c908ddda8e1e",
+    "rules/upstream/inventory.json": "02aa51406af94e3d3c0dd595f80a205ce8e9025132e514fde96bd1855dae4278",
     "rules/upstream/ja4-labels.json": "6aee9fc7833e0ec30190e8b4df9b447f24dbdc5aa73c0cf318abe3a3ec197374",
-    "rules/upstream/threatdefence-iocs.json": "2b7ab220da215dd3fbcf9a52f292bed3700c46ab52acd64bade85a5a1b354dde",
+    "rules/upstream/threatdefence-iocs.json": "9b05556e40b340298ee48578a363962f3730597e39e7e551839e58d1a81884df",
     "testdata/upstream/threatdefence/network/extra.jsonl": "ed207fd5bb9fa025e135f8157bdce693ab4939c0cf647002659c73ac9ad71af0",
     "testdata/upstream/threatdefence/network/native-eve.jsonl": "ba9ea49e94e0651131d704a5340459fa4818f92feed13ae6d341426525abe287"
   },
