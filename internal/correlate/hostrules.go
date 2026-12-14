@@ -140,7 +140,9 @@ func newHostView(events []schema.Event, records []endpoint.Record, opts Endpoint
 				v.winProc = true
 			}
 		case "file":
-			v.hasFile = true
+			// A keyed read (auditd, Security 4663) covers only watched files
+			// and records no write or delete: it is not file telemetry here.
+			v.hasFile = v.hasFile || r.FileOp != "read"
 		}
 	}
 	v.lineage = agentLineage(v.recs, v.names)

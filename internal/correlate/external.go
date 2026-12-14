@@ -459,9 +459,14 @@ func corrDetail(c *rulepack.Correlation, hit rulepack.Hit) string {
 }
 
 // classRules returns the rules whose logsource the record's source
-// carries, cached per source class, and marks them as evaluated.
+// carries, cached per source class, and marks them as evaluated. The
+// class holds every record field LogsourceMatches reads, FileOp "read"
+// included (a read is no file_event).
 func (e *ExternalEngine) classRules(rec endpoint.Record) []int {
 	key := rec.Source + "\x00" + rec.Kind + "\x00" + strings.Join(rec.Raw["Channel"], ",") + "\x00" + strings.Join(rec.Raw["Provider_Name"], ",")
+	if rec.FileOp == "read" {
+		key += "\x00read"
+	}
 	if cls, ok := e.byCls[key]; ok {
 		return cls
 	}

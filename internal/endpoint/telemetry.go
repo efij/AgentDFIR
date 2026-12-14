@@ -36,7 +36,7 @@ const (
 	FormatGitAud  Format = "git-audit"      // GitHub audit log export (JSON/CSV), GitLab audit events JSON
 	FormatStorage Format = "storage-access" // S3 server access, GCS usage CSV, Azure Storage analytics
 
-	telemetryFormatList = "zeek|dns-log|squid|authlog|journald|k8s-audit|git-audit|storage-access|plaso|" + linuxFormatList
+	telemetryFormatList = "zeek|dns-log|squid|authlog|journald|k8s-audit|git-audit|storage-access|m365-ual|plaso|" + linuxFormatList
 )
 
 // sightingSources are the adapters whose records corroborate but never
@@ -49,6 +49,7 @@ var sightingSources = map[string]bool{
 	"authlog": true, "journald": true,
 	"plaso":      true,
 	"unifiedlog": true,
+	"osquery":    true, // a scheduled query sees only what it selects
 }
 
 // IsSighting reports whether a record comes from a partial-coverage
@@ -60,7 +61,7 @@ func IsSighting(r Record) bool { return sightingSources[r.Source] }
 // cloud-like audit sources added beside CloudTrail/Azure/GCP.
 func IsWitnessCloud(r Record) bool {
 	switch r.Provider {
-	case "k8s", "github", "gitlab", "s3", "gcs", "azure-storage":
+	case "k8s", "github", "gitlab", "s3", "gcs", "azure-storage", "m365":
 		return r.Kind == "cloud"
 	}
 	return false
@@ -88,6 +89,8 @@ func loadTelemetry(path string, f Format) (*LoadResult, bool, error) {
 		res, err = loadStorageLog(path)
 	case FormatPlaso:
 		res, err = loadPlaso(path)
+	case FormatM365:
+		res, err = loadM365(path)
 	default:
 		return loadLinuxTelemetry(path, f)
 	}
@@ -125,6 +128,8 @@ func sniffTelemetry(head []byte) Format {
 			return FormatGitAud
 		case has("entity_type") && (has("author_id") || has("author_name")) && has("details"):
 			return FormatGitAud
+		case has("CreationTime") && has("Workload") && has("RecordType") && has("Operation"):
+			return FormatM365
 		}
 		return ""
 	}
@@ -134,6 +139,8 @@ func sniffTelemetry(head []byte) Format {
 	}
 	first := lines[0]
 	switch {
+	case strings.HasPrefix(first, "#Software: Microsoft Internet Information Services") && strings.Contains(string(head), "\n#Fields: "):
+		return FormatIIS
 	case strings.HasPrefix(first, "#separator") || strings.HasPrefix(first, "#fields\t") || (strings.HasPrefix(first, "#") && strings.Contains(string(head), "\n#path\t")):
 		return FormatZeek
 	case s3AccessRe.MatchString(first) || azureStorRe.MatchString(first):
