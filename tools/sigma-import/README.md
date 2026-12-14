@@ -8,7 +8,8 @@ nothing here is a dependency of the Go module.
 | Output | What it is |
 |---|---|
 | `rules/threatdefence-sigma.json` | `fields` rule pack (Sigma subset), embedded after `scripts/sync-packs.sh` |
-| `rules/threatdefence-network.json` | one `TD_SURI_<sid>` rule per alerting upstream Suricata signature, embedded after `scripts/sync-packs.sh` |
+| `rules/threatdefence-network.json` | one `TD_SURI_<sid>` rule per alerting upstream Suricata signature, plus `TD_SURI_<sid>_NATIVE` where AgentDFIR can match the traffic itself, embedded after `scripts/sync-packs.sh` |
+| `testdata/upstream/threatdefence/network/native-eve.jsonl` | one positive and one negative EVE event per native rule, built from the rule's literals |
 | `rules/upstream/suricata/` | the upstream `.rules` files of `frameworks/*/suricata/`, `behaviors/suricata/` and `retired/*/suricata/`, copied unchanged |
 | `rules/upstream/threatdefence-iocs.json` | incident pack, embedded and opt-in: `hunt --incident td-artex` (`--iocs` still works) |
 | `rules/upstream/inventory.json` | every tracked upstream file with class, disposition and reason |
@@ -72,6 +73,26 @@ running the vendored file. Severity is the higher of the classtype priority
 rule's `confidence` metadata, as `correlate/alerts.go` grades the alert.
 The ATT&CK technique is the first `mitre_technique_id` in the embedded
 ATT&CK data. A `noalert` sid only sets a flow bit and gets no rule.
+
+A sid whose every keyword is in the native subset also becomes
+`TD_SURI_<sid>_NATIVE` (logsource `product: suricata`, `category:
+network`: Suricata EVE and pcap traffic records, never alerts). Semantics
+follow the Suricata 8.0.8 keyword docs:
+
+| Suricata | Becomes |
+|---|---|
+| `http.method`, `http.uri`, `http.uri.raw`, `http.user_agent`, `http.host`, `http.header`, `http.header_names`, `http.cookie`, `http.content_type`, `http.accept`, `http.accept_lang`, `http.stat_code`, `http.server`, `http.location`, `dns.query`, `tls.sni`, `tls.cert_subject`, `tls.cert_issuer`, `ssh.software` | the EVE or pcap field (request or response side by `flow`); EVE records derive the header buffers from `dump-all-headers` (`rulepack/derived.go`) |
+| `content`, `nocase`, `startswith`, `endswith` | `contains`, `startswith`, `endswith` or equality, `cased` unless `nocase`; `http.host` is caseless (Suricata lowercases it) |
+| `depth`, `offset`, `distance`, `within`, `pcre` with `R` | one `re` per chain: `A[\s\S]{d,d+w-len(B)}B` (Suricata adds `distance` to `within`) |
+| `pcre` (`i`, `s`, `m`, `U`) | `re`: `$` keeps PCRE's "before a final newline", `\s` keeps `\v`; constructs RE2 lacks stop the rule (`PCRE_ONLY` lists the 10 lookaround and backreference patterns: exact rewrites, or supersets for backreferences) |
+| negated `content` or `pcre` | a `not` selection, with the buffer required present |
+| `bsize`, `dotprefix` | an anchored length `re`; `(?:\A\|\.)` before the content less its dot |
+| header addresses and ports | `cidr` (`$HOME_NET`, `$HTTP_SERVERS` as `%home_net%`, `$EXTERNAL_NET` as its negation) and `num` on `src_ip`, `dest_ip`, `src_port`, `dest_port` |
+| `threshold: type limit`, `flowbits: set` | ignored: they change how often Suricata alerts, not what matches |
+
+Body and payload buffers (PR 4d-3), `flowbits:isset`, `xbits`, `flags`,
+`dsize` and other keywords leave the sid without a native rule; the
+inventory names the keyword under `native_unsupported`.
 
 Dispositions: `supported` (converted, and upstream fixture events agree),
 `partial` (converted with a stated limit), `partial:untested` (converted,

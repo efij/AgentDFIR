@@ -544,6 +544,22 @@ func TestModifierExpandHomeNet(t *testing.T) {
 	if _, err := r.WithPlaceholders(map[string][]string{"home_net": {"not-a-cidr"}}); err == nil {
 		t.Error("a non-CIDR home_net for a cidr rule must fail")
 	}
+	// Only the expanding condition is recompiled; its neighbours still hold.
+	m := procRule(t, map[string][][]FieldCond{"selection": {{c, fc("User", nil, "root")}}}, "selection")
+	mo, err := m.WithPlaceholders(map[string][]string{"home_net": {"172.17.0.3/32"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		r    Rule
+		ip   string
+		user string
+		want bool
+	}{{mo, "172.17.0.3", "root", true}, {mo, "172.17.0.3", "bob", false}, {mo, "10.1.2.3", "root", false}, {m, "10.1.2.3", "root", true}} {
+		if got, _ := tc.r.MatchRecord(proc("SourceIp", tc.ip, "User", tc.user)); got != tc.want {
+			t.Errorf("%s/%s = %v, want %v", tc.ip, tc.user, got, tc.want)
+		}
+	}
 }
 
 func TestBooleanValues(t *testing.T) {

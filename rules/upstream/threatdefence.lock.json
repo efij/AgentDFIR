@@ -4068,14 +4068,15 @@
     }
   ],
   "generator": "tools/sigma-import/generate.py",
-  "generator_version": "5",
+  "generator_version": "6",
   "license": "MIT",
   "outputs": {
-    "rules/threatdefence-network.json": "4dd9fb921c52c86fc2adb315c768e558459333baac07909c8b50d6f1dcc62fa7",
+    "rules/threatdefence-network.json": "6b3251ce0c3b8267d3a77b50f8195bd7e0b1f26e7b93c48556a08f0f971830f8",
     "rules/threatdefence-sigma.json": "f87d82b5a4b247673d38edc95050d7b2be545d6b6cc526014925b9920e1b29ef",
     "rules/threatdefence-yara.json": "17422527cd6a57b448bf81506a603472c219ccf694c666ec1b0dbafc94181708",
-    "rules/upstream/inventory.json": "90d3e879f93795004b89a1c6e85eb77beacfbb479a3a51f07ca761fa5a10ea61",
-    "rules/upstream/threatdefence-iocs.json": "9b05556e40b340298ee48578a363962f3730597e39e7e551839e58d1a81884df"
+    "rules/upstream/inventory.json": "1fafb48c3ca57037ec01a647638ccff8100b44c4935bcf66f48df0657b80d9c3",
+    "rules/upstream/threatdefence-iocs.json": "9b05556e40b340298ee48578a363962f3730597e39e7e551839e58d1a81884df",
+    "testdata/upstream/threatdefence/network/native-eve.jsonl": "df707c885f6ac094a3e46de8df99d88a7035c8937c169e06c075ba2a04fd04df"
   },
   "pysigma_version": "2.2.0",
   "pyyaml_version": "6.0.4",

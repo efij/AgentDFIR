@@ -4,7 +4,11 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"slices"
+	"sync"
 	"testing"
+
+	"github.com/efij/AgentDFIR/v5/internal/endpoint"
 )
 
 // TestEmbeddedPacksMatchRulesDir keeps internal/rulepack/packs byte-identical
@@ -97,4 +101,44 @@ func TestDedupeDropsRepeatedRuleIDs(t *testing.T) {
 		}
 	}
 	_ = dropped
+}
+
+// TestEmbeddedPacksCompileEagerly: Embedded compiles fields rules on first
+// use; each embedded pack still passes the eager check a --rules pack gets.
+func TestEmbeddedPacksCompileEagerly(t *testing.T) {
+	names, err := EmbeddedNames()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, n := range names {
+		data, err := EmbeddedBytes(n)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := parsePack(data, false); err != nil {
+			t.Errorf("%s: %v", n, err)
+		}
+	}
+}
+
+// TestLazyRuleConcurrentFirstUse: goroutines reaching a lazy rule at once
+// compile it once and agree (run under -race in CI).
+func TestLazyRuleConcurrentFirstUse(t *testing.T) {
+	_, native := networkPack(t)
+	r := native["TD_SURI_3811801_NATIVE"]
+	rec := endpoint.Record{Kind: "network", Source: "suricata"}
+	rec.SetRaw("http.http_user_agent", "LuaN1aoAgent/1.0")
+	var wg sync.WaitGroup
+	hits := make([]bool, 8)
+	for i := range hits {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			hits[i], _ = r.MatchRecord(rec)
+		}()
+	}
+	wg.Wait()
+	if slices.Contains(hits, false) || r.lazy == nil || r.lazy.p == nil {
+		t.Fatalf("hits %v, lazy %+v", hits, r.lazy)
+	}
 }

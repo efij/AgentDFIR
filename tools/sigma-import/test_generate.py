@@ -6,8 +6,10 @@ Runs the generator twice into two scratch copies of the inputs it reads and
 requires byte-identical outputs, equal to the files committed in rules/.
 """
 import hashlib
+import itertools
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -20,7 +22,8 @@ REPO = HERE.parents[1]
 INPUTS = ["rules/starter-pack.json", "rules/community-pack.json", "internal/catalog/catalog.go",
           "internal/mitre/data/attack-enterprise.json"]
 OUTPUTS = ["rules/threatdefence-sigma.json", "rules/threatdefence-yara.json", "rules/threatdefence-network.json",
-           "rules/upstream/threatdefence-iocs.json", "rules/upstream/inventory.json", "rules/upstream/threatdefence.lock.json"]
+           "rules/upstream/threatdefence-iocs.json", "rules/upstream/inventory.json", "rules/upstream/threatdefence.lock.json",
+           "testdata/upstream/threatdefence/network/native-eve.jsonl"]
 
 
 def outputs(root):
@@ -177,6 +180,169 @@ class SuricataTier1(unittest.TestCase):
                     line.replace("reference:url,", "reference:cve,")):
             with self.assertRaises(ValueError):
                 generate.suri_rule(generate.suri_options(bad)[1], "x", "c", "b", valid)
+
+
+# Sids of the ledger units PR 4d-2 closes natively (td-audit-data/ledger.tsv,
+# rows whose pr column names 4d-2, rule_ids TD_SURI_<sid>_NATIVE).
+LEDGER_4D2 = set("""
+3800001 3800003 3800004 3800006 3800009 3800020 3800021 3800026 3800031 3800032 3800033 3800042
+3800066 3800067 3800071 3800073 3800079 3800080 3800084 3800510 3800511 3801003 3801004 3801043
+3801112 3802001 3802002 3803010 3803011 3804006 3805020 3806002 3806003 3809001 3810004 3811321
+3811322 3811323 3811801 3811802 3811804 3812701 3812703 3813107 3813129 3813181 3813183 3813184
+3813189 3813192 3813193 3813194 3813242 3813268 3813301 3813302 3813303 3813304 3813367 3813446
+3813480 3813481 3813482 3813483 3813484 3813485 3813486 3813487 3813488 3813489 3813490 3813491
+3813492 3813493 3813494 3813495 3813496 3813497 3813498 3813499 3813500 3813501 3813502 3813503
+3813504 3813505 3813506 3813507 3813508 3813509 3813510 3813511 3813512 3813513 3813514 3813515
+3813516 3813517 3815011 3816020 3817008 3817009 3817025 3817321 3817361 3817363 3817365 3817366
+3817404 3817408 3817411 3817412 3817413 3817418 3817503 3817614 3817615 3817618 3817902 3818005
+3818006 3818007 3818011 3818013 3818021 3818023 3818102 3818105 3818117 3818122 3818305 3818308
+3818311 3818414 3818704 3818711 3818713 3818715 3818801 3818802 3819106 3819215 3819309 3819317
+3819319 3819320 3819401 3819411 3819416 3819506 3819513 3819520 3819606 3819711 3819716 3819717
+3819718 3819719 3819720 3819723 3819801 3819803 3819911 3819931 3819932""".split())
+
+
+def gen():
+    sys.path.insert(0, str(HERE))
+    import generate
+    return generate
+
+
+def native(line):
+    g = gen()
+    head, o = g.suri_options(line)
+    sid, t1 = g.suri_rule(o, "x", "c", "b", set())
+    return g.native_rule(head, o, sid, t1)[0]
+
+
+def conds(r):
+    return {c["field"]: c for c in r["match"]["selections"]["match"][0]}
+
+
+HDR = 'alert http any any -> any any (msg:"m"; flow:established,to_server; {} classtype:misc-activity; sid:3800001; rev:1; metadata:confidence Low;)'
+
+
+class SuricataNative(unittest.TestCase):
+    def test_suricata_translation_covers_ledger(self):
+        inv = json.loads((REPO / "rules/upstream/inventory.json").read_text())
+        unsup = {sid: why for it in inv["items"] for sid, why in it.get("native_unsupported", {}).items()}
+        self.assertEqual({s: unsup[s] for s in LEDGER_4D2 if s in unsup}, {})
+        ids = {r["id"] for r in json.loads((REPO / "rules/threatdefence-network.json").read_text())["rules"]}
+        self.assertEqual(sorted(s for s in LEDGER_4D2 if f"TD_SURI_{s}_NATIVE" not in ids), [])
+        # Every sid without a native rule names the keyword that stopped it.
+        for why in unsup.values():
+            self.assertRegex(why, r"^(http\.(request|response)_body \(body buffer|content without a sticky buffer|flowbits:isset|xbits:isset|flags|dsize|flow:not_established)")
+
+    def test_suricata_distance_within_to_regex(self):
+        g = gen()
+        r = native(HDR.format('http.header; content:"X-Note|3a 20|v"; nocase; content:"<e>|0d 0a|"; distance:8; within:5;'))
+        pat = conds(r)["http.header"]["values"][0]
+        self.assertEqual(pat, r"(?i:X-Note: v)[\s\S]{8,8}<e>\x0d\x0a")
+        # B must start at least distance bytes after A and end within
+        # distance+within bytes of it (Suricata adds distance to within).
+        hit = lambda s: re.search(g.py_re(pat), s) is not None
+        self.assertTrue(hit("x-note: v12345678<e>\r\n"))
+        self.assertFalse(hit("X-Note: v1234567<e>\r\n"))
+        self.assertFalse(hit("X-Note: v123456789<e>\r\n"))
+        r = native(HDR.format('http.uri; content:"7919191"; content:"6841"; distance:0; within:16;'))
+        pat = conds(r)["http.uri"]["values"][0]
+        self.assertEqual(pat, r"7919191[\s\S]{0,12}6841")
+        r = native(HDR.format('http.header; content:"Authorization|3a| "; nocase; content:"eyJ"; distance:0;'))
+        self.assertEqual(conds(r)["http.header"]["values"][0], r"(?i:Authorization: )[\s\S]*eyJ")
+        # pcre /R joins the preceding content; a leading ^ anchors at its end.
+        r = native(HDR.format('http.uri; content:"/a/"; pcre:"/^[0-9]+$/R";'))
+        self.assertEqual(conds(r)["http.uri"]["values"][0], r"/a/(?:[0-9]+(?:\n?\z))")
+        r = native(HDR.format('http.uri; content:"/a/"; depth:9;'))
+        self.assertEqual(conds(r)["http.uri"]["values"][0], r"\A[\s\S]{0,6}/a/")
+
+    def test_buffers_and_header(self):
+        r = native(HDR.format('http.host; content:"evil.test"; http.user_agent; content:"ua/"; startswith; content:"x"; endswith; bsize:11;'))
+        c = conds(r)
+        self.assertEqual(c["http.hostname"]["mods"], ["contains"])  # the host buffer is lowercased
+        ua = [x for x in r["match"]["selections"]["match"][0] if x["field"] == "http.http_user_agent"]
+        self.assertEqual([x["values"][0] for x in ua], ["ua/", "x", r"\A[\s\S]{11,11}\z"])
+        r = native(HDR.replace("to_server", "to_client").format('http.header; content:"realm"; http.cookie; content:!"a=1";'))
+        s = r["match"]["selections"]
+        self.assertIn("http.response_header", conds(r))
+        self.assertEqual(s["not_1"], [[{"field": "http.response_cookie", "mods": ["contains", "cased"], "values": ["a=1"]}]])
+        self.assertEqual(r["match"]["condition"], "match and not not_1")
+        r = native('alert http $HOME_NET any -> [$EXTERNAL_NET,!169.254.169.254] 8000:8001 (msg:"m"; flow:to_server; http.uri; content:"/x"; classtype:misc-activity; sid:3800002; rev:1; metadata:confidence Low;)'
+                   .replace("8000:8001", "[8000:8001]"))
+        c = conds(r)
+        self.assertEqual(c["src_ip"], {"field": "src_ip", "mods": ["cidr", "expand"], "values": ["%home_net%"]})
+        self.assertEqual(c["dest_port"]["values"], ["8000", "8001"])
+        self.assertEqual(sorted(x[0]["values"][0] for k, v in r["match"]["selections"].items() if k != "match" for x in v), ["%home_net%", "169.254.169.254"])
+        with self.assertRaises(gen().Unsupported):
+            native(HDR.format('http.host; content:"Evil";'))
+        with self.assertRaisesRegex(gen().Unsupported, "body buffer"):
+            native(HDR.format('http.request_body; content:"a";'))
+
+    def test_dotprefix(self):
+        g = gen()
+        r = native('alert dns any any -> any any (msg:"m"; dns.query; dotprefix; content:".b8t.shop"; nocase; endswith; classtype:misc-activity; sid:3800003; rev:1; metadata:confidence Low;)')
+        pat = g.py_re(conds(r)["dns.query"]["values"][0])
+        for name, want in (("b8t.shop", True), ("x.B8T.shop", True), ("xb8t.shop", False), ("b8t.shop.au", False)):
+            self.assertEqual(re.search(pat, name) is not None, want, name)
+        r = native('alert dns any any -> any any (msg:"m"; dns.query; dotprefix; content:".microsoft.com"; classtype:misc-activity; sid:3800003; rev:1; metadata:confidence Low;)')
+        pat = g.py_re(conds(r)["dns.query"]["values"][0])
+        for name, want in (("microsoft.com", True), ("maps.microsoft.com.au", True), ("xmicrosoft.com", False)):
+            self.assertEqual(re.search(pat, name) is not None, want, name)
+
+    def test_pcre_to_re2(self):
+        g = gen()
+        self.assertEqual(g.pcre_to_re2(r"a\sb\S[\s-]$", False), r"a[\t\n\v\f\r ]b[^\t\n\v\f\r ][\t\n\v\f\r -](?:\n?\z)")
+        self.assertEqual(g.pcre_to_re2(r"(?:x$|y)", False), r"(?:x(?:\n?\z)|y)")
+        self.assertEqual(g.pcre_to_re2(r"x$", True), "x$")
+        for bad in (r"a$b", r"a++", r"(?>a)", r"\h", r"[[:alpha:]]", r"\xff", r"a{,3}" + "\\Z"):
+            with self.assertRaises(g.Unsupported, msg=bad):
+                g.pcre_to_re2(bad, False)
+        # PCRE $ also matches before a final newline; the port keeps that.
+        self.assertIsNotNone(re.search(g.py_re(g.pcre_to_re2("ab$", False)), "ab\n"))
+        self.assertIsNone(re.search(g.py_re(g.pcre_to_re2("ab$", False)), "ab\nc"))
+
+    def test_pcre_only_constructs_listed(self):
+        g = gen()
+        self.assertEqual(set(g.PCRE_ONLY), {"3817209", "3817210", "3801044", "3801045", "3817409", "3817410", "3817411", "3801122", "3801123"})
+        self.assertEqual(sum(len(v) for v in g.PCRE_ONLY.values()), 10)  # 10 pcre options in 9 sids (plan "Exactness")
+        for sid, entries in g.PCRE_ONLY.items():
+            for orig, port, kind in entries:
+                self.assertTrue(g.pcre_only(orig), sid)
+                self.assertFalse(g.pcre_only(port), sid)
+                g.pcre_to_re2(port, False)  # RE2-expressible
+
+    def test_pcre_only_exact_rewrites(self):
+        """Python's re runs the original lookarounds; over every string from
+        the patterns' own alphabet the rewrite agrees with the original."""
+        g = gen()
+        same = lambda a, b, s, f=0: (re.search(a, s, f) is None) == (re.search(b, s, f) is None)
+        orig, port, _ = g.PCRE_ONLY["3817209"][0]
+        for n in range(0, 7):
+            for tail in itertools.product("ai.x0A", repeat=n):
+                s = "neurosploit" + "".join(tail)
+                self.assertTrue(same(orig, port, s, re.I), s)
+        for sid, prefix in (("3801044", ': "'), ("3801045", ': {"name": "'), ("3801045", ': {"_meta": {"a": 1}, "name": "')):
+            for orig, port, _ in g.PCRE_ONLY[sid]:
+                names = re.search(r"\(\?i:([^)]*)\)", orig).group(1).split("|")[:3]
+                mids = ["".join(m) for n in range(4) for m in itertools.product('xA -"', repeat=n)]
+                mids += [c * k for c in "x-" for k in (38, 39, 40, 41)] + [c * 39 + "-" for c in "xA"]
+                for mid in mids:
+                    for name in names + [names[0].upper()]:
+                        for after in ("", "a", "A", "-", "\n", '"'):
+                            s = prefix + mid + name + after
+                            self.assertTrue(same(orig, port, s), (sid, s))
+
+    def test_pcre_only_supersets(self):
+        """A backreference port matches whatever the original matches, and
+        more: the repeated value need not be equal."""
+        g = gen()
+        cases = {"3817411": ("?a=vgl0123abcd&b=vgl0123abcd", "?a=vgl0123abcd&b=vglffffffff"),
+                 "3817409": ("=vgl0123abcd&b=vgl0123abcd", "=vgl0123abcd&b=vglffffffff"),
+                 "3817410": ('"vgl0123abcd", "k": "vgl0123abcd"', '"vgl0123abcd", "k": "vglffffffff"'),
+                 "3801122": ("' or 1=1", "' or 1=2")}
+        for sid, (both, only_port) in cases.items():
+            orig, port, kind = g.PCRE_ONLY[sid][0]
+            self.assertEqual(kind, "superset")
+            self.assertTrue(re.search(orig, both, re.I | re.S) and re.search(port, both, re.I | re.S), sid)
+            self.assertTrue(re.search(port, only_port, re.I | re.S) and not re.search(orig, only_port, re.I | re.S), sid)
 
 
 if __name__ == "__main__":

@@ -70,7 +70,7 @@ func Embedded() ([]Pack, []PackSource, error) {
 		if err != nil {
 			return nil, nil, err
 		}
-		p, err := parsePack(data)
+		p, err := parsePack(data, true)
 		if err != nil {
 			return nil, nil, fmt.Errorf("embedded pack %s: %w", name, err)
 		}
@@ -135,12 +135,12 @@ func Dedupe(packs []Pack) ([]Pack, []string) {
 
 // parsePack unmarshals and validates one pack from bytes. LoadFile wraps it
 // for the filesystem case.
-func parsePack(data []byte) (*Pack, error) {
+func parsePack(data []byte, lazy bool) (*Pack, error) {
 	var p Pack
 	if err := json.Unmarshal(data, &p); err != nil {
 		return nil, fmt.Errorf("invalid pack JSON: %w", err)
 	}
-	if err := validatePack(&p); err != nil {
+	if err := checkPack(&p, lazy); err != nil {
 		return nil, err
 	}
 	return &p, nil
