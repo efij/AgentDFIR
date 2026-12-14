@@ -17,6 +17,7 @@ import (
 	"github.com/efij/AgentDFIR/v5/internal/ioc"
 	"github.com/efij/AgentDFIR/v5/internal/rulepack"
 	"github.com/efij/AgentDFIR/v5/internal/sanitize"
+	"github.com/efij/AgentDFIR/v5/internal/yarasub"
 )
 
 // cmdHunt answers "was this machine hit by X?" for the embedded incident
@@ -36,6 +37,8 @@ func cmdHunt(args []string) int {
 	rulesDir := fs.String("rules", "", "with --endpoint: directory of extra JSON rule packs")
 	format := fs.String("format", "auto", "with --endpoint: log format (auto sniffs it; same names as correlate --format)")
 	decoys := fs.String("decoys", "", "also search the log records for the decoys in this decoy_assets.csv (ThreatDefence decoy.py export); any hit is critical")
+	var yaraRoots multiFlag
+	fs.Var(&yaraRoots, "yara", "scan this directory or disk image with AgentDFIR's YARA subset scanner and the vendored ThreatDefence YARA rules (TD_YARA_* findings); no case needed; repeatable")
 	homeNet := fs.String("home-net", "", "with --endpoint: comma-separated CIDRs for the rules' %home_net% (default 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16)")
 	pkg, rest := splitPositional(args)
 	if err := fs.Parse(rest); err != nil {
@@ -82,8 +85,8 @@ func cmdHunt(args []string) int {
 	}
 	var ext *correlate.ExternalResult
 	var recs []endpoint.Record
-	if len(endpointLogs) > 0 {
-		r, rs, err := huntEndpoint(endpointLogs, *rulesDir, endpoint.Format(*format), ph)
+	if len(endpointLogs) > 0 || len(yaraRoots) > 0 {
+		r, rs, err := huntEndpoint(endpointLogs, yaraRoots, *rulesDir, endpoint.Format(*format), ph)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "error:", err)
 			return 2
@@ -300,10 +303,11 @@ func printHunt(pkg string, vs []ioc.Verdict, notes []string) {
 }
 
 // huntEndpoint evaluates the embedded packs (plus --rules) over endpoint
-// logs with no case: the transcript-free path of hunt. f is the log
-// format (auto sniffs each file); ph overrides the rules' placeholders. It
-// also returns the loaded records.
-func huntEndpoint(files []string, rulesDir string, f endpoint.Format, ph map[string][]string) (*correlate.ExternalResult, []endpoint.Record, error) {
+// logs and the matches of a --yara scan of yaraRoots, with no case: the
+// transcript-free path of hunt. f is the log format (auto sniffs each
+// file); ph overrides the rules' placeholders. It also returns the loaded
+// records.
+func huntEndpoint(files, yaraRoots []string, rulesDir string, f endpoint.Format, ph map[string][]string) (*correlate.ExternalResult, []endpoint.Record, error) {
 	files, err := expandEndpointDirs(files)
 	if err != nil {
 		return nil, nil, err
@@ -329,7 +333,22 @@ func huntEndpoint(files []string, rulesDir string, f endpoint.Format, ph map[str
 		fmt.Fprintf(os.Stderr, "endpoint log %s: %s, %d record(s), %d skipped\n", sanitize.Terminal(p), lr.Format, len(lr.Records), lr.Skipped)
 		recs = append(recs, lr.Records...)
 	}
-	res := correlate.EvaluateExternal(recs, packs, correlate.ExternalOptions{Placeholders: ph})
+	if len(yaraRoots) > 0 {
+		rs, err := yarasub.Upstream()
+		if err != nil {
+			return nil, nil, err
+		}
+		yr, err := huntYara(yaraRoots, rs)
+		if err != nil {
+			return nil, nil, err
+		}
+		recs = append(recs, yr...)
+	}
+	opts := correlate.ExternalOptions{Placeholders: ph}
+	if len(yaraRoots) > 0 {
+		opts.Scanned = []string{"yara-native"} // a clean scan still ran the TD_YARA rules
+	}
+	res := correlate.EvaluateExternal(recs, packs, opts)
 	return &res, recs, nil
 }
 

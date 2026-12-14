@@ -10,8 +10,11 @@ import (
 	"time"
 )
 
-// YARA and YARA-X match output, imported, never produced: AgentDFIR does
-// not run a scanner. Accepted shapes:
+// YARA and YARA-X match output, imported from a real scanner. AgentDFIR
+// also runs its own scanner for the subset of YARA the vendored
+// ThreatDefence rules use (internal/yarasub, hunt --yara, ScanTree in
+// yaranative.go): its matches are records of the same shape with Source
+// yara-native, so the same TD_YARA_* rules name both. Imported shapes:
 //
 //	text (yara, yr scan):  [ns:]RULE [tags] [meta] PATH, then optional -s lines
 //	                       0xOFF:$id: data (yara) or 0xOFF:LEN:$id: data (yr)

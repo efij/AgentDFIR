@@ -6,10 +6,12 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"testing/fstest"
 
 	"github.com/efij/AgentDFIR/v5/internal/endpoint"
 	"github.com/efij/AgentDFIR/v5/internal/rulepack"
 	"github.com/efij/AgentDFIR/v5/internal/schema"
+	"github.com/efij/AgentDFIR/v5/internal/yarasub"
 )
 
 // yaraOutputs writes the scanner output for matches of the named rules in
@@ -219,5 +221,64 @@ func TestAlertRulesCarrySealNotes(t *testing.T) {
 	f = td(ExternalOptions{Sealed: func(string) bool { return true }, Sources: map[string]string{"l1": "case/yara.txt"}})
 	if strings.Contains(f.Description, "not sealed") || strings.Join(f.Related, "|") != "the line the alert fired on is sealed at case/yara.txt" {
 		t.Fatalf("sealed notes: %q %v", f.Description, f.Related)
+	}
+}
+
+// A match by AgentDFIR's own scanner (Source yara-native, endpoint.ScanTree)
+// names the same TD_YARA rule as the imported match of that rule, says it
+// came from bytes AgentDFIR read, and counts the yara rules as evaluated.
+func TestNativeYaraMatchNamesSameTDRule(t *testing.T) {
+	packs, yp := yaraPack(t)
+	rs, err := yarasub.Parse("t.yar", []byte(`rule Mitsu_Session_File { strings: $a = "native-hit" condition: $a }`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	lr, err := endpoint.ScanTree(fstest.MapFS{"s.json": {Data: []byte("native-hit")}}, ".", rs, endpoint.YaraLimits{})
+	if err != nil || len(lr.Records) != 1 {
+		t.Fatalf("scan: %v %+v", err, lr)
+	}
+	res := EvaluateExternal(lr.Records, packs, ExternalOptions{})
+	got := ruleCount(res.Findings)
+	if got["TD_YARA_MITSU_SESSION_FILE"] != 1 || got["EXTERNAL_ALERT"] != 1 {
+		t.Fatalf("findings %v", got)
+	}
+	imported := ruleCount(EvaluateExternal(loadYaraRecords(t, yaraOutputs(t, []string{"Mitsu_Session_File"})), packs, ExternalOptions{}).Findings)
+	if imported["TD_YARA_MITSU_SESSION_FILE"] == 0 {
+		t.Fatalf("imported findings %v", imported)
+	}
+	for _, f := range res.Findings {
+		if f.RuleID == "TD_YARA_MITSU_SESSION_FILE" && (!strings.Contains(f.Description, "AgentDFIR's YARA subset scanner") ||
+			strings.Contains(f.Description, "imported alert") || f.SourceKind != "external_alert") {
+			t.Fatalf("native TD_YARA finding %+v", f)
+		}
+	}
+	for _, c := range res.Coverage {
+		for _, r := range yp.Rules {
+			if c.Rule == r.ID {
+				t.Fatalf("%s listed as not evaluated on a yara-native input", c.Rule)
+			}
+		}
+	}
+}
+
+// A scan that ran and matched nothing still evaluated its engine's rules:
+// with Scanned naming yara-native, no TD_YARA rule is listed as not
+// evaluated, while other rules keep their coverage entries.
+func TestScannedSourceCountsAsEvaluated(t *testing.T) {
+	packs := []rulepack.Pack{{Rules: []rulepack.Rule{
+		fieldsRule("T_WEB", "url", "/etc/passwd", rulepack.Logsource{Category: "webserver"}, nil),
+		fieldsRule("T_YARA", "rule", "Evil", rulepack.Logsource{Product: "yara"}, nil),
+	}}}
+	for _, tc := range []struct {
+		scanned []string
+		want    string
+	}{{nil, "T_WEB,T_YARA"}, {[]string{"yara-native"}, "T_WEB"}} {
+		var missing []string
+		for _, c := range EvaluateExternal(nil, packs, ExternalOptions{Scanned: tc.scanned}).Coverage {
+			missing = append(missing, c.Rule)
+		}
+		if strings.Join(missing, ",") != tc.want {
+			t.Fatalf("scanned %v: not evaluated %v, want %s", tc.scanned, missing, tc.want)
+		}
 	}
 }

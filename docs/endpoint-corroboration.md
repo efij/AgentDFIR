@@ -359,7 +359,7 @@ The manager's `alerts.json`, one alert per line. Record kind `external-alert`, s
 
 ### `--format yara-match`: YARA and YARA-X output
 
-AgentDFIR never runs a scanner; it imports what one wrote.
+This format imports what a YARA or YARA-X scanner wrote. AgentDFIR's own subset scanner (`hunt --yara`, below) produces records of the same shape.
 
 | Output | Read as |
 |---|---|
@@ -368,6 +368,8 @@ AgentDFIR never runs a scanner; it imports what one wrote.
 | `yr scan -o ndjson`: `{"path","rules":[{"identifier","namespace","meta","tags","strings"}]}` | one record per rule |
 
 Record kind `external-alert`, source `yara`, rule in `operation`, scanned path in `file_path`. Raw: `rule`, `namespace`, `file`, `tags`, `meta.<key>`, `strings` (text) or `strings.identifier`/`strings.offset`/`strings.match` (JSON), and `version` for `-o json`. Metadata, tags and version are what the scanner printed: a claim, not proof. YARA output has no timestamps, so every record carries the output file's modification time and a load note says so. Text is sniffed only when every line is a match line naming an absolute or `./` path, or a string line; otherwise pass `--format yara-match`. Count-only output (`-c`) names no rules and is skipped.
+
+AgentDFIR can also scan for itself: `hunt --yara <dir|image>` (repeatable) runs a stdlib scanner for the subset of YARA that the 211 vendored ThreatDefence rules use (`rules/upstream/yara`; `internal/yarasub`). The subset is text strings with `ascii`, `wide` and `nocase`, plain hex strings, regexes without flags, and conditions with `and`, `or`, `filesize`, `uint8/16/32[be]`, `+ -`, `at`, `in`, `#a`, `any/all/N of`. A rule outside it fails to load with its file, line and construct. A disk image opens the way `agentdfir image` opens it, and every readable filesystem in it is scanned read-only: live files only, without Volume Shadow Copies or deleted (recoverable) NTFS content. Symlinks are not followed, and FIFOs and devices are not opened. Files over 512 MiB and walks past 500,000 entries stop at those bounds. A file outside every rule's top-level `filesize` bound is skipped unread, and each kind of skip is counted in a note. Each match is a record like the imported ones with source `yara-native`, the scanned file's path (`<dir>/<path>`, or `<image>#vol<N>:/<path>`) and its modification time as the record time. `strings` holds `0x<offset>:<length>:$id` for the first hit of each matched string. The `TD_YARA_*` rule IDs are the same as for imported output. The finding stays a lead (`external_alert`, `external_unverified`) and says it came from AgentDFIR's subset scanner, not from YARA. A scan that matches nothing still counts the `TD_YARA_*` rules as evaluated, so they are not listed under "not evaluated".
 
 ### `--format otlp-json`: OpenTelemetry traces
 

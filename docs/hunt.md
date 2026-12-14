@@ -93,6 +93,19 @@ agentdfir hunt --endpoint proxy.jsonl --format proxy-json --json
 `%home_net%` (Sigma `expand`). The default is the Suricata default
 `10.0.0.0/8,172.16.0.0/12,192.168.0.0/16`. An invalid CIDR exits `2`.
 
+`hunt --yara <dir|image>` (repeatable) scans a directory tree, or every
+readable filesystem in a disk image (live files; no Volume Shadow
+Copies or deleted files), with AgentDFIR's YARA subset scanner
+and the 211 vendored ThreatDefence YARA rules. Each match raises the
+rule's `TD_YARA_*` finding, the same ID an imported `yara`/`yr` match of
+that rule gets (`--endpoint scan.json`), plus an `EXTERNAL_ALERT`. Exit
+codes are as for `--endpoint`. The scanner, its bounds and its notes are
+described in [endpoint-corroboration.md](endpoint-corroboration.md).
+
+```sh
+agentdfir hunt --yara ~/suspect-checkout --yara evidence/disk.E01 --json
+```
+
 Zeek `http.log` and Suricata EVE `http` records run the `webserver` and
 the `proxy` rules: a network sensor cannot tell inbound from outbound
 traffic, so one request can raise a `TD_WEB_*` and a `TD_PROXY_*`

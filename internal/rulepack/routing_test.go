@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -301,5 +302,25 @@ func TestLogsourceHostAndSaaSSources(t *testing.T) {
 		if got := LogsourceMatches(&l, c.rec); got != c.want {
 			t.Errorf("%+v on %s/%s/%s = %v, want %v", c.ls, c.rec.Source, c.rec.Kind, c.rec.FileOp, got, c.want)
 		}
+	}
+}
+
+func TestEngineSources(t *testing.T) {
+	for _, c := range []struct {
+		product string
+		want    []string
+	}{{"yara", []string{"yara", "yara-native"}}, {"suricata", []string{"suricata"}}, {"wazuh-alert", []string{"wazuh-alert"}}} {
+		got := EngineSources(c.product)
+		if !slices.Equal(got, c.want) {
+			t.Errorf("%s: %v, want %v", c.product, got, c.want)
+		}
+		for _, s := range got {
+			if !IsEngineSource(c.product, s) {
+				t.Errorf("IsEngineSource(%s, %s) false", c.product, s)
+			}
+		}
+	}
+	if IsEngineSource("suricata", "webaccess") || IsEngineSource("yara", "sysmon") {
+		t.Error("a category or foreign source counted as the engine's")
 	}
 }
