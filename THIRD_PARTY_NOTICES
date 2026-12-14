@@ -15,6 +15,11 @@ Used in:
                                           internal/rulepack/packs/)
   rules/upstream/threatdefence-iocs.json  indicators converted from iocs/indicators.csv
   rules/upstream/inventory.json           file list and dispositions
+  rules/upstream/yara/                    YARA rules (frameworks/*/yara/*.yar),
+                                          copied unchanged
+  rules/threatdefence-yara.json           one rule per YARA rule name, built
+                                          from its meta (and its embedded copy
+                                          internal/rulepack/packs/)
   testdata/upstream/threatdefence/        Sigma test events, copied unchanged
 
 The conversion is done by tools/sigma-import/generate.py. Per-file blob

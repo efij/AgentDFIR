@@ -19,8 +19,13 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 INPUTS = ["rules/starter-pack.json", "rules/community-pack.json", "internal/catalog/catalog.go",
           "internal/mitre/data/attack-enterprise.json"]
-OUTPUTS = ["rules/threatdefence-sigma.json", "rules/upstream/threatdefence-iocs.json",
+OUTPUTS = ["rules/threatdefence-sigma.json", "rules/threatdefence-yara.json", "rules/upstream/threatdefence-iocs.json",
            "rules/upstream/inventory.json", "rules/upstream/threatdefence.lock.json"]
+
+
+def outputs(root):
+    """OUTPUTS plus the vendored .yar files."""
+    return OUTPUTS + sorted(p.relative_to(root).as_posix() for p in (root / "rules/upstream/yara").glob("*.yar"))
 
 
 def run_once(td, root):
@@ -29,7 +34,7 @@ def run_once(td, root):
         shutil.copy(REPO / rel, root / rel)
     subprocess.run([sys.executable, "-I", str(HERE / "generate.py"), "--upstream", td, "--repo", str(root)],
                    check=True, capture_output=True)
-    return {rel: hashlib.sha256((root / rel).read_bytes()).hexdigest() for rel in OUTPUTS}
+    return {rel: hashlib.sha256((root / rel).read_bytes()).hexdigest() for rel in outputs(root)}
 
 
 @unittest.skipUnless(os.environ.get("TD_UPSTREAM"), "set TD_UPSTREAM to a pinned ThreatDefence checkout")
@@ -39,7 +44,7 @@ class Deterministic(unittest.TestCase):
         with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
             first, second = run_once(td, Path(a)), run_once(td, Path(b))
         self.assertEqual(first, second)
-        committed = {rel: hashlib.sha256((REPO / rel).read_bytes()).hexdigest() for rel in OUTPUTS}
+        committed = {rel: hashlib.sha256((REPO / rel).read_bytes()).hexdigest() for rel in outputs(REPO)}
         self.assertEqual(first, committed, "committed outputs are stale: rerun generate.py")
         for rel, sha in sorted(first.items()):
             print(sha, rel)
@@ -99,6 +104,35 @@ class IOCOverrides(unittest.TestCase):
         self.assertEqual([(x["value"], bool(x["reason"]), x["source_url"]) for x in counts["reviewed_overrides"]["dropped"]],
                          [("92.255.57.0/24", True, ""), ("cfg*.txt", True, "https://example.test/antifox")])
         json.dumps(counts)  # inventory must stay serialisable
+
+
+class YaraRules(unittest.TestCase):
+    def test_names_and_meta_only_from_real_rules(self):
+        sys.path.insert(0, str(HERE))
+        import generate
+        src = r"""/* rule Commented_Out { condition: true } */
+rule A_One // rule Not_A_Rule
+{
+    meta:
+        description = "says \"hi\" { not a brace"
+        confidence = "high"
+        score = 80
+    strings:
+        $re = /https?:\/\/x\/\/y/ ascii
+        $hex = { 7B 7D }
+        $s = "rule Fake {" ascii
+    condition:
+        filesize < 1MB and ($re or $hex or $s)
+}
+rule B_Two { condition: true }
+"""
+        self.assertEqual(generate.yara_rules("t.yar", src),
+                         [("A_One", {"description": 'says "hi" { not a brace', "confidence": "high", "score": "80"}),
+                          ("B_Two", {})])
+        for bad in ('import "pe"\nrule X { condition: true }', "private rule X { condition: true }",
+                    "rule X : tag { condition: true }", 'rule X { meta: d = "a\\x01" condition: true }'):
+            with self.assertRaises(SystemExit):
+                generate.yara_rules("t.yar", bad)
 
 
 if __name__ == "__main__":

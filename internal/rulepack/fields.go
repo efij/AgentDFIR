@@ -818,6 +818,9 @@ var (
 		"windows": {"security": {"security"}},
 		"m365":    {"audit": {"m365"}},
 		"osquery": {"": {"osquery"}},
+		// Imported yara/yr match output (endpoint/yara.go); yara-native is
+		// reserved for a future AgentDFIR scanner.
+		"yara": {"": {"yara", "yara-native"}},
 	}
 	// azureAll: until v6 every Azure diagnostic record was azure-activity,
 	// so the v5 services keep matching the sources split out of it.

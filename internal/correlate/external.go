@@ -20,10 +20,12 @@ import (
 // --endpoint, hunt --endpoint) and the live one (monitor --record --tail
 // --detect), so a closed input gives the same findings either way.
 //
-// A record that is another engine's alert (endpoint.IsExternalAlert) is
-// never run through the rules and never counts as a witness: it becomes one
-// EXTERNAL_ALERT finding carrying the engine's claim, linked to a native
-// finding on the same underlying event when there is one.
+// A record that is another engine's alert (endpoint.IsExternalAlert) never
+// counts as a witness: it becomes one EXTERNAL_ALERT finding carrying the
+// engine's claim, linked to a native finding on the same underlying event
+// when there is one. Only rules whose logsource product equals the alert's
+// Source (product: yara on a YARA match) run on it, each match a lead
+// finding next to the unchanged EXTERNAL_ALERT; no other rule sees it.
 
 // ExternalOptions bound the evaluation. Zero values take the defaults.
 type ExternalOptions struct {
@@ -251,7 +253,7 @@ func EvaluateExternal(recs []endpoint.Record, packs []rulepack.Pack, opts Extern
 func (e *ExternalEngine) Feed(rec endpoint.Record, recv time.Time) []schema.Finding {
 	e.res.Records++
 	if endpoint.IsExternalAlert(rec) {
-		return e.externalAlert(rec)
+		return append(e.externalAlert(rec), e.alertRules(rec)...)
 	}
 	if rec.Time.IsZero() {
 		e.res.NoEventTime++
@@ -262,6 +264,7 @@ func (e *ExternalEngine) Feed(rec endpoint.Record, recv time.Time) []schema.Find
 	hasCorr := false
 	var refs []int
 	for _, i := range cls {
+		e.seen[i] = true
 		r := e.rules[i]
 		if r.Match.Correlation != nil {
 			hasCorr = true
@@ -459,8 +462,8 @@ func corrDetail(c *rulepack.Correlation, hit rulepack.Hit) string {
 }
 
 // classRules returns the rules whose logsource the record's source
-// carries, cached per source class, and marks them as evaluated. The
-// class holds every record field LogsourceMatches reads, FileOp "read"
+// carries, cached per source class. The caller marks the ones it runs.
+// The class holds every record field LogsourceMatches reads, FileOp "read"
 // included (a read is no file_event).
 func (e *ExternalEngine) classRules(rec endpoint.Record) []int {
 	key := rec.Source + "\x00" + rec.Kind + "\x00" + strings.Join(rec.Raw["Channel"], ",") + "\x00" + strings.Join(rec.Raw["Provider_Name"], ",")
@@ -474,7 +477,6 @@ func (e *ExternalEngine) classRules(rec endpoint.Record) []int {
 	for i, r := range e.rules {
 		if rulepack.LogsourceMatches(r.Match.Logsource, rec) {
 			cls = append(cls, i)
-			e.seen[i] = true
 		}
 	}
 	if len(e.byCls) < maxClassCache {
@@ -542,7 +544,7 @@ func (e *ExternalEngine) native1(r rulepack.Rule, rec endpoint.Record, recv time
 
 func (e *ExternalEngine) externalAlert(rec endpoint.Record) []schema.Finding {
 	e.res.ExternalAlerts++
-	id := eventIdentity(rec)
+	id := alertIdentity(rec)
 	x := &schema.ExternalAlert{Engine: rec.Source, RuleID: rec.Operation, AlertSHA256: rawDigest(rec)}
 	sev := "LOW"
 	if rec.Source == "wazuh-alert" || rec.Source == "suricata" || rec.Source == string(endpoint.FormatExternalAlertV1) {
@@ -562,7 +564,7 @@ func (e *ExternalEngine) externalAlert(rec endpoint.Record) []schema.Finding {
 	if rec.AlertSHA256 != "" {
 		// The digest of the alert's own text: the same alert delivered
 		// twice (two rounds, two files) is one finding.
-		x.AlertSHA256, id = rec.AlertSHA256, "alert:"+rec.AlertSHA256
+		x.AlertSHA256 = rec.AlertSHA256
 	}
 	f := schema.Finding{
 		RuleID: "EXTERNAL_ALERT", Severity: sev,
@@ -594,6 +596,58 @@ func (e *ExternalEngine) externalAlert(rec endpoint.Record) []schema.Finding {
 		f.Description += " The log line it fired on is not sealed in the case."
 	}
 	return []schema.Finding{f}
+}
+
+// alertRules runs the single-event rules written for one engine's alerts
+// (logsource product = the alert's Source, e.g. product: yara) over an
+// imported alert. Other rules routed to that Source (webserver rules on a
+// Suricata alert) still never see it. The finding names the TD rule but
+// keeps the alert's standing: a lead, never a native witness.
+func (e *ExternalEngine) alertRules(rec endpoint.Record) []schema.Finding {
+	var out []schema.Finding
+	for _, i := range e.classRules(rec) {
+		r := e.rules[i]
+		if r.Match.Correlation != nil || r.Match.Logsource.Product != rec.Source {
+			continue
+		}
+		e.seen[i] = true
+		ok, sels := r.MatchRecord(rec)
+		if !ok || !e.keep(r.ID, alertIdentity(rec), rec) {
+			continue
+		}
+		f := schema.Finding{
+			RuleID: r.ID, Severity: r.Severity, Title: r.Title,
+			Description: strings.TrimSpace(r.Description + " Matched selection(s): " + strings.Join(sels, ", ") +
+				" on an imported alert, not on bytes AgentDFIR read: " + trim(rec.Detection, 300)),
+			EvidenceRefs: []string{rec.Ref}, Status: schema.StateUnknown, Endpoint: schema.StateUnknown,
+			MitreATLAS: r.MitreATLAS, MitreATTACK: r.MitreATTACK, FalsePositive: r.FalsePositive,
+			SourceKind: "external_alert", ProofGrade: schema.ProofExternalUnverified, Attribution: unknownAttribution(),
+		}
+		if !rec.Time.IsZero() {
+			f.Timestamp = rec.Time.UTC().Format(time.RFC3339Nano)
+		}
+		// The sealing notes EXTERNAL_ALERT gives the same alert.
+		if e.opts.Sealed != nil && !e.opts.Sealed(rec.Ref) {
+			f.Description += " The alert was read from an --endpoint path and is not sealed in the case (external, unsealed)."
+		}
+		if src, ok := e.opts.Sources[rec.Lineage]; ok && rec.Lineage != "" {
+			f.Related = append(f.Related, "the line the alert fired on is sealed at "+src)
+		} else if e.opts.Sealed != nil {
+			f.Description += " The log line it fired on is not sealed in the case."
+		}
+		out = append(out, f)
+	}
+	return out
+}
+
+// alertIdentity is an alert's event identity: the digest of its own text
+// when the adapter recorded one, so the same alert delivered twice (two
+// rounds, two files) is one finding.
+func alertIdentity(rec endpoint.Record) string {
+	if rec.AlertSHA256 != "" {
+		return "alert:" + rec.AlertSHA256
+	}
+	return eventIdentity(rec)
 }
 
 func lineageKey(rec endpoint.Record) string {
