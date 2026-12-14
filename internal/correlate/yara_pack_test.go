@@ -6,10 +6,12 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"testing/fstest"
 
 	"github.com/efij/AgentDFIR/v5/internal/endpoint"
 	"github.com/efij/AgentDFIR/v5/internal/rulepack"
 	"github.com/efij/AgentDFIR/v5/internal/schema"
+	"github.com/efij/AgentDFIR/v5/internal/yarasub"
 )
 
 // yaraOutputs writes the scanner output for matches of the named rules in
@@ -219,5 +221,42 @@ func TestAlertRulesCarrySealNotes(t *testing.T) {
 	f = td(ExternalOptions{Sealed: func(string) bool { return true }, Sources: map[string]string{"l1": "case/yara.txt"}})
 	if strings.Contains(f.Description, "not sealed") || strings.Join(f.Related, "|") != "the line the alert fired on is sealed at case/yara.txt" {
 		t.Fatalf("sealed notes: %q %v", f.Description, f.Related)
+	}
+}
+
+// A match by AgentDFIR's own scanner (Source yara-native, endpoint.ScanTree)
+// names the same TD_YARA rule as the imported match of that rule, says it
+// came from bytes AgentDFIR read, and counts the yara rules as evaluated.
+func TestNativeYaraMatchNamesSameTDRule(t *testing.T) {
+	packs, yp := yaraPack(t)
+	rs, err := yarasub.Parse("t.yar", []byte(`rule Mitsu_Session_File { strings: $a = "native-hit" condition: $a }`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	lr, err := endpoint.ScanTree(fstest.MapFS{"s.json": {Data: []byte("native-hit")}}, ".", rs, endpoint.YaraLimits{})
+	if err != nil || len(lr.Records) != 1 {
+		t.Fatalf("scan: %v %+v", err, lr)
+	}
+	res := EvaluateExternal(lr.Records, packs, ExternalOptions{})
+	got := ruleCount(res.Findings)
+	if got["TD_YARA_MITSU_SESSION_FILE"] != 1 || got["EXTERNAL_ALERT"] != 1 {
+		t.Fatalf("findings %v", got)
+	}
+	imported := ruleCount(EvaluateExternal(loadYaraRecords(t, yaraOutputs(t, []string{"Mitsu_Session_File"})), packs, ExternalOptions{}).Findings)
+	if imported["TD_YARA_MITSU_SESSION_FILE"] == 0 {
+		t.Fatalf("imported findings %v", imported)
+	}
+	for _, f := range res.Findings {
+		if f.RuleID == "TD_YARA_MITSU_SESSION_FILE" && (!strings.Contains(f.Description, "AgentDFIR's YARA subset scanner") ||
+			strings.Contains(f.Description, "imported alert") || f.SourceKind != "external_alert") {
+			t.Fatalf("native TD_YARA finding %+v", f)
+		}
+	}
+	for _, c := range res.Coverage {
+		for _, r := range yp.Rules {
+			if c.Rule == r.ID {
+				t.Fatalf("%s listed as not evaluated on a yara-native input", c.Rule)
+			}
+		}
 	}
 }

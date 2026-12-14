@@ -854,14 +854,34 @@ var (
 		"windows": {"security": {"security"}},
 		"m365":    {"audit": {"m365"}},
 		"osquery": {"": {"osquery"}},
-		// Imported yara/yr match output (endpoint/yara.go); yara-native is
-		// reserved for a future AgentDFIR scanner.
+		// Imported yara/yr match output (endpoint/yara.go) and AgentDFIR's
+		// own YARA subset scanner (endpoint/yaranative.go).
 		"yara": {"": {"yara", "yara-native"}},
 	}
 	// azureAll: until v6 every Azure diagnostic record was azure-activity,
 	// so the v5 services keep matching the sources split out of it.
 	azureAll = []string{"azure-activity", "azure-keyvault", "azure-storage-log", "azure-appgw", "azure-frontdoor"}
 )
+
+// EngineSources lists the record Sources a logsource product names as its
+// own engine: the product itself, its productSources, and its
+// service-less serviceSources entry (yara: yara and yara-native).
+// Category routes (webserver on a Suricata record) are not included.
+func EngineSources(product string) []string {
+	out := []string{product}
+	for _, s := range append(slices.Clone(productSources[product]), serviceSources[product][""]...) {
+		if !slices.Contains(out, s) {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+// IsEngineSource is slices.Contains(EngineSources(product), src) without
+// allocating (it runs per alert and rule).
+func IsEngineSource(product, src string) bool {
+	return src == product || slices.Contains(productSources[product], src) || slices.Contains(serviceSources[product][""], src)
+}
 
 // LogsourceMatches reports whether rec comes from a source that carries
 // the Sigma logsource ls. Unknown logsources match nothing.

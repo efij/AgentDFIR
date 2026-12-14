@@ -214,16 +214,18 @@ func NewExternalEngine(packs []rulepack.Pack, opts ExternalOptions) *ExternalEng
 		if !ok || ls == nil || ls.Product == "" || r.Match.Correlation != nil {
 			continue
 		}
-		if e.byNum[ls.Product] == nil {
-			e.byNum[ls.Product] = map[string]map[float64][]int{}
-		}
-		byVal := e.byNum[ls.Product][field]
-		if byVal == nil {
-			byVal = map[float64][]int{}
-			e.byNum[ls.Product][field] = byVal
-		}
-		for _, v := range vals {
-			byVal[v] = append(byVal[v], i)
+		for _, src := range rulepack.EngineSources(ls.Product) { // keyed by the alert Source
+			if e.byNum[src] == nil {
+				e.byNum[src] = map[string]map[float64][]int{}
+			}
+			byVal := e.byNum[src][field]
+			if byVal == nil {
+				byVal = map[float64][]int{}
+				e.byNum[src][field] = byVal
+			}
+			for _, v := range vals {
+				byVal[v] = append(byVal[v], i)
+			}
 		}
 		e.numIdx[i] = true
 	}
@@ -627,8 +629,8 @@ func (e *ExternalEngine) externalAlert(rec endpoint.Record) []schema.Finding {
 }
 
 // alertRules runs the single-event rules written for one engine's alerts
-// (logsource product = the alert's Source, e.g. product: yara) over an
-// imported alert. Other rules routed to that Source (webserver rules on a
+// (the alert's Source is one of rulepack.EngineSources(product), e.g.
+// product: yara on Source yara or yara-native) over an alert. Other rules routed to that Source (webserver rules on a
 // Suricata alert) still never see it. The finding names the TD rule but
 // keeps the alert's standing: a lead, never a native witness.
 func (e *ExternalEngine) alertRules(rec endpoint.Record) []schema.Finding {
@@ -643,7 +645,7 @@ func (e *ExternalEngine) alertRules(rec endpoint.Record) []schema.Finding {
 	}
 	for _, i := range e.classRules(rec) {
 		r := e.rules[i]
-		if r.Match.Correlation != nil || r.Match.Logsource.Product != rec.Source {
+		if r.Match.Correlation != nil || !rulepack.IsEngineSource(r.Match.Logsource.Product, rec.Source) {
 			continue
 		}
 		e.seen[i] = true // an indexed rule is evaluated by its value lookup
@@ -660,10 +662,14 @@ func (e *ExternalEngine) alertRules(rec endpoint.Record) []schema.Finding {
 		if !ok || !e.keep(r.ID, alertIdentity(rec), rec) {
 			continue
 		}
+		on := " on an imported alert, not on bytes AgentDFIR read: "
+		if rec.Source == "yara-native" {
+			on = " on a match by AgentDFIR's YARA subset scanner over bytes it read (a lead, not checked by YARA itself): "
+		}
 		f := schema.Finding{
 			RuleID: r.ID, Severity: r.Severity, Title: r.Title,
 			Description: strings.TrimSpace(r.Description + " Matched selection(s): " + strings.Join(sels, ", ") +
-				" on an imported alert, not on bytes AgentDFIR read: " + trim(rec.Detection, 300)),
+				on + trim(rec.Detection, 300)),
 			EvidenceRefs: []string{rec.Ref}, Status: schema.StateUnknown, Endpoint: schema.StateUnknown,
 			MitreATLAS: r.MitreATLAS, MitreATTACK: r.MitreATTACK, FalsePositive: r.FalsePositive,
 			SourceKind: "external_alert", ProofGrade: schema.ProofExternalUnverified, Attribution: unknownAttribution(),
