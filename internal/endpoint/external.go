@@ -8,7 +8,7 @@ import (
 
 // External telemetry and alert exports added for transcript-free
 // detection: web access logs and proxy JSON (web.go), Suricata EVE
-// (suricata.go), Okta System Log and Wazuh alerts (this file), YARA and
+// (suricata.go), pcap and pcapng captures (pcap.go), Okta System Log and Wazuh alerts (this file), YARA and
 // YARA-X match output (yara.go) and OTLP JSON traces (otlp.go). Every
 // one of them is a partial witness: its records are sightings (they may
 // corroborate, never contradict or widen coverage), and the alert
@@ -22,7 +22,7 @@ const (
 	FormatYARA     Format = "yara-match"
 	FormatOTLP     Format = "otlp-json"
 
-	externalFormatList = "webaccess|iis-w3c|proxy-json|suricata-eve|okta|wazuh-alert|yara-match|otlp-json|external-alert-v1"
+	externalFormatList = "webaccess|iis-w3c|proxy-json|suricata-eve|pcap|okta|wazuh-alert|yara-match|otlp-json|external-alert-v1"
 
 	// KindIdentity is an identity-provider event (Okta System Log).
 	KindIdentity = "identity"
@@ -48,6 +48,8 @@ func loadExternal(path string, f Format) (*LoadResult, bool, error) {
 		res, err = loadIIS(path)
 	case FormatSuricata:
 		res, err = loadSuricata(path)
+	case FormatPcap:
+		res, err = loadPcap(path)
 	case FormatOkta:
 		res, err = loadOkta(path)
 	case FormatWazuh:

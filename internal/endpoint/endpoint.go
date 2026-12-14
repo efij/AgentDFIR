@@ -271,6 +271,9 @@ func Sniff(path string) (Format, error) {
 	defer f.Close()
 	head := make([]byte, 64<<10)
 	n, _ := io.ReadFull(f, head)
+	if sniffPcap(head[:n]) {
+		return FormatPcap, nil
+	}
 	if bytes.HasPrefix(head[:n], []byte(evtx.FileMagic)) {
 		return FormatEVTX, nil
 	}

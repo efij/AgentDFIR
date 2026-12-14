@@ -802,8 +802,10 @@ def main():
         "rules/upstream/inventory.json": dump(inventory),
         "rules/" + SURI_PACK + ".json": dump(suri_pack),
     }
+    # The pcaps are vendored unchanged as test data under internal/endpoint/testdata/.
+    vendored = {p for p in tracked if p.endswith(".pcap")}
     consumed = sorted({it["path"] for it in sig} | {"LICENSE", "iocs/indicators.csv", "exposure/consoles.csv"}
-                      | {f"tests/sigma/fixtures/{s}.jsonl" for s in fixtures} | set(yara_ids) | set(suri_items))
+                      | {f"tests/sigma/fixtures/{s}.jsonl" for s in fixtures} | set(yara_ids) | set(suri_items) | vendored)
     lock = {
         "repository": REPO_URL, "commit": commit, "commit_date": commit_date, "license": "MIT",
         "generator": "tools/sigma-import/generate.py", "generator_version": GENERATOR_VERSION,

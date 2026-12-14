@@ -27,6 +27,9 @@ Used in:
   rules/threatdefence-network.json        one TD_SURI_<sid> rule per alerting
                                           Suricata signature (and its embedded copy
                                           internal/rulepack/packs/)
+  internal/endpoint/testdata/pcap/        sample captures (frameworks/*/tests/,
+                                          behaviors/zeek/tests/ and
+                                          tests/benign/network/), copied unchanged
 
 The conversion is done by tools/sigma-import/generate.py. Per-file blob
 SHAs are recorded in rules/upstream/threatdefence.lock.json.

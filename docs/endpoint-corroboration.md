@@ -336,6 +336,17 @@ Time comes from `@timestamp`, `timestamp`, `time`, `datetime`, `event_time` or `
 
 Other event types are counted as UNSUPPORTED. Raw keeps every EVE field under its own name: `event_type`, `src_ip`, `src_port`, `dest_ip`, `dest_port`, `proto`, `alert.*`, `http.hostname`, `http.url`, `http.http_user_agent`, `dns.*`, `tls.*`, `flow.*`.
 
+### `--format pcap`: pcap and pcapng captures
+
+Classic pcap (both byte orders, micro- and nanosecond) and pcapng, sniffed by their magic numbers, with Ethernet (802.1Q tags), Linux cooked (SLL) and raw IPv4/IPv6 link types. The file is read packet by packet and TCP is reassembled; IP fragments, UDP and ICMP are not read. Records, all kind `network`, source `pcap`, `ref` `<file> packet <n>` (the first packet):
+
+| Record | When | Fields |
+|---|---|---|
+| Stream | each TCP stream that carried data | `src_ip`, `src_port`, `dest_ip`, `dest_port`, `proto`; `tcp.first_segment_len` and `tcp.payload` (the first 4 KiB) for the client direction, `tcp.toclient.first_segment_len` and `tcp.toclient.payload` for the server direction |
+| Connection attempt | each SYN, and each RST that refused a connection | the addresses and `tcp.flags` (hex) |
+
+Overlapping segments keep the bytes seen first. Every buffer is capped: 65,536 open streams, 256 KiB out of order per direction, 64 MiB buffered over all streams (the least recently active stream is closed first), and 30,000 records or 128 MiB of records per file. Each cap that is hit is reported as a problem.
+
 ### `--format okta`: Okta System Log
 
 The `/api/v1/logs` JSON array or one event per line. Record kind `identity`: `eventType` in `operation`, `actor.alternateId` (or `actor.id`) as user, `client.ipAddress` as source IP, `target[].alternateId` in `resource`, and an `outcome.result` other than `SUCCESS`/`ALLOW` (with `outcome.reason`) in `failed`. An event without `published` time is counted and skipped. Raw names are listed under Cloud and identity names above.
