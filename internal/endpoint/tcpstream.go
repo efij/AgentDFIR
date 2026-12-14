@@ -50,7 +50,10 @@ type tcpHalf struct {
 	payload  []byte // the first pcapMaxPayload bytes
 	stop     bool   // no more bytes are reassembled or parsed
 	retry    int    // an incomplete message is parsed again once data reaches this length
-	scan     int    // data[:scan] holds no HTTP header end
+	skip     bool   // dropping the rest of a body past pcapMaxMessage (skipBody)
+	skipLeft int64
+	chunk    byte
+	scan     int // data[:scan] holds no HTTP header end
 	fin      bool
 }
 
@@ -63,8 +66,9 @@ type tcpStream struct {
 	half           [2]tcpHalf // 0: client to server, 1: server to client
 	proto          byte       // 0 not yet known, 'h' HTTP/1.x, 't' TLS, 'o' other
 	established    bool
-	bytes          int // buffered bytes counted in pcapAsm.buffered
-	pending        []*httpMsg
+	bytes          int           // buffered bytes counted in pcapAsm.buffered
+	wait           [2][]*httpMsg // requests waiting for their response, or responses for their request
+	alone          [2]int        // messages to emit alone: their partner was emitted alone past pcapMaxPending
 	tcpEmitted     bool
 	sni, ja4       string
 	subject        string
@@ -256,8 +260,10 @@ func (a *pcapAsm) account(s *tcpStream) {
 	for i := range s.half {
 		n += len(s.half[i].data) + s.half[i].oooBytes + cap(s.half[i].payload)
 	}
-	for _, m := range s.pending {
-		n += m.size
+	for _, w := range s.wait {
+		for _, m := range w {
+			n += m.size
+		}
 	}
 	a.buffered += n - s.bytes
 	s.bytes = n
@@ -280,10 +286,13 @@ func (a *pcapAsm) close(s *tcpStream) {
 	case 'h':
 		a.parseHTTP(s, 0, true)
 		a.parseHTTP(s, 1, true)
-		for _, m := range s.pending {
+		for _, m := range s.wait[0] {
 			a.emitHTTP(s, m, nil)
 		}
-		s.pending = nil
+		for _, m := range s.wait[1] {
+			a.emitHTTP(s, nil, m)
+		}
+		s.wait = [2][]*httpMsg{}
 	case 't':
 		for dir := range s.half {
 			if !s.tlsDone[dir] {

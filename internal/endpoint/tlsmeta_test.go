@@ -175,3 +175,31 @@ func testCert(t *testing.T) []byte {
 	}
 	return der
 }
+
+// TestTLSMalformedNoPanic: flipped bytes and truncations of every recorded
+// ClientHello and of a certificate never panic the parsers.
+func TestTLSMalformedNoPanic(t *testing.T) {
+	for _, c := range captureHellos(t) {
+		rec, _ := hex.DecodeString(c.Hello)
+		for i := 0; i < len(rec); i += 7 {
+			b := append([]byte(nil), rec...)
+			b[i] ^= 0xff
+			tlsHandshakes(b, func(typ byte, body []byte) bool {
+				parseClientHello(body)
+				serverHelloIsTLS13(body)
+				certificateNames(body)
+				return true
+			})
+			tlsHandshakes(rec[:i], func(typ byte, body []byte) bool { parseClientHello(body); return true })
+		}
+	}
+	cert := testCert(t)
+	for i := range cert {
+		b := append([]byte(nil), cert...)
+		b[i] ^= 0x55
+		n := len(b)
+		body := append([]byte{byte((n + 3) >> 16), byte((n + 3) >> 8), byte(n + 3), byte(n >> 16), byte(n >> 8), byte(n)}, b...)
+		certificateNames(body)
+		certificateNames(body[:i])
+	}
+}

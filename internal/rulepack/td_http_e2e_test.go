@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/efij/AgentDFIR/v5/internal/correlate"
@@ -199,6 +200,16 @@ func TestPcapHeadersMatchExistingWebRules(t *testing.T) {
 	hit := rawPcap(t, seg{true, "GET /api/health HTTP/1.1\r\nHost: shop.example.test\r\nX-ARTX-KEY: k1\r\nUser-Agent: " + firefoxUA + "\r\n\r\n"},
 		seg{false, "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok"})
 	wantOnce(t, ruleCounts(load(hit), td), "TD_WEB_ARTEX_PROBE_HEADER")
+	// a body past the reader's message cap does not hide the next request
+	var big []seg
+	for b := fmt.Sprintf("POST /up HTTP/1.1\r\nHost: shop.example.test\r\nContent-Length: %d\r\n\r\n%s", 100<<10, strings.Repeat("a", 100<<10)); len(b) > 0; {
+		n := min(len(b), 1400)
+		big, b = append(big, seg{true, b[:n]}), b[n:]
+	}
+	big = append(big, seg{false, "HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n"},
+		seg{true, "GET /second HTTP/1.1\r\nHost: shop.example.test\r\nX-ARTX-KEY: k1\r\nUser-Agent: " + firefoxUA + "\r\n\r\n"},
+		seg{false, "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok"})
+	wantOnce(t, ruleCounts(load(rawPcap(t, big...)), td), "TD_WEB_ARTEX_PROBE_HEADER")
 	twin := rawPcap(t, seg{true, "GET /api/health HTTP/1.1\r\nHost: shop.example.test\r\nX-Request-ID: k1\r\nUser-Agent: " + firefoxUA + "\r\n\r\n"},
 		seg{false, "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok"})
 	if got := ruleCounts(load(twin), td); len(got) > 0 {

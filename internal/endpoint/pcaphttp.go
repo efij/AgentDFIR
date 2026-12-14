@@ -39,24 +39,34 @@ func (m *httpMsg) get(name string) string {
 
 // parseHTTP reads every complete message from one direction. With final
 // set (the stream ended), an incomplete message is read as far as it goes.
-// A message still incomplete past pcapMaxMessage is read the same way and
-// ends parsing of that direction. An incomplete message is parsed again
-// only when h.retry bytes are there (its Content-Length, or 1/8 more), so
-// tiny segments cannot make the work quadratic.
+// A message still incomplete past pcapMaxMessage is read the same way;
+// the rest of its body is then dropped unbuffered (skipBody) when its
+// length is known, else parsing of that direction ends. An incomplete
+// message is parsed again only when h.retry bytes are there (its
+// Content-Length, or 1/8 more), so tiny segments cannot make the work
+// quadratic.
 func (a *pcapAsm) parseHTTP(s *tcpStream, dir int, final bool) {
 	h := &s.half[dir]
 	for len(h.data) > 0 && !h.stop {
+		if h.skip {
+			done, bad := h.skipBody()
+			if len(h.data) == 0 {
+				h.data = nil // do not pin the large buffer the body was cut from
+			}
+			if bad {
+				a.notes["HTTP chunked bodies with bad chunk framing (rest of that direction not parsed)"]++
+				h.stop = true
+			}
+			if !done {
+				break
+			}
+			h.skip, h.start, h.startPkt = false, a.ts, a.pkt
+			continue
+		}
 		cut := final || len(h.data) > pcapMaxMessage
 		if !cut && len(h.data) < h.retry {
 			break
 		}
-		if dir == 1 && !final && len(s.half[0].data) > 0 {
-			s.half[0].retry = 0 // pair with every request already complete
-			if a.parseHTTP(s, 0, false); h.stop || len(h.data) == 0 {
-				break // the stream was evicted meanwhile
-			}
-		}
-		a.httpParses++
 		m, used, partial := a.readHTTP(h, dir, s, cut)
 		if used < 0 {
 			a.notes["HTTP stream directions with unparsable data (rest of that direction not parsed)"]++
@@ -64,8 +74,12 @@ func (a *pcapAsm) parseHTTP(s *tcpStream, dir int, final bool) {
 			break
 		}
 		if cut && !final && (m == nil || partial) {
-			a.capHit("message")
-			h.stop = true
+			if h.skip {
+				a.notes["HTTP bodies past pcapMaxMessage skipped unread (parsing goes on after them)"]++
+			} else {
+				a.capHit("message")
+				h.stop = true
+			}
 		}
 		if m == nil {
 			break
@@ -74,30 +88,122 @@ func (a *pcapAsm) parseHTTP(s *tcpStream, dir int, final bool) {
 			h.data = nil
 		}
 		h.start, h.startPkt, h.retry, h.scan = a.ts, a.pkt, 0, 0
-		if dir == 0 {
-			s.pending = append(s.pending, m)
-			if len(s.pending) > pcapMaxPending {
-				a.emitHTTP(s, s.pending[0], nil)
-				s.pending = s.pending[1:]
+		if dir == 1 {
+			switch code, _ := strconv.Atoi(m.status); {
+			case code == 101: // protocol switch: the rest is not HTTP
+				s.half[0].stop, s.half[1].stop = true, true
+			case code >= 100 && code < 200:
+				continue
 			}
-			continue
 		}
-		switch code, _ := strconv.Atoi(m.status); {
-		case code == 101: // protocol switch: the rest is not HTTP
-			s.half[0].stop, s.half[1].stop = true, true
-		case code >= 100 && code < 200:
-			continue
-		}
-		var req *httpMsg
-		if len(s.pending) > 0 {
-			req, s.pending = s.pending[0], s.pending[1:]
-		}
-		a.emitHTTP(s, req, m)
+		a.pairHTTP(s, dir, m)
 	}
 	if h.stop {
 		h.data = nil
 	}
 	a.account(s)
+}
+
+// pairHTTP emits m (a request, dir 0, or a response) with the oldest
+// message of the other direction waiting for it, or queues it. A response
+// waits only while the client holds part of a request: responses come in
+// request order, so it answers that request. Past pcapMaxPending the
+// oldest waiting message is emitted alone, and the next message of the
+// other direction (its partner) is emitted alone too.
+func (a *pcapAsm) pairHTTP(s *tcpStream, dir int, m *httpMsg) {
+	pair := func(x, y *httpMsg) {
+		if dir == 1 {
+			x, y = y, x
+		}
+		a.emitHTTP(s, x, y)
+	}
+	switch other := s.wait[1-dir]; {
+	case s.alone[dir] > 0:
+		s.alone[dir]--
+		pair(m, nil)
+	case len(other) > 0:
+		s.wait[1-dir] = other[1:]
+		pair(m, other[0])
+	case dir == 1 && len(s.half[0].data) == 0:
+		pair(m, nil)
+	default:
+		s.wait[dir] = append(s.wait[dir], m)
+		if len(s.wait[dir]) > pcapMaxPending {
+			a.notes["HTTP messages emitted without their request or response past pcapMaxPending waiting (the partner is emitted alone too)"]++
+			old := s.wait[dir][0]
+			s.wait[dir] = s.wait[dir][1:]
+			s.alone[1-dir]++
+			pair(old, nil)
+		}
+	}
+}
+
+// skipBody drops the rest of a body past pcapMaxMessage as it arrives:
+// skipLeft bytes, then for a chunked body chunk by chunk (chunk: 1 size
+// line, 2 the line end after chunk data, 3 trailer lines). Only a partial
+// line of at most 1 KiB stays buffered. done means the body ended.
+func (h *tcpHalf) skipBody() (done, bad bool) {
+	for {
+		n := len(h.data)
+		if h.skipLeft < int64(n) {
+			n = int(h.skipLeft)
+		}
+		h.data, h.skipLeft = h.data[n:], h.skipLeft-int64(n)
+		if h.skipLeft > 0 || h.chunk == 0 {
+			return h.skipLeft == 0, false
+		}
+		i := bytes.IndexByte(h.data, '\n')
+		if i < 0 {
+			if len(h.data) > 1<<10 {
+				return false, true
+			}
+			h.data = append([]byte(nil), h.data...) // let the large buffer go
+			return false, false
+		}
+		line := strings.TrimSpace(string(h.data[:i]))
+		h.data = h.data[i+1:]
+		switch h.chunk {
+		case 2:
+			if line != "" {
+				return false, true
+			}
+			h.chunk = 1
+		case 3:
+			if line == "" {
+				h.chunk = 0
+				return true, false
+			}
+		default:
+			size, _, _ := strings.Cut(line, ";")
+			v, err := strconv.ParseUint(strings.TrimSpace(size), 16, 62)
+			if err != nil {
+				return false, true
+			}
+			h.skipLeft, h.chunk = int64(v), 2
+			if v == 0 {
+				h.chunk = 3
+			}
+		}
+	}
+}
+
+// headerEnd returns the length of the header block at the start of data,
+// its blank line included, searching from i; lines may end in CRLF or a
+// bare LF as net/http allows. It returns -1 while the block is incomplete.
+func headerEnd(data []byte, i int) int {
+	for {
+		j := bytes.IndexByte(data[i:], '\n')
+		if j < 0 {
+			return -1
+		}
+		i += j + 1
+		switch {
+		case i < len(data) && data[i] == '\n':
+			return i + 1
+		case i+1 < len(data) && data[i] == '\r' && data[i+1] == '\n':
+			return i + 2
+		}
+	}
 }
 
 // readHTTP parses one message at the start of h.data with net/http. It
@@ -107,21 +213,21 @@ func (a *pcapAsm) parseHTTP(s *tcpStream, dir int, final bool) {
 func (a *pcapAsm) readHTTP(h *tcpHalf, dir int, s *tcpStream, cut bool) (m *httpMsg, used int, partial bool) {
 	data := h.data
 	h.scan = min(h.scan, len(data))
-	end := bytes.Index(data[h.scan:], []byte("\r\n\r\n"))
+	end := headerEnd(data, h.scan)
 	if end < 0 {
-		h.scan = max(0, len(data)-3)
+		h.scan = max(0, len(data)-2)
 		if cut {
 			a.notes["HTTP messages cut inside their headers (not read)"]++
 		}
 		return nil, 0, true
 	}
-	end += h.scan
+	a.httpParses++
 	grow := len(data) + len(data)/8 + 1
 	rd := bytes.NewReader(data)
 	br := bufio.NewReader(rd)
 	m = &httpMsg{pkt: h.startPkt, time: h.start}
 	var body io.ReadCloser
-	var gz bool
+	var gz, chunked bool
 	clen := int64(-1)
 	if dir == 0 {
 		req, err := http.ReadRequest(br)
@@ -130,13 +236,16 @@ func (a *pcapAsm) readHTTP(h *tcpHalf, dir int, s *tcpStream, cut bool) (m *http
 		}
 		m.method, m.target, m.proto, body = req.Method, req.RequestURI, req.Proto, req.Body
 		gz = strings.EqualFold(req.Header.Get("Content-Encoding"), "gzip")
-		if len(req.TransferEncoding) == 0 {
+		chunked = len(req.TransferEncoding) > 0
+		if !chunked {
 			clen = req.ContentLength
 		}
 	} else {
 		method := "GET"
-		if len(s.pending) > 0 {
-			method = s.pending[0].method
+		if w := s.wait[0]; len(w) > 0 {
+			method = w[0].method
+		} else if c := s.half[0].data; len(c) > 0 { // the request still arriving
+			method, _, _ = strings.Cut(string(c[:min(len(c), 16)]), " ")
 		}
 		resp, err := http.ReadResponse(br, &http.Request{Method: method})
 		if err != nil {
@@ -144,10 +253,11 @@ func (a *pcapAsm) readHTTP(h *tcpHalf, dir int, s *tcpStream, cut bool) (m *http
 		}
 		m.proto, m.status, body = resp.Proto, strconv.Itoa(resp.StatusCode), resp.Body
 		gz = strings.EqualFold(resp.Header.Get("Content-Encoding"), "gzip")
-		if len(resp.TransferEncoding) == 0 {
+		chunked = len(resp.TransferEncoding) > 0
+		if !chunked {
 			clen = resp.ContentLength
 		}
-		if resp.Body != http.NoBody && resp.ContentLength < 0 && len(resp.TransferEncoding) == 0 {
+		if resp.Body != http.NoBody && resp.ContentLength < 0 && !chunked {
 			if !cut {
 				h.retry = grow
 				return nil, 0, true // the body runs to the end of the stream
@@ -161,7 +271,7 @@ func (a *pcapAsm) readHTTP(h *tcpHalf, dir int, s *tcpStream, cut bool) (m *http
 			h.retry = grow
 			if clen >= 0 {
 				h.retry = pcapMaxMessage + 1
-				if need := int64(end) + 4 + clen; need <= pcapMaxMessage {
+				if need := int64(end) + clen; need <= pcapMaxMessage {
 					h.retry = int(need)
 				}
 			}
@@ -169,18 +279,33 @@ func (a *pcapAsm) readHTTP(h *tcpHalf, dir int, s *tcpStream, cut bool) (m *http
 		}
 		partial = true
 		a.notes["HTTP messages cut at the end of their stream or at pcapMaxMessage"]++
+		if len(data) > pcapMaxMessage && (chunked || clen >= 0) {
+			// drop the rest of the body from its start: used is the header block
+			h.skip, h.skipLeft, h.chunk = true, clen, 0
+			if chunked {
+				h.skipLeft, h.chunk = 0, 1
+			}
+		}
 	}
-	for _, l := range strings.Split(string(data[:end]), "\r\n")[1:] {
-		m.lines = append(m.lines, strings.TrimRight(l, " \t"))
+	for _, l := range strings.Split(strings.TrimRight(string(data[:end]), "\r\n"), "\n")[1:] {
+		l = strings.TrimRight(l, " \t\r")
+		m.lines = append(m.lines, l)
 		if k, _, ok := strings.Cut(l, ":"); ok {
 			m.names = append(m.names, k)
 		}
 	}
 	m.body = raw
 	if gz && len(raw) > 0 {
+		zr, zerr := gzip.NewReader(bytes.NewReader(raw))
 		m.body = nil
-		if zr, err := gzip.NewReader(bytes.NewReader(raw)); err == nil {
-			m.body, _ = io.ReadAll(io.LimitReader(zr, pcapMaxBody+1)) // a bomb stops at the cap
+		if zerr == nil {
+			m.body, zerr = io.ReadAll(io.LimitReader(zr, pcapMaxBody+1)) // a bomb stops at the cap
+		}
+		if zerr != nil {
+			m.bodyCapped = true // no favicon hash over what did decode
+			if err == nil {
+				a.notes["HTTP gzip bodies that did not decode (kept as far as they went)"]++
+			}
 		}
 	}
 	if len(m.body) > pcapMaxBody {
@@ -189,6 +314,9 @@ func (a *pcapAsm) readHTTP(h *tcpHalf, dir int, s *tcpStream, cut bool) (m *http
 	}
 	m.bodyCapped = m.bodyCapped || err != nil
 	m.size = end + len(m.body)
+	if h.skip {
+		return m, end, partial
+	}
 	return m, len(data) - br.Buffered() - rd.Len(), partial
 }
 

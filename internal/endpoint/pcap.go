@@ -84,7 +84,7 @@ const (
 	pcapMaxRecords     = 30_000
 	pcapMaxRecordBytes = 128 << 20
 	pcapRecordOverhead = 4096
-	pcapMaxPending     = 64 // requests waiting for a response, per stream
+	pcapMaxPending     = 64 // requests waiting for their response, or responses for a request still arriving, per stream
 )
 
 const (
