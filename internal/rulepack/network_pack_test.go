@@ -69,7 +69,7 @@ func TestSuricataTier1EveryRule(t *testing.T) {
 				continue
 			}
 			all = append(all, r)
-			if p.Pack == "threatdefence-network" && !strings.HasSuffix(r.ID, "_NATIVE") {
+			if p.Pack == "threatdefence-network" && strings.HasPrefix(r.ID, "TD_SURI_") && !strings.HasSuffix(r.ID, "_NATIVE") {
 				tier1 = append(tier1, r)
 			}
 		}
@@ -115,7 +115,7 @@ func TestSuricataVendoredFilesAreLocked(t *testing.T) {
 	}
 	want := map[string]string{}
 	for _, f := range lock.Files {
-		if strings.HasSuffix(f.Path, ".rules") {
+		if strings.HasSuffix(f.Path, ".rules") && !strings.HasPrefix(f.Path, "feeds/") { // the dataset rules are read, not vendored
 			want["rules/upstream/suricata/"+f.Path] = f.Blob
 		}
 	}

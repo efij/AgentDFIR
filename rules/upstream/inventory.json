@@ -6,11 +6,11 @@
       "general": 4035
     },
     "by_disposition": {
-      "excluded": 4398,
-      "partial": 243,
+      "excluded": 4345,
+      "partial": 320,
       "partial:untested": 46,
       "supported": 709,
-      "unsupported": 41
+      "unsupported": 17
     },
     "by_kind": {
       "deployment": 3,
@@ -82,6 +82,10 @@
       "rows": 1991,
       "shared_console_ips": 58,
       "shared_console_ips_in_feeds_ipv4": 38
+    },
+    "network_extra": {
+      "ja4_labels": 68,
+      "rules": 22
     },
     "sigma": {
       "by_disposition": {
@@ -690,10 +694,13 @@
     {
       "blob": "1e9564c71be63e9f7c1dfdbc86c280653ce178c1",
       "class": "behavior",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "zeek",
       "path": "behaviors/zeek/agentic-behaviors/ai-stack-probes.zeek",
-      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZEEK_META_NOTICE"
+      ]
     },
     {
       "blob": "dba161059bdaf1f0ae161ff304d501723706b624",
@@ -706,26 +713,39 @@
     {
       "blob": "47d54615489744849659930aa125a224f484338b",
       "class": "behavior",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "zeek",
       "path": "behaviors/zeek/agentic-behaviors/callback-to-prober.zeek",
-      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZEEK_META_NOTICE"
+      ]
     },
     {
       "blob": "4dd8f1ae5d4ae4f58ed2aac05a2e3201f663ba18",
       "class": "behavior",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "zeek",
       "path": "behaviors/zeek/agentic-behaviors/config-backup-and-wsus.zeek",
-      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_B_BACKUP_SERVED, TD_ZEEK_B_BACKUP_SWEEP, TD_ZEEK_B_WSUS_PORT, TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZEEK_B_BACKUP_SERVED",
+        "TD_ZEEK_B_BACKUP_SWEEP",
+        "TD_ZEEK_B_WSUS_PORT",
+        "TD_ZEEK_META_NOTICE"
+      ]
     },
     {
       "blob": "b7c2928b63dbcafc8d6672e10fcdc4137386fbe3",
       "class": "behavior",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "zeek",
       "path": "behaviors/zeek/agentic-behaviors/console-auth-realm.zeek",
-      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_B_REALM, TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZEEK_B_REALM",
+        "TD_ZEEK_META_NOTICE"
+      ]
     },
     {
       "blob": "5ad6bbb912fe8a1a9843711d4606aac53e330603",
@@ -746,10 +766,13 @@
     {
       "blob": "294af8da5a0c55ced9998f70da07b106e3e17c91",
       "class": "behavior",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "zeek",
       "path": "behaviors/zeek/agentic-behaviors/frameworks/artex/main.zeek",
-      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZEEK_META_NOTICE"
+      ]
     },
     {
       "blob": "85af90d1e003f0f1eb7ccbc7cc42a0614e340f76",
@@ -762,10 +785,13 @@
     {
       "blob": "44ed4c4bfff3de6e0abc9ffd986ecabac28b076f",
       "class": "behavior",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "zeek",
       "path": "behaviors/zeek/agentic-behaviors/frameworks/autocve/main.zeek",
-      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZEEK_META_NOTICE"
+      ]
     },
     {
       "blob": "5ed354a3ae9124d304deabf5c3f8261318134815",
@@ -778,10 +804,13 @@
     {
       "blob": "21f92a3062d1fda365c8d9caca6286be0e0e42ae",
       "class": "behavior",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "zeek",
       "path": "behaviors/zeek/agentic-behaviors/frameworks/cairn/main.zeek",
-      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZEEK_META_NOTICE"
+      ]
     },
     {
       "blob": "db81a84160b1fb8069a31bde012179ca08885f11",
@@ -794,10 +823,13 @@
     {
       "blob": "027f8efefc04a3a3fe40141639b9d89418dd9f24",
       "class": "behavior",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "zeek",
       "path": "behaviors/zeek/agentic-behaviors/frameworks/cyberstrikeai/main.zeek",
-      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZEEK_META_NOTICE"
+      ]
     },
     {
       "blob": "cbbc7268bdeafed8dec55a031025adf7c5aff945",
@@ -818,10 +850,13 @@
     {
       "blob": "a5e4c50360ec5e607c7c42dbcf001b39c86ab7c0",
       "class": "behavior",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "zeek",
       "path": "behaviors/zeek/agentic-behaviors/frameworks/hermes/main.zeek",
-      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZEEK_META_NOTICE"
+      ]
     },
     {
       "blob": "f601c424c3e70207c93bdcdc1f1d7ab62e216680",
@@ -834,10 +869,13 @@
     {
       "blob": "9513a4dec6b0cc72e9776ca10c36954f578f2464",
       "class": "behavior",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "zeek",
       "path": "behaviors/zeek/agentic-behaviors/frameworks/hexstrike/main.zeek",
-      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZEEK_META_NOTICE"
+      ]
     },
     {
       "blob": "5c3208c2a1c63ed2548652e5254c783468eb96a6",
@@ -850,58 +888,80 @@
     {
       "blob": "46580f793d93e8748457b301449ee1805097a9bb",
       "class": "behavior",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "zeek",
       "path": "behaviors/zeek/agentic-behaviors/frameworks/luan1aoagent/main.zeek",
-      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZEEK_META_NOTICE"
+      ]
     },
     {
       "blob": "15378ea4a8bdfa06c72804d0082f190c8d7e1d8c",
       "class": "behavior",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "zeek",
       "path": "behaviors/zeek/agentic-behaviors/kerberos-enum-and-fan-out.zeek",
-      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZEEK_META_NOTICE"
+      ]
     },
     {
       "blob": "43cc18428e29364c56184c20ee5a1f4ef60cb3ca",
       "class": "behavior",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "zeek",
       "path": "behaviors/zeek/agentic-behaviors/main.zeek",
-      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZEEK_META_NOTICE"
+      ]
     },
     {
       "blob": "1051f7a78a7514c8420c4490a9ec3aa857560655",
       "class": "behavior",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "zeek",
       "path": "behaviors/zeek/agentic-behaviors/model-api-from-servers.zeek",
-      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_B_MODEL_API, TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZEEK_B_MODEL_API",
+        "TD_ZEEK_META_NOTICE"
+      ]
     },
     {
       "blob": "b4dc880424d1c33c20683f1dd009534404c975e2",
       "class": "behavior",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "zeek",
       "path": "behaviors/zeek/agentic-behaviors/out-of-band-lookups.zeek",
-      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZEEK_META_NOTICE"
+      ]
     },
     {
       "blob": "80d0d049af4d81143af0f550dc99df9b90d9e250",
       "class": "behavior",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "zeek",
       "path": "behaviors/zeek/agentic-behaviors/page-reader-with-attack-traffic.zeek",
-      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZEEK_META_NOTICE"
+      ]
     },
     {
       "blob": "0d2aa45aa51ffb261a93da9d06931cb22a99dd5a",
       "class": "behavior",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "zeek",
       "path": "behaviors/zeek/agentic-behaviors/rotating-proxy-probing.zeek",
-      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZEEK_META_NOTICE"
+      ]
     },
     {
       "blob": "1a9c2ba1ba8c2cc416921a6007d74ef1f1bda0ce",
@@ -2274,10 +2334,13 @@
     {
       "blob": "d66cfb62efd81d22d24f6d2c5021af9fff5248ad",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "exposure",
       "path": "exposure/artex-proxy-pool.csv",
-      "reason": "exposed-console inventory; never imported as indicators"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_EXP_ARTEX_PROXY_HEADER); the upstream engine is not run",
+      "rule_ids": [
+        "TD_EXP_ARTEX_PROXY_HEADER"
+      ]
     },
     {
       "blob": "dc5d01daf74ae958d0a4c0305a0b5a8525b1ca63",
@@ -7202,10 +7265,14 @@
     {
       "blob": "d3351319f74befadc82d75026d4b61351ac9a3de",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "ioc-feed",
       "path": "feeds/suricata/agentic-datasets.rules",
-      "reason": "list derived from iocs/indicators.csv, which is imported instead"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_DS_IPV4, TD_DS_IPV4_CIDR); the upstream engine is not run",
+      "rule_ids": [
+        "TD_DS_IPV4",
+        "TD_DS_IPV4_CIDR"
+      ]
     },
     {
       "blob": "6cc34404b440ac25cf3d2bcc8a0a4c8c652b63e5",
@@ -7226,10 +7293,14 @@
     {
       "blob": "6a3ddd6d7f594290adc16eaf183ca2d5eb438ad3",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "ioc-feed",
       "path": "feeds/suricata/td-ipv4.lst",
-      "reason": "list derived from iocs/indicators.csv, which is imported instead"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_DS_IPV4, TD_DS_IPV4_CIDR); the upstream engine is not run",
+      "rule_ids": [
+        "TD_DS_IPV4",
+        "TD_DS_IPV4_CIDR"
+      ]
     },
     {
       "blob": "d573a73ed2cbcd15b887085fb552234579c3f579",
@@ -7339,10 +7410,13 @@
     {
       "blob": "d6e58e0b9297ad070292a9b744df3ff35d021b29",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/agent-zero/zeek/intel/agent-zero.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "deb5a9850b8c51cfc668acbfb3b7caf1b0038c1e",
@@ -7564,10 +7638,13 @@
     {
       "blob": "1cc9bbf6b3a05b49ada3224addb329e8bb68a8e2",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/agentic-bug-hunter/zeek/intel/agentic-bug-hunter.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "b4e590e7a1e23151d0f07f4ca8d0545bd340b348",
@@ -7801,10 +7878,13 @@
     {
       "blob": "73032f318f822622a19c0c372b01949044c0cd6d",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/apex/zeek/intel/apex.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "a8d9f5479adc560125db52430ff64850e75e3167",
@@ -8194,10 +8274,13 @@
     {
       "blob": "5bf371d5d3cd2a52e3729a8246d366f5c369cea2",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/aria-x/zeek/intel/aria-x.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "989cf5c7512bd8081386e58341c310e7eff67ec1",
@@ -8375,10 +8458,13 @@
     {
       "blob": "4faeb2fa33ce72083f781d1f39cac9bd1d487f25",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/artemis/zeek/intel/artemis.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "a1b8636434edddd6b2bd7961f2094cadd66e31ef",
@@ -8837,10 +8923,13 @@
     {
       "blob": "321df00416f5d29488016236ae2dc502a179fd30",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "documentation",
       "path": "frameworks/artex/source-code-signals.md",
-      "reason": "documentation"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_JA4_ARTEX_DOC); the upstream engine is not run",
+      "rule_ids": [
+        "TD_JA4_ARTEX_DOC"
+      ]
     },
     {
       "blob": "ce8856caa79cd0761fcc642dc89660204611f080",
@@ -9163,18 +9252,28 @@
     {
       "blob": "391db747fbfe376e60c7fe012c8e78bd7436d3fb",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "zeek",
       "path": "frameworks/artex/zeek/artex/main.zeek",
-      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_ARTEX_AUTH, TD_ZEEK_ARTEX_PROBEPATH, TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZEEK_ARTEX_AUTH",
+        "TD_ZEEK_ARTEX_PROBEPATH",
+        "TD_ZEEK_META_NOTICE"
+      ]
     },
     {
       "blob": "caeca8348fa4c9fcff97a79d80b28a19f09617c1",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/artex/zeek/intel/artex.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_ADDR, TD_ZINTEL_FRAMEWORKS_SOFTWARE, TD_ZINTEL_FRAMEWORKS_SUBNET); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_ADDR",
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE",
+        "TD_ZINTEL_FRAMEWORKS_SUBNET"
+      ]
     },
     {
       "blob": "e7d5245b1f515a0855bfaa764c9f1d05d9f5c2e2",
@@ -9252,10 +9351,13 @@
     {
       "blob": "18ef8c7f54a72f46291844fff50bb2c3f3eb3008",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "zeek",
       "path": "frameworks/autocve/zeek/autocve/main.zeek",
-      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZEEK_META_NOTICE"
+      ]
     },
     {
       "blob": "ebd41b421705b139cb9d124c2f98960f21346182",
@@ -9564,10 +9666,13 @@
     {
       "blob": "e2a2f2102f30e1e9339890d4118198bbe4770779",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/autopt/zeek/intel/autopt.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "5c78bea0589df9b84fcba7f2061792f40a7713e4",
@@ -9892,10 +9997,13 @@
     {
       "blob": "b36c2326b89aac6cc5ad8d4ca7cc79b2744a7202",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/blitzstrike/zeek/intel/blitzstrike.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "400b5f72466c0016ac231221c4e9bd19b7c3f4aa",
@@ -10534,10 +10642,13 @@
     {
       "blob": "c2a8884bba5190e06eebc300633a5be5b68a0711",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/cai/zeek/intel/cai.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "048f7aaf1430d0074c0781d75f380e10f0406995",
@@ -11018,18 +11129,25 @@
     {
       "blob": "461f39d78db04b2b18f8b25b6842ac2c8d7d9b49",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "zeek",
       "path": "frameworks/cairn/zeek/cairn/main.zeek",
-      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZEEK_META_NOTICE"
+      ]
     },
     {
       "blob": "da70268a9961ce588d5553bd069b7012ae9ea32c",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/cairn/zeek/intel/cairn.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_ADDR, TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_ADDR",
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "d1f38d0d9b414f237b7d48f703583fad4a6d39ac",
@@ -11415,10 +11533,13 @@
     {
       "blob": "40acec4aa9712187bae728cef0080d4e2f6a56c0",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/clearwing/zeek/intel/clearwing.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "64a20dcb1c8b1542c572f70132728a6a0a031154",
@@ -11598,10 +11719,14 @@
     {
       "blob": "a3a51a7edf82e962df429c91a9da851d8c54a70b",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/clpz/zeek/intel/clpz.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_ADDR, TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_ADDR",
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "f3166df4385057fc214b8f61269ff9565df4bc6a",
@@ -11911,10 +12036,13 @@
     {
       "blob": "e733f213704e413c931c3fce9abd7fb72051674d",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/ctf-agent/zeek/intel/ctf-agent.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "9a8a24e0cd7edcc1d9c208eaad6940ecbd30030a",
@@ -12312,10 +12440,13 @@
     {
       "blob": "0a6f578f5434c50c1b2e6970a41661ad6d26add6",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/cyber-harness/zeek/intel/cyber-harness.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "f1842a4251d2afba37bc2f8861dd8daa36a62f49",
@@ -12497,10 +12628,13 @@
     {
       "blob": "cf6569edadc9180adcd2d43a7600448c69b102da",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/cybermes/zeek/intel/cybermes.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "15d637d1b6ae4fb7fd142aeef1808ea4034e1bd4",
@@ -12809,10 +12943,14 @@
     {
       "blob": "77eef95678206befa45af5788c1b1ea8cd7e4cf4",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "zeek",
       "path": "frameworks/cyberstrikeai/zeek/cyberstrikeai/main.zeek",
-      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_CSAI_CERT, TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZEEK_CSAI_CERT",
+        "TD_ZEEK_META_NOTICE"
+      ]
     },
     {
       "blob": "6d1b2630cb7f7edf45eb78a3440f92c948b45929",
@@ -12825,10 +12963,14 @@
     {
       "blob": "b8c39b2db6d1fb609e223c29fec6c961192a1e04",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/cyberstrikeai/zeek/intel/cyberstrikeai.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_ADDR, TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_ADDR",
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "c7f892485952be2ca9cb6dafadb5f46001bf0200",
@@ -13007,10 +13149,13 @@
     {
       "blob": "c117538f1b6be68ffa41f2d8853eac074af9dfbe",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/darkmoon/zeek/intel/darkmoon.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "6f67dc24b0e310728a061b3090433f161bb3d0f0",
@@ -13384,10 +13529,13 @@
     {
       "blob": "1733e1774d80583bdb9281f8d85bdfd3a8d5e3ce",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/decepticon/zeek/intel/decepticon.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "daefbce9cc6b59cce19ee5b10cfb4092d11050fe",
@@ -13860,10 +14008,13 @@
     {
       "blob": "517fcdcc7eef64a1fe9b31bf5ca78142abf06605",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/guardian/zeek/intel/guardian.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "ecb91f321d33d0f7966e1fe38c5df42380a469cd",
@@ -14599,18 +14750,24 @@
     {
       "blob": "f9508d886772b211bb68879fc74ea9e24baea7d2",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "zeek",
       "path": "frameworks/hermes/zeek/hermes/main.zeek",
-      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZEEK_META_NOTICE"
+      ]
     },
     {
       "blob": "6771024348b5a4250d3bb66fdd5fc3f41daebd72",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/hermes/zeek/intel/hermes.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_ADDR); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_ADDR"
+      ]
     },
     {
       "blob": "fa53e9010b65acc678eee18cb6822d84b7cb056d",
@@ -14777,10 +14934,13 @@
     {
       "blob": "ca66a2b349b9b5a7bf6818a8e4a54b28a93c44d5",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/hexstrike-redteam/zeek/intel/hexstrike-redteam.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "8fdbbfc611abf8ed6a218ee24dbb26a0e779fc1f",
@@ -14986,18 +15146,25 @@
     {
       "blob": "bd3a66ba8e6fad240829139f5c77729251c24040",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "zeek",
       "path": "frameworks/hexstrike/zeek/hexstrike/main.zeek",
-      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_HEX_TOOLAPI, TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZEEK_HEX_TOOLAPI",
+        "TD_ZEEK_META_NOTICE"
+      ]
     },
     {
       "blob": "0b3714fe388c9f8e56dd00efab8fef699bcd0b80",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/hexstrike/zeek/intel/hexstrike.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "a257b63565b9c485acdf66cc59441469ea3f8296",
@@ -15378,10 +15545,13 @@
     {
       "blob": "b96b22ff17534727ae591f748331b2f85a88b97b",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/kaligpt/zeek/intel/kaligpt.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "73543c0395ddf4f0d88f461b85f831bf371b5391",
@@ -15587,10 +15757,13 @@
     {
       "blob": "e2e70a283fc3b029dea9064fceab10ad0dbc7fec",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/lazyown/zeek/intel/lazyown.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "e29ed18d5ab55c7096ad2f752c139d98a9853658",
@@ -15680,10 +15853,15 @@
     {
       "blob": "e5b7235686d7be82ead97cece9e2dba85d59bf03",
       "class": "framework",
-      "disposition": "unsupported",
+      "disposition": "partial",
       "kind": "zeek",
       "path": "frameworks/luan1aoagent/zeek/luan1aoagent/main.zeek",
-      "reason": "Zeek script needs Zeek; Zeek logs load through the zeek adapters"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_LUAN_COOKIE, TD_ZEEK_LUAN_UA, TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZEEK_LUAN_COOKIE",
+        "TD_ZEEK_LUAN_UA",
+        "TD_ZEEK_META_NOTICE"
+      ]
     },
     {
       "blob": "3f9228d084d731b600cc2b4fd97af5e3be1e678c",
@@ -15992,10 +16170,13 @@
     {
       "blob": "7829f41d21b153204ed492d2c65feada80100576",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/mergen/zeek/intel/mergen.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "951973d3f2272cf5103cf2b383b251def3e7dc5e",
@@ -16185,10 +16366,13 @@
     {
       "blob": "f92fcda61683ffe35e804a610814fad873c33088",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/mitsu/zeek/intel/mitsu.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "e642bfa27cf6e9b9288684308f405c97a72f1d2d",
@@ -16376,10 +16560,13 @@
     {
       "blob": "14b83b92a8044ad611f095bc8219c8927635d9d5",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/nebula/zeek/intel/nebula.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "5d4cfae51b93e888b6658f7846e3d99775387cc6",
@@ -16634,10 +16821,13 @@
     {
       "blob": "aa4523295f4ecd3c4b6495d2702236b37c8e6b7e",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/neurosploit/zeek/intel/neurosploit.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "86f03284ee895069eb3cc37dc5a966f8d1111437",
@@ -16816,10 +17006,13 @@
     {
       "blob": "adcf688e748f0fc3abbf6eb6fbd729b5f69f5ffe",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/numasec/zeek/intel/numasec.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "b9917eb749af46a983d09440e85a08b1a2786388",
@@ -17000,10 +17193,13 @@
     {
       "blob": "791901b770bf3e08ac9853463c67495c423cf26d",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/nyxstrike/zeek/intel/nyxstrike.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "3cae46d821915582b26f3afe3d76aee86b485b38",
@@ -17255,10 +17451,13 @@
     {
       "blob": "8a98066180b73eaa7afd3c79410debaf3b08a86e",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/openhack/zeek/intel/openhack.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "3633bd80550cb9ca506a6f105c52fc56bbd0b073",
@@ -17441,10 +17640,13 @@
     {
       "blob": "3079573e2cd2789a2bd1c207714fb89f87913d7b",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/pentagi/zeek/intel/pentagi.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_ADDR); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_ADDR"
+      ]
     },
     {
       "blob": "d2352ec361742f040e3bd419646e8f62c17e2797",
@@ -17631,10 +17833,13 @@
     {
       "blob": "be70246a745ade50a9ab5e4c8bf42ebd4cadd4bb",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/pentest-agent-suite/zeek/intel/pentest-agent-suite.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "018ac9ee09aaa62470f0ff33036f0a5d4f9e01c9",
@@ -17839,10 +18044,13 @@
     {
       "blob": "d3f06361f02e505a5186f66db65bf679924510ef",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/pentest-ai/zeek/intel/pentest-ai.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "ee2abe918cfa43e34caa45047c2b4d410b2aa0aa",
@@ -18010,10 +18218,13 @@
     {
       "blob": "e2c9932fe7038b4b00760281ee6b3554ec005ac7",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/pentest-copilot/zeek/intel/pentest-copilot.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "17e370a14cfd1472c6776ad8ba8a6f9ffca1d316",
@@ -18183,10 +18394,13 @@
     {
       "blob": "4e9a100db0773c6a29574696427ef313ed319d55",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/pentest-harness/zeek/intel/pentest-harness.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "521724b24461cbffa4ab36a405153786d04a43cf",
@@ -18517,10 +18731,13 @@
     {
       "blob": "cd302ce8ecfc1b7bb17729d3bf5bf2496ea624e3",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/pentestcode/zeek/intel/pentestcode.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "28432ed061dfbfc866df89986f30313c1b6e0cf6",
@@ -18675,10 +18892,13 @@
     {
       "blob": "3750bed4e1f9a302d7c2607a3ac4e88da7bee48a",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/pentesterflow/zeek/intel/pentesterflow.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "7b1a647b55bd0cfdb9884798caf167902a3ed931",
@@ -18967,10 +19187,13 @@
     {
       "blob": "3ca53255e323121e8617fb9a28cf7e2eb8d4530f",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/pentestswarm/zeek/intel/pentestswarm.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "44c5be37667f28c51a21c5a13f99ffb6acc8b2ac",
@@ -19054,10 +19277,13 @@
     {
       "blob": "16362ae1b43a5b5511581ecfe8b57526757b042c",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/prompt-packs/zeek/intel/prompt-packs.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "abd7bdca5454d4acfe8455d5629571a5a0f81712",
@@ -19246,10 +19472,13 @@
     {
       "blob": "999d7e401fa242dd0ffaf972b5ba217790b08a5d",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/raptor/zeek/intel/raptor.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "fa3a9b25fe56b3c62eecb0dd2a9ce692283c39ec",
@@ -19496,10 +19725,13 @@
     {
       "blob": "5bc2b8a6127d4ca3e1f7dee5108f738b89fde975",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/redamon/zeek/intel/redamon.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "b962e784c02ece68c88d56a96466953ecc843dd3",
@@ -20206,10 +20438,13 @@
     {
       "blob": "3caadee99f76faa39b3e3e906bde0c18da231b5f",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/strix/zeek/intel/strix.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_ADDR); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_ADDR"
+      ]
     },
     {
       "blob": "6040cf8f3a4acf7c0d526d6b5ef015a15b731c8a",
@@ -20424,10 +20659,13 @@
     {
       "blob": "fa7e1f5db64289252ba2e17a9b6c1ffef234c342",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/vigilo/zeek/intel/vigilo.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "e7c8437585e164bf80a6508dad0df3c0d9853664",
@@ -20611,10 +20849,13 @@
     {
       "blob": "bf8a8a8009e1ffcf4acebdf8a8b7fc296076d7c0",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/virga/zeek/intel/virga.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "cbba541615f3b883da391991106a4735a14d7a04",
@@ -20958,10 +21199,13 @@
     {
       "blob": "21bc48f03bf22e0769a7431bcc8ea226b73077de",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/xalgorix/zeek/intel/xalgorix.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "0b1e90741e89b20da64ba43c3ddf7270ad42fe45",
@@ -21227,10 +21471,13 @@
     {
       "blob": "41ceadeeb368a779dc7577ee2d623d3489995a8b",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/zerosecurity/zeek/intel/zerosecurity.intel",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_FRAMEWORKS_SOFTWARE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_FRAMEWORKS_SOFTWARE"
+      ]
     },
     {
       "blob": "39814a1e36424fb4f6e849e9909592aaf44fb02e",
@@ -43684,10 +43931,13 @@
     {
       "blob": "afbc879f21df41713c6ef8c1daa43acb729e6e7c",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "retired",
       "path": "retired/mapta/zeek/intel/mapta.intel",
-      "reason": "retired upstream"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_RETIRED_DOMAIN); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_RETIRED_DOMAIN"
+      ]
     },
     {
       "blob": "db031f2ee5ea7d6e4a21752ec11f24d029b828ab",
@@ -43836,10 +44086,14 @@
     {
       "blob": "3f10e8e8cc4132db76cab89c2aea22d280854a9b",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "retired",
       "path": "retired/mcp-for-security/zeek/intel/mcp-for-security.intel",
-      "reason": "retired upstream"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZINTEL_RETIRED_SOFTWARE, TD_ZINTEL_RETIRED_URL); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZINTEL_RETIRED_SOFTWARE",
+        "TD_ZINTEL_RETIRED_URL"
+      ]
     },
     {
       "blob": "d95884e2e9a2b5d10507a3d45b42ebeb83faaf71",

@@ -26,9 +26,10 @@ func networkPack(t *testing.T) (tier1, native map[string]Rule) {
 			continue
 		}
 		for _, r := range p.Rules {
-			if strings.HasSuffix(r.ID, "_NATIVE") {
+			switch {
+			case strings.HasSuffix(r.ID, "_NATIVE"):
 				native[r.ID] = r
-			} else {
+			case strings.HasPrefix(r.ID, "TD_SURI_"):
 				tier1[r.ID] = r
 			}
 		}
@@ -93,10 +94,25 @@ func TestNetworkPackFixtures(t *testing.T) {
 }
 
 // TestNetworkPackRejectsByLogsource (Review Focus 1): a Sysmon record and
-// an imported Suricata alert run no condition of any native rule; the
-// logsource rejects them before any value regex.
+// an imported Suricata alert run no condition of any native, Zeek port,
+// intel, dataset or JA4 rule; the logsource rejects them before any value
+// regex.
 func TestNetworkPackRejectsByLogsource(t *testing.T) {
 	_, native := networkPack(t)
+	packs, _, err := Embedded()
+	if err != nil {
+		t.Fatal(err)
+	}
+	all := map[string]Rule{}
+	for _, p := range packs {
+		if p.Pack == "threatdefence-network" {
+			for _, r := range p.Rules {
+				if !strings.HasPrefix(r.ID, "TD_SURI_") || strings.HasSuffix(r.ID, "_NATIVE") {
+					all[r.ID] = r // every rule but the Tier 1 alert rules
+				}
+			}
+		}
+	}
 	evals := 0
 	evalHook = func() { evals++ }
 	defer func() { evalHook = nil }()
@@ -107,7 +123,13 @@ func TestNetworkPackRejectsByLogsource(t *testing.T) {
 	alert.SetRaw("alert.signature_id", "3811801")
 	alert.SetRaw("http.http_user_agent", "LuaN1aoAgent/1.0")
 	for _, rec := range []endpoint.Record{sysmon, alert} {
-		for _, r := range native {
+		for _, r := range all {
+			// The ports on category webserver route by Source like every
+			// TD_WEB rule; the engine never runs them on an alert
+			// (correlate alertRules), so only the Sysmon record counts.
+			if rec.Source == "suricata" && r.Match.Logsource.Category == "webserver" {
+				continue
+			}
 			if ok, _ := r.MatchRecord(rec); ok {
 				t.Errorf("%s matched a %s record", r.ID, rec.Source)
 			}

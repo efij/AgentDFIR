@@ -1,0 +1,688 @@
+{
+  "blob": "312f27a461fd5b1f268e54d5d6d7693db44768fa",
+  "labels": [
+    {
+      "alpn": "h2,http/1.1",
+      "client": "net/http",
+      "client_versions": "",
+      "ja4": "t13d1311h2_f57a46bbacb6_e7c285222651",
+      "runtime": "Go 1.23.12",
+      "stack": "Go",
+      "tls_library": "Go crypto/tls",
+      "user_agent": "Go-http-client/<version>"
+    },
+    {
+      "alpn": "h2,http/1.1",
+      "client": "net/http",
+      "client_versions": "",
+      "ja4": "t13d1311h2_f57a46bbacb6_e7c285222651",
+      "runtime": "Go 1.24.7",
+      "stack": "Go",
+      "tls_library": "Go crypto/tls",
+      "user_agent": "Go-http-client/<version>"
+    },
+    {
+      "alpn": "h2,http/1.1",
+      "client": "net/http",
+      "client_versions": "",
+      "ja4": "t13d1312h2_f57a46bbacb6_ab7e3b40a677",
+      "runtime": "Go 1.26.11",
+      "stack": "Go",
+      "tls_library": "Go crypto/tls",
+      "user_agent": "Go-http-client/<version>"
+    },
+    {
+      "alpn": "h2,http/1.1",
+      "client": "net/http",
+      "client_versions": "",
+      "ja4": "t13d1312h2_f57a46bbacb6_ab7e3b40a677",
+      "runtime": "Go 1.25.5",
+      "stack": "Go",
+      "tls_library": "Go crypto/tls",
+      "user_agent": "Go-http-client/<version>"
+    },
+    {
+      "alpn": "h2,http/1.1",
+      "client": "net/http",
+      "client_versions": "",
+      "ja4": "t13d1312h2_f57a46bbacb6_f50d94e863eb",
+      "runtime": "Go 1.27.4",
+      "stack": "Go",
+      "tls_library": "Go crypto/tls",
+      "user_agent": "Go-http-client/<version>"
+    },
+    {
+      "alpn": "h2,http/1.1",
+      "client": "net/http",
+      "client_versions": "",
+      "ja4": "t13d1411h2_cbb2034c60b8_e7c285222651",
+      "runtime": "Go 1.22.12",
+      "stack": "Go",
+      "tls_library": "Go crypto/tls",
+      "user_agent": "Go-http-client/<version>"
+    },
+    {
+      "alpn": "h2,http/1.1",
+      "client": "new headless mode",
+      "client_versions": "158.0.8127.36",
+      "ja4": "t13d1516h2_8daaf6152771_447d952d5833",
+      "runtime": "",
+      "stack": "Chromium (browser, for contrast)",
+      "tls_library": "BoringSSL (Chromium 158.0.8127.36)",
+      "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+    },
+    {
+      "alpn": "h2,http/1.1",
+      "client": "headless shell",
+      "client_versions": "158.0.8127.36",
+      "ja4": "t13d1516h2_8daaf6152771_806a8c22fdea",
+      "runtime": "",
+      "stack": "Chromium (browser, for contrast)",
+      "tls_library": "BoringSSL (Chromium 158.0.8127.36)",
+      "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36"
+    },
+    {
+      "alpn": "h2,http/1.1",
+      "client": "curl_cffi copying Chrome",
+      "client_versions": "0.13.0",
+      "ja4": "t13d1516h2_8daaf6152771_d8a2da3f94cd",
+      "runtime": "Python 3.9.10",
+      "stack": "Browser impersonation (for contrast)",
+      "tls_library": "OpenSSL 1.1.1m",
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
+    },
+    {
+      "alpn": "h2,http/1.1",
+      "client": "curl_cffi copying Chrome",
+      "client_versions": "0.17.0",
+      "ja4": "t13d1517h2_8daaf6152771_cb7bf5808d99",
+      "runtime": "Python 3.10.13, 3.11.6, 3.12.3, 3.12.7, 3.13.14, 3.13.18, 3.14.6",
+      "stack": "Browser impersonation (for contrast)",
+      "tls_library": "OpenSSL 3.0.11, 3.0.13, 3.0.15, 3.5.7",
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36"
+    },
+    {
+      "alpn": "h2,http/1.1",
+      "client": "new headless mode",
+      "client_versions": "158.0.8127.36",
+      "ja4": "t13d1517h2_8daaf6152771_fcc6299d5175",
+      "runtime": "",
+      "stack": "Chromium (browser, for contrast)",
+      "tls_library": "BoringSSL (Chromium 158.0.8127.36)",
+      "user_agent": "handshake not completed"
+    },
+    {
+      "alpn": "none",
+      "client": "aiohttp",
+      "client_versions": "3.9.5, 3.10.11",
+      "ja4": "t13d171100_ab0a1bf427ad_8e6e362c5eac",
+      "runtime": "Python 3.13.14, 3.14.6",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.5.7",
+      "user_agent": "Python/<version> aiohttp/<version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "requests on urllib3 2",
+      "client_versions": "2.31.0 (urllib3 2.0.7), 2.32.3 (urllib3 2.2.3), 2.34.2 (urllib3 2.8.0)",
+      "ja4": "t13d1712h1_ab0a1bf427ad_882d495ac381",
+      "runtime": "Python 3.13.14, 3.14.6",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.5.7",
+      "user_agent": "python-requests/<version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "Anthropic SDK",
+      "client_versions": "2.15.0 (httpx2 2.17.0)",
+      "ja4": "t13d1712h1_ab0a1bf427ad_8e6e362c5eac",
+      "runtime": "Python 3.13.14, 3.14.6",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.5.7",
+      "user_agent": "Anthropic/Python <version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "OpenAI SDK",
+      "client_versions": "3.61.0 (httpx2 2.17.0)",
+      "ja4": "t13d1712h1_ab0a1bf427ad_8e6e362c5eac",
+      "runtime": "Python 3.13.14, 3.14.6",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.5.7",
+      "user_agent": "OpenAI/Python <version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "aiohttp",
+      "client_versions": "3.14.5",
+      "ja4": "t13d1712h1_ab0a1bf427ad_8e6e362c5eac",
+      "runtime": "Python 3.13.14, 3.14.6",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.5.7",
+      "user_agent": "Python/<version> aiohttp/<version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "httpx",
+      "client_versions": "0.28.1, 0.29.0",
+      "ja4": "t13d1712h1_ab0a1bf427ad_8e6e362c5eac",
+      "runtime": "Python 3.13.14, 3.14.6",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.5.7",
+      "user_agent": "python-httpx/<version>"
+    },
+    {
+      "alpn": "http/1.1,h2",
+      "client": "httpx with http2=True",
+      "client_versions": "0.28.1",
+      "ja4": "t13d1712h1_ab0a1bf427ad_8e6e362c5eac",
+      "runtime": "Python 3.13.14, 3.14.6",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.5.7",
+      "user_agent": "python-httpx/<version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "urllib",
+      "client_versions": "",
+      "ja4": "t13d1713h1_ab0a1bf427ad_89ab6efea773",
+      "runtime": "Python 3.13.14, 3.14.6",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.5.7",
+      "user_agent": "Python-urllib/<version>"
+    },
+    {
+      "alpn": "none",
+      "client": "aiohttp",
+      "client_versions": "3.8.6, 3.9.5, 3.10.11",
+      "ja4": "t13d181100_85036bcba153_d41ae481755e",
+      "runtime": "Python 3.10.13, 3.11.6, 3.12.7, 3.13.18",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.0.11, 3.0.13, 3.0.15",
+      "user_agent": "Python/<version> aiohttp/<version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "requests on urllib3 2",
+      "client_versions": "2.31.0 (urllib3 2.0.7), 2.32.3 (urllib3 2.2.3), 2.34.2 (urllib3 2.8.0)",
+      "ja4": "t13d1812h1_85036bcba153_b26ce05bbdd6",
+      "runtime": "Python 3.10.13, 3.11.6, 3.12.7, 3.13.18",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.0.11, 3.0.13, 3.0.15",
+      "user_agent": "python-requests/<version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "Anthropic SDK",
+      "client_versions": "2.15.0 (httpx2 2.14.0), 2.15.0 (httpx2 2.17.0)",
+      "ja4": "t13d1812h1_85036bcba153_d41ae481755e",
+      "runtime": "Python 3.10.13, 3.11.6, 3.12.7, 3.13.18",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.0.11, 3.0.13, 3.0.15",
+      "user_agent": "Anthropic/Python <version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "OpenAI SDK",
+      "client_versions": "3.61.0 (httpx2 2.14.0), 3.61.0 (httpx2 2.17.0)",
+      "ja4": "t13d1812h1_85036bcba153_d41ae481755e",
+      "runtime": "Python 3.10.13, 3.11.6, 3.12.7, 3.13.18",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.0.11, 3.0.13, 3.0.15",
+      "user_agent": "OpenAI/Python <version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "aiohttp",
+      "client_versions": "3.14.5",
+      "ja4": "t13d1812h1_85036bcba153_d41ae481755e",
+      "runtime": "Python 3.10.13, 3.11.6, 3.12.7, 3.13.18",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.0.11, 3.0.13, 3.0.15",
+      "user_agent": "Python/<version> aiohttp/<version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "httpx",
+      "client_versions": "0.28.1, 0.29.0",
+      "ja4": "t13d1812h1_85036bcba153_d41ae481755e",
+      "runtime": "Python 3.10.13, 3.11.6, 3.12.7, 3.13.18",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.0.11, 3.0.13, 3.0.15",
+      "user_agent": "python-httpx/<version>"
+    },
+    {
+      "alpn": "http/1.1,h2",
+      "client": "httpx with http2=True",
+      "client_versions": "0.28.1",
+      "ja4": "t13d1812h1_85036bcba153_d41ae481755e",
+      "runtime": "Python 3.10.13, 3.11.6, 3.12.7, 3.13.18",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.0.11, 3.0.13, 3.0.15",
+      "user_agent": "python-httpx/<version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "urllib",
+      "client_versions": "",
+      "ja4": "t13d1813h1_85036bcba153_d339722ba4af",
+      "runtime": "Python 3.10.13, 3.11.6, 3.12.7, 3.13.18",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.0.11, 3.0.13, 3.0.15",
+      "user_agent": "Python-urllib/<version>"
+    },
+    {
+      "alpn": "h2,http/1.1",
+      "client": "net/http",
+      "client_versions": "",
+      "ja4": "t13d1911h2_9dc949149365_e7c285222651",
+      "runtime": "Go 1.21.13",
+      "stack": "Go",
+      "tls_library": "Go crypto/tls",
+      "user_agent": "Go-http-client/<version>"
+    },
+    {
+      "alpn": "h2,http/1.1",
+      "client": "curl_cffi, no browser profile",
+      "client_versions": "0.17.0",
+      "ja4": "t13d2712h2_b4f9224df7c1_cbb9361b6bf9",
+      "runtime": "Python 3.10.13, 3.11.6, 3.12.3, 3.12.7, 3.13.14, 3.13.18, 3.14.6",
+      "stack": "Browser impersonation (for contrast)",
+      "tls_library": "OpenSSL 3.0.11, 3.0.13, 3.0.15, 3.5.7",
+      "user_agent": "none sent"
+    },
+    {
+      "alpn": "h2,http/1.1",
+      "client": "curl_cffi, no browser profile",
+      "client_versions": "0.13.0",
+      "ja4": "t13d2812h2_257f3020b3a2_cbb9361b6bf9",
+      "runtime": "Python 3.9.10",
+      "stack": "Browser impersonation (for contrast)",
+      "tls_library": "OpenSSL 1.1.1m",
+      "user_agent": "none sent"
+    },
+    {
+      "alpn": "none",
+      "client": "aiohttp",
+      "client_versions": "3.8.6, 3.9.5, 3.10.11",
+      "ja4": "t13d311100_e8f1e7e78f70_24695f2957a7",
+      "runtime": "Python 3.9.10",
+      "stack": "Python",
+      "tls_library": "OpenSSL 1.1.1m",
+      "user_agent": "Python/<version> aiohttp/<version>"
+    },
+    {
+      "alpn": "none",
+      "client": "aiohttp",
+      "client_versions": "3.9.5, 3.10.11",
+      "ja4": "t13d311100_e8f1e7e78f70_d41ae481755e",
+      "runtime": "Python 3.12.3",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.0.13",
+      "user_agent": "Python/<version> aiohttp/<version>"
+    },
+    {
+      "alpn": "none",
+      "client": "urllib",
+      "client_versions": "",
+      "ja4": "t13d311200_e8f1e7e78f70_550dd089df7a",
+      "runtime": "Python 3.9.10",
+      "stack": "Python",
+      "tls_library": "OpenSSL 1.1.1m",
+      "user_agent": "Python-urllib/<version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "Anthropic SDK",
+      "client_versions": "0.125.0 (httpx 0.28.1)",
+      "ja4": "t13d3112h1_e8f1e7e78f70_24695f2957a7",
+      "runtime": "Python 3.9.10",
+      "stack": "Python",
+      "tls_library": "OpenSSL 1.1.1m",
+      "user_agent": "Anthropic/Python <version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "OpenAI SDK",
+      "client_versions": "2.48.0 (httpx 0.28.1)",
+      "ja4": "t13d3112h1_e8f1e7e78f70_24695f2957a7",
+      "runtime": "Python 3.9.10",
+      "stack": "Python",
+      "tls_library": "OpenSSL 1.1.1m",
+      "user_agent": "OpenAI/Python <version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "aiohttp",
+      "client_versions": "3.13.5",
+      "ja4": "t13d3112h1_e8f1e7e78f70_24695f2957a7",
+      "runtime": "Python 3.9.10",
+      "stack": "Python",
+      "tls_library": "OpenSSL 1.1.1m",
+      "user_agent": "Python/<version> aiohttp/<version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "httpx",
+      "client_versions": "0.28.1",
+      "ja4": "t13d3112h1_e8f1e7e78f70_24695f2957a7",
+      "runtime": "Python 3.9.10",
+      "stack": "Python",
+      "tls_library": "OpenSSL 1.1.1m",
+      "user_agent": "python-httpx/<version>"
+    },
+    {
+      "alpn": "http/1.1,h2",
+      "client": "httpx with http2=True",
+      "client_versions": "0.28.1",
+      "ja4": "t13d3112h1_e8f1e7e78f70_24695f2957a7",
+      "runtime": "Python 3.9.10",
+      "stack": "Python",
+      "tls_library": "OpenSSL 1.1.1m",
+      "user_agent": "python-httpx/<version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "requests on urllib3 2",
+      "client_versions": "2.31.0 (urllib3 2.0.7), 2.32.3 (urllib3 2.2.3), 2.32.5 (urllib3 2.6.3)",
+      "ja4": "t13d3112h1_e8f1e7e78f70_8d633dac7124",
+      "runtime": "Python 3.9.10",
+      "stack": "Python",
+      "tls_library": "OpenSSL 1.1.1m",
+      "user_agent": "python-requests/<version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "requests on urllib3 2",
+      "client_versions": "2.31.0 (urllib3 2.0.7), 2.32.3 (urllib3 2.2.3), 2.34.2 (urllib3 2.8.0)",
+      "ja4": "t13d3112h1_e8f1e7e78f70_b26ce05bbdd6",
+      "runtime": "Python 3.12.3",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.0.13",
+      "user_agent": "python-requests/<version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "curl --http1.1",
+      "client_versions": "8.5.0",
+      "ja4": "t13d3112h1_e8f1e7e78f70_b26ce05bbdd6",
+      "runtime": "",
+      "stack": "curl",
+      "tls_library": "OpenSSL 3.0.13",
+      "user_agent": "curl/<version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "Anthropic SDK",
+      "client_versions": "2.15.0 (httpx2 2.17.0)",
+      "ja4": "t13d3112h1_e8f1e7e78f70_d41ae481755e",
+      "runtime": "Python 3.12.3",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.0.13",
+      "user_agent": "Anthropic/Python <version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "OpenAI SDK",
+      "client_versions": "3.61.0 (httpx2 2.17.0)",
+      "ja4": "t13d3112h1_e8f1e7e78f70_d41ae481755e",
+      "runtime": "Python 3.12.3",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.0.13",
+      "user_agent": "OpenAI/Python <version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "aiohttp",
+      "client_versions": "3.14.5",
+      "ja4": "t13d3112h1_e8f1e7e78f70_d41ae481755e",
+      "runtime": "Python 3.12.3",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.0.13",
+      "user_agent": "Python/<version> aiohttp/<version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "httpx",
+      "client_versions": "0.28.1, 0.29.0",
+      "ja4": "t13d3112h1_e8f1e7e78f70_d41ae481755e",
+      "runtime": "Python 3.12.3",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.0.13",
+      "user_agent": "python-httpx/<version>"
+    },
+    {
+      "alpn": "http/1.1,h2",
+      "client": "httpx with http2=True",
+      "client_versions": "0.28.1",
+      "ja4": "t13d3112h1_e8f1e7e78f70_d41ae481755e",
+      "runtime": "Python 3.12.3",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.0.13",
+      "user_agent": "python-httpx/<version>"
+    },
+    {
+      "alpn": "h2,http/1.1",
+      "client": "curl",
+      "client_versions": "8.5.0",
+      "ja4": "t13d3112h2_e8f1e7e78f70_b26ce05bbdd6",
+      "runtime": "",
+      "stack": "curl",
+      "tls_library": "OpenSSL 3.0.13",
+      "user_agent": "curl/<version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "urllib",
+      "client_versions": "",
+      "ja4": "t13d3113h1_e8f1e7e78f70_d339722ba4af",
+      "runtime": "Python 3.12.3",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.0.13",
+      "user_agent": "Python-urllib/<version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "requests on urllib3 1",
+      "client_versions": "2.25.1 (urllib3 1.26.5), 2.31.0 (urllib3 1.26.18)",
+      "ja4": "t13d3612h1_bcee18a5b459_882d495ac381",
+      "runtime": "Python 3.13.14, 3.14.6",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.5.7",
+      "user_agent": "python-requests/<version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "Anthropic SDK",
+      "client_versions": "0.39.0 (httpx 0.27.2)",
+      "ja4": "t13d3613h1_bcee18a5b459_89ab6efea773",
+      "runtime": "Python 3.13.14, 3.14.6",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.5.7",
+      "user_agent": "Anthropic/Python <version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "OpenAI SDK",
+      "client_versions": "1.54.0 (httpx 0.27.2)",
+      "ja4": "t13d3613h1_bcee18a5b459_89ab6efea773",
+      "runtime": "Python 3.13.14, 3.14.6",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.5.7",
+      "user_agent": "OpenAI/Python <version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "httpx",
+      "client_versions": "0.23.3, 0.24.1, 0.27.2",
+      "ja4": "t13d3613h1_bcee18a5b459_89ab6efea773",
+      "runtime": "Python 3.13.14, 3.14.6",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.5.7",
+      "user_agent": "python-httpx/<version>"
+    },
+    {
+      "alpn": "http/1.1,h2",
+      "client": "httpx with http2=True",
+      "client_versions": "0.27.2",
+      "ja4": "t13d3613h1_bcee18a5b459_89ab6efea773",
+      "runtime": "Python 3.13.14, 3.14.6",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.5.7",
+      "user_agent": "python-httpx/<version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "requests on urllib3 1",
+      "client_versions": "2.25.1 (urllib3 1.26.5), 2.31.0 (urllib3 1.26.18)",
+      "ja4": "t13d4312h1_c7886603b240_8d633dac7124",
+      "runtime": "Python 3.9.10",
+      "stack": "Python",
+      "tls_library": "OpenSSL 1.1.1m",
+      "user_agent": "python-requests/<version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "requests on urllib3 1",
+      "client_versions": "2.25.1 (urllib3 1.26.5), 2.31.0 (urllib3 1.26.18)",
+      "ja4": "t13d4312h1_c7886603b240_b26ce05bbdd6",
+      "runtime": "Python 3.10.13, 3.11.6, 3.12.3, 3.12.7, 3.13.18",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.0.11, 3.0.13, 3.0.15",
+      "user_agent": "python-requests/<version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "Anthropic SDK",
+      "client_versions": "0.39.0 (httpx 0.27.2)",
+      "ja4": "t13d4313h1_c7886603b240_550dd089df7a",
+      "runtime": "Python 3.9.10",
+      "stack": "Python",
+      "tls_library": "OpenSSL 1.1.1m",
+      "user_agent": "Anthropic/Python <version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "OpenAI SDK",
+      "client_versions": "1.54.0 (httpx 0.27.2)",
+      "ja4": "t13d4313h1_c7886603b240_550dd089df7a",
+      "runtime": "Python 3.9.10",
+      "stack": "Python",
+      "tls_library": "OpenSSL 1.1.1m",
+      "user_agent": "OpenAI/Python <version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "httpx",
+      "client_versions": "0.23.3, 0.24.1, 0.27.2",
+      "ja4": "t13d4313h1_c7886603b240_550dd089df7a",
+      "runtime": "Python 3.9.10",
+      "stack": "Python",
+      "tls_library": "OpenSSL 1.1.1m",
+      "user_agent": "python-httpx/<version>"
+    },
+    {
+      "alpn": "http/1.1,h2",
+      "client": "httpx with http2=True",
+      "client_versions": "0.27.2",
+      "ja4": "t13d4313h1_c7886603b240_550dd089df7a",
+      "runtime": "Python 3.9.10",
+      "stack": "Python",
+      "tls_library": "OpenSSL 1.1.1m",
+      "user_agent": "python-httpx/<version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "Anthropic SDK",
+      "client_versions": "0.39.0 (httpx 0.27.2)",
+      "ja4": "t13d4313h1_c7886603b240_d339722ba4af",
+      "runtime": "Python 3.10.13, 3.11.6, 3.12.3, 3.12.7, 3.13.18",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.0.11, 3.0.13, 3.0.15",
+      "user_agent": "Anthropic/Python <version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "OpenAI SDK",
+      "client_versions": "1.54.0 (httpx 0.27.2)",
+      "ja4": "t13d4313h1_c7886603b240_d339722ba4af",
+      "runtime": "Python 3.10.13, 3.11.6, 3.12.3, 3.12.7, 3.13.18",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.0.11, 3.0.13, 3.0.15",
+      "user_agent": "OpenAI/Python <version>"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "httpx",
+      "client_versions": "0.23.3, 0.24.1, 0.27.2",
+      "ja4": "t13d4313h1_c7886603b240_d339722ba4af",
+      "runtime": "Python 3.10.13, 3.11.6, 3.12.3, 3.12.7, 3.13.18",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.0.11, 3.0.13, 3.0.15",
+      "user_agent": "python-httpx/<version>"
+    },
+    {
+      "alpn": "http/1.1,h2",
+      "client": "httpx with http2=True",
+      "client_versions": "0.27.2",
+      "ja4": "t13d4313h1_c7886603b240_d339722ba4af",
+      "runtime": "Python 3.10.13, 3.11.6, 3.12.3, 3.12.7, 3.13.18",
+      "stack": "Python",
+      "tls_library": "OpenSSL 3.0.11, 3.0.13, 3.0.15",
+      "user_agent": "python-httpx/<version>"
+    },
+    {
+      "alpn": "none",
+      "client": "axios",
+      "client_versions": "1.21.1",
+      "ja4": "t13d521100_b262b3658495_8e6e362c5eac",
+      "runtime": "Node 22.23.5",
+      "stack": "Node.js",
+      "tls_library": "OpenSSL 3.5.9",
+      "user_agent": "axios/<version>"
+    },
+    {
+      "alpn": "none",
+      "client": "https module",
+      "client_versions": "",
+      "ja4": "t13d521100_b262b3658495_8e6e362c5eac",
+      "runtime": "Node 22.23.5, 24.23.0",
+      "stack": "Node.js",
+      "tls_library": "OpenSSL 3.5.9",
+      "user_agent": "none sent"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "fetch (undici)",
+      "client_versions": "",
+      "ja4": "t13d5212h1_b262b3658495_8e6e362c5eac",
+      "runtime": "Node 22.23.5, 24.23.0",
+      "stack": "Node.js",
+      "tls_library": "OpenSSL 3.5.9",
+      "user_agent": "node"
+    },
+    {
+      "alpn": "none",
+      "client": "https module",
+      "client_versions": "",
+      "ja4": "t13d591000_a33745022dd6_1f22a2ca17c4",
+      "runtime": "Node 18.20.8, 20.20.2",
+      "stack": "Node.js",
+      "tls_library": "OpenSSL 3.0.16, 3.0.19",
+      "user_agent": "none sent"
+    },
+    {
+      "alpn": "http/1.1",
+      "client": "fetch (undici)",
+      "client_versions": "",
+      "ja4": "t13d5911h1_a33745022dd6_1f22a2ca17c4",
+      "runtime": "Node 18.20.8, 20.20.2",
+      "stack": "Node.js",
+      "tls_library": "OpenSSL 3.0.16, 3.0.19",
+      "user_agent": "node"
+    }
+  ],
+  "license": "MIT",
+  "note": "JA4 (TLS client) labels of HTTP client libraries recorded in the upstream lab. Reference data: one fingerprint is shared by every client of the same library build, so a label names a library, never a tool.",
+  "source": "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/lab/tls-fingerprints/fingerprints.csv"
+}
