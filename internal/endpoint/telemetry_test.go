@@ -64,9 +64,9 @@ func TestZeekDNSHTTPSSL(t *testing.T) {
 		t.Fatalf("json dns: %+v", d)
 	}
 	// Unsupported Zeek log: reported, not guessed at.
-	res = load(t, "conn.log", "#separator \\x09\n#path\tconn\n#fields\tts\tuid\n1792922400.0\tC1\n", FormatZeek)
+	res = load(t, "weird.log", "#separator \\x09\n#path\tweird\n#fields\tts\tuid\n1792922400.0\tC1\n", FormatZeek)
 	if len(res.Records) != 0 || len(res.Problems) == 0 || !strings.Contains(res.Problems[0], "UNSUPPORTED") {
-		t.Fatalf("conn.log: %+v", res)
+		t.Fatalf("weird.log: %+v", res)
 	}
 }
 

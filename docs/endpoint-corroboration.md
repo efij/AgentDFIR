@@ -177,7 +177,7 @@ Why a miss means nothing: resolvers cache, programs use hard-coded IPs, traffic 
 | Unbound (`log-queries: yes`) | `[epoch] unbound[pid:0] info: 10.0.0.5 name. A IN` | `dns` |
 | Windows DNS Server debug log | `PACKET … UDP Rcv <client> <xid>   Q [...] A (7)example(3)com(0)` (client queries only; responses and recursion are skipped) | `dns` |
 
-Not read: Pi-hole `FTL.log` (diagnostics, no queries; use `pihole.log`), DNS-over-HTTPS from the client (no resolver log exists), Zeek logs other than dns/http/ssl (reported as `UNSUPPORTED`).
+Not read: Pi-hole `FTL.log` (diagnostics, no queries; use `pihole.log`), DNS-over-HTTPS from the client (no resolver log exists), Zeek logs other than dns, http, ssl, conn, notice, kerberos, x509, files and ssh (reported as `UNSUPPORTED`).
 
 ### Web proxy / secure web gateway — `--format squid` / `zeek` / `jsonl` / `csv`
 

@@ -571,3 +571,14 @@ func TestHostRulesPIDOtherHost(t *testing.T) {
 		t.Fatalf("h2 stop attributed to the h1 agent: %+v", f)
 	}
 }
+
+// A Zeek files.log record is a transfer a network sensor saw: it must not
+// count as host file telemetry, or AGENT_EVIDENCE_SOURCE_DELETED would
+// claim file deletions were checked.
+func TestHostRulesZeekFilesIsNotFileTelemetry(t *testing.T) {
+	zf := endpoint.Record{Time: ht(5), Kind: "file", Source: "zeek-files", Ref: "files.log:9", Raw: map[string][]string{"filename": {"a.exe"}}}
+	_, cov := hostRun(t, nil, append(winTree(), zf)...)
+	if c := cov["AGENT_EVIDENCE_SOURCE_DELETED"]; !c.Evaluated || !strings.Contains(c.Partial, "no file telemetry") {
+		t.Fatalf("zeek-files counted as file telemetry: %+v", c)
+	}
+}

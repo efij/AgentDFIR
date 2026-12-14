@@ -9,8 +9,20 @@ import (
 
 // Zeek network-monitor logs, as TSV (with the #separator/#fields header)
 // or as JSON lines (LogAscii::use_json): dns.log (client, query, answers),
-// http.log (host, URI) and ssl.log (TLS SNI server_name). Other Zeek logs
-// are reported as unsupported rather than guessed at.
+// http.log (host, URI) and ssl.log (TLS SNI server_name), and, with the
+// field names of the Zeek 9.0 log reference:
+//
+//	conn.log     → zeek-conn, kind network, Operation proto
+//	notice.log   → zeek-notice, kind external-alert, Operation note
+//	kerberos.log → zeek-kerberos, kind auth: Operation request_type,
+//	               User client, Resource service, Failed error_msg
+//	x509.log     → zeek-x509, kind network, Operation X509
+//	files.log    → zeek-files, kind file, Operation source (no FilePath:
+//	               filename is the name the protocol carried, not a path)
+//	ssh.log      → zeek-ssh, kind network, Operation SSH
+//
+// Every column stays in Raw under its Zeek name. Other Zeek logs are
+// reported as unsupported rather than guessed at.
 
 func loadZeek(path string) (*LoadResult, error) {
 	res := &LoadResult{}
@@ -70,9 +82,9 @@ func loadZeek(path string) (*LoadResult, error) {
 			switch key {
 			case "path":
 				logPath = val
-				unsupported = logPath != "dns" && logPath != "http" && logPath != "ssl"
+				unsupported = !zeekLogs[logPath]
 				if unsupported {
-					res.problem("UNSUPPORTED: Zeek " + logPath + ".log is not read (dns, http and ssl are)")
+					res.problem("UNSUPPORTED: Zeek " + logPath + ".log is not read (" + zeekLogList + " are)")
 				}
 			case "fields":
 				fields = strings.Split(val, sep)
@@ -142,18 +154,38 @@ func zeekAlias(r *Record, f map[string]string) {
 	}
 }
 
-// zeekPathOf infers which log a JSON line came from.
+var zeekLogs = map[string]bool{"dns": true, "http": true, "ssl": true, "conn": true, "notice": true, "kerberos": true, "x509": true, "files": true, "ssh": true}
+
+const zeekLogList = "dns, http, ssl, conn, notice, kerberos, x509, files and ssh"
+
+// zeekPathOf infers which log a JSON line came from. kerberos.log also
+// has a cipher column, so it is told apart from ssl.log first.
 func zeekPathOf(f map[string]string) string {
 	switch {
 	case f["query"] != "" || f["qtype_name"] != "":
 		return "dns"
 	case f["uri"] != "" || f["method"] != "":
 		return "http"
+	case f["request_type"] != "":
+		return "kerberos"
 	case f["server_name"] != "" || f["ssl_history"] != "" || f["cipher"] != "":
 		return "ssl"
+	case f["note"] != "":
+		return "notice"
+	case f["conn_state"] != "" || f["history"] != "":
+		return "conn"
+	case f["certificate.subject"] != "" || f["certificate.serial"] != "":
+		return "x509"
+	case f["fuid"] != "" && f["source"] != "":
+		return "files"
+	case f["kex_alg"] != "" || f["auth_attempts"] != "" || f["host_key"] != "":
+		return "ssh"
 	}
 	return ""
 }
+
+// zeekFalse reads a Zeek bool as TSV (F) or JSON (false) writes it.
+func zeekFalse(v string) bool { return v == "F" || v == "false" }
 
 func zeekRecord(res *LoadResult, logPath string, f map[string]string, at string) {
 	t, ok := parseTime(f["ts"])
@@ -195,7 +227,43 @@ func zeekRecord(res *LoadResult, logPath string, f map[string]string, at string)
 		}
 		res.Records = append(res.Records, Record{Time: t, Kind: "network", DestHost: normName(f["server_name"]), DestIP: f["id.resp_h"], DestPort: port,
 			SourceIP: f["id.orig_h"], Operation: "TLS", Source: "zeek-ssl", Ref: at})
+	case "conn":
+		if f["id.resp_h"] == "" {
+			res.problem(at + ": conn record without id.resp_h")
+			return
+		}
+		res.Records = append(res.Records, Record{Time: t, Kind: "network", DestIP: f["id.resp_h"], DestPort: port, SourceIP: f["id.orig_h"],
+			Operation: f["proto"], Source: "zeek-conn", Ref: at})
+	case "notice":
+		if f["note"] == "" {
+			res.problem(at + ": notice without note")
+			return
+		}
+		if p, err := strconv.Atoi(f["p"]); err == nil && port == 0 {
+			port = p
+		}
+		res.Records = append(res.Records, Record{Time: t, Kind: KindExternalAlert, DestIP: firstNonEmpty(f["dst"], f["id.resp_h"]), DestPort: port,
+			SourceIP: firstNonEmpty(f["src"], f["id.orig_h"]), Operation: f["note"], Source: "zeek-notice", Ref: at,
+			Detection: fmt.Sprintf("zeek notice %s %q (third-party detection)", f["note"], trimText(f["msg"], 240))})
+	case "kerberos":
+		r := Record{Time: t, Kind: "auth", DestIP: f["id.resp_h"], DestPort: port, SourceIP: f["id.orig_h"], Operation: f["request_type"],
+			User: f["client"], Resource: f["service"], Source: "zeek-kerberos", Ref: at}
+		if zeekFalse(f["success"]) {
+			r.Failed = firstNonEmpty(f["error_msg"], "failed")
+		}
+		res.Records = append(res.Records, r)
+	case "x509":
+		res.Records = append(res.Records, Record{Time: t, Kind: "network", Operation: "X509", Source: "zeek-x509", Ref: at})
+	case "files":
+		res.Records = append(res.Records, Record{Time: t, Kind: "file", DestIP: f["id.resp_h"], DestPort: port, SourceIP: f["id.orig_h"],
+			Operation: f["source"], Source: "zeek-files", Ref: at})
+	case "ssh":
+		r := Record{Time: t, Kind: "network", DestIP: f["id.resp_h"], DestPort: port, SourceIP: f["id.orig_h"], Operation: "SSH", Source: "zeek-ssh", Ref: at}
+		if zeekFalse(f["auth_success"]) {
+			r.Failed = "auth failed"
+		}
+		res.Records = append(res.Records, r)
 	default:
-		res.problem(at + ": UNSUPPORTED Zeek record (not dns, http or ssl)")
+		res.problem(at + ": UNSUPPORTED Zeek record (not " + zeekLogList + ")")
 	}
 }

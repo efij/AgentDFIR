@@ -1,0 +1,8 @@
+#separator 	
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	notice
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	fuid	file_mime_type	file_desc	proto	note	msg	sub	src	dst	p	n	peer_descr	actions	email_dest	suppress_for
+#types	time	string	addr	port	addr	port	string	string	string	enum	enum	string	string	addr	addr	port	count	string	set[enum]	set[string]	interval
+1609736363.038713	CxdbSa2KGTlMl3PPB2	192.168.4.129	51020	40.71.25.43	8080	FtEE2txjFBxLDbffi	-	-	tcp	SSL::Invalid_Server_Cert	SSL certificate validation failed with (unable to get local issuer certificate)	CN=*.cloudapp.net,OU=Smart Controller Development	192.168.4.129	40.71.25.43	8080	-	so16-enp0s8-1	Notice::ACTION_LOG	(empty)	3600.000000

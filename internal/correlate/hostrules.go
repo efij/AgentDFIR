@@ -109,7 +109,11 @@ func newHostView(events []schema.Event, records []endpoint.Record, opts Endpoint
 			if endpoint.IsSighting(r) {
 				continue // auth.log / journal process lines carry no parent: never lineage input
 			}
-		case "file", "network", "syscall", "auth", "script", endpoint.KindSignal, "log-clear":
+		case "file":
+			if r.Source == "zeek-files" {
+				continue // a transfer on the wire, not a file on this host
+			}
+		case "network", "syscall", "auth", "script", endpoint.KindSignal, "log-clear":
 		default:
 			continue
 		}

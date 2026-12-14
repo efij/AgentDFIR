@@ -1,0 +1,8 @@
+#separator 	
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	files
+#fields	ts	fuid	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	source	depth	analyzers	mime_type	filename	duration	local_orig	is_orig	seen_bytes	total_bytes	missing_bytes	overflow_bytes	timedout	parent_fuid	md5	sha1	sha256	extracted	extracted_cutoff	extracted_size
+#types	time	string	string	addr	port	addr	port	string	count	set[string]	string	string	interval	bool	bool	count	count	count	count	bool	string	string	string	string	string	bool	count
+1596820191.969902	FBbQxG1GXLXgmWhbk9	CzoFRWTQ6YIzfFXHk	192.168.4.37	58264	23.195.64.241	80	HTTP	0	EXTRACT,PE	application/x-dosexec	wfetch.exe	0.015499	-	F	179272	179272	0	0	F	-	d12dd433ebe434ff3e83936913babb3a	a6d56bf179f7cd07a6bb8cefa1ab22b6aa708c2b	b28bc5bb9cc5f3fca1751c40d62cf3c06d909aa1e260d70dac0789d69f233065	HTTP-FBbQxG1GXLXgmWhbk9.exe	F	-
