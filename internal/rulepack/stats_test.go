@@ -97,6 +97,7 @@ func TestStatBeaconJitterNegative(t *testing.T) {
 	for k := 0; k < 24; k++ { // :73-75 every 5 s
 		recs = append(recs, eveFlow(float64(k*5), "10.5.0.13", "203.0.113.53", 443, 5))
 		recs = append(recs, eveFlow(float64(k*300), "10.5.0.14", "10.5.9.9", 443, 5)) // :76-78 inside
+		recs = append(recs, rec(endpoint.Record{Time: statT0.Add(time.Duration(k) * 5 * time.Minute), Kind: "network", Source: "sysmon", Host: "h", Exe: "agent", DestIP: "127.0.0.1", DestPort: 9000}))
 	}
 	// Spread 0.3: 23 gaps alternating 300 and 390 s (12 x 300, 11 x 390):
 	// median 300, (p90 - p10) / median = 90 / 300.

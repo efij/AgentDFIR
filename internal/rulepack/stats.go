@@ -79,7 +79,7 @@ var StatHunts = []StatHunt{
 		Description:   "In one 40-minute window at least 50 outside addresses sent payload requests, or refused login and admin requests, to one host, with a median of at most 10 probes per address and probes at least half of those requests.",
 		FalsePositive: "CDNs, uptime monitoring and partner integrations."},
 	{ID: "TD_EGRESS_VOLUME_SPIKE", Title: "Outbound volume far above a host's own baseline", Severity: "MEDIUM", MITRE: "T1041", Units: []string{"U29"}, Lookback: 14 * 24 * time.Hour,
-		Description:   "An inside address sent at least 500 MB to outside addresses in one UTC day, at least 5 times its busiest day of the 14 days before.",
+		Description:   "An inside address sent at least 500 MB to outside addresses on the last UTC day of the evidence, at least 5 times its busiest day of the 14 days before.",
 		FalsePositive: "Backups, software distribution, a new upload job, the first day of a new host."},
 	{ID: "TD_EVE_UPLOAD_AFTER_ALERT", Title: "Large upload to a new address soon after an alert on the host", Severity: "MEDIUM", MITRE: "T1041", Units: []string{"EVE-UPLOAD"},
 		Description:   "A flow of at least 50 MB from an inside host to an outside address the host first used after a ThreatDefence finding on it, starting within 1 hour of that finding.",
@@ -111,9 +111,6 @@ type Stats struct {
 	disorder [nHunts]int
 	hits     []StatHit
 	done     bool
-	// Timeless counts records a hunt would read that carry no event time,
-	// or whose time is a scan's output time (YARA): they are kept out.
-	Timeless int
 }
 
 type statEntry struct {
@@ -174,7 +171,12 @@ func (s *Stats) inside(v string) bool {
 	return false
 }
 
-func (s *Stats) outside(v string) bool { _, ok := s.addr(v); return ok && !s.inside(v) }
+// outside: not in the home net (eve_hunts.py:85), and not an address that
+// never leaves the host or link (KQL 17 keeps only RemoteIPType Public).
+func (s *Stats) outside(v string) bool {
+	a, ok := s.addr(v)
+	return ok && !s.inside(v) && !a.IsLoopback() && !a.IsLinkLocalUnicast() && !a.IsMulticast() && !a.IsUnspecified()
+}
 
 func isFlow(rec endpoint.Record) bool {
 	return (rec.Source == "suricata" && raw(rec, "event_type") == "flow") || rec.Source == "zeek-conn"
