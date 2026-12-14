@@ -37,12 +37,12 @@ type=SYSCALL msg=audit(1797152104.000:4246): arch=c000003e syscall=59 success=ye
 	if r := reads[0]; r.Kind != "file" || r.FilePath != "" || r.PID != 2245 || r.Exe != "/usr/bin/cat" || r.User != "1001" {
 		t.Fatalf("syscall-only read: %+v", r)
 	}
-	rawIs(t, reads[0], "key", "cred-0badf11e")
+	rawIsOne(t, reads[0], "key", "cred-0badf11e")
 	if r := reads[1]; r.FilePath != "/srv/app/.env.production" || r.PID != 2246 {
 		t.Fatalf("read with PATH: %+v", r)
 	}
-	rawIs(t, reads[1], "key", "decoy-env")
-	rawIs(t, reads[1], "TargetFilename", "/srv/app/.env.production")
+	rawIsOne(t, reads[1], "key", "decoy-env")
+	rawIsOne(t, reads[1], "TargetFilename", "/srv/app/.env.production")
 	// Without a key the read stays unmapped; a write open stays "modify", as before.
 	if w := byOp(res, "modify"); len(w) != 1 || w[0].PID != 2248 || len(w[0].Raw["key"]) != 0 {
 		t.Fatalf("write: %+v", w)
@@ -65,11 +65,11 @@ type=TTY msg=audit(1797152202.000:5003): tty pid=3103 uid=1001 auid=1001 ses=4 m
 	if r.Kind != "tty" || r.PID != 3101 || r.User != "1001" || r.Source != "auditd" || !strings.Contains(r.Ref, "serial 5001") {
 		t.Fatalf("tty: %+v", r)
 	}
-	rawIs(t, r, "data", "\x1b[200~id\r\x1b[201~")
-	rawIs(t, r, "TTY.comm", "bash")
-	rawIs(t, res.Records[1], "data", "whoami")
-	rawIs(t, res.Records[1], "USER_TTY.pid", "3102")
-	rawIs(t, res.Records[2], "data", "7A7") // not valid hex: kept as logged
+	rawIsOne(t, r, "data", "\x1b[200~id\r\x1b[201~")
+	rawIsOne(t, r, "TTY.comm", "bash")
+	rawIsOne(t, res.Records[1], "data", "whoami")
+	rawIsOne(t, res.Records[1], "USER_TTY.pid", "3102")
+	rawIsOne(t, res.Records[2], "data", "7A7") // not valid hex: kept as logged
 }
 
 const iisLog = `#Software: Microsoft Internet Information Services 10.0
@@ -97,23 +97,23 @@ func TestIISW3C(t *testing.T) {
 		a.Failed != "HTTP 404" || a.User != "" || a.DestPort != 443 || a.Ref != "u_ex261213.log:5" {
 		t.Fatalf("a: %+v", a)
 	}
-	rawIs(t, a, "cs-user-agent", "Mozilla/5.0 (X11; Linux x86_64)")
-	rawIs(t, a, "cs(User-Agent)", "Mozilla/5.0+(X11;+Linux+x86_64)")
-	rawIs(t, a, "cs-uri-stem", "/billing/web.config")
-	rawIs(t, a, "cs-uri", "/billing/web.config")
-	rawIs(t, a, "sc-status", "404")
+	rawIsOne(t, a, "cs-user-agent", "Mozilla/5.0 (X11; Linux x86_64)")
+	rawIsOne(t, a, "cs(User-Agent)", "Mozilla/5.0+(X11;+Linux+x86_64)")
+	rawIsOne(t, a, "cs-uri-stem", "/billing/web.config")
+	rawIsOne(t, a, "cs-uri", "/billing/web.config")
+	rawIsOne(t, a, "sc-status", "404")
 	if len(a.Raw["cs-uri-query"]) != 0 || len(a.Raw["cs-referer"]) != 0 {
 		t.Fatalf("a: a '-' value is no value: %v", a.Raw)
 	}
 	if b.User != `CONTOSO\svc` || b.URL != "/upload.aspx?cmd=whoami" || b.Failed != "" {
 		t.Fatalf("b: %+v", b)
 	}
-	rawIs(t, b, "cs-uri-query", "cmd=whoami")
-	rawIs(t, b, "cs-referer", "https://intranet.example/")
+	rawIsOne(t, b, "cs-uri-query", "cmd=whoami")
+	rawIsOne(t, b, "cs-referer", "https://intranet.example/")
 	if c.DestHost != "www.example.test" || c.URL != "/a" {
 		t.Fatalf("c (second #Fields): %+v", c)
 	}
-	rawIs(t, c, "cs-host", "www.example.test")
+	rawIsOne(t, c, "cs-host", "www.example.test")
 	if !IsSighting(a) {
 		t.Fatal("IIS records are sightings, like webaccess")
 	}
@@ -152,8 +152,8 @@ func TestM365SharePointFileAccessed(t *testing.T) {
 			!r.Time.Equal(time.Date(2026, 12, 13, 9, 55, 0, 0, time.UTC)) || r.Failed != "" {
 			t.Fatalf("record %+v", r)
 		}
-		rawIs(t, r, "SourceFileName", "Q3 Access Review.xlsx")
-		rawIs(t, r, "Workload", "SharePoint")
+		rawIsOne(t, r, "SourceFileName", "Q3 Access Review.xlsx")
+		rawIsOne(t, r, "Workload", "SharePoint")
 		if !IsWitnessCloud(r) {
 			t.Fatal("Microsoft 365 records corroborate only, like the other SaaS audit logs")
 		}
@@ -180,10 +180,10 @@ func TestOsqueryDifferentialAndSnapshot(t *testing.T) {
 		!d.Time.Equal(time.Unix(1797155700, 0)) || !strings.HasPrefix(d.Ref, "osqueryd.results.log:1") {
 		t.Fatalf("differential: %+v", d)
 	}
-	rawIs(t, d, "path", "/tmp/.artex/probe")
-	rawIs(t, d, "osquery.query", "pack_artex_probe_files")
-	rawIs(t, s, "port", "8443")
-	rawIs(t, s, "osquery.query", "listening")
+	rawIsOne(t, d, "path", "/tmp/.artex/probe")
+	rawIsOne(t, d, "osquery.query", "pack_artex_probe_files")
+	rawIsOne(t, s, "port", "8443")
+	rawIsOne(t, s, "osquery.query", "listening")
 	if s.Operation != "snapshot" || res.Records[2].Raw["name"][0] != "systemd" || !strings.Contains(res.Records[2].Ref, "row 2") {
 		t.Fatalf("snapshot: %+v %+v", s, res.Records[2])
 	}

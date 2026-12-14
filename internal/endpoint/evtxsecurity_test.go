@@ -51,7 +51,7 @@ func byOp(res *LoadResult, op string) []Record {
 	return out
 }
 
-func rawIs(t *testing.T, r Record, key, want string) {
+func rawIsOne(t *testing.T, r Record, key, want string) {
 	t.Helper()
 	if got := r.Raw[key]; len(got) != 1 || got[0] != want {
 		t.Errorf("Raw[%s] = %q, want %q (%s)", key, got, want, r.Ref)
@@ -69,10 +69,10 @@ func TestSecurity4624OnlyNetworkLogons(t *testing.T) {
 		!strings.HasPrefix(r.Ref, "security:4624 (record 2") {
 		t.Fatalf("type 3: %+v", r)
 	}
-	rawIs(t, r, "TargetUserName", "svc_backup")
-	rawIs(t, r, "IpAddress", "10.0.0.9")
-	rawIs(t, r, "AuthenticationPackageName", "NTLM")
-	rawIs(t, r, "LogonType", "3")
+	rawIsOne(t, r, "TargetUserName", "svc_backup")
+	rawIsOne(t, r, "IpAddress", "10.0.0.9")
+	rawIsOne(t, r, "AuthenticationPackageName", "NTLM")
+	rawIsOne(t, r, "LogonType", "3")
 	if logons[1].LogonType != "10" {
 		t.Fatalf("type 10: %+v", logons[1])
 	}
@@ -154,19 +154,19 @@ func TestSecurityKerberosEvents(t *testing.T) {
 	if len(tgt) != 1 || tgt[0].Kind != KindAuth || tgt[0].User != `CORP.EXAMPLE\alice` || tgt[0].Failed != "0x6" || tgt[0].Resource != "krbtgt" || tgt[0].SourceIP != "::ffff:10.0.0.9" {
 		t.Fatalf("4768: %+v", tgt)
 	}
-	rawIs(t, tgt[0], "Status", "0x6")
+	rawIsOne(t, tgt[0], "Status", "0x6")
 	if len(pre) != 1 || pre[0].Failed != "0x18" || pre[0].User != "bob" {
 		t.Fatalf("4771: %+v", pre)
 	}
 	if len(st) != 1 || st[0].Failed != "" || st[0].Resource != "MSSQLSvc" {
 		t.Fatalf("4769: %+v", st)
 	}
-	rawIs(t, st[0], "TicketEncryptionType", "0x17")
-	rawIs(t, st[0], "ServiceName", "MSSQLSvc")
+	rawIsOne(t, st[0], "TicketEncryptionType", "0x17")
+	rawIsOne(t, st[0], "ServiceName", "MSSQLSvc")
 	if len(ds) != 1 || ds[0].User != `CORP\alice` || ds[0].Resource != "%{6a0fb5ed-2f8b-4fb8-a2e4-1f4e6b1d3c11}" || !strings.Contains(ds[0].Details, "1131f6ad-9c07-11d1-f79f-00c04fc2dcd2") {
 		t.Fatalf("4662: %+v", ds)
 	}
-	rawIs(t, ds[0], "SubjectUserName", "alice")
+	rawIsOne(t, ds[0], "SubjectUserName", "alice")
 }
 
 func TestSecurity4663FileRead(t *testing.T) {
@@ -183,7 +183,7 @@ func TestSecurity4663FileRead(t *testing.T) {
 	if r.Kind != "file" || r.FileOp != "read" || r.FilePath != `C:\INETPUB\BILLING\.ENV` || r.Exe != ps || r.PID != 0x1f40 || r.User != `CONTOSO\svc-billing` || r.Source != "security" {
 		t.Fatalf("4663: %+v", r)
 	}
-	rawIs(t, r, "TargetFilename", `C:\INETPUB\BILLING\.ENV`)
-	rawIs(t, r, "Image", ps)
-	rawIs(t, r, "ObjectName", `C:\INETPUB\BILLING\.ENV`)
+	rawIsOne(t, r, "TargetFilename", `C:\INETPUB\BILLING\.ENV`)
+	rawIsOne(t, r, "Image", ps)
+	rawIsOne(t, r, "ObjectName", `C:\INETPUB\BILLING\.ENV`)
 }
