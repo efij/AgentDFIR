@@ -957,6 +957,9 @@ var (
 		"dns_query":        "dns",
 		"registry_set":     "registry",
 		AlertCategory:      endpoint.KindExternalAlert,
+		// Host connection records (Sysmon EventID 3). Web, proxy and sensor
+		// records are kind network too, so a rule names its OS product.
+		"network_connection": "network",
 	}
 	// A network sensor (or a capture) cannot tell inbound from outbound,
 	// so its http records carry both logsources. Azure App Gateway and
@@ -984,9 +987,13 @@ var (
 		"aws": {"cloudtrail": {"cloudtrail"}},
 		"azure": {"signinlogs": azureAll, "auditlogs": azureAll, "activitylogs": azureAll,
 			"keyvault": {"azure-keyvault"}, "storage": {"azure-storage-log"},
-			"applicationgateway": {"azure-appgw"}, "frontdoor": {"azure-frontdoor"}},
+			"applicationgateway": {"azure-appgw"}, "frontdoor": {"azure-frontdoor"},
+			// Resource-log categories without a source of their own: the rule
+			// names the category field.
+			"graphactivitylogs": {"azure-activity"}, "mysqlauditlogs": {"azure-activity"}},
 		"okta":    {"okta": {"okta"}},
 		"windows": {"security": {"security"}},
+		"linux":   {"auditd": {"auditd"}},
 		"m365":    {"audit": {"m365"}},
 		"osquery": {"": {"osquery"}},
 		// Imported yara/yr match output (endpoint/yara.go) and AgentDFIR's

@@ -25,7 +25,8 @@ OUTPUTS = ["rules/threatdefence-sigma.json", "rules/threatdefence-yara.json", "r
            "rules/upstream/threatdefence-iocs.json", "rules/upstream/inventory.json", "rules/upstream/threatdefence.lock.json",
            "testdata/upstream/threatdefence/network/native-eve.jsonl", "testdata/upstream/threatdefence/network/extra.jsonl",
            "rules/upstream/ja4-labels.json", "testdata/upstream/threatdefence/network/native-pcap.jsonl",
-           "testdata/upstream/threatdefence/network/ports-pcap.jsonl"]
+           "testdata/upstream/threatdefence/network/ports-pcap.jsonl",
+           "rules/threatdefence-siem.json", "testdata/upstream/threatdefence/siem/siem.jsonl"]
 
 
 def outputs(root):
