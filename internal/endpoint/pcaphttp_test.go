@@ -60,8 +60,9 @@ func TestPcapHTTPTransaction(t *testing.T) {
 		"cs-headers":             "Host: shop.example.test:8080\nUser-Agent: ua1\nCookie: s=1\nX-A: 1\nx-a: 2",
 		"sc-headers":             "Content-Type: text/html\nSet-Cookie: t=2\nTransfer-Encoding: chunked",
 		"http.response_header":   "Content-Type: text/html\r\nTransfer-Encoding: chunked\r\n",
-		"http.http_content_type": "text/html", "http.http_response_body": "hel.o \u8861\u8ff9....\u00b7", // UTF-8 text kept; control, bidi override and invalid bytes are dots "cs-uri-query": "q=1",
-		"c-useragent": "ua1", "sc-status": "200", "app_proto": "http", "src_port": "41000", "dest_port": "80",
+		"http.http_content_type": "text/html", "cs-uri-query": "q=1",
+		"http.http_response_body": "hel.o \u8861\u8ff9....\u00b7", // UTF-8 text kept; control, bidi override and invalid bytes are dots
+		"c-useragent":             "ua1", "sc-status": "200", "app_proto": "http", "src_port": "41000", "dest_port": "80",
 	} {
 		if got := raw1(a, k); got != want {
 			t.Errorf("%s = %q, want %q", k, got, want)
