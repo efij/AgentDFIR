@@ -216,8 +216,8 @@ func TestSigmaExport(t *testing.T) {
 	for _, p := range packs {
 		total += len(p.Rules)
 		for _, r := range p.Rules {
-			if r.Match.Correlation != nil {
-				correlations++
+			if r.Match.Correlation != nil || quietIn(p, r.ID) {
+				correlations++ // or a rule only a correlation reports
 			}
 		}
 	}
@@ -315,5 +315,19 @@ func TestSigmaExport(t *testing.T) {
 	w2, sk2, err := WriteSigmaDir([]rulepack.Pack{{Pack: "t", Rules: []rulepack.Rule{rr}}}, t.TempDir())
 	if err != nil || len(w2) != 0 || sk2 != 1 {
 		t.Fatalf("_rule correlation: written %d skipped %d err %v", len(w2), sk2, err)
+	}
+	// A rule a correlation references without generate (Sigma's default)
+	// reports only through that correlation, which has no exported form: it
+	// is skipped too, so a SIEM does not alert on it alone. With generate it
+	// is exported as a standalone rule.
+	base := fr
+	base.ID, base.Match.Correlation = "X", nil
+	for _, gen := range []bool{false, true} {
+		c := rr
+		c.Match.Correlation = &rulepack.Correlation{Type: "event_count", Rules: []string{"X"}, GroupBy: []string{"host"}, Timespan: "15m", GTE: 3, Generate: gen}
+		w3, sk3, err := WriteSigmaDir([]rulepack.Pack{{Pack: "t", Rules: []rulepack.Rule{base, c}}}, t.TempDir())
+		if want := map[bool]int{false: 0, true: 1}[gen]; err != nil || len(w3) != want || sk3 != 2-want {
+			t.Fatalf("generate=%v: written %d skipped %d err %v", gen, len(w3), sk3, err)
+		}
 	}
 }

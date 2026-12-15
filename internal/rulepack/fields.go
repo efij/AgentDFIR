@@ -509,6 +509,8 @@ func (c *Correlation) validate() error {
 		return fmt.Errorf("percentile 0 < p <= 100 is required for value_percentile and not allowed otherwise")
 	case len(c.Aliases) > 0 && len(c.Rules) == 0:
 		return fmt.Errorf("aliases need rules")
+	case c.Generate && len(c.Rules) == 0:
+		return fmt.Errorf("generate needs rules")
 	}
 	seen := map[string]bool{}
 	for _, id := range c.Rules {

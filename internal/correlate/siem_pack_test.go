@@ -16,13 +16,29 @@ import (
 // fixtures that name it and stays quiet on its unit's other fixtures. The
 // lines go through the real adapters and the hunt engine (EvaluateExternal),
 // so routing, correlations, chaining and aliases are all in the proof.
+// Referenced rules report nothing as shipped (Sigma's generate is not set):
+// the fixtures' expectations are checked on a copy of the packs whose
+// correlations set generate, and as shipped those rules must stay silent.
 func TestSiemPackFixtures(t *testing.T) {
 	packs, _, err := rulepack.Embedded()
 	if err != nil {
 		t.Fatal(err)
 	}
-	ids := map[string]bool{}
-	for _, p := range packs {
+	ids, helper := map[string]bool{}, map[string]bool{}
+	loud := make([]rulepack.Pack, len(packs))
+	for i, p := range packs {
+		loud[i] = p
+		loud[i].Rules = append([]rulepack.Rule(nil), p.Rules...)
+		for j, r := range loud[i].Rules {
+			if c := r.Match.Correlation; c != nil && len(c.Rules) > 0 {
+				cc := *c
+				cc.Generate = true
+				loud[i].Rules[j].Match.Correlation = &cc
+				for _, ref := range c.Rules {
+					helper[ref] = helper[ref] || !c.Generate
+				}
+			}
+		}
 		if p.Pack == "threatdefence-siem" {
 			for _, r := range p.Rules {
 				ids[r.ID] = true
@@ -79,6 +95,11 @@ func TestSiemPackFixtures(t *testing.T) {
 			recs = append(recs, res.Records...)
 		}
 		got := ruleCount(EvaluateExternal(recs, packs, ExternalOptions{}).Findings)
+		for id := range helper {
+			if got[id] > 0 {
+				t.Errorf("fixture %d (%s): referenced rule %s reported on its own: %v", n, fx.Unit, id, got)
+			}
+		}
 		if fx.Any != nil { // a case transcribed from an upstream KQL test
 			fired := false
 			for _, id := range fx.Any {
@@ -90,7 +111,12 @@ func TestSiemPackFixtures(t *testing.T) {
 			kql++
 			continue
 		}
+		all := ruleCount(EvaluateExternal(recs, loud, ExternalOptions{}).Findings)
 		for _, id := range fx.Rules {
+			if !helper[id] && (all[id] > 0) != (got[id] > 0) {
+				t.Errorf("fixture %d (%s): %s differs with generate set: %d vs %d", n, fx.Unit, id, all[id], got[id])
+			}
+			got := all
 			if !ids[id] {
 				t.Errorf("fixture %d (%s): %s is not in the pack", n, fx.Unit, id)
 			}

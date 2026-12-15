@@ -160,6 +160,7 @@ type ExternalEngine struct {
 	byCls  map[string][]int
 	corr   *rulepack.Correlator
 	refBy  [][]int // rule index -> the correlations that list it in rules
+	quiet  []bool  // rule index -> referenced only by correlations without generate: no finding of its own
 	dedup  *lru
 	native map[string]string   // underlying event (or "lin:"+lineage) -> native finding ref
 	leads  map[string][]string // native finding ref -> alerts that are leads for it
@@ -225,6 +226,13 @@ func NewExternalEngine(packs []rulepack.Pack, opts ExternalOptions) *ExternalEng
 					e.refBy[j] = append(e.refBy[j], i)
 				}
 			}
+		}
+	}
+	e.quiet = make([]bool, len(e.rules))
+	for j, by := range e.refBy {
+		e.quiet[j] = len(by) > 0
+		for _, i := range by {
+			e.quiet[j] = e.quiet[j] && !e.rules[i].Match.Correlation.Generate
 		}
 	}
 	e.byNum, e.numIdx = map[string]map[string]map[float64][]int{}, make([]bool, len(e.rules))
@@ -334,6 +342,9 @@ func (e *ExternalEngine) Feed(rec endpoint.Record, recv time.Time) []schema.Find
 		}
 		if len(e.refBy[i]) > 0 {
 			refs = append(refs, i)
+		}
+		if e.quiet[i] {
+			continue
 		}
 		f := e.native1(r, rec, recv, "Matched selection(s): "+strings.Join(sels, ", ")+".")
 		if e.keep(r.ID, id, rec) {
@@ -573,6 +584,9 @@ func (e *ExternalEngine) feedRefs(src int, rec endpoint.Record, h heldRec) []sch
 func (e *ExternalEngine) fired(i int, hit rulepack.Hit, h heldRec) []schema.Finding {
 	r := e.rules[i]
 	var out []schema.Finding
+	if e.quiet[i] {
+		return e.feedRefs(i, hit.Rec, h)
+	}
 	f := e.native1(r, h.rec, h.recv, corrDetail(r.Match.Correlation, hit))
 	if e.keep(r.ID, eventIdentity(h.rec), h.rec) {
 		out = append(out, f)
