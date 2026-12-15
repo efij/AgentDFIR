@@ -263,3 +263,33 @@ func TestDerivedHeadersHostileSize(t *testing.T) {
 		t.Fatalf("header block starts %q", got[:20])
 	}
 }
+
+// TestHostPackRejectsByLogsource: a Sysmon record runs no condition of the
+// osquery or WAF rules (threatdefence-host); the logsource rejects it.
+func TestHostPackRejectsByLogsource(t *testing.T) {
+	packs, _, err := Embedded()
+	if err != nil {
+		t.Fatal(err)
+	}
+	evals := 0
+	evalHook = func() { evals++ }
+	defer func() { evalHook = nil }()
+	sysmon := endpoint.Record{Kind: "process", Source: "sysmon"}
+	sysmon.SetRaw("Image", `C:\Windows\System32\curl.exe`)
+	sysmon.SetRaw("filename", "artex-probe-1.txt")
+	n := 0
+	for _, p := range packs {
+		if p.Pack != "threatdefence-host" {
+			continue
+		}
+		for _, r := range p.Rules {
+			n++
+			if ok, _ := r.MatchRecord(sysmon); ok {
+				t.Errorf("%s matched a Sysmon record", r.ID)
+			}
+		}
+	}
+	if n == 0 || evals != 0 {
+		t.Fatalf("%d host rules, %d condProg.eval calls, want rules and 0 calls", n, evals)
+	}
+}

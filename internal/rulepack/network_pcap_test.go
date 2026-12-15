@@ -97,7 +97,8 @@ func TestNetworkPackPcapFixtures(t *testing.T) {
 	for _, p := range packs {
 		for _, r := range p.Rules {
 			rules[r.ID] = r
-			if r.Match.Logsource != nil && r.Match.Logsource.Product == "pcap" {
+			// The host pack's body rule has its own fixtures (correlate.TestHostPackFixtures).
+			if p.Pack == "threatdefence-network" && r.Match.Logsource != nil && r.Match.Logsource.Product == "pcap" {
 				pcapRules[r.ID] = true
 			}
 		}

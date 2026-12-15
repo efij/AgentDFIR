@@ -11,6 +11,8 @@ nothing here is a dependency of the Go module.
 | `rules/threatdefence-network.json` | one `TD_SURI_<sid>` rule per alerting upstream Suricata signature, plus `TD_SURI_<sid>_NATIVE` where AgentDFIR can match the traffic itself, embedded after `scripts/sync-packs.sh` |
 | `testdata/upstream/threatdefence/network/native-eve.jsonl` | one positive and one negative EVE event per native rule, built from the rule's literals |
 | `testdata/upstream/threatdefence/network/extra.jsonl` | positive and negative Zeek and EVE log lines for the Zeek ports, intel, dataset, JA4 and exposure-header rules |
+| `rules/threatdefence-host.json` | `TD_OSQ_*` (the ARTEX osquery queries) and `TD_WAF_*` (WAF signature values no Sigma web rule already matches), embedded after `scripts/sync-packs.sh` |
+| `testdata/upstream/threatdefence/host/fixtures.jsonl` | positive and negative osquery, EVE and pcap-body lines for the host pack |
 | `rules/upstream/ja4-labels.json` | the lab's JA4 (TLS client) labels from `lab/tls-fingerprints/fingerprints.csv`, as reference data (no rule) |
 | `testdata/upstream/threatdefence/network/native-pcap.jsonl`, `ports-pcap.jsonl` | one positive and one negative TCP stream per rule on pcap records (bodies, payloads), written as a pcap by the Go test |
 | `rules/upstream/suricata/` | the upstream `.rules` files of `frameworks/*/suricata/`, `behaviors/suricata/` and `retired/*/suricata/`, copied unchanged |
@@ -122,6 +124,11 @@ Both run over pcap transactions. Their fixtures
 streams checked by the Python mirror here and by the Go test through the
 real pcap reader; `samples.jsonl` lists the notices the upstream Zeek tests
 expect on the vendored sample pcaps.
+
+Host content goes to `rules/threatdefence-host.json`:
+
+- `TD_OSQ_*`: four queries of `frameworks/artex/osquery/artex.conf` (probe files on Linux/macOS, probe accounts, container images, console listening). Each WHERE clause becomes conditions on the result row's columns (`product: osquery`), so the rule fires on a row of any scheduled query that returns those columns, not only on upstream's query name. SQLite `LIKE` ignores ASCII case; `=` and `IN` do not.
+- `TD_WAF_*`: the values of each `waf/signatures.yaml` group that no Sigma web or proxy rule already matches (`waf_covered`; the covered ones are listed in the inventory under `covered_by_sigma`), on `cs-user-agent`, `cs-uri` and `cs-headers` (`category: webserver`). Addresses stay IOC indicators. `TD_WAF_WEBSHELL_PROBE_BODY` matches the request body of pcap records (`product: pcap`).
 
 Dispositions: `supported` (converted, and upstream fixture events agree),
 `partial` (converted with a stated limit), `partial:untested` (converted,

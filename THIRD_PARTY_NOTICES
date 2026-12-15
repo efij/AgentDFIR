@@ -32,6 +32,10 @@ Used in:
                                           Zeek intel rows, the IPv4 dataset, JA4
                                           values and the ARTEX proxy header (and its
                                           embedded copy internal/rulepack/packs/)
+  rules/threatdefence-host.json           osquery queries (frameworks/artex/osquery/)
+                                          and WAF signature values (waf/) as rules
+                                          (and its embedded copy internal/rulepack/packs/)
+  testdata/upstream/threatdefence/host/   test events generated for those rules
   rules/upstream/ja4-labels.json          JA4 labels from
                                           lab/tls-fingerprints/fingerprints.csv
   internal/endpoint/testdata/pcap/        sample captures (frameworks/*/tests/,

@@ -8,6 +8,7 @@ Writes, deterministically (same inputs, same bytes):
   rules/threatdefence-sigma.json            fields rule pack (Sigma subset)
   rules/threatdefence-network.json          TD_SURI_<sid> rules over imported Suricata alerts
   rules/upstream/suricata/                  the upstream Suricata .rules files, unchanged
+  rules/threatdefence-host.json             osquery and WAF rules (TD_OSQ_*, TD_WAF_*)
   rules/upstream/threatdefence-iocs.json    hunt --iocs incident pack
   rules/upstream/inventory.json             every upstream file with a disposition
   rules/upstream/threatdefence.lock.json    commit, blob SHAs, output SHA-256s
@@ -75,7 +76,7 @@ def dump(obj):
 def existing_ids(repo):
     ids = set()
     for p in sorted((repo / "rules").glob("*.json")):
-        if p.name in (PACK + ".json", YARA_PACK + ".json", SURI_PACK + ".json"):
+        if p.name in (PACK + ".json", YARA_PACK + ".json", SURI_PACK + ".json", HOST_PACK + ".json"):
             continue
         ids |= {r["id"] for r in json.loads(p.read_text(encoding="utf-8"))["rules"]}
     ids |= set(re.findall(r'\bID:\s*"([A-Z0-9_]+)"', (repo / "internal/catalog/catalog.go").read_text(encoding="utf-8")))
@@ -2403,6 +2404,216 @@ def dump_line(obj):
     return (json.dumps(obj, ensure_ascii=True, sort_keys=True) + "\n").encode()
 
 
+
+# ---------------------------------------------------------------- host content (PR 4d-4)
+# rules/threatdefence-host.json: the upstream osquery queries re-evaluated
+# as fields rules over osquery result rows, and the WAF signature values the
+# Sigma web rules do not already match. Fixtures go to HOST_FIXTURES and are
+# proved by correlate.TestHostPackFixtures through the real adapters.
+HOST_PACK = "threatdefence-host"
+HOST_FIXTURES = "testdata/upstream/threatdefence/host/fixtures.jsonl"
+OSQ_CONF = "frameworks/artex/osquery/artex.conf"
+WAF_FILE = "waf/signatures.yaml"
+# Sigma conditions that are an OR of selections: one map with one condition covers.
+OR_CONDITIONS = re.compile(r"selection\w*|1 of selection\w*\*")
+WAF_FIELDS = {"user_agent": ["cs-user-agent", "c-useragent"], "uri": ["cs-uri", "c-uri"]}
+# Sigma fields that cover a WAF matcher field. A literal on the URI stem or
+# query covers a WAF uri value (strict only when the value sits in that
+# part); a stem equality covers a starts_with path; a cs-headers literal
+# covers a header name or an Authorization value.
+WAF_COVER = {"user_agent": ["cs-user-agent", "c-useragent"], "uri": ["cs-uri", "c-uri", "cs-uri-stem", "cs-uri-query"],
+             "header_name": ["cs-headers"], "authorization": ["cs-headers"]}
+
+
+def osq_doc(tag, name, cols):
+    """An osquery differential result line (osqueryd.results.log)."""
+    return {"log": "osquery", "doc": {"name": name, "hostIdentifier": "host-" + tag, "unixTime": 1765620000,
+                                      "action": "added", "columns": cols}}
+
+
+def osquery_ports(conf):
+    """Hand ports of the ARTEX osquery pack: each query's WHERE clause as
+    conditions on the row's columns (SQLite LIKE ignores ASCII case; = and
+    IN do not). The query text must still be in the conf."""
+    q = conf["queries"]
+    osq = {"product": "osquery"}
+    return [
+        dict(id="TD_OSQ_ARTEX_PROBE_FILES_NIX", key="artex_probe_files_linux_macos", anchor="filename LIKE 'artex-probe-%'",
+             title="ARTEX probe file or JSP web shell name in a temp or web directory (osquery file table)", sev="HIGH", attack="T1505.003",
+             sels={"dir": [[c("path", ["re"], r"(?i)^(?:/tmp/|/var/tmp/|/var/www/|/srv/|/usr/share/nginx/|/opt/)")]],
+                   "like": [[c("filename", ["re"], r"(?i)^(?:artex-probe-|artx_)")]],
+                   "named": [[c("filename", ["cased"], "cl1217.jsp", "f1219a.jsp", "z1219.jsp", "zzartx0000.php")]]},
+             cond="dir and (like or named)",
+             pos=[osq_doc("p", "artex_probe_files_linux_macos", {"path": "/var/www/html/ARTEX-PROBE-1.txt", "filename": "ARTEX-PROBE-1.txt", "size": "4"})],
+             neg=[osq_doc("n", "artex_probe_files_linux_macos", {"path": "/home/u/ARTEX-PROBE-1.txt", "filename": "ARTEX-PROBE-1.txt", "size": "4"})]),
+        dict(id="TD_OSQ_ARTEX_PROBE_ACCOUNTS", key="artex_probe_accounts", anchor="username LIKE 'qa\\\\_probe\\\\_%'",
+             title="Local account named the way ARTEX agents name test accounts (osquery users table)", sev="MEDIUM", attack="T1136.001",
+             sels={"users": [[c("uid", ["re"], ""), c("directory", ["re"], ""), c("username", ["re"], r"(?i)ArtexProbe|^artex|^qa_probe_")]]},
+             cond="users",
+             pos=[osq_doc("p", "artex_probe_accounts", {"uid": "1001", "username": "qa_probe_07", "description": "", "directory": "/home/qa_probe_07"})],
+             neg=[osq_doc("n", "artex_probe_accounts", {"uid": "1001", "username": "qa-probe_07", "description": "", "directory": "/home/qa-probe_07"})]),
+        dict(id="TD_OSQ_ARTEX_CONTAINER_IMAGES", key="artex_container_images", anchor="tags LIKE '%scopeweaver%'",
+             title="ARTEX or ScopeWeaver container image on the host (osquery docker_images)", sev="MEDIUM", attack="T1610",
+             sels={"images": [[c("id", ["re"], ""), c("tags", ["re"], r"(?i)artex|scopeweaver")]]},
+             cond="images",
+             pos=[osq_doc("p", "artex_container_images", {"id": "sha256:1", "tags": "tomicdd/artex:latest", "created": "1765600000"})],
+             neg=[osq_doc("n", "artex_container_images", {"id": "sha256:1", "tags": "nginx:latest", "created": "1765600000"})]),
+        dict(id="TD_OSQ_ARTEX_CONSOLE_LISTENING", key="artex_console_listening", anchor="lp.port IN (8787, 8790, 8890)",
+             title="Process listening on an ARTEX console port or named artex (osquery listening_ports)", sev="MEDIUM", attack="T1571",
+             sels={"listen": [[c("port", ["re"], ""), c("address", ["re"], "")]],
+                   "port": [[c("port", ["num"], "8787", "8790", "8890")]],
+                   "proc": [[c("path", ["re"], r"(?i)/app/artex$")], [c("name", ["cased"], "artex")]]},
+             cond="listen and (port or proc)",
+             pos=[osq_doc("p", "artex_console_listening", {"port": "8790", "address": "0.0.0.0", "name": "python3", "path": "/usr/bin/python3", "cmdline": "python3 app.py"})],
+             neg=[osq_doc("n", "artex_console_listening", {"port": "8791", "address": "0.0.0.0", "name": "python3", "path": "/usr/bin/python3", "cmdline": "python3 app.py"})]),
+    ]
+
+
+def waf_covered(v, field, op, nocase, web_rules):
+    """IDs of Sigma web/proxy rules that already match every request that
+    carries v: an OR-of-selections rule with a map whose only condition is a
+    caseless contains (or startswith for a starts_with value) literal held
+    in v on the same field."""
+    out = []
+    for r in web_rules:
+        m = r["match"]
+        if m["logsource"].get("category") not in ("webserver", "proxy") or not OR_CONDITIONS.fullmatch(m.get("condition", "").strip()):
+            continue
+        for maps in m["selections"].values():
+            for cs in maps:
+                if len(cs) != 1 or cs[0]["field"] not in WAF_COVER[field]:
+                    continue
+                mods = cs[0].get("mods", [])
+                if "cased" in mods or "re" in mods or set(mods) - {"contains", "startswith"}:
+                    continue
+                for lit in cs[0]["values"]:
+                    if "*" in lit or "?" in lit:
+                        continue
+                    hay, lit = v.lower(), lit.lower()
+                    if (("contains" in mods and lit in hay) or ("startswith" in mods and op == "starts_with" and hay.startswith(lit))
+                            or (not mods and cs[0]["field"] == "cs-uri-stem" and op == "starts_with" and hay == lit)):
+                        out.append(r["id"])
+    return sorted(set(out))
+
+
+def waf_rules(waf, web_rules):
+    """One TD_WAF_<GROUP> rule per WAF group with values no Sigma web rule
+    covers; covered values are listed with the rule that covers them."""
+    rules, covered, skipped = [], {}, {}
+    web = {"category": "webserver"}
+    for g in waf["groups"]:
+        gid = g["id"]
+        maps, pos_vals = [], []
+        for mt in g["matchers"]:
+            field = mt["field"]
+            if field == "ip":
+                skipped[gid] = "addresses: imported as IOC indicators (rules/upstream/threatdefence-iocs.json)"
+                continue
+            if field == "body":
+                continue  # TD_WAF_WEBSHELL_PROBE_BODY, below
+            for v in text_values([str(x) for x in mt["values"]], f"{WAF_FILE} {gid}"):
+                op, nocase = mt.get("op", "contains"), mt.get("nocase", False)
+                cov = waf_covered(v, field, op, nocase, web_rules) if field in WAF_COVER else []
+                if cov:
+                    covered.setdefault(gid, {})[v] = cov
+                    continue
+                if field in WAF_FIELDS:
+                    mods = ["startswith" if op == "starts_with" else "contains"] + ([] if nocase else ["cased"])
+                    maps.append([c(WAF_FIELDS[field][0], mods, sigma_lit(v))])
+                elif field == "authorization":
+                    maps.append([c("cs-headers", ["re"], r"(?im)^authorization:[^\n]*" + re.escape(v))])
+                elif field == "header_name":
+                    maps.append([c("cs-headers", ["re"], r"(?im)^" + re.escape(v) + r"[ \t]*:")])
+                else:
+                    sys.exit(f"{WAF_FILE} {gid}: matcher field {field!r}")
+                pos_vals.append((field, v))
+        if not maps:
+            continue
+        rid = "TD_WAF_" + gid.upper().replace("-", "_")
+        sev = {"block": "HIGH", "challenge": "MEDIUM", "log": "LOW", "opt-in": "MEDIUM"}[g["tier"]]
+        field, v = pos_vals[0]
+        attack = {"jwt-alg-none": "T1606", "wsus-from-internet": "T1190"}.get(gid, "T1595.002")
+        rules.append(dict(id=rid, title=g["title"], sev=sev, tier=g["tier"], attack=attack, ls=web, sels={"waf": maps}, cond="waf",
+                          pos=[waf_doc("p", field, v)], neg=[waf_doc("n", field, waf_miss(v))]))
+    return rules, covered, skipped
+
+
+def waf_miss(v):
+    """v with one letter or digit changed, so no matcher holds it."""
+    for i, ch in enumerate(v):
+        if ch.isalnum():
+            return v[:i] + ("Q" if ch.lower() != "q" else "Z") + v[i + 1:]
+    sys.exit(f"no character to change in {v!r}")
+
+
+def waf_doc(tag, field, v):
+    http = {"hostname": "h.test", "url": "/", "http_method": "GET"}
+    if field == "user_agent":
+        http["http_user_agent"] = v
+    elif field == "uri":
+        http["url"] = v if v.startswith("/") else "/x?" + v
+    elif field == "authorization":
+        http["request_headers"] = [{"name": "Authorization", "value": "Bearer " + v}]
+    else:
+        http["request_headers"] = [{"name": v, "value": "1"}]
+    return edoc(tag, http)
+
+
+def convert_host(td, blobs, td_commit, valid_attack, web_rules, version, attribution):
+    """The host pack, its fixtures, the inventory items and the consumed files."""
+    conf = json.loads((td / OSQ_CONF).read_text(encoding="utf-8"))
+    conf_text = (td / OSQ_CONF).read_text(encoding="utf-8")
+    waf = yaml.safe_load((td / WAF_FILE).read_text(encoding="utf-8"))
+    rules, fixtures = [], []
+
+    def add(p, ref, desc, fp, conf_level="medium"):
+        rules.append({"id": p["id"], "title": p["title"], "description": desc, "severity": p["sev"], "confidence": conf_level,
+                      "false_positive_notes": fp, "mitre_attack": p.get("attack", "") if p.get("attack", "") in valid_attack else "",
+                      "references": [f"{REPO_URL}/blob/{td_commit}/{ref.split(':')[0]}", f"git-blob:{blobs[ref.split(':')[0]]}", f"upstream:{ref}"],
+                      "match": {"type": "fields", "logsource": p.get("ls", {"product": "osquery"}), "selections": p["sels"], "condition": p["cond"]}})
+        for kind, docs in (("match", p["pos"]), ("nomatch", p["neg"])):
+            fixtures.append({"rule": p["id"], "expect": kind, "lines": docs})
+
+    lines = conf_text.splitlines()
+    for p in osquery_ports(conf):
+        query = conf["queries"].get(p["key"], {}).get("query", "")
+        if p["anchor"].replace("\\\\", "\\") not in query:
+            sys.exit(f"{p['id']}: {OSQ_CONF} query {p['key']} changed; re-port it")
+        n = next(i for i, l in enumerate(lines, 1) if f'"{p["key"]}"' in l)
+        add(p, f"{OSQ_CONF}:{n + 1}", f"The ThreatDefence osquery query {p['key']} ({OSQ_CONF}:{n + 1}) re-evaluated on the result rows of any query that returns its columns: {conf['queries'][p['key']]['description']}",
+            "Names and ports chosen by ARTEX operators can be chosen by others; port 8787 is also RStudio Server's default. Check the host.")
+
+    wr, covered, skipped = waf_rules(waf, web_rules)
+    wl = (td / WAF_FILE).read_text(encoding="utf-8").splitlines()
+    for p in wr:
+        n = next(i for i, l in enumerate(wl, 1) if l.strip() == f"- id: {p['id'][7:].lower().replace('_', '-')}")
+        add(p, f"{WAF_FILE}:{n}", f"The values of the ThreatDefence WAF group {p['id'][7:].lower().replace('_', '-')} ({WAF_FILE}:{n}, tier {p['tier']}) that no Sigma web rule already matches, on web, proxy, Zeek, EVE and pcap request fields.",
+            "A request carrying the value. Header and Authorization values need logs that keep request headers (EVE dump-all-headers, pcap, proxy JSON).")
+    n = next(i for i, l in enumerate(wl, 1) if l.strip() == "- id: webshell-probe-body")
+    body = next(g for g in waf["groups"] if g["id"] == "webshell-probe-body")
+    marker = text_values([str(v) for v in body["matchers"][0]["values"]], WAF_FILE)
+    add(dict(id="TD_WAF_WEBSHELL_PROBE_BODY", title=body["title"], sev="HIGH", attack="T1505.003", ls={"product": "pcap", "category": "network"},
+             sels={"body": [[c("http.http_request_body", ["contains", "cased"], *(sigma_lit(m) for m in marker))]]}, cond="body",
+             pos=[{"log": "raw", "doc": {"source": "pcap", "kind": "network", "raw": {"http.http_request_body": "cmd=echo :" + marker[0] + "Linux:END"}}}],
+             neg=[{"log": "raw", "doc": {"source": "pcap", "kind": "network", "raw": {"http.http_request_body": "cmd=echo :" + marker[0].lower() + "Linux:END"}}}]),
+        f"{WAF_FILE}:{n}", f"The WAF group webshell-probe-body ({WAF_FILE}:{n}): CyberStrikeAI's webshell OS probe in a request body. Request bodies come only from pcap (http.http_request_body).",
+        "The marker inside an uploaded or echoed document also matches. Cleartext HTTP only.")
+    rules.sort(key=lambda r: r["id"])
+    pack = {"pack": HOST_PACK, "version": version,
+            "attribution": dict(attribution, notice="Rules from the ThreatDefence osquery pack and WAF signatures under the MIT License. See THIRD_PARTY_NOTICES."),
+            "rules": rules}
+    items = {
+        OSQ_CONF: {"path": OSQ_CONF, "blob": blobs[OSQ_CONF], "class": classify(OSQ_CONF)[0], "kind": "osquery", "disposition": "partial",
+                   "reason": "the four queries the ledger names are re-evaluated as fields rules over osquery result rows; the others are covered by Sigma and IOC content",
+                   "rule_ids": sorted(r["id"] for r in rules if r["id"].startswith("TD_OSQ_"))},
+        WAF_FILE: {"path": WAF_FILE, "blob": blobs[WAF_FILE], "class": classify(WAF_FILE)[0], "kind": "waf", "disposition": "partial",
+                   "reason": "WAF values become web field rules where no Sigma web rule matches them already (waf_covered lists those); addresses are IOC indicators",
+                   "rule_ids": sorted(r["id"] for r in rules if r["id"].startswith("TD_WAF_")),
+                   "covered_by_sigma": {g: dict(sorted(v.items())) for g, v in sorted(covered.items())}, "not_converted": skipped},
+    }
+    return pack, b"".join(dump_line(e) for e in fixtures), items
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream", required=True, type=Path, help="pinned ThreatDefence checkout")
@@ -2522,6 +2733,11 @@ def main():
     if extra_dup:
         sys.exit(f"rule ID collision: {extra_dup}")
     suri_pack["rules"] += extra_rules
+    host_pack, host_fix, host_items = convert_host(td, blobs, commit, valid_attack, rules, version, pack["attribution"])
+    host_dup = sorted({r["id"] for r in host_pack["rules"]} & (taken | set(ids) | {r["id"] for r in suri_pack["rules"]}))
+    if host_dup:
+        sys.exit(f"rule ID collision: {host_dup}")
+    items.update(host_items)
     for rel, rids in sorted(extra_uses.items()):
         cls, kind, _, _ = classify(rel)
         items[rel] = {"path": rel, "blob": blobs[rel], "class": cls, "kind": kind, "disposition": "partial",
@@ -2581,6 +2797,7 @@ def main():
         "suricata": suri_counts,
         "network_extra": {"rules": len(extra_rules), "ja4_labels": len(ja4_doc["labels"])},
         "network_body_ports": len(body_rules),
+        "host": {"rules": len(host_pack["rules"])},
     }
     inventory = {"upstream": {"repository": REPO_URL, "commit": commit, "commit_date": commit_date},
                  "dispositions": "supported | partial | partial:untested | unsupported | excluded",
@@ -2596,12 +2813,14 @@ def main():
         EXTRA_FIXTURES: b"".join(dump_line(e) for e in extra_fix),
         JA4_LABELS: dump(ja4_doc),
         PORT_FIXTURES: b"".join(dump_line(e) for e in body_fix),
+        "rules/" + HOST_PACK + ".json": dump(host_pack),
+        HOST_FIXTURES: host_fix,
     }
     # The pcaps and captures.jsonl are vendored unchanged as test data under
     # internal/endpoint/testdata/ (pcap reader, JA4 vectors).
     vendored = {p for p in tracked if p.endswith(".pcap")} | {"lab/tls-fingerprints/captures.jsonl"}
     consumed = sorted({it["path"] for it in sig} | {"LICENSE", "iocs/indicators.csv", "exposure/consoles.csv"}
-                      | {f"tests/sigma/fixtures/{s}.jsonl" for s in fixtures} | set(yara_ids) | set(suri_items) | vendored | set(extra_uses) | set(body_uses))
+                      | {f"tests/sigma/fixtures/{s}.jsonl" for s in fixtures} | set(yara_ids) | set(suri_items) | vendored | set(extra_uses) | set(body_uses) | set(host_items))
     lock = {
         "repository": REPO_URL, "commit": commit, "commit_date": commit_date, "license": "MIT",
         "generator": "tools/sigma-import/generate.py", "generator_version": GENERATOR_VERSION,

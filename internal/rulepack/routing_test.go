@@ -195,7 +195,8 @@ func TestEveryEmittedLogsourceRoutes(t *testing.T) {
 		}
 		recs = append(recs, eve.Records...)
 	}
-	recs = append(recs, extraFixtureRecords(t)...)
+	recs = append(recs, extraFixtureRecords(t, "network/extra.jsonl")...)
+	recs = append(recs, extraFixtureRecords(t, "host/fixtures.jsonl")...)
 	// Native pcap rules are shown on their first generated stream.
 	data, err := os.ReadFile(nativePcapFixtures)
 	if err != nil {
@@ -349,9 +350,9 @@ func TestEngineSources(t *testing.T) {
 
 // extraFixtureRecords loads the Zeek and EVE lines of the extra network
 // fixtures (Zeek ports, intel, datasets, JA4) through the real adapters.
-func extraFixtureRecords(t *testing.T) []endpoint.Record {
+func extraFixtureRecords(t *testing.T, rel string) []endpoint.Record {
 	t.Helper()
-	data, err := os.ReadFile("../../testdata/upstream/threatdefence/network/extra.jsonl")
+	data, err := os.ReadFile("../../testdata/upstream/threatdefence/" + rel)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -367,10 +368,21 @@ func extraFixtureRecords(t *testing.T) []endpoint.Record {
 			t.Fatal(err)
 		}
 		for j, l := range fx.Lines {
+			if l.Log == "raw" {
+				r := endpoint.Record{Source: l.Doc["source"].(string), Kind: l.Doc["kind"].(string)}
+				for k, v := range l.Doc["raw"].(map[string]any) {
+					r.SetRaw(k, v.(string))
+				}
+				recs = append(recs, r)
+				continue
+			}
 			b, _ := json.Marshal(l.Doc)
 			name, format := l.Log+".log", endpoint.FormatZeek
-			if l.Log == "eve" {
+			switch l.Log {
+			case "eve":
 				name, format = "eve.json", endpoint.FormatSuricata
+			case "osquery":
+				name, format = "osqueryd.results.log", endpoint.FormatJSONL
 			}
 			p := filepath.Join(t.TempDir(), fmt.Sprintf("%d-%d-%s", i, j, name))
 			if err := os.WriteFile(p, append(b, '\n'), 0o600); err != nil {
