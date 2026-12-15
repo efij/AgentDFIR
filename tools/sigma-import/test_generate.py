@@ -25,7 +25,8 @@ OUTPUTS = ["rules/threatdefence-sigma.json", "rules/threatdefence-yara.json", "r
            "rules/upstream/threatdefence-iocs.json", "rules/upstream/inventory.json", "rules/upstream/threatdefence.lock.json",
            "testdata/upstream/threatdefence/network/native-eve.jsonl", "testdata/upstream/threatdefence/network/extra.jsonl",
            "rules/upstream/ja4-labels.json", "testdata/upstream/threatdefence/network/native-pcap.jsonl",
-           "testdata/upstream/threatdefence/network/ports-pcap.jsonl"]
+           "testdata/upstream/threatdefence/network/ports-pcap.jsonl",
+           "rules/threatdefence-host.json", "testdata/upstream/threatdefence/host/fixtures.jsonl"]
 
 
 def outputs(root):
@@ -459,6 +460,29 @@ class NetworkExtra(unittest.TestCase):
         for bad in (["a\x00b"], ["é"], [""], ["x" * 513]):
             with self.assertRaises(SystemExit, msg=bad):
                 g.text_values(bad, "t")
+
+
+class HostContent(unittest.TestCase):
+    def test_host_rules_cover_ledger(self):
+        """The ledger's 4d-4 rule ids (td-audit-data/ledger.tsv)."""
+        ids = {r["id"] for r in json.loads((REPO / "rules/threatdefence-host.json").read_text())["rules"]}
+        for rid in ("TD_OSQ_ARTEX_PROBE_FILES_NIX", "TD_OSQ_ARTEX_PROBE_ACCOUNTS", "TD_OSQ_ARTEX_CONTAINER_IMAGES",
+                    "TD_OSQ_ARTEX_CONSOLE_LISTENING", "TD_WAF_WEBSHELL_PROBE_BODY"):
+            self.assertIn(rid, ids)
+
+    def test_waf_dedupe(self):
+        g = gen()
+        web = [{"id": "TD_WEB_X", "match": {"logsource": {"category": "webserver"}, "condition": "1 of selection_*",
+                "selections": {"selection_ua": [[{"field": "cs-user-agent", "mods": ["contains"], "values": ["artex-readonly/"]}]],
+                               "selection_both": [[{"field": "cs-uri", "mods": ["contains"], "values": ["zzz"]},
+                                                   {"field": "cs-method", "values": ["GET"]}]]}}},
+               {"id": "TD_WEB_Y", "match": {"logsource": {"category": "webserver"}, "condition": "selection and not filter",
+                "selections": {"selection": [[{"field": "cs-uri", "mods": ["contains"], "values": ["hermes"]}]]}}}]
+        self.assertEqual(g.waf_covered("artex-readonly/1.0", "user_agent", "contains", True, web), ["TD_WEB_X"])
+        self.assertEqual(g.waf_covered("x-artex-readonly/", "user_agent", "starts_with", True, web), ["TD_WEB_X"])
+        self.assertEqual(g.waf_covered("zzz-nonexistent", "uri", "contains", True, web), [])  # AND with the method
+        self.assertEqual(g.waf_covered("/hermes-results/", "uri", "contains", False, web), [])  # the rule has a not
+        self.assertEqual(g.waf_miss("abc"), "Qbc")
 
 
 if __name__ == "__main__":

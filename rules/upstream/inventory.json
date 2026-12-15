@@ -6,8 +6,8 @@
       "general": 4035
     },
     "by_disposition": {
-      "excluded": 4338,
-      "partial": 327,
+      "excluded": 4336,
+      "partial": 329,
       "partial:untested": 46,
       "supported": 709,
       "unsupported": 17
@@ -37,6 +37,9 @@
       "yara": 142,
       "zeek": 41,
       "zeek-intel": 87
+    },
+    "host": {
+      "rules": 11
     },
     "iocs": {
       "converted": 1985,
@@ -8593,10 +8596,16 @@
     {
       "blob": "3a57abab0d7a828c0de4ae3e029d9101505cf87b",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "osquery",
       "path": "frameworks/artex/osquery/artex.conf",
-      "reason": "osquery pack for another engine; not evaluated by AgentDFIR"
+      "reason": "the four queries the ledger names are re-evaluated as fields rules over osquery result rows; the others are covered by Sigma and IOC content",
+      "rule_ids": [
+        "TD_OSQ_ARTEX_CONSOLE_LISTENING",
+        "TD_OSQ_ARTEX_CONTAINER_IMAGES",
+        "TD_OSQ_ARTEX_PROBE_ACCOUNTS",
+        "TD_OSQ_ARTEX_PROBE_FILES_NIX"
+      ]
     },
     {
       "blob": "a57c8215b2029b74dc340c281151338c94ebd46c",
@@ -47720,10 +47729,228 @@
     {
       "blob": "b3ddc6924c89fd23d3e6586da9c3b57052ec4dd2",
       "class": "general",
-      "disposition": "excluded",
+      "covered_by_sigma": {
+        "ai-agent-readers": {
+          "Claude-User (claude-code/": [
+            "TD_WEB_CLAUDE_CODE_WEBFETCH_USER_AGENT"
+          ],
+          "KimiCLI/": [
+            "TD_WEB_CLAUDE_CODE_WEBFETCH_USER_AGENT"
+          ],
+          "QwenCode/": [
+            "TD_WEB_CLAUDE_CODE_WEBFETCH_USER_AGENT"
+          ],
+          "opencode/": [
+            "TD_WEB_CLAUDE_CODE_WEBFETCH_USER_AGENT"
+          ]
+        },
+        "framework-user-agents": {
+          "ArtEx/1.0": [
+            "TD_PROXY_ARTEX_USER_AGENT",
+            "TD_WEB_ARTEX_USER_AGENT"
+          ],
+          "ArtExVerify/1.0": [
+            "TD_PROXY_ARTEX_USER_AGENT",
+            "TD_WEB_ARTEX_USER_AGENT"
+          ],
+          "CyberStrikeAI/": [
+            "TD_PROXY_CYBERSTRIKEAI_USER_AGENTS"
+          ],
+          "artex-agent": [
+            "TD_PROXY_ARTEX_USER_AGENT",
+            "TD_WEB_ARTEX_USER_AGENT"
+          ],
+          "artex-audit/": [
+            "TD_PROXY_ARTEX_USER_AGENT",
+            "TD_WEB_ARTEX_USER_AGENT"
+          ],
+          "artex-auth-pentest": [
+            "TD_PROXY_ARTEX_USER_AGENT",
+            "TD_WEB_ARTEX_USER_AGENT"
+          ],
+          "artex-authorized-pentest": [
+            "TD_PROXY_ARTEX_USER_AGENT",
+            "TD_WEB_ARTEX_USER_AGENT"
+          ],
+          "artex-canary-": [
+            "TD_PROXY_ARTEX_USER_AGENT",
+            "TD_WEB_ARTEX_USER_AGENT"
+          ],
+          "artex-enrich/": [
+            "TD_PROXY_ARTEX_USER_AGENT",
+            "TD_WEB_ARTEX_USER_AGENT"
+          ],
+          "artex-i21861-canary": [
+            "TD_PROXY_ARTEX_USER_AGENT",
+            "TD_WEB_ARTEX_USER_AGENT"
+          ],
+          "artex-judge-": [
+            "TD_PROXY_ARTEX_USER_AGENT",
+            "TD_WEB_ARTEX_USER_AGENT"
+          ],
+          "artex-pentest/": [
+            "TD_PROXY_ARTEX_USER_AGENT",
+            "TD_WEB_ARTEX_USER_AGENT"
+          ],
+          "artex-readonly/": [
+            "TD_PROXY_ARTEX_USER_AGENT",
+            "TD_WEB_ARTEX_USER_AGENT"
+          ],
+          "artex-spawn/": [
+            "TD_PROXY_ARTEX_USER_AGENT",
+            "TD_WEB_ARTEX_USER_AGENT"
+          ],
+          "artex-verify/": [
+            "TD_PROXY_ARTEX_USER_AGENT",
+            "TD_WEB_ARTEX_USER_AGENT"
+          ],
+          "artex-worker/": [
+            "TD_PROXY_ARTEX_USER_AGENT",
+            "TD_WEB_ARTEX_USER_AGENT"
+          ],
+          "cyberstrikeai-webshell/": [
+            "TD_PROXY_CYBERSTRIKEAI_USER_AGENTS",
+            "TD_WEB_CYBERSTRIKEAI_WEBSHELL_MANAGER"
+          ],
+          "hexstrike-browseragent/": [
+            "TD_WEB_HEXSTRIKE_USER_AGENT_OR_XSS_PROBE"
+          ],
+          "hexstrike-http-framework/": [
+            "TD_WEB_HEXSTRIKE_USER_AGENT_OR_XSS_PROBE"
+          ],
+          "mozilla/5.0 (artex)": [
+            "TD_PROXY_ARTEX_USER_AGENT",
+            "TD_WEB_ARTEX_USER_AGENT"
+          ],
+          "mozilla/5.0 artex": [
+            "TD_PROXY_ARTEX_USER_AGENT",
+            "TD_WEB_ARTEX_USER_AGENT"
+          ],
+          "scopeweaver": [
+            "TD_PROXY_ARTEX_USER_AGENT",
+            "TD_WEB_ARTEX_USER_AGENT"
+          ],
+          "spa-api-recon": [
+            "TD_PROXY_ARTEX_USER_AGENT",
+            "TD_WEB_ARTEX_USER_AGENT"
+          ]
+        },
+        "jwt-alg-none": {
+          "eyJ0eXAiOiJKV1QiLCJhbGciOiJub25lI": [
+            "TD_WEB_JWT_ALG_NONE_PROBE"
+          ],
+          "eyJhbGciOiJOT05FI": [
+            "TD_WEB_JWT_ALG_NONE_PROBE"
+          ],
+          "eyJhbGciOiJOb25lI": [
+            "TD_WEB_JWT_ALG_NONE_PROBE"
+          ],
+          "eyJhbGciOiJub25lI": [
+            "TD_WEB_JWT_ALG_NONE_PROBE"
+          ]
+        },
+        "probe-markers": {
+          "/.claude/.credentials.json": [
+            "TD_WEB_AI_ASSISTANT_FILE_PROBE"
+          ],
+          "/.claude/mcp.json": [
+            "TD_WEB_AI_ASSISTANT_FILE_PROBE"
+          ],
+          "/.claude/settings.json": [
+            "TD_WEB_AI_ASSISTANT_FILE_PROBE"
+          ],
+          "/.claude/settings.local.json": [
+            "TD_WEB_AI_ASSISTANT_FILE_PROBE"
+          ],
+          "/.config/claude/.credentials.json": [
+            "TD_WEB_AI_ASSISTANT_FILE_PROBE"
+          ],
+          "/.cursor/mcp.json": [
+            "TD_WEB_AI_ASSISTANT_FILE_PROBE"
+          ],
+          "/.cursor/mcp_config.json": [
+            "TD_WEB_AI_ASSISTANT_FILE_PROBE"
+          ],
+          "/.mcp.json": [
+            "TD_WEB_AI_ASSISTANT_FILE_PROBE"
+          ],
+          "/.mcp/config.json": [
+            "TD_WEB_AI_ASSISTANT_FILE_PROBE"
+          ],
+          "/.vscode/mcp.json": [
+            "TD_WEB_AI_ASSISTANT_FILE_PROBE"
+          ],
+          "artex-probe-": [
+            "TD_WEB_ARTEX_PROBE_HEADER"
+          ],
+          "artex_control_marker_zz9q": [
+            "TD_WEB_ARTEX_PROBE_HEADER"
+          ],
+          "artex_write_probe": [
+            "TD_WEB_ARTEX_PROBE_HEADER"
+          ],
+          "artx_persist_ok": [
+            "TD_WEB_ARTEX_PROBE_HEADER"
+          ],
+          "code=aaaa&state=notvalidb64!!": [
+            "TD_WEB_OAUTH_CALLBACK_PROBE"
+          ],
+          "hexstrikexsstest123": [
+            "TD_WEB_HEXSTRIKE_USER_AGENT_OR_XSS_PROBE",
+            "TD_WEB_NYXSTRIKE_USER_AGENTS_OR_PROBE_MARKERS"
+          ],
+          "notexist-xyz": [
+            "TD_WEB_ARTEX_PLACEHOLDER_PROBE_PATHS"
+          ],
+          "osprobe%5f": [
+            "TD_WEB_CYBERSTRIKEAI_WEBSHELL_MANAGER"
+          ],
+          "osprobe_": [
+            "TD_WEB_CYBERSTRIKEAI_WEBSHELL_MANAGER"
+          ],
+          "x-artx-key": [
+            "TD_WEB_ARTEX_PROBE_HEADER"
+          ],
+          "zzz-nonexistent": [
+            "TD_WEB_ARTEX_PLACEHOLDER_PROBE_PATHS"
+          ],
+          "zzz_nonexistent": [
+            "TD_WEB_ARTEX_PLACEHOLDER_PROBE_PATHS"
+          ]
+        },
+        "scanner-user-agents": {
+          "mozilla/5.0 (compatible exploit)": [
+            "TD_WEB_HEXSTRIKE_USER_AGENT_OR_XSS_PROBE"
+          ]
+        },
+        "wsus-from-internet": {
+          "/apiremoting30/webservice.asmx": [
+            "TD_WEB_WSUS_ADMIN_API_FROM_INTERNET"
+          ],
+          "/reportingwebservice/reportingwebservice.asmx": [
+            "TD_WEB_WSUS_ADMIN_API_FROM_INTERNET"
+          ],
+          "/serversyncwebservice/serversyncwebservice.asmx": [
+            "TD_WEB_WSUS_ADMIN_API_FROM_INTERNET"
+          ]
+        }
+      },
+      "disposition": "partial",
       "kind": "waf",
+      "not_converted": {
+        "reported-addresses": "addresses: imported as IOC indicators (rules/upstream/threatdefence-iocs.json)"
+      },
       "path": "waf/signatures.yaml",
-      "reason": "WAF policy for another product"
+      "reason": "WAF values become web field rules where no Sigma web rule matches them already (waf_covered lists those); addresses are IOC indicators",
+      "rule_ids": [
+        "TD_WAF_AI_AGENT_READERS",
+        "TD_WAF_FRAMEWORK_USER_AGENTS",
+        "TD_WAF_HERMES_RESULTS_PATH",
+        "TD_WAF_JWT_ALG_NONE",
+        "TD_WAF_PROBE_MARKERS",
+        "TD_WAF_SCANNER_USER_AGENTS",
+        "TD_WAF_WEBSHELL_PROBE_BODY"
+      ]
     },
     {
       "blob": "c68bb77867e3299b6bee698d6eedba937253fd87",

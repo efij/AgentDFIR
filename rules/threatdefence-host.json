@@ -1,0 +1,585 @@
+{
+  "attribution": {
+    "commit": "093444bd19d47a5a67033aa00006c108be46ece2",
+    "copyright": "Copyright (c) 2026 ThreatDefence Pty Ltd and contributors",
+    "license": "MIT",
+    "name": "ThreatDefence agentic-attack-detections",
+    "notice": "Rules from the ThreatDefence osquery pack and WAF signatures under the MIT License. See THIRD_PARTY_NOTICES.",
+    "repository": "https://github.com/ThreatDefence/agentic-attack-detections",
+    "snapshot_date": "2026-12-13"
+  },
+  "pack": "threatdefence-host",
+  "rules": [
+    {
+      "confidence": "medium",
+      "description": "The ThreatDefence osquery query artex_console_listening (frameworks/artex/osquery/artex.conf:29) re-evaluated on the result rows of any query that returns its columns: An ARTEX console listening on this host (default port 8787).",
+      "false_positive_notes": "Names and ports chosen by ARTEX operators can be chosen by others; port 8787 is also RStudio Server's default. Check the host.",
+      "id": "TD_OSQ_ARTEX_CONSOLE_LISTENING",
+      "match": {
+        "condition": "listen and (port or proc)",
+        "logsource": {
+          "product": "osquery"
+        },
+        "selections": {
+          "listen": [
+            [
+              {
+                "field": "port",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  ""
+                ]
+              },
+              {
+                "field": "address",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  ""
+                ]
+              }
+            ]
+          ],
+          "port": [
+            [
+              {
+                "field": "port",
+                "mods": [
+                  "num"
+                ],
+                "values": [
+                  "8787",
+                  "8790",
+                  "8890"
+                ]
+              }
+            ]
+          ],
+          "proc": [
+            [
+              {
+                "field": "path",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(?i)/app/artex$"
+                ]
+              }
+            ],
+            [
+              {
+                "field": "name",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "artex"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1571",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/osquery/artex.conf",
+        "git-blob:3a57abab0d7a828c0de4ae3e029d9101505cf87b",
+        "upstream:frameworks/artex/osquery/artex.conf:29"
+      ],
+      "severity": "MEDIUM",
+      "title": "Process listening on an ARTEX console port or named artex (osquery listening_ports)"
+    },
+    {
+      "confidence": "medium",
+      "description": "The ThreatDefence osquery query artex_container_images (frameworks/artex/osquery/artex.conf:34) re-evaluated on the result rows of any query that returns its columns: ARTEX container images, including the backdoored tomicdd/artex and congdonglinux/artex.",
+      "false_positive_notes": "Names and ports chosen by ARTEX operators can be chosen by others; port 8787 is also RStudio Server's default. Check the host.",
+      "id": "TD_OSQ_ARTEX_CONTAINER_IMAGES",
+      "match": {
+        "condition": "images",
+        "logsource": {
+          "product": "osquery"
+        },
+        "selections": {
+          "images": [
+            [
+              {
+                "field": "id",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  ""
+                ]
+              },
+              {
+                "field": "tags",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(?i)artex|scopeweaver"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1610",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/osquery/artex.conf",
+        "git-blob:3a57abab0d7a828c0de4ae3e029d9101505cf87b",
+        "upstream:frameworks/artex/osquery/artex.conf:34"
+      ],
+      "severity": "MEDIUM",
+      "title": "ARTEX or ScopeWeaver container image on the host (osquery docker_images)"
+    },
+    {
+      "confidence": "medium",
+      "description": "The ThreatDefence osquery query artex_probe_accounts (frameworks/artex/osquery/artex.conf:19) re-evaluated on the result rows of any query that returns its columns: Local accounts named the way ARTEX agents name their test accounts.",
+      "false_positive_notes": "Names and ports chosen by ARTEX operators can be chosen by others; port 8787 is also RStudio Server's default. Check the host.",
+      "id": "TD_OSQ_ARTEX_PROBE_ACCOUNTS",
+      "match": {
+        "condition": "users",
+        "logsource": {
+          "product": "osquery"
+        },
+        "selections": {
+          "users": [
+            [
+              {
+                "field": "uid",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  ""
+                ]
+              },
+              {
+                "field": "directory",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  ""
+                ]
+              },
+              {
+                "field": "username",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(?i)ArtexProbe|^artex|^qa_probe_"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1136.001",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/osquery/artex.conf",
+        "git-blob:3a57abab0d7a828c0de4ae3e029d9101505cf87b",
+        "upstream:frameworks/artex/osquery/artex.conf:19"
+      ],
+      "severity": "MEDIUM",
+      "title": "Local account named the way ARTEX agents name test accounts (osquery users table)"
+    },
+    {
+      "confidence": "medium",
+      "description": "The ThreatDefence osquery query artex_probe_files_linux_macos (frameworks/artex/osquery/artex.conf:7) re-evaluated on the result rows of any query that returns its columns: ARTEX probe files and JSP web shell names in temp and web directories.",
+      "false_positive_notes": "Names and ports chosen by ARTEX operators can be chosen by others; port 8787 is also RStudio Server's default. Check the host.",
+      "id": "TD_OSQ_ARTEX_PROBE_FILES_NIX",
+      "match": {
+        "condition": "dir and (like or named)",
+        "logsource": {
+          "product": "osquery"
+        },
+        "selections": {
+          "dir": [
+            [
+              {
+                "field": "path",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(?i)^(?:/tmp/|/var/tmp/|/var/www/|/srv/|/usr/share/nginx/|/opt/)"
+                ]
+              }
+            ]
+          ],
+          "like": [
+            [
+              {
+                "field": "filename",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(?i)^(?:artex-probe-|artx_)"
+                ]
+              }
+            ]
+          ],
+          "named": [
+            [
+              {
+                "field": "filename",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "cl1217.jsp",
+                  "f1219a.jsp",
+                  "z1219.jsp",
+                  "zzartx0000.php"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1505.003",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/osquery/artex.conf",
+        "git-blob:3a57abab0d7a828c0de4ae3e029d9101505cf87b",
+        "upstream:frameworks/artex/osquery/artex.conf:7"
+      ],
+      "severity": "HIGH",
+      "title": "ARTEX probe file or JSP web shell name in a temp or web directory (osquery file table)"
+    },
+    {
+      "confidence": "medium",
+      "description": "The values of the ThreatDefence WAF group ai-agent-readers (waf/signatures.yaml:184, tier log) that no Sigma web rule already matches, on web, proxy, Zeek, EVE and pcap request fields.",
+      "false_positive_notes": "A request carrying the value. Header and Authorization values need logs that keep request headers (EVE dump-all-headers, pcap, proxy JSON).",
+      "id": "TD_WAF_AI_AGENT_READERS",
+      "match": {
+        "condition": "waf",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "waf": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith",
+                  "cased"
+                ],
+                "values": [
+                  "agent-zero/"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/waf/signatures.yaml",
+        "git-blob:b3ddc6924c89fd23d3e6586da9c3b57052ec4dd2",
+        "upstream:waf/signatures.yaml:184"
+      ],
+      "severity": "LOW",
+      "title": "AI agent page readers (also legitimate use)"
+    },
+    {
+      "confidence": "medium",
+      "description": "The values of the ThreatDefence WAF group framework-user-agents (waf/signatures.yaml:27, tier block) that no Sigma web rule already matches, on web, proxy, Zeek, EVE and pcap request fields.",
+      "false_positive_notes": "A request carrying the value. Header and Authorization values need logs that keep request headers (EVE dump-all-headers, pcap, proxy JSON).",
+      "id": "TD_WAF_FRAMEWORK_USER_AGENTS",
+      "match": {
+        "condition": "waf",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "waf": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "antifox-enrich/"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/waf/signatures.yaml",
+        "git-blob:b3ddc6924c89fd23d3e6586da9c3b57052ec4dd2",
+        "upstream:waf/signatures.yaml:27"
+      ],
+      "severity": "HIGH",
+      "title": "Agentic framework user agents"
+    },
+    {
+      "confidence": "medium",
+      "description": "The values of the ThreatDefence WAF group hermes-results-path (waf/signatures.yaml:206, tier log) that no Sigma web rule already matches, on web, proxy, Zeek, EVE and pcap request fields.",
+      "false_positive_notes": "A request carrying the value. Header and Authorization values need logs that keep request headers (EVE dump-all-headers, pcap, proxy JSON).",
+      "id": "TD_WAF_HERMES_RESULTS_PATH",
+      "match": {
+        "condition": "waf",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "waf": [
+            [
+              {
+                "field": "cs-uri",
+                "mods": [
+                  "contains",
+                  "cased"
+                ],
+                "values": [
+                  "/hermes-results/"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/waf/signatures.yaml",
+        "git-blob:b3ddc6924c89fd23d3e6586da9c3b57052ec4dd2",
+        "upstream:waf/signatures.yaml:206"
+      ],
+      "severity": "LOW",
+      "title": "Hermes results folder requested"
+    },
+    {
+      "confidence": "medium",
+      "description": "The values of the ThreatDefence WAF group jwt-alg-none (waf/signatures.yaml:125, tier block) that no Sigma web rule already matches, on web, proxy, Zeek, EVE and pcap request fields.",
+      "false_positive_notes": "A request carrying the value. Header and Authorization values need logs that keep request headers (EVE dump-all-headers, pcap, proxy JSON).",
+      "id": "TD_WAF_JWT_ALG_NONE",
+      "match": {
+        "condition": "waf",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "waf": [
+            [
+              {
+                "field": "cs-headers",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(?im)^authorization:[^\\n]*eyJhbGciOiJub25lI"
+                ]
+              }
+            ],
+            [
+              {
+                "field": "cs-headers",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(?im)^authorization:[^\\n]*eyJ0eXAiOiJKV1QiLCJhbGciOiJub25lI"
+                ]
+              }
+            ],
+            [
+              {
+                "field": "cs-headers",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(?im)^authorization:[^\\n]*eyJhbGciOiJOb25lI"
+                ]
+              }
+            ],
+            [
+              {
+                "field": "cs-headers",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(?im)^authorization:[^\\n]*eyJhbGciOiJOT05FI"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1606",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/waf/signatures.yaml",
+        "git-blob:b3ddc6924c89fd23d3e6586da9c3b57052ec4dd2",
+        "upstream:waf/signatures.yaml:125"
+      ],
+      "severity": "HIGH",
+      "title": "Unsigned alg none JWT in the URL or Authorization header"
+    },
+    {
+      "confidence": "medium",
+      "description": "The values of the ThreatDefence WAF group probe-markers (waf/signatures.yaml:79, tier block) that no Sigma web rule already matches, on web, proxy, Zeek, EVE and pcap request fields.",
+      "false_positive_notes": "A request carrying the value. Header and Authorization values need logs that keep request headers (EVE dump-all-headers, pcap, proxy JSON).",
+      "id": "TD_WAF_PROBE_MARKERS",
+      "match": {
+        "condition": "waf",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "waf": [
+            [
+              {
+                "field": "cs-headers",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(?im)^x\\-artex\\-replay\\-nonce[ \\t]*:"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/waf/signatures.yaml",
+        "git-blob:b3ddc6924c89fd23d3e6586da9c3b57052ec4dd2",
+        "upstream:waf/signatures.yaml:79"
+      ],
+      "severity": "HIGH",
+      "title": "Framework probe markers and AI assistant file paths in the URL, and framework request headers"
+    },
+    {
+      "confidence": "medium",
+      "description": "The values of the ThreatDefence WAF group scanner-user-agents (waf/signatures.yaml:160, tier challenge) that no Sigma web rule already matches, on web, proxy, Zeek, EVE and pcap request fields.",
+      "false_positive_notes": "A request carrying the value. Header and Authorization values need logs that keep request headers (EVE dump-all-headers, pcap, proxy JSON).",
+      "id": "TD_WAF_SCANNER_USER_AGENTS",
+      "match": {
+        "condition": "waf",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "waf": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "fuzz faster u fool v2.1.0-dev"
+                ]
+              }
+            ],
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "reconprobe/1.0"
+                ]
+              }
+            ],
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "norma/0.4"
+                ]
+              }
+            ],
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "azure-toolkit/1.0"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/waf/signatures.yaml",
+        "git-blob:b3ddc6924c89fd23d3e6586da9c3b57052ec4dd2",
+        "upstream:waf/signatures.yaml:160"
+      ],
+      "severity": "MEDIUM",
+      "title": "Attack tool user agents seen with agentic frameworks (medium confidence)"
+    },
+    {
+      "confidence": "medium",
+      "description": "The WAF group webshell-probe-body (waf/signatures.yaml:147): CyberStrikeAI's webshell OS probe in a request body. Request bodies come only from pcap (http.http_request_body).",
+      "false_positive_notes": "The marker inside an uploaded or echoed document also matches. Cleartext HTTP only.",
+      "id": "TD_WAF_WEBSHELL_PROBE_BODY",
+      "match": {
+        "condition": "body",
+        "logsource": {
+          "category": "network",
+          "product": "pcap"
+        },
+        "selections": {
+          "body": [
+            [
+              {
+                "field": "http.http_request_body",
+                "mods": [
+                  "contains",
+                  "cased"
+                ],
+                "values": [
+                  "OSPROBE_"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1505.003",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/waf/signatures.yaml",
+        "git-blob:b3ddc6924c89fd23d3e6586da9c3b57052ec4dd2",
+        "upstream:waf/signatures.yaml:147"
+      ],
+      "severity": "HIGH",
+      "title": "CyberStrikeAI webshell OS probe in the request body"
+    }
+  ],
+  "version": "2026-12-13-093444b"
+}

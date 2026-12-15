@@ -18,6 +18,23 @@ import (
 // the hunt engine (EvaluateExternal), so routing, derived fields,
 // correlations and the notice alert path are all in the proof.
 func TestNetworkExtraFixtures(t *testing.T) {
+	// The body ports (product pcap) have their own pcap streams: rulepack.TestNetworkPackPcapFixtures.
+	checkFixtureFile(t, "../../testdata/upstream/threatdefence/network/extra.jsonl", 21, true, "TD_ZEEK_", "TD_ZINTEL_", "TD_DS_", "TD_JA4_", "TD_EXP_")
+}
+
+// TestHostPackFixtures: each osquery and WAF rule of threatdefence-host
+// fires on its positive lines and not on its negative ones (osquery result
+// logs and EVE through the real adapters; the pcap request body, which
+// only the pcap reader produces, as a record).
+func TestHostPackFixtures(t *testing.T) {
+	checkFixtureFile(t, "../../testdata/upstream/threatdefence/host/fixtures.jsonl", 11, false, "TD_OSQ_", "TD_WAF_")
+}
+
+// checkFixtureFile runs every fixture of a generated file through
+// EvaluateExternal and requires each rule with one of the prefixes to have
+// exactly one positive and one negative fixture, want rules in all.
+func checkFixtureFile(t *testing.T, path string, want int, skipPcap bool, prefixes ...string) {
+	t.Helper()
 	packs, _, err := rulepack.Embedded()
 	if err != nil {
 		t.Fatal(err)
@@ -25,17 +42,17 @@ func TestNetworkExtraFixtures(t *testing.T) {
 	ids := map[string]bool{}
 	for _, p := range packs {
 		for _, r := range p.Rules {
-			if r.Match.Logsource != nil && r.Match.Logsource.Product == "pcap" {
-				continue // the body ports: pcap streams, rulepack.TestNetworkPackPcapFixtures
+			if skipPcap && r.Match.Logsource != nil && r.Match.Logsource.Product == "pcap" {
+				continue
 			}
-			for _, pre := range []string{"TD_ZEEK_", "TD_ZINTEL_", "TD_DS_", "TD_JA4_", "TD_EXP_"} {
+			for _, pre := range prefixes {
 				if strings.HasPrefix(r.ID, pre) {
 					ids[r.ID] = true
 				}
 			}
 		}
 	}
-	f, err := os.Open("../../testdata/upstream/threatdefence/network/extra.jsonl")
+	f, err := os.Open(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -57,23 +74,37 @@ func TestNetworkExtraFixtures(t *testing.T) {
 		seen[fx.Rule+":"+fx.Expect]++
 		dir := t.TempDir()
 		byFile := map[string][]string{}
+		var recs []endpoint.Record
 		for _, l := range fx.Lines {
+			if l.Log == "raw" { // a record only an adapter outside these formats produces
+				r := endpoint.Record{Source: l.Doc["source"].(string), Kind: l.Doc["kind"].(string)}
+				for k, v := range l.Doc["raw"].(map[string]any) {
+					r.SetRaw(k, v.(string))
+				}
+				recs = append(recs, r)
+				continue
+			}
 			b, _ := json.Marshal(l.Doc)
 			name := l.Log + ".log"
-			if l.Log == "eve" {
+			switch l.Log {
+			case "eve":
 				name = "eve.json"
+			case "osquery":
+				name = "osqueryd.results.log"
 			}
 			byFile[name] = append(byFile[name], string(b))
 		}
-		var recs []endpoint.Record
 		for name, lines := range byFile {
 			p := filepath.Join(dir, name)
 			if err := os.WriteFile(p, []byte(strings.Join(lines, "\n")+"\n"), 0o600); err != nil {
 				t.Fatal(err)
 			}
 			format := endpoint.FormatZeek
-			if name == "eve.json" {
+			switch name {
+			case "eve.json":
 				format = endpoint.FormatSuricata
+			case "osqueryd.results.log":
+				format = endpoint.FormatJSONL
 			}
 			res, err := endpoint.Load(p, format)
 			if err != nil || len(res.Problems) > 0 || len(res.Records) != len(lines) {
@@ -89,8 +120,8 @@ func TestNetworkExtraFixtures(t *testing.T) {
 	if err := sc.Err(); err != nil {
 		t.Fatal(err)
 	}
-	if len(ids) != 21 {
-		t.Errorf("%d extra network rules, want 21", len(ids))
+	if len(ids) != want {
+		t.Errorf("%d rules with prefixes %v, want %d", len(ids), prefixes, want)
 	}
 	for id := range ids {
 		if seen[id+":match"] != 1 || seen[id+":nomatch"] != 1 {
