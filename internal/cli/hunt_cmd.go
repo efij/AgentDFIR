@@ -375,6 +375,9 @@ func printHuntEndpoint(r *correlate.ExternalResult, asJSON bool) int {
 	if len(r.Coverage) > 0 {
 		fmt.Printf("note: %d rule(s) not evaluated: no loaded source carries their logsource (--json lists them)\n", len(r.Coverage))
 	}
+	for _, n := range r.StatNotes {
+		fmt.Printf("note: %s\n", sanitize.Terminal(n))
+	}
 	fmt.Println("Agent attribution is UNKNOWN: no transcript was loaded. A finding here is a lead about the host, not about an agent.")
 	return rc
 }

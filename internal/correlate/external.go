@@ -143,6 +143,12 @@ type ExternalResult struct {
 	// CorrelationTruncated counts values a value_sum/avg/percentile group
 	// dropped at its cap; its aggregate is then over the newest values.
 	CorrelationTruncated int `json:"correlation_truncated,omitempty"`
+	// StatsTimeless counts records a statistics hunt would have read that
+	// carry no event time, or a scan's output time (YARA): kept out.
+	StatsTimeless int `json:"stats_timeless,omitempty"`
+	// StatNotes: statistics hunts that could not judge an event (evidence
+	// shorter than their lookback) or that dropped state at a cap.
+	StatNotes []string `json:"stat_notes,omitempty"`
 }
 
 // ExternalEngine evaluates records one at a time. Not safe for concurrent
@@ -160,7 +166,14 @@ type ExternalEngine struct {
 	held   []heldRec
 	mark   time.Time // newest event time released to the correlator
 	maxT   time.Time // newest event time seen
-	res    ExternalResult
+	// Statistics hunts read the same released stream. Records only they
+	// read (corr false) are held beside the correlation records under
+	// their own cap and watermark (maxS), so the correlation release,
+	// Late and ReorderOverflow stay as they were without them.
+	stats        *rulepack.Stats
+	maxS         time.Time
+	nCorr, nStat int
+	res          ExternalResult
 	// alert rules that are one num equality (TD_SURI_<sid> on
 	// alert.signature_id), by product, field and value: with ~950 of them
 	// trying each rule cost about 2.5 ms per alert (2,000 alerts in 4.9 s).
@@ -173,6 +186,7 @@ type heldRec struct {
 	recv time.Time
 	cls  []int
 	refs []int // rules that matched and that correlations reference
+	corr bool  // a correlation reads it (else only the statistics hunts)
 }
 
 const maxClassCache = 1024
@@ -181,7 +195,8 @@ const maxClassCache = 1024
 func NewExternalEngine(packs []rulepack.Pack, opts ExternalOptions) *ExternalEngine {
 	opts.defaults()
 	e := &ExternalEngine{opts: opts, byCls: map[string][]int{}, corr: rulepack.NewCorrelator(opts.MaxCorrelationKeys),
-		dedup: newLRU(opts.MaxDedup), native: map[string]string{}, leads: map[string][]string{}}
+		dedup: newLRU(opts.MaxDedup), native: map[string]string{}, leads: map[string][]string{},
+		stats: rulepack.NewStats(0, opts.Placeholders["home_net"])}
 	for _, p := range packs {
 		for _, r := range p.Rules {
 			if r.Match.Type != "fields" {
@@ -293,7 +308,9 @@ func EvaluateExternal(recs []endpoint.Record, packs []rulepack.Pack, opts Extern
 func (e *ExternalEngine) Feed(rec endpoint.Record, recv time.Time) []schema.Finding {
 	e.res.Records++
 	if endpoint.IsExternalAlert(rec) {
-		return append(e.externalAlert(rec), e.alertRules(rec)...)
+		out := append(e.externalAlert(rec), e.alertRules(rec)...)
+		e.statFindings(out, rec)
+		return out
 	}
 	if rec.Time.IsZero() {
 		e.res.NoEventTime++
@@ -323,25 +340,66 @@ func (e *ExternalEngine) Feed(rec endpoint.Record, recv time.Time) []schema.Find
 			out = append(out, f)
 		}
 	}
+	e.statFindings(out, rec)
 	hasCorr = hasCorr || refs != nil
-	if hasCorr && (rec.Time.IsZero() || rec.Source == "yara" || rec.Source == "yara-native") {
+	st := e.stats.Wants(rec)
+	timeless := rulepack.Timeless(rec)
+	if hasCorr && timeless {
 		e.res.CorrelationTimeless++
-	} else if hasCorr {
-		if !e.mark.IsZero() && rec.Time.Before(e.mark) {
+	}
+	if st && timeless {
+		e.res.StatsTimeless++
+	}
+	if (hasCorr || st) && !timeless {
+		if hasCorr && !e.mark.IsZero() && rec.Time.Before(e.mark) {
 			e.res.Late++
 		}
 		// Kept sorted by event time: insert after every record not newer.
 		at := sort.Search(len(e.held), func(i int) bool { return e.held[i].rec.Time.After(rec.Time) })
 		e.held = append(e.held, heldRec{})
 		copy(e.held[at+1:], e.held[at:])
-		e.held[at] = heldRec{rec: rec, recv: recv, cls: cls, refs: refs}
-		if rec.Time.After(e.maxT) {
-			e.maxT = rec.Time
+		e.held[at] = heldRec{rec: rec, recv: recv, cls: cls, refs: refs, corr: hasCorr}
+		if hasCorr {
+			e.nCorr++
+			if rec.Time.After(e.maxT) {
+				e.maxT = rec.Time
+			}
+		} else {
+			e.nStat++
 		}
-		out = append(out, e.release(e.maxT.Add(-e.opts.Reorder))...)
-		for len(e.held) > e.opts.MaxReorder {
-			e.res.ReorderOverflow++
-			out = append(out, e.releaseFirst()...)
+		if rec.Time.After(e.maxS) {
+			e.maxS = rec.Time
+		}
+		out = append(out, e.release(e.maxT.Add(-e.opts.Reorder), e.maxS.Add(-e.opts.Reorder))...)
+		for e.nCorr > e.opts.MaxReorder {
+			out = append(out, e.releaseUntilCorr()...)
+		}
+		for e.nStat > e.opts.MaxReorder {
+			e.releaseOldestStat()
+		}
+	}
+	return out
+}
+
+// releaseOldestStat hands the oldest statistics-only record to the hunts
+// past its cap, leaving correlation records where they are.
+func (e *ExternalEngine) releaseOldestStat() {
+	i := slices.IndexFunc(e.held, func(h heldRec) bool { return !h.corr })
+	e.stats.Observe(e.held[i].rec)
+	e.held = slices.Delete(e.held, i, i+1)
+	e.nStat--
+}
+
+// releaseUntilCorr releases held records up to and including the oldest
+// correlation record: one early release past MaxReorder.
+func (e *ExternalEngine) releaseUntilCorr() []schema.Finding {
+	e.res.ReorderOverflow++
+	var out []schema.Finding
+	for len(e.held) > 0 {
+		corr := e.held[0].corr
+		out = append(out, e.releaseFirst()...)
+		if corr {
+			break
 		}
 	}
 	return out
@@ -352,25 +410,64 @@ func (e *ExternalEngine) Feed(rec endpoint.Record, recv time.Time) []schema.Find
 // its correlations evaluated.
 func (e *ExternalEngine) Tick(now time.Time) []schema.Finding {
 	cut := now.Add(-e.opts.Reorder)
-	var wm time.Time
+	var wm, wmAll time.Time
 	for _, h := range e.held {
-		if !h.recv.IsZero() && h.recv.Before(cut) && h.rec.Time.After(wm) {
-			wm = h.rec.Time
+		if !h.recv.IsZero() && h.recv.Before(cut) && h.rec.Time.After(wmAll) {
+			wmAll = h.rec.Time
+			if h.corr && h.rec.Time.After(wm) {
+				wm = h.rec.Time
+			}
 		}
 	}
-	if wm.IsZero() {
+	if wmAll.IsZero() {
 		return nil
 	}
-	return e.release(wm)
+	return e.release(wm, wmAll)
 }
 
-// Flush releases every held record (end of input).
+// Flush releases every held record (end of input) and reports the
+// statistics hunts, which judge the whole input.
 func (e *ExternalEngine) Flush() []schema.Finding {
 	var out []schema.Finding
 	for len(e.held) > 0 {
 		out = append(out, e.releaseFirst()...)
 	}
+	hits, notes := e.stats.Finish()
+	for _, h := range hits {
+		out = append(out, e.statFinding(h))
+	}
+	e.res.StatNotes = append(e.res.StatNotes, notes...)
 	return out
+}
+
+// statFindings gives the engine's findings on rec to the statistics hunts
+// (TD findings as alerts, ATT&CK tactics per entity).
+func (e *ExternalEngine) statFindings(fs []schema.Finding, rec endpoint.Record) {
+	for _, f := range fs {
+		e.stats.Finding(f, rec)
+	}
+}
+
+// statFinding reports a statistics hunt, citing its contributing records
+// the way a native finding cites its one record.
+func (e *ExternalEngine) statFinding(h rulepack.StatHit) schema.Finding {
+	f := schema.Finding{
+		RuleID: h.Hunt.ID, Severity: h.Hunt.Severity, Title: h.Hunt.Title,
+		Description:  h.Hunt.Description + " " + h.Detail + " Built-in statistics hunt evaluated by AgentDFIR on network telemetry; no agent transcript was involved.",
+		EvidenceRefs: h.Refs, Status: schema.StateObserved, Endpoint: schema.StateObserved,
+		MitreATTACK: h.Hunt.MITRE, FalsePositive: h.Hunt.FalsePositive,
+		SourceKind: "native", Attribution: unknownAttribution(),
+		Timestamp: h.Time.UTC().Format(time.RFC3339Nano),
+	}
+	if e.opts.Sealed != nil {
+		f.ProofGrade = schema.ProofVerified
+		for _, r := range h.Refs {
+			if !e.opts.Sealed(r) {
+				f.ProofGrade = schema.ProofExternalUnverified
+			}
+		}
+	}
+	return f
 }
 
 // Result returns the counters and coverage so far (Findings left empty:
@@ -405,11 +502,21 @@ func (e *ExternalEngine) Result() ExternalResult {
 	return r
 }
 
-// release hands held records at or before watermark to the correlator,
-// in event-time order (e.held is kept sorted).
-func (e *ExternalEngine) release(watermark time.Time) []schema.Finding {
+// release hands held records to the correlator and the statistics hunts
+// in event-time order (e.held is kept sorted): a correlation record at or
+// before wmCorr, a statistics-only record at or before wmStat. wmStat is
+// never before wmCorr (both callers take it over all held records), so a
+// statistics-only record never holds back a correlation record behind it.
+func (e *ExternalEngine) release(wmCorr, wmStat time.Time) []schema.Finding {
 	var out []schema.Finding
-	for len(e.held) > 0 && !e.held[0].rec.Time.After(watermark) {
+	for len(e.held) > 0 {
+		wm := wmStat
+		if e.held[0].corr {
+			wm = wmCorr
+		}
+		if e.held[0].rec.Time.After(wm) {
+			break
+		}
 		out = append(out, e.releaseFirst()...)
 	}
 	return out
@@ -418,6 +525,12 @@ func (e *ExternalEngine) release(watermark time.Time) []schema.Finding {
 func (e *ExternalEngine) releaseFirst() []schema.Finding {
 	h := e.held[0]
 	e.held = e.held[1:]
+	e.stats.Observe(h.rec)
+	if !h.corr {
+		e.nStat--
+		return nil
+	}
+	e.nCorr--
 	if h.rec.Time.After(e.mark) {
 		e.mark = h.rec.Time
 	}
@@ -457,6 +570,7 @@ func (e *ExternalEngine) fired(i int, hit rulepack.Hit, h heldRec) []schema.Find
 	f := e.native1(r, h.rec, h.recv, corrDetail(r.Match.Correlation, hit))
 	if e.keep(r.ID, eventIdentity(h.rec), h.rec) {
 		out = append(out, f)
+		e.stats.Finding(f, h.rec)
 	}
 	return append(out, e.feedRefs(i, hit.Rec, h)...)
 }
