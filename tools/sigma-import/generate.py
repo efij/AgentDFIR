@@ -2611,7 +2611,8 @@ def siem_ports(td):
             {"product": "azure", "service": "auditlogs"},
             {"op": [[c("category", ["cased"], "AuditLogs"),
                      c("operationName", ["cased"], "Add member to role", "Add app role assignment to service principal", "Add app role assignment grant to user")]],
-             "self": [[c("properties.initiatedBy.app.servicePrincipalId", ["fieldref"], "properties.targetResources.id")]]},
+             "self": [[c("properties.initiatedBy.app.servicePrincipalId", ["re"], "."),
+                       c("properties.initiatedBy.app.servicePrincipalId", ["fieldref"], "properties.targetResources.id")]]},
             "op and self", None)],
         fixtures=[(["TD_SIEM_U20"], [az(0, "AuditLogs", operationName="Add member to role", properties={
                       "initiatedBy": {"app": {"servicePrincipalId": "sp-9", "displayName": "Evil"}},
@@ -2658,65 +2659,97 @@ def siem_ports(td):
                                                             "Properties": "%%7688 {1131f6aa-9c07-11d1-f79f-00c04fc2dcd2}"})]),
                   ([], [winx(0, 4662, {"SubjectUserName": "DC1$", "ObjectName": "DC=corp,DC=local",
                                        "Properties": "%%7688 {1131f6aa-9c07-11d1-f79f-00c04fc2dcd2}"})]),
+                  ([], [winx(0, 4662, {"SubjectUserName": "MSOL_0a1b2c3d4e5f", "ObjectName": "DC=corp,DC=local",
+                                       "Properties": "%%7688 {1131f6aa-9c07-11d1-f79f-00c04fc2dcd2}"})]),
+                  ([], burst(10, tgs, step=70)),  # ten services over 10.5 minutes
+                  ([], burst(10, winrm, step=70)),
                   (["TD_SIEM_U26_WINRM"], burst(10, winrm, step=5)),
                   ([], burst(9, winrm, step=5) + [winrm(9, 50, port="445")])]))
 
     # U16: Kerberos user enumeration or spray from one address (>= 25 accounts and
     # >= 10 unknown-name or bad-password failures in 10 minutes), and network
-    # logons from one address to >= 10 hosts.
-    krb = ["IpAddress"]
+    # logons from one address to >= 10 hosts. Grouped by the address without
+    # ::ffff: (IpAddressPlain, as upstream's trim_start); the counts read
+    # referenced rules, which report only through the correlations.
+    krb = ["IpAddressPlain"]
     def asreq(i, s, eid=4768, status="0x6", ip="::ffff:10.0.0.9"):
         return winx(s, eid, {"TargetUserName": f"user{i:02d}", "ServiceName": "krbtgt", "IpAddress": ip, "Status": status})
     def netlogon(i, s, pkg="NTLM"):
         return winx(s, 4624, {"TargetUserName": "bob", "LogonType": "3", "AuthenticationPackageName": pkg, "IpAddress": "10.0.0.9"},
                     computer=f"srv{i:02d}.corp.local")
+    step = "One step of the U16 correlations; it reports only through them."
     out.append(dict(unit="U16", ref=GSH + "03-kerbrute-enumeration-and-netexec-fan-out.kql:13-29",
                     anchor="where Accounts >= 25 and (Unknown >= 10 or BadPassword >= 10)", rules=[
-        own("TD_SIEM_U16_ACCOUNTS", "One address asked the KDC about 25 or more accounts in 10 minutes", "LOW", "T1087.002", sec,
-            {"krb": [[c("EventID", ["num"], "4768", "4771")]]}, "krb",
-            {"type": "value_count", "group_by": krb, "field": "TargetUserName", "timespan": "10m", "gte": 25}),
-        own("TD_SIEM_U16_UNKNOWN", "Ten or more Kerberos requests for unknown accounts (4768 0x6) from one address in 10 minutes", "LOW", "T1087.002", sec,
-            {"unknown": [[c("EventID", ["num"], "4768"), c("Status", [], "0x6")]]}, "unknown",
-            {"type": "event_count", "group_by": krb, "timespan": "10m", "gte": 10}),
-        own("TD_SIEM_U16_BADPW", "Ten or more Kerberos pre-authentication failures (4771 0x18) from one address in 10 minutes", "LOW", "T1110.003", sec,
-            {"badpw": [[c("EventID", ["num"], "4771"), c("Status", [], "0x18")]]}, "badpw",
-            {"type": "event_count", "group_by": krb, "timespan": "10m", "gte": 10}),
+        own("TD_SIEM_U16_KRB", "Kerberos TGT request or pre-authentication failure (4768, 4771)", "INFO", "T1087.002", sec,
+            {"krb": [[c("EventID", ["num"], "4768", "4771")]]}, "krb", None, desc=step),
+        own("TD_SIEM_U16_UNKNOWN_EVENT", "Kerberos TGT request for an unknown account (4768 0x6)", "INFO", "T1087.002", sec,
+            {"unknown": [[c("EventID", ["num"], "4768"), c("Status", [], "0x6")]]}, "unknown", None, desc=step),
+        own("TD_SIEM_U16_BADPW_EVENT", "Kerberos pre-authentication failure (4771 0x18)", "INFO", "T1110.003", sec,
+            {"badpw": [[c("EventID", ["num"], "4771"), c("Status", [], "0x18")]]}, "badpw", None, desc=step),
+        dict(id="TD_SIEM_U16_ACCOUNTS", title="One address asked the KDC about 25 or more accounts in 10 minutes", sev="LOW", attack="T1087.002",
+             corr={"type": "value_count", "rules": ["TD_SIEM_U16_KRB"], "group_by": krb, "field": "TargetUserName", "timespan": "10m", "gte": 25}),
+        dict(id="TD_SIEM_U16_UNKNOWN", title="Ten or more Kerberos requests for unknown accounts from one address in 10 minutes", sev="LOW", attack="T1087.002",
+             corr={"type": "event_count", "rules": ["TD_SIEM_U16_UNKNOWN_EVENT"], "group_by": krb, "timespan": "10m", "gte": 10}),
+        dict(id="TD_SIEM_U16_BADPW", title="Ten or more Kerberos pre-authentication failures from one address in 10 minutes", sev="LOW", attack="T1110.003",
+             corr={"type": "event_count", "rules": ["TD_SIEM_U16_BADPW_EVENT"], "group_by": krb, "timespan": "10m", "gte": 10}),
         dict(id="TD_SIEM_U16", title="Kerberos user enumeration: 25 or more accounts and 10 or more unknown-name failures from one address in 10 minutes",
              sev="HIGH", attack="T1087.002", corr={"type": "temporal", "rules": ["TD_SIEM_U16_ACCOUNTS", "TD_SIEM_U16_UNKNOWN"], "group_by": krb, "timespan": "10m"}),
         dict(id="TD_SIEM_U16_SPRAY", title="Kerberos password spray: 25 or more accounts and 10 or more bad-password failures from one address in 10 minutes",
              sev="HIGH", attack="T1110.003", corr={"type": "temporal", "rules": ["TD_SIEM_U16_ACCOUNTS", "TD_SIEM_U16_BADPW"], "group_by": krb, "timespan": "10m"}),
         own("TD_SIEM_U16_NETLOGON", "Network logons (type 3, NTLM or Kerberos) from one address to ten or more hosts in 10 minutes", "MEDIUM", "T1021.002", sec,
             {"logon": [[c("EventID", ["num"], "4624"), c("LogonType", ["num"], "3"), c("AuthenticationPackageName", ["cased"], "NTLM", "Kerberos")]]}, "logon",
-            {"type": "value_count", "group_by": krb, "field": "Computer", "timespan": "10m", "gte": 10})],
-        fixtures=[(["TD_SIEM_U16", "TD_SIEM_U16_ACCOUNTS", "TD_SIEM_U16_UNKNOWN"], burst(25, asreq, step=2)),
-                  (["TD_SIEM_U16_SPRAY", "TD_SIEM_U16_ACCOUNTS", "TD_SIEM_U16_BADPW"], burst(25, lambda i, s: asreq(i, s, eid=4771, status="0x18"), step=2)),
-                  (["TD_SIEM_U16_UNKNOWN"], burst(24, asreq, step=2)),  # 24 accounts
-                  (["TD_SIEM_U16_ACCOUNTS"], burst(25, lambda i, s: asreq(i, s, status="0x6" if i < 9 else "0x0"), step=2)),
+            {"type": "value_count", "group_by": ["IpAddress"], "field": "Computer", "timespan": "10m", "gte": 10})],
+        fixtures=[(["TD_SIEM_U16", "TD_SIEM_U16_ACCOUNTS", "TD_SIEM_U16_UNKNOWN", "TD_SIEM_U16_KRB", "TD_SIEM_U16_UNKNOWN_EVENT"], burst(25, asreq, step=2)),
+                  (["TD_SIEM_U16_SPRAY", "TD_SIEM_U16_ACCOUNTS", "TD_SIEM_U16_BADPW", "TD_SIEM_U16_KRB", "TD_SIEM_U16_BADPW_EVENT"],
+                   burst(25, lambda i, s: asreq(i, s, eid=4771, status="0x18"), step=2)),
+                  # the same address logged with and without ::ffff: is one key
+                  (["TD_SIEM_U16", "TD_SIEM_U16_ACCOUNTS", "TD_SIEM_U16_UNKNOWN", "TD_SIEM_U16_KRB", "TD_SIEM_U16_UNKNOWN_EVENT"],
+                   burst(25, lambda i, s: asreq(i, s, ip="10.0.0.9" if i % 2 else "::ffff:10.0.0.9"), step=2)),
+                  (["TD_SIEM_U16_UNKNOWN", "TD_SIEM_U16_KRB", "TD_SIEM_U16_UNKNOWN_EVENT"], burst(24, asreq, step=2)),  # 24 accounts
+                  (["TD_SIEM_U16_ACCOUNTS", "TD_SIEM_U16_KRB", "TD_SIEM_U16_UNKNOWN_EVENT"],
+                   burst(25, lambda i, s: asreq(i, s, status="0x6" if i < 9 else "0x0"), step=2)),
+                  (["TD_SIEM_U16_UNKNOWN", "TD_SIEM_U16_KRB", "TD_SIEM_U16_UNKNOWN_EVENT"], burst(25, asreq, step=30)),  # 25 accounts over 12 minutes
+                  ([], [winx(0, 4769, {"TargetUserName": "bob", "ServiceName": "svc", "IpAddress": "::ffff:10.0.0.9", "Status": "0x0"})]),
                   (["TD_SIEM_U16_NETLOGON"], burst(10, netlogon, step=5)),
-                  ([], burst(9, netlogon, step=5) + [netlogon(9, 50, pkg="Negotiate")])]))
+                  ([], burst(9, netlogon, step=5) + [netlogon(9, 50, pkg="Negotiate")]),
+                  ([], burst(10, netlogon, step=70))]))  # ten hosts over 10.5 minutes
 
     # ZEEK-B-KRB-ENUM: one source asks the KDC about >= 25 accounts and gets >= 10
     # unknown-name or pre-authentication failures in 10 minutes (kerberos.log).
+    # Accounts come from AS requests and from code 6/24 errors on any request
+    # (krb_as_request and krb_error, 76-90).
     zeek_ls = {"product": "zeek", "category": "network"}
     orig = ["id.orig_h"]
-    def zas(i, s, err="KDC_ERR_C_PRINCIPAL_UNKNOWN", src="10.0.0.9"):
-        f = {"request_type": "AS", "client": f"user{i:02d}/CORP.LOCAL", "service": "krbtgt/CORP.LOCAL", "success": err == ""}
+    def zas(i, s, err="KDC_ERR_C_PRINCIPAL_UNKNOWN", src="10.0.0.9", rt="AS"):
+        f = {"request_type": rt, "client": f"user{i:02d}/CORP.LOCAL", "service": "krbtgt/CORP.LOCAL", "success": err == ""}
         if err:
             f["error_msg"] = err
         return zk("kerberos", s, id__orig_h=src, **f)
+    fail = [c("error_msg", ["cased"], "KDC_ERR_C_PRINCIPAL_UNKNOWN", "KDC_ERR_PREAUTH_FAILED")]
+    zstep = "One step of TD_ZEEK_B_KRB_ENUM; it reports only through it."
     out.append(dict(unit="ZEEK-B-KRB-ENUM", ref=ZB + "kerberos-enum-and-fan-out.zeek:23-24,36-59,76-90", anchor="const krb_min_accounts: count = 25", rules=[
-        own("TD_ZEEK_B_KRB_ENUM_ACCOUNTS", "One source asked the KDC about 25 or more accounts in 10 minutes (Zeek kerberos.log)", "LOW", "T1087.002", zeek_ls,
-            {"as": [[c("request_type", ["cased"], "AS")]]}, "as",
-            {"type": "value_count", "group_by": orig, "field": "client", "timespan": "10m", "gte": 25}),
-        own("TD_ZEEK_B_KRB_ENUM_FAILURES", "Ten or more Kerberos unknown-name or pre-authentication failures from one source in 10 minutes (Zeek kerberos.log)",
-            "LOW", "T1110.003", zeek_ls, {"fail": [[c("error_msg", ["cased"], "KDC_ERR_C_PRINCIPAL_UNKNOWN", "KDC_ERR_PREAUTH_FAILED")]]}, "fail",
-            {"type": "event_count", "group_by": orig, "timespan": "10m", "gte": 10}),
+        own("TD_ZEEK_B_KRB_ENUM_NAME", "Kerberos AS request, or an unknown-name or pre-authentication error (Zeek kerberos.log)", "INFO", "T1087.002", zeek_ls,
+            {"as": [[c("request_type", ["cased"], "AS")], fail]}, "as", None, desc=zstep),
+        own("TD_ZEEK_B_KRB_ENUM_FAIL", "Kerberos unknown-name or pre-authentication error (Zeek kerberos.log)", "INFO", "T1110.003", zeek_ls,
+            {"fail": [fail]}, "fail", None, desc=zstep),
+        dict(id="TD_ZEEK_B_KRB_ENUM_ACCOUNTS", title="One source asked the KDC about 25 or more accounts in 10 minutes (Zeek kerberos.log)", sev="LOW", attack="T1087.002",
+             corr={"type": "value_count", "rules": ["TD_ZEEK_B_KRB_ENUM_NAME"], "group_by": orig, "field": "client", "timespan": "10m", "gte": 25}),
+        dict(id="TD_ZEEK_B_KRB_ENUM_FAILURES", title="Ten or more Kerberos unknown-name or pre-authentication failures from one source in 10 minutes (Zeek kerberos.log)",
+             sev="LOW", attack="T1110.003",
+             corr={"type": "event_count", "rules": ["TD_ZEEK_B_KRB_ENUM_FAIL"], "group_by": orig, "timespan": "10m", "gte": 10}),
         dict(id="TD_ZEEK_B_KRB_ENUM", title="Kerberos enumeration or spray from one source: 25 or more accounts and 10 or more failures in 10 minutes",
              sev="HIGH", attack="T1087.002", desc="Zeek counts client names lowercased; this port counts them as logged (a superset when one name appears in two casings).",
              corr={"type": "temporal", "rules": ["TD_ZEEK_B_KRB_ENUM_ACCOUNTS", "TD_ZEEK_B_KRB_ENUM_FAILURES"], "group_by": orig, "timespan": "10m"})],
-        fixtures=[(["TD_ZEEK_B_KRB_ENUM", "TD_ZEEK_B_KRB_ENUM_ACCOUNTS", "TD_ZEEK_B_KRB_ENUM_FAILURES"], burst(25, zas, step=2)),
-                  (["TD_ZEEK_B_KRB_ENUM_ACCOUNTS"], burst(25, lambda i, s: zas(i, s, err="KDC_ERR_C_PRINCIPAL_UNKNOWN" if i < 9 else ""), step=2)),
-                  (["TD_ZEEK_B_KRB_ENUM_FAILURES"], burst(24, zas, step=2))]))
+        fixtures=[(["TD_ZEEK_B_KRB_ENUM", "TD_ZEEK_B_KRB_ENUM_ACCOUNTS", "TD_ZEEK_B_KRB_ENUM_FAILURES", "TD_ZEEK_B_KRB_ENUM_NAME", "TD_ZEEK_B_KRB_ENUM_FAIL"],
+                   burst(25, zas, step=2)),
+                  # failed TGS requests name accounts too
+                  (["TD_ZEEK_B_KRB_ENUM", "TD_ZEEK_B_KRB_ENUM_ACCOUNTS", "TD_ZEEK_B_KRB_ENUM_FAILURES", "TD_ZEEK_B_KRB_ENUM_NAME", "TD_ZEEK_B_KRB_ENUM_FAIL"],
+                   burst(25, lambda i, s: zas(i, s, err="KDC_ERR_PREAUTH_FAILED", rt="TGS"), step=2)),
+                  (["TD_ZEEK_B_KRB_ENUM_ACCOUNTS", "TD_ZEEK_B_KRB_ENUM_NAME", "TD_ZEEK_B_KRB_ENUM_FAIL"],
+                   burst(25, lambda i, s: zas(i, s, err="KDC_ERR_C_PRINCIPAL_UNKNOWN" if i < 9 else ""), step=2)),
+                  (["TD_ZEEK_B_KRB_ENUM_FAILURES", "TD_ZEEK_B_KRB_ENUM_NAME", "TD_ZEEK_B_KRB_ENUM_FAIL"], burst(24, zas, step=2)),
+                  (["TD_ZEEK_B_KRB_ENUM_FAILURES", "TD_ZEEK_B_KRB_ENUM_NAME", "TD_ZEEK_B_KRB_ENUM_FAIL"], burst(25, zas, step=30)),  # 25 accounts over 12 minutes
+                  ([], [zas(0, 0, err="", rt="TGS")])]))
 
     # ZEEK-B-FANOUT: one source speaks SMB or WinRM (data both ways) to >= 10 hosts in 10 minutes.
     def smb(i, s, hist="ShADadFf", port=445):
@@ -2851,7 +2884,8 @@ def siem_ports(td):
             desc="Upstream counts the role's addresses over all of its calls and then lists these calls; this port counts the addresses of these calls only (a subset).")],
         fixtures=[(["TD_SIEM_U10"], [rolecall(0, 0, "198.51.100.4"), rolecall(1, 3600, "203.0.113.77")]),
                   ([], [rolecall(0, 0, "198.51.100.4"), rolecall(1, 3600, "198.51.100.4")]),
-                  ([], [rolecall(0, 0, "198.51.100.4"), rolecall(1, 3600, "10.0.0.77")])]))
+                  ([], [rolecall(0, 0, "198.51.100.4"), rolecall(1, 3600, "10.0.0.77")]),
+                  ([], [rolecall(0, 0, "198.51.100.4"), rolecall(1, 31 * 86400, "203.0.113.77")])]))  # second address after 30 days
 
     # U02: proxy traffic to a model API or model gateway.
     china = ["api.deepseek.com", "dashscope.aliyuncs.com", "dashscope-intl.aliyuncs.com", "dashscope-us.aliyuncs.com", "open.bigmodel.cn", "api.z.ai",
@@ -2945,7 +2979,8 @@ def siem_ports(td):
              corr={"type": "value_count", "rules": ["TD_SIEM_U43_PAIR"], "group_by": ["c-ip"], "field": "cs-uri", "timespan": "1h", "gte": 5})],
         fixtures=[(["TD_SIEM_U43", "TD_SIEM_U43_PAIR"], pairs(1)),
                   ([], pairs(3)),  # second fetch outside 2 seconds
-                  (["TD_SIEM_U43_PAIR"], pairs(1)[:8])]))
+                  (["TD_SIEM_U43_PAIR"], pairs(1)[:8]),
+                  (["TD_SIEM_U43_PAIR"], [x for n in range(5) for x in (page(n * 1000, n), page(n * 1000 + 1, n))])]))  # five pairs over 67 minutes
 
     # U19: one address signing in as three or more service principals.
     def spsign(i, s, ip="203.0.113.50"):
@@ -3004,7 +3039,7 @@ def siem_ports(td):
     out.append(dict(unit="U31", ref=GSH + "20-short-lived-web-shells-with-numbered-names.kql:14-33", anchor="let MaxLifetime = 10m;",
                     kql=[("general/hunting/20-short-lived-web-shells-with-numbered-names.jsonl", ["TD_SIEM_U31"])], rules=[
         own("TD_SIEM_U31_CREATE", "Numbered script file created in a web folder", "INFO", "T1505.003", fe,
-            {"script": [[web_folder, numbered]], "deleted": [[c("FileOp", [], "delete")]]}, "script and not deleted", None,
+            {"script": [[web_folder, numbered, c("FileOp", [], "create", "rename")]]}, "script", None,
             desc="One step of TD_SIEM_U31; alone it is context."),
         own("TD_SIEM_U31_DELETE", "Numbered script file deleted from a web folder", "INFO", "T1070.004", fe,
             {"script": [[web_folder, numbered, c("FileOp", [], "delete")]]}, "script", None, desc="One step of TD_SIEM_U31; alone it is context."),
@@ -3051,9 +3086,9 @@ def siem_ports(td):
             {"w3wp": [[c("Image", ["re"], r"(?i)(?:^|[\\/])w3wp\.exe$")]],
              "name": [[c("TargetFilename", ["endswith"], ".aspx")], [c("TargetFilename", ["re"], r"(?i)[\\/](pwn[^\\/]*\.aspx|cfg[^\\/]*\.txt|wc[^\\/]*\.txt|el[^\\/]*\.txt)$")]],
              "op": [[c("FileOp", [], "create")]]}, "w3wp and name and op", None),
-        own("TD_SIEM_U40_AWS_SERVICES", "AWS List, Get or Describe calls across eight or more services from one address in 30 minutes", "LOW", "T1580", ct_ls,
+        own("TD_SIEM_U40_AWS_SERVICES", "AWS List, Get, Describe, HeadObject, CopyObject or DeleteObject calls across eight or more services from one address in 30 minutes", "LOW", "T1580", ct_ls,
             aws_enum, "enum", {"type": "value_count", "group_by": ["sourceIPAddress"], "field": "eventSource", "timespan": "30m", "gte": 8}),
-        own("TD_SIEM_U40_AWS_CALLS", "100 or more AWS List, Get or Describe calls from one address in 30 minutes", "LOW", "T1580", ct_ls,
+        own("TD_SIEM_U40_AWS_CALLS", "100 or more AWS List, Get, Describe, HeadObject, CopyObject or DeleteObject calls from one address in 30 minutes", "LOW", "T1580", ct_ls,
             aws_enum, "enum", {"type": "event_count", "group_by": ["sourceIPAddress"], "timespan": "30m", "gte": 100}),
         dict(id="TD_SIEM_U40", title="AWS enumeration burst: 100 or more calls across eight or more services from one address in 30 minutes (AntiFox)",
              sev="MEDIUM", attack="T1580",
@@ -3063,7 +3098,8 @@ def siem_ports(td):
                    [w3wp(0, "C:\\Windows\\System32\\whoami.exe", "whoami /priv")] + burst(100, lambda i, s: enum(i, s, nsvc=7), start=3600, step=10)),
                   (["TD_SIEM_U40_AWS_SERVICES", "TD_SIEM_U40_W3WP_WRITE"],
                    [w3wp_file(0, "C:\\inetpub\\wwwroot\\upload\\pwn1.aspx")] + burst(99, enum, start=3600, step=10)),
-                  ([], [w3wp_file(0, "C:\\inetpub\\wwwroot\\upload\\notes.txt"), w3wp(1, "C:\\Windows\\System32\\notepad.exe", "notepad")])]))
+                  ([], [w3wp_file(0, "C:\\inetpub\\wwwroot\\upload\\notes.txt"), w3wp(1, "C:\\Windows\\System32\\notepad.exe", "notepad")]),
+                  (["TD_SIEM_U40_AWS_SERVICES"], burst(100, enum, start=3600, step=30))]))  # 100 calls over 50 minutes
 
     # U42: ARTEX noise-profile scanner flags and bbot output runs (hunt 28), and the
     # console sign-in or a session token in a URL on port 8787 (hunt 29).
@@ -3158,6 +3194,356 @@ def siem_ports(td):
                   (["TD_SIEM_SURI_3801135_MARK", "TD_SIEM_SURI_3801135_DOWNLOAD"], [fetch(0), ehttp(30, "203.0.113.9", "10.0.0.5", attack["line"]["http"]["url"])]),  # wrong order
                   ([], [ehttp(0, "203.0.113.9", "10.0.0.5", "/item.php?id=1"),
                         ehttp(30, "10.0.0.5", "203.0.113.66", "/x.sh", ua="curl/8.5.0", host="downloads.example.org")])]))
+
+    # Units that need referenced rules which report only through their
+    # correlation (Sigma's generate, default off).
+    web_ls = {"category": "webserver"}
+    quiet = "One step of a correlation; it reports only through it."
+
+    # U03: an AI agent's page reader and attack tooling or payloads from the same
+    # source (upstream joins Readers and attack traffic on Src and Host, no order).
+    reader_ua = r"(Claude-User \(claude-code/|^QwenCode/|^KimiCLI/|^opencode/)"
+    payload = r"(?i)(union(\s|\+|%20)+select|sleep\(|\.\./|%2e%2e|/etc/passwd|<script|%3cscript|\$\{|\{\{|/\.git/|/\.env)"
+    reader_cl = "Claude-User (claude-code/2.0.14; +https://support.anthropic.com/)"
+    out.append(dict(unit="U03", ref=BSH + "03-ai-agent-page-reader-next-to-attack-traffic.kql:15-33", anchor="| join kind=inner Readers on Src, Host", rules=[
+        own("TD_SIEM_U03_READER", "Web request with an AI agent page reader user agent", "INFO", "T1594", web_ls,
+            {"reader": [[c("cs-user-agent", ["re"], reader_ua)]]}, "reader", None, desc=quiet),
+        own("TD_SIEM_U03_ATTACK", "Web request from attack tooling or with an attack payload", "INFO", "T1595.002", web_ls,
+            {"reader": [[c("cs-user-agent", ["re"], reader_ua)]],
+             "tool": [[c("cs-user-agent", ["startswith"], "curl/", "python-requests/", "Python-urllib/")],
+                      [c("cs-user-agent", ["contains"], "sqlmap", "Nuclei", "nuclei", "Fuzz Faster U Fool", "Nikto", "dirsearch", "WPScan", "katana", "dalfox", "HeadlessChrome")]],
+             "payload": [[c("cs-uri", ["re"], payload)]]}, "(tool or payload) and not reader", None, desc=quiet),
+        dict(id="TD_SIEM_U03", title="AI agent page reader and attack traffic from the same source", sev="HIGH", attack="T1190",
+             desc="Upstream joins on source and host over 14 days with no order; grouped by client address only (a combined access log names no site).",
+             corr={"type": "temporal", "rules": ["TD_SIEM_U03_READER", "TD_SIEM_U03_ATTACK"], "group_by": ["c-ip"], "timespan": "14d"})],
+        fixtures=[(["TD_SIEM_U03", "TD_SIEM_U03_READER", "TD_SIEM_U03_ATTACK"],
+                   [web(0, "203.0.113.7", "/docs/api", ua=reader_cl), web(600, "203.0.113.7", "/item?id=1%20union%20select%201", ua="Mozilla/5.0")]),
+                  (["TD_SIEM_U03", "TD_SIEM_U03_READER", "TD_SIEM_U03_ATTACK"],  # attack first: no order
+                   [web(0, "203.0.113.7", "/", ua="sqlmap/1.8"), web(60, "203.0.113.7", "/docs", ua="QwenCode/0.0.9 (linux; x64)")]),
+                  (["TD_SIEM_U03_READER", "TD_SIEM_U03_ATTACK"], [web(0, "203.0.113.7", "/docs/api", ua=reader_cl), web(60, "203.0.113.8", "/", ua="curl/8.5.0")]),
+                  (["TD_SIEM_U03_READER", "TD_SIEM_U03_ATTACK"], [web(0, "203.0.113.7", "/docs/api", ua=reader_cl), web(15 * 86400, "203.0.113.7", "/", ua="curl/8.5.0")]),
+                  (["TD_SIEM_U03_READER"], [web(0, "203.0.113.7", "/../etc/passwd", ua=reader_cl)]),  # a payload sent by the reader itself is not attack traffic
+                  ([], [web(0, "203.0.113.7", "/index.html")])]))
+
+    # ZEEK-B-READER-ATTACK: a page read with an agent reader, then, within an hour,
+    # tool traffic or a payload URI from the same source to the same host.
+    tool_uas = r"^curl/|^python-requests/|^Python-urllib/|sqlmap|[Nn]uclei|Fuzz Faster U Fool|Nikto|dirsearch|WPScan|katana|dalfox|HeadlessChrome"
+    payload_uri = (r"(?i:union(\s|\+|%20)+select)|(?i:sleep\()|(?i:extractvalue)|\.\./|(?i:%2e%2e)|/etc/passwd|(?i:<script|%3cscript)|\$\{|\{\{|/\.git/|/\.env"
+                   r"|(?i:wp-config)|(?i:phpinfo)")
+    zreader = r"Claude-User \(claude-code/|^QwenCode/|^KimiCLI/|^opencode/"
+    def zhttp(s, ua, uri="/docs", src="203.0.113.10", host="shop.test"):
+        return zk("http", s, id__orig_h=src, id__resp_h="10.0.0.5", id__resp_p=80, method="GET", host=host, uri=uri, status_code=200, user_agent=ua)
+    out.append(dict(unit="ZEEK-B-READER-ATTACK", ref=ZB + "page-reader-with-attack-traffic.zeek:29-33,54-76", anchor="const page_reader_window: interval = 1hr", rules=[
+        own("TD_ZEEK_B_READER_ATTACK_READ", "Page read with an AI agent reader user agent (Zeek http.log)", "INFO", "T1594", zeek_ls,
+            {"reader": [[c("user_agent", ["re"], zreader)]]}, "reader", None, desc=quiet, refs=[ZB + "main.zeek:34-46"]),
+        own("TD_ZEEK_B_READER_ATTACK_TOOL", "Attack tool user agent or payload URI (Zeek http.log)", "INFO", "T1190", zeek_ls,
+            {"reader": [[c("user_agent", ["re"], zreader)]], "tool": [[c("user_agent", ["re"], tool_uas)], [c("uri", ["re"], payload_uri)]]},
+            "tool and not reader", None, desc=quiet),
+        dict(id="TD_ZEEK_B_READER_ATTACK", title="AI agent page reads, then attack traffic from the same source to the same host within an hour",
+             sev="HIGH", attack="T1190", desc="Zeek keys the host by the Host header, lowercased; this port groups by the host as logged.",
+             corr={"type": "temporal_ordered", "rules": ["TD_ZEEK_B_READER_ATTACK_READ", "TD_ZEEK_B_READER_ATTACK_TOOL"],
+                   "group_by": ["id.orig_h", "host"], "timespan": "1h"})],
+        fixtures=[(["TD_ZEEK_B_READER_ATTACK", "TD_ZEEK_B_READER_ATTACK_READ", "TD_ZEEK_B_READER_ATTACK_TOOL"],
+                   [zhttp(0, "KimiCLI/0.40"), zhttp(600, "Mozilla/5.0", uri="/view?f=../../etc/passwd")]),
+                  (["TD_ZEEK_B_READER_ATTACK_READ", "TD_ZEEK_B_READER_ATTACK_TOOL"], [zhttp(0, "curl/8.5.0"), zhttp(600, "KimiCLI/0.40")]),  # tool first
+                  (["TD_ZEEK_B_READER_ATTACK_READ", "TD_ZEEK_B_READER_ATTACK_TOOL"], [zhttp(0, "KimiCLI/0.40"), zhttp(600, "curl/8.5.0", host="other.test")]),
+                  (["TD_ZEEK_B_READER_ATTACK_READ", "TD_ZEEK_B_READER_ATTACK_TOOL"], [zhttp(0, "KimiCLI/0.40"), zhttp(3700, "curl/8.5.0")]),
+                  ([], [zhttp(0, "Mozilla/5.0")])]))
+
+    # U04: one public source shows three or more user agent families and twenty or
+    # more requests in a minute. The families are upstream's case(), in order.
+    fam = [("AWS", [[c("cs-user-agent", ["startswith"], "Boto3", "aws-cli", "aws-sdk")]]),
+           ("PYTHON", [[c("cs-user-agent", ["contains"], "python-requests", "Python-urllib", "aiohttp", "httpx")]]),
+           ("CURL", [[c("cs-user-agent", ["startswith"], "curl/")]]),
+           ("NORMA", [[c("cs-user-agent", ["startswith"], "norma")]]),
+           ("GO", [[c("cs-user-agent", ["startswith"], "Go-http-client")]]),
+           ("SCANNER", [[c("cs-user-agent", ["contains"], "nuclei", "sqlmap", "ffuf", "katana", "gobuster", "nikto")]]),
+           ("BROWSER", [[c("cs-user-agent", ["startswith"], "Mozilla/5.0")]]),
+           ("OTHER", None)]
+    pub = {"src": [[c("c-ip", ["re"], ".")]], "private": [[c("c-ip", ["cidr"], *PRIVATE4, "100.64.0.0/10", "127.0.0.1")]]}
+    u04 = []
+    for n, (name, sel) in enumerate(fam):
+        sels = dict(pub, **{f"f{k}": fam[k][1] for k in range(n)})
+        earlier = "".join(f" and not f{k}" for k in range(n))
+        if sel:
+            sels["family"] = sel
+        u04.append(own(f"TD_SIEM_U04_{name}", f"Web request from the {name.lower()} user agent family", "INFO", "T1595.002", web_ls, sels,
+                       ("src and family" if sel else "src") + " and not private" + earlier, None, desc=quiet))
+    fams = [r["id"] for r in u04]
+    u04 += [dict(id="TD_SIEM_U04_FAMILIES", title="Three or more user agent families from one source in a minute", sev="LOW", attack="T1595.002",
+                 corr={"type": "value_count", "rules": fams, "group_by": ["c-ip"], "field": "_rule", "timespan": "1m", "gte": 3}),
+            dict(id="TD_SIEM_U04_REQUESTS", title="Twenty or more requests from one source in a minute", sev="INFO", attack="T1595.002",
+                 corr={"type": "event_count", "rules": fams, "group_by": ["c-ip"], "timespan": "1m", "gte": 20}),
+            dict(id="TD_SIEM_U04", title="User agent family burst: three or more families and twenty or more requests from one source in a minute",
+                 sev="MEDIUM", attack="T1595.002", desc="Grouped by client address; upstream bins by minute.",
+                 corr={"type": "temporal", "rules": ["TD_SIEM_U04_FAMILIES", "TD_SIEM_U04_REQUESTS"], "group_by": ["c-ip"], "timespan": "1m"})]
+    mix = ["Boto3/1.40.0", "python-requests/2.32.3", "curl/8.5.0", "Mozilla/5.0 (X11)"]
+    out.append(dict(unit="U04", ref=BSH + "04-user-agent-family-burst-from-one-source.kql:10-28", anchor="| where Families >= 3 and Requests >= 20", rules=u04,
+                    fixtures=[(["TD_SIEM_U04", "TD_SIEM_U04_FAMILIES", "TD_SIEM_U04_REQUESTS", "TD_SIEM_U04_AWS", "TD_SIEM_U04_PYTHON", "TD_SIEM_U04_CURL", "TD_SIEM_U04_BROWSER"],
+                               burst(20, lambda i, s: web(s, "203.0.113.7", f"/p{i}", ua=mix[i % 4]), step=2)),
+                              (["TD_SIEM_U04_FAMILIES", "TD_SIEM_U04_NORMA", "TD_SIEM_U04_GO", "TD_SIEM_U04_SCANNER", "TD_SIEM_U04_OTHER"],
+                               [web(i * 5, "203.0.113.7", "/", ua=u) for i, u in enumerate(["norma/0.4", "Go-http-client/1.1", "nuclei - open-source", "Wget/1.21"])]),
+                              (["TD_SIEM_U04_REQUESTS", "TD_SIEM_U04_AWS", "TD_SIEM_U04_PYTHON"],
+                               burst(20, lambda i, s: web(s, "203.0.113.7", f"/p{i}", ua=mix[i % 2]), step=2)),  # two families
+                              (["TD_SIEM_U04_FAMILIES", "TD_SIEM_U04_AWS", "TD_SIEM_U04_PYTHON", "TD_SIEM_U04_CURL", "TD_SIEM_U04_BROWSER"],
+                               burst(20, lambda i, s: web(s, "203.0.113.7", f"/p{i}", ua=mix[i % 4]), step=4)),  # 20 requests over 76 seconds
+                              ([], burst(20, lambda i, s: web(s, "10.0.0.7", f"/p{i}", ua=mix[i % 4]), step=2))]))  # a private source
+
+    # U07: a blob written and deleted by the same caller within two seconds.
+    st_ls = {"product": "azure", "service": "storage"}
+    def blob(s, op, key="/acct1/data/probe-01.txt", ip="203.0.113.20:51734", status=None):
+        cat = "StorageDelete" if op == "DeleteBlob" else "StorageWrite"
+        return az(s, cat, resourceId="/subscriptions/s/resourceGroups/rg/providers/Microsoft.Storage/storageAccounts/acct1/blobServices/default",
+                  operationName=op, statusCode=status or (202 if op == "DeleteBlob" else 201), callerIpAddress=ip,
+                  properties={"accountName": "acct1", "objectKey": key, "userAgentHeader": "python-requests/2.32.3"})
+    bkey = ["properties.objectKey", "callerIpAddress"]
+    out.append(dict(unit="U07", ref=BSH + "07-azure-capability-checks-validate-sweeps-and-kudu-sign-ins.kql:10-22", anchor="where DeleteTime between (WriteTime .. WriteTime + 2s)",
+                    rules=[
+        own("TD_SIEM_U07_WRITE", "Blob written (PutBlob or PutBlockList, 200 or 201)", "INFO", "T1526", st_ls,
+            {"w": [[c("operationName", ["cased"], "PutBlob", "PutBlockList"), c("statusCode", ["num"], "200", "201")]]}, "w", None, desc=quiet),
+        own("TD_SIEM_U07_DELETE", "Blob deleted (DeleteBlob, 200 or 202)", "INFO", "T1526", st_ls,
+            {"d": [[c("operationName", ["cased"], "DeleteBlob"), c("statusCode", ["num"], "200", "202")]]}, "d", None, desc=quiet),
+        dict(id="TD_SIEM_U07", title="Blob written and deleted again by the same caller within two seconds (write permission test)", sev="MEDIUM", attack="T1526",
+             desc="Joined on the object key (it starts with the account name) and the caller address, as upstream. The delete must be strictly later than the write.",
+             corr={"type": "temporal_ordered", "rules": ["TD_SIEM_U07_WRITE", "TD_SIEM_U07_DELETE"], "group_by": bkey, "timespan": "2s"})],
+        fixtures=[(["TD_SIEM_U07", "TD_SIEM_U07_WRITE", "TD_SIEM_U07_DELETE"], [blob(0, "PutBlob"), blob(1.2, "DeleteBlob")]),
+                  (["TD_SIEM_U07_WRITE", "TD_SIEM_U07_DELETE"], [blob(0, "PutBlob"), blob(3, "DeleteBlob")]),
+                  (["TD_SIEM_U07_WRITE", "TD_SIEM_U07_DELETE"], [blob(0, "PutBlob"), blob(1, "DeleteBlob", ip="198.51.100.9:40000")]),
+                  ([], [blob(0, "PutBlob", status=403), blob(1, "DeleteBlob", status=404)])]))
+
+    # U11: a decrypted parameter read, then an SSM SendCommand by the same identity
+    # within a minute, both from an outside address and not an AWS service.
+    ext = {"public": [[c("sourceIPAddress", ["re"], PUBLIC_IP4)]], "private": priv, "svc": [[c("userIdentity.type", ["cased"], "AWSService")]]}
+    arn11 = "arn:aws:sts::111122223333:assumed-role/ops/i-0a1b2c3d4e5f60718"
+    def ssm(s, name, ip="203.0.113.9", arn=arn11, dec=True):
+        return ct(s, name, ip=ip, arn=arn, typ="AssumedRole", source="ssm.amazonaws.com",
+                  params={"name": "/prod/db/password", "withDecryption": dec} if name == "GetParameter" else {"documentName": "AWS-RunShellScript"})
+    out.append(dict(unit="U11", ref=BSH + "08-aws-credentials-used-at-machine-speed.kql:17-21,50-57", anchor="where SendTime between (DecryptTime .. (DecryptTime + 1m))",
+                    rules=[
+        own("TD_SIEM_U11_DECRYPT", "Parameter read with decryption from an outside address", "INFO", "T1555.006", ct_ls,
+            dict(ext, call=[[c("eventName", ["cased"], "GetParameter"), c("requestParameters.withDecryption", [], "true")]]),
+            "call and public and not private and not svc", None, desc=quiet),
+        own("TD_SIEM_U11_SEND", "SSM SendCommand from an outside address", "INFO", "T1651", ct_ls,
+            dict(ext, call=[[c("eventName", ["cased"], "SendCommand")]]), "call and public and not private and not svc", None, desc=quiet),
+        dict(id="TD_SIEM_U11", title="Decrypted parameter read, then SSM SendCommand by the same identity within a minute", sev="HIGH", attack="T1651",
+             corr={"type": "temporal_ordered", "rules": ["TD_SIEM_U11_DECRYPT", "TD_SIEM_U11_SEND"], "group_by": ["userIdentity.arn"], "timespan": "1m"})],
+        fixtures=[(["TD_SIEM_U11", "TD_SIEM_U11_DECRYPT", "TD_SIEM_U11_SEND"], [ssm(0, "GetParameter"), ssm(29, "SendCommand")]),
+                  (["TD_SIEM_U11_DECRYPT", "TD_SIEM_U11_SEND"], [ssm(0, "GetParameter"), ssm(90, "SendCommand")]),
+                  (["TD_SIEM_U11_DECRYPT", "TD_SIEM_U11_SEND"], [ssm(0, "GetParameter"), ssm(29, "SendCommand", arn="arn:aws:iam::111122223333:user/ops")]),
+                  (["TD_SIEM_U11_DECRYPT", "TD_SIEM_U11_SEND"], [ssm(29, "GetParameter"), ssm(0, "SendCommand")]),
+                  ([], [ssm(0, "GetParameter", dec=False), ssm(29, "SendCommand", ip="10.0.0.9")])]))
+
+    # U17: a server connects out to an address that was sending it web requests,
+    # within a day after the requests (upstream: FirstProbe .. LastProbe + 1d).
+    def outconn(s, dst, port="28001"):
+        return winx(s, 3, {"Image": "C:\\Windows\\System32\\cmd.exe", "Protocol": "tcp", "Initiated": "true", "SourceIp": "10.0.0.5",
+                           "DestinationIp": dst, "DestinationPort": port}, computer="web1", sysmon=True)
+    out.append(dict(unit="U17", ref=GSH + "04-server-calls-back-to-the-address-that-probed-it.kql:12-28", anchor="| where Timestamp between (FirstProbe .. (LastProbe + Lookback))",
+                    rules=[
+        own("TD_SIEM_U17_PROBE", "Web request from an outside address", "INFO", "T1190", web_ls,
+            {"src": [[c("c-ip", ["re"], ".")]], "private": [[c("c-ip", ["cidr"], *PRIVATE4)]]}, "src and not private", None, desc=quiet),
+        own("TD_SIEM_U17_CONNECT", "Host connection to a public address", "INFO", "T1071", {"product": "windows", "category": "network_connection"},
+            {"out": [[c("Initiated", [], "true"), c("DestinationIp", ["re"], ".")]],
+             "local": [[c("DestinationIp", ["cidr"], *PRIVATE4, "127.0.0.0/8", "169.254.0.0/16", "100.64.0.0/10", "::1/128", "fe80::/10", "fc00::/7")]]},
+            "out and not local", None, desc=quiet),
+        dict(id="TD_SIEM_U17", title="Server connected out to an address that had been sending it requests", sev="HIGH", attack="T1071",
+             desc="Within 25 hours after the latest request from that address (upstream: during the requests or a day after). Host connection records "
+                  "come from Windows Sysmon; PentAGI's worker ports 28000-29999 are in the matched connection's DestinationPort.",
+             corr={"type": "temporal_ordered", "rules": ["TD_SIEM_U17_PROBE", "TD_SIEM_U17_CONNECT"], "group_by": ["prober"],
+                   "aliases": {"prober": {"TD_SIEM_U17_PROBE": "c-ip", "TD_SIEM_U17_CONNECT": "DestinationIp"}}, "timespan": "25h"})],
+        fixtures=[(["TD_SIEM_U17", "TD_SIEM_U17_PROBE", "TD_SIEM_U17_CONNECT"], [web(0, "203.0.113.66", "/upload.php"), outconn(3600, "203.0.113.66")]),
+                  (["TD_SIEM_U17_PROBE", "TD_SIEM_U17_CONNECT"], [web(0, "203.0.113.66", "/upload.php"), outconn(3600, "203.0.113.67")]),
+                  (["TD_SIEM_U17_PROBE", "TD_SIEM_U17_CONNECT"], [web(0, "203.0.113.66", "/upload.php"), outconn(26 * 3600, "203.0.113.66")]),
+                  ([], [web(0, "10.0.0.66", "/upload.php"), outconn(3600, "10.0.0.66")])]))
+
+    # ZEEK-B-CALLBACK: three or more payload requests from an outside address to a
+    # server, then the server connects to that address within an hour.
+    def zprobe(s, uri="/q?id=1%20union%20select%201", src="203.0.113.66"):
+        return zk("http", s, id__orig_h=src, id__resp_h="10.0.0.5", id__resp_p=80, method="GET", host="shop.test", uri=uri, status_code=404,
+                  user_agent="Mozilla/5.0")
+    def zcall(s, dst="203.0.113.66", port=28001, state="SF"):
+        return zk("conn", s, id__orig_h="10.0.0.5", id__resp_h=dst, id__resp_p=port, proto="tcp", conn_state=state, history="ShADadFf")
+    out.append(dict(unit="ZEEK-B-CALLBACK", ref=ZB + "callback-to-prober.zeek:30-45,70-101", anchor="const prober_min_requests: count = 3", rules=[
+        own("TD_ZEEK_B_CALLBACK_PROBE", "Payload request from an outside address to an inside server (Zeek http.log)", "INFO", "T1190", zeek_ls,
+            {"probe": [[c("uri", ["re"], payload_uri), c("id.resp_h", ["cidr", "expand"], *HOME)]],
+             "inside": [[c("id.orig_h", ["cidr", "expand"], *HOME)]], "proxied": [[c("proxied", ["re"], ".")]]},
+            "probe and not inside and not proxied", None, desc=quiet, refs=[ZB + "main.zeek:34-37,50-53"]),
+        dict(id="TD_ZEEK_B_CALLBACK_PROBER", title="Outside address sent three or more payload requests to inside servers in an hour", sev="LOW", attack="T1190",
+             corr={"type": "event_count", "rules": ["TD_ZEEK_B_CALLBACK_PROBE"], "group_by": ["id.orig_h"], "timespan": "1h", "gte": 3}),
+        own("TD_ZEEK_B_CALLBACK_CONNECT", "Inside host completed a connection to an outside address (Zeek conn.log)", "INFO", "T1071", zeek_ls,
+            {"conn": [[c("conn_state", ["cased"], *ESTABLISHED), c("id.orig_h", ["cidr", "expand"], *HOME)]],
+             "inside_dst": [[c("id.resp_h", ["cidr", "expand"], *HOME)]], "ignored": [[c("id.resp_p", ["num"], "25", "53", "123")]]},
+            "conn and not inside_dst and not ignored", None, desc=quiet),
+        dict(id="TD_ZEEK_B_CALLBACK", title="Server connected to an outside address that had sent it payload requests", sev="HIGH", attack="T1071",
+             desc="Servers are --home-net (upstream: server_nets, off until set). Ports 25, 53 and 123 are left out on any protocol (upstream: 25/tcp, 53, 123/udp).",
+             corr={"type": "temporal_ordered", "rules": ["TD_ZEEK_B_CALLBACK_PROBER", "TD_ZEEK_B_CALLBACK_CONNECT"], "group_by": ["prober"],
+                   "aliases": {"prober": {"TD_ZEEK_B_CALLBACK_PROBER": "id.orig_h", "TD_ZEEK_B_CALLBACK_CONNECT": "id.resp_h"}}, "timespan": "1h"})],
+        fixtures=[(["TD_ZEEK_B_CALLBACK", "TD_ZEEK_B_CALLBACK_PROBER", "TD_ZEEK_B_CALLBACK_PROBE", "TD_ZEEK_B_CALLBACK_CONNECT"],
+                   burst(3, lambda i, s: zprobe(s), step=10) + [zcall(600)]),
+                  (["TD_ZEEK_B_CALLBACK_PROBE", "TD_ZEEK_B_CALLBACK_CONNECT"], burst(2, lambda i, s: zprobe(s), step=10) + [zcall(600)]),
+                  (["TD_ZEEK_B_CALLBACK_PROBER", "TD_ZEEK_B_CALLBACK_PROBE", "TD_ZEEK_B_CALLBACK_CONNECT"],
+                   burst(3, lambda i, s: zprobe(s), step=10) + [zcall(600, dst="203.0.113.67")]),
+                  (["TD_ZEEK_B_CALLBACK_PROBER", "TD_ZEEK_B_CALLBACK_PROBE"], burst(3, lambda i, s: zprobe(s), step=10) + [zcall(600, port=25)]),
+                  ([], [zprobe(0, uri="/index.html"), zcall(600, state="S0")])]))
+
+    # U18: an address with >= 100 failed sign-ins over >= 20 users also signs in
+    # successfully (upstream joins on IPAddress over 30 days, no order).
+    si_ls = {"product": "azure", "service": "signinlogs"}
+    def signin(s, user, code, ip="203.0.113.50"):
+        return az(s, "SignInLogs", operationName="Sign-in activity", resourceId="/tenants/t/providers/Microsoft.aadiam", resultType=str(code),
+                  callerIpAddress=ip, properties={"userPrincipalName": user, "ipAddress": ip, "userAgent": "python-requests/2.32.3", "status": {"errorCode": code}})
+    si = [[c("category", ["cased"], "SignInLogs", "NonInteractiveUserSignInLogs")]]
+    out.append(dict(unit="U18", ref=GSH + "06-a-spray-that-ends-in-a-successful-sign-in.kql:7-15", anchor="| where Failures >= 100 and TargetedUsers >= 20", rules=[
+        own("TD_SIEM_U18_FAIL", "Failed Entra sign-in", "INFO", "T1110.003", si_ls, {"si": si, "ok": [[c("ResultType", [], "0")]]}, "si and not ok", None, desc=quiet),
+        own("TD_SIEM_U18_OK", "Successful Entra sign-in", "INFO", "T1078.004", si_ls, {"si": si, "ok": [[c("ResultType", [], "0")]]}, "si and ok", None, desc=quiet),
+        dict(id="TD_SIEM_U18_FAILURES", title="100 or more failed sign-ins from one address in 30 days", sev="LOW", attack="T1110.003",
+             corr={"type": "event_count", "rules": ["TD_SIEM_U18_FAIL"], "group_by": ["IPAddress"], "timespan": "30d", "gte": 100}),
+        dict(id="TD_SIEM_U18_USERS", title="Failed sign-ins for 20 or more users from one address in 30 days", sev="LOW", attack="T1110.003",
+             corr={"type": "value_count", "rules": ["TD_SIEM_U18_FAIL"], "group_by": ["IPAddress"], "field": "UserPrincipalName", "timespan": "30d", "gte": 20}),
+        dict(id="TD_SIEM_U18", title="Password spray from one address (100 or more failures over 20 or more users) and a successful sign-in from it", sev="HIGH",
+             attack="T1078.004",
+             corr={"type": "temporal", "rules": ["TD_SIEM_U18_FAILURES", "TD_SIEM_U18_USERS", "TD_SIEM_U18_OK"], "group_by": ["IPAddress"], "timespan": "30d"})],
+        fixtures=[(["TD_SIEM_U18", "TD_SIEM_U18_FAILURES", "TD_SIEM_U18_USERS", "TD_SIEM_U18_FAIL", "TD_SIEM_U18_OK"],
+                   [signin(0, "victim@contoso.com", 0)] + burst(100, lambda i, s: signin(s, f"u{i % 20}@contoso.com", 50126), start=60, step=6)),
+                  (["TD_SIEM_U18_FAILURES", "TD_SIEM_U18_FAIL", "TD_SIEM_U18_OK"],
+                   burst(100, lambda i, s: signin(s, f"u{i % 19}@contoso.com", 50126), step=6) + [signin(700, "victim@contoso.com", 0)]),  # 19 users
+                  (["TD_SIEM_U18_FAILURES", "TD_SIEM_U18_USERS", "TD_SIEM_U18_FAIL", "TD_SIEM_U18_OK"],
+                   burst(100, lambda i, s: signin(s, f"u{i % 20}@contoso.com", 50126), step=6) + [signin(700, "victim@contoso.com", 0, ip="198.51.100.4")]),
+                  (["TD_SIEM_U18_FAIL"], [signin(0, "u1@contoso.com", 50126)]),
+                  (["TD_SIEM_U18_OK"], [signin(0, "u1@contoso.com", 0)])]))
+
+    # U19 (second branch): an address with service principal secret failures
+    # (AADSTS7000215, 7000222) and a service principal success in 14 days.
+    def spres(s, code, ip="203.0.113.50", sp="sp-1"):
+        return az(s, "ServicePrincipalSignInLogs", operationName="Sign-in activity", resourceId="/tenants/t/providers/Microsoft.aadiam",
+                  resultType=str(code), callerIpAddress=ip, properties={"appId": "app-1", "servicePrincipalId": sp, "ipAddress": ip, "status": {"errorCode": code}})
+    spsel = [[c("category", ["cased"], "ServicePrincipalSignInLogs")]]
+    out.append(dict(unit="U19", ref=GSH + "07-service-principal-secret-failures-then-success.kql:10-16", anchor='Failures=countif(ResultType in ("7000215", "7000222"))',
+                    rules=[
+        own("TD_SIEM_U19_SECRET_FAIL", "Service principal sign-in failed with an invalid or expired secret", "INFO", "T1110.001", si_ls,
+            {"sp": spsel, "code": [[c("ResultType", [], "7000215", "7000222")]]}, "sp and code", None, desc=quiet),
+        own("TD_SIEM_U19_SP_OK", "Successful service principal sign-in", "INFO", "T1078.004", si_ls,
+            {"sp": spsel, "code": [[c("ResultType", [], "0")]]}, "sp and code", None, desc=quiet),
+        dict(id="TD_SIEM_U19_FAIL_AND_OK", title="Service principal secret failures and a service principal success from one address", sev="MEDIUM", attack="T1078.004",
+             desc="Upstream counts both over 14 days per address, in any order and for any service principals.",
+             corr={"type": "temporal", "rules": ["TD_SIEM_U19_SECRET_FAIL", "TD_SIEM_U19_SP_OK"], "group_by": ["IPAddress"], "timespan": "14d"})],
+        fixtures=[(["TD_SIEM_U19_FAIL_AND_OK", "TD_SIEM_U19_SECRET_FAIL", "TD_SIEM_U19_SP_OK"], [spres(0, 7000215), spres(3600, 0, sp="sp-2")]),
+                  (["TD_SIEM_U19_SECRET_FAIL", "TD_SIEM_U19_SP_OK"], [spres(0, 7000222), spres(3600, 0, ip="198.51.100.4")]),
+                  (["TD_SIEM_U19_SECRET_FAIL", "TD_SIEM_U19_SP_OK"], [spres(0, 7000222), spres(15 * 86400, 0)]),
+                  ([], [spres(0, 7000112)])]))
+
+    # U38: ARTEX norma page reads next to the enrichment probe (hunt 23), sign-ups
+    # from a source that reads many paths (hunt 27), and an MFA prompt to a
+    # scripted client followed by a success (hunt 26).
+    static_ext = r"(?i)\.(js|mjs|css|map|png|jpg|jpeg|gif|svg|webp|ico|woff|woff2|ttf|otf|eot|wasm|mp4|webm|mp3)$"
+    register = r"(?i)/(register|registration|signup|sign-up|sign_up|join|users/new|account/create|auth/register|api/users)(?:[/?]|$)"
+    agent_client = [[c("userAgent", ["contains"], "HeadlessChrome", "spa-api-recon", "aiohttp/")], [c("userAgent", [], "norma/0.4")],
+                    [c("userAgent", ["startswith"], "Go-http-client/", "python-requests/", "curl/", "Python-urllib/", "python-httpx/")]]
+    def sgn(s, code, ua="python-httpx/0.27", user="a@contoso.com", ip="203.0.113.50"):
+        return az(s, "SignInLogs", operationName="Sign-in activity", resourceId="/tenants/t/providers/Microsoft.aadiam", resultType=str(code),
+                  callerIpAddress=ip, properties={"userPrincipalName": user, "ipAddress": ip, "userAgent": ua, "status": {"errorCode": code}})
+    out.append(dict(unit="U38", ref=FSH + "artex/sentinel/hunting/23-norma-page-reads-and-the-enrichment-probe.kql:15-43", anchor='UA == "Go-http-client/1.1" and Method == "GET"',
+                    rules=[
+        own("TD_SIEM_U38_NORMA_READ", "GET with the ARTEX WebFetch user agent norma/0.4", "INFO", "T1594", web_ls,
+            {"read": [[c("cs-user-agent", ["cased"], "norma/0.4"), c("cs-method", ["cased"], "GET")]], "static": [[c("cs-uri-stem", ["re"], static_ext)]]},
+            "read and not static", None, desc=quiet),
+        own("TD_SIEM_U38_ENRICH", "GET with Go's default user agent Go-http-client/1.1", "INFO", "T1594", web_ls,
+            {"probe": [[c("cs-user-agent", ["cased"], "Go-http-client/1.1"), c("cs-method", ["cased"], "GET")]]}, "probe", None, desc=quiet),
+        dict(id="TD_SIEM_U38", title="ARTEX norma page reads and its Go enrichment probe from the same source within 30 minutes", sev="HIGH", attack="T1594",
+             desc="Upstream compares the first norma read and the first probe per source and host (within 30 minutes) and also drops sources that ever "
+                  "fetched a static asset or used another method; this port pairs any norma read and probe within 30 minutes per client address (a superset).",
+             corr={"type": "temporal", "rules": ["TD_SIEM_U38_NORMA_READ", "TD_SIEM_U38_ENRICH"], "group_by": ["c-ip"], "timespan": "30m"})],
+        fixtures=[(["TD_SIEM_U38", "TD_SIEM_U38_NORMA_READ", "TD_SIEM_U38_ENRICH"],
+                   [web(0, "203.0.113.7", "/api/products", ua="norma/0.4"), web(120, "203.0.113.7", "/", ua="Go-http-client/1.1")]),
+                  (["TD_SIEM_U38_NORMA_READ", "TD_SIEM_U38_ENRICH"],
+                   [web(0, "203.0.113.7", "/api/products", ua="norma/0.4"), web(3600, "203.0.113.7", "/", ua="Go-http-client/1.1")]),
+                  ([], [web(0, "203.0.113.7", "/app.js", ua="norma/0.4"), web(60, "203.0.113.7", "/", ua="Go-http-client/2.0")])]))
+    out.append(dict(unit="U38", ref=FSH + "artex/sentinel/hunting/27-accounts-registered-by-a-probing-source.kql:14-30", anchor="| where Registrations >= 2 and Paths >= 50",
+                    rules=[
+        own("TD_SIEM_U38_SIGNUP", "POST to a registration path", "INFO", "T1136", web_ls,
+            {"post": [[c("cs-method", ["cased"], "POST"), c("cs-uri", ["re"], register)]]}, "post", None, desc=quiet),
+        own("TD_SIEM_U38_REQUEST", "Web request from a client address", "INFO", "T1595.002", web_ls, {"req": [[c("c-ip", ["re"], ".")]]}, "req", None, desc=quiet),
+        dict(id="TD_SIEM_U38_SIGNUPS", title="Two or more sign-ups from one address in a day", sev="INFO", attack="T1136",
+             corr={"type": "event_count", "rules": ["TD_SIEM_U38_SIGNUP"], "group_by": ["c-ip"], "timespan": "1d", "gte": 2}),
+        dict(id="TD_SIEM_U38_PATHS", title="Fifty or more different paths from one address in a day", sev="INFO", attack="T1595.002",
+             corr={"type": "value_count", "rules": ["TD_SIEM_U38_REQUEST"], "group_by": ["c-ip"], "field": "cs-uri-stem", "timespan": "1d", "gte": 50}),
+        dict(id="TD_SIEM_U38_REGISTERED", title="Accounts registered by a probing source: two or more sign-ups and 50 or more paths from one address in a day",
+             sev="MEDIUM", attack="T1136", desc="Grouped by client address over a sliding day (upstream: source and host per calendar day).",
+             corr={"type": "temporal", "rules": ["TD_SIEM_U38_SIGNUPS", "TD_SIEM_U38_PATHS"], "group_by": ["c-ip"], "timespan": "1d"})],
+        fixtures=[(["TD_SIEM_U38_REGISTERED", "TD_SIEM_U38_SIGNUPS", "TD_SIEM_U38_PATHS", "TD_SIEM_U38_SIGNUP", "TD_SIEM_U38_REQUEST"],
+                   burst(50, lambda i, s: web(s, "203.0.113.7", f"/p{i}"), step=30) + [web(1600, "203.0.113.7", "/api/users", method="POST"),
+                                                                                      web(1700, "203.0.113.7", "/register?next=/", method="POST")]),
+                  (["TD_SIEM_U38_PATHS", "TD_SIEM_U38_SIGNUP", "TD_SIEM_U38_REQUEST"],
+                   burst(50, lambda i, s: web(s, "203.0.113.7", f"/p{i}"), step=30) + [web(1600, "203.0.113.7", "/api/users", method="POST")]),
+                  (["TD_SIEM_U38_SIGNUPS", "TD_SIEM_U38_SIGNUP", "TD_SIEM_U38_REQUEST"],
+                   burst(47, lambda i, s: web(s, "203.0.113.7", f"/p{i}"), step=30) + [web(1600, "203.0.113.7", "/api/users", method="POST"),
+                                                                                      web(1700, "203.0.113.7", "/register", method="POST")]),  # 49 paths
+                  ([], [sgn(0, 50126)])]))
+    out.append(dict(unit="U38", ref=FSH + "artex/sentinel/hunting/26-headless-browser-and-agent-clients-signing-in.kql:18-44", anchor="| where PauseMin between (1 .. 15)",
+                    rules=[
+        own("TD_SIEM_U38_MFA_PROMPT", "MFA prompt (50074, 50076, 50079, 500121) to a headless or scripted sign-in client", "INFO", "T1078.004", si_ls,
+            {"si": si, "mfa": [[c("ResultType", [], "50074", "50076", "50079", "500121")]], "client": agent_client}, "si and mfa and client", None, desc=quiet),
+        own("TD_SIEM_U38_SIGNIN_OK", "Successful Entra sign-in", "INFO", "T1078.004", si_ls,
+            {"si": si, "ok": [[c("ResultType", [], "0")]]}, "si and ok", None, desc=quiet),
+        dict(id="TD_SIEM_U38_MFA_RELAY", title="MFA prompt to a headless or scripted client, then a success for the same user and address within 15 minutes",
+             sev="HIGH", attack="T1078.004",
+             desc="Upstream keeps a pause of 1 to 15 whole minutes; this port takes any later success within 15 minutes (a superset). "
+                  "The hunt's first part, every sign-in from such a client, is not ported: it is a list of sign-ins, not a detection.",
+             corr={"type": "temporal_ordered", "rules": ["TD_SIEM_U38_MFA_PROMPT", "TD_SIEM_U38_SIGNIN_OK"], "group_by": ["UserPrincipalName", "IPAddress"],
+                   "timespan": "15m"})],
+        fixtures=[(["TD_SIEM_U38_MFA_RELAY", "TD_SIEM_U38_MFA_PROMPT", "TD_SIEM_U38_SIGNIN_OK"], [sgn(0, 50074), sgn(240, 0, ua="Mozilla/5.0")]),
+                  (["TD_SIEM_U38_MFA_PROMPT", "TD_SIEM_U38_SIGNIN_OK"], [sgn(0, 50074), sgn(1200, 0)]),
+                  (["TD_SIEM_U38_MFA_PROMPT", "TD_SIEM_U38_SIGNIN_OK"], [sgn(0, 50074), sgn(240, 0, user="b@contoso.com")]),
+                  ([], [sgn(0, 50074, ua="Mozilla/5.0 (Windows NT 10.0)"), sgn(240, 50126)])]))
+
+    # U41: two or more kinds of reconnaissance marker from one source against one
+    # host. The kinds are upstream's case(), in order.
+    kinds41 = [("CANARY", [[c("c-uri", ["contains"], "zzz-nonexistent", "zzz_nonexistent", "Notexist-xyz")]]),
+               ("UNSIGNED_TOKEN", [[c("c-uri", ["contains"], "eyJhbGciOiJub25lI", "eyJ0eXAiOiJKV1QiLCJhbGciOiJub25lI", "eyJhbGciOiJOb25lI", "eyJhbGciOiJOT05FI")]]),
+               ("FORGED_OAUTH", [[c("c-uri", ["contains"], "code=AAAA", "notvalidb64")]]),
+               ("SOURCE_MAP", [[c("c-uri", ["endswith"], ".js.map")]]),
+               ("RUNTIME_CONFIG", [[c("c-uri", ["contains"], "/env.js", "/assets/config.json")]]),
+               ("API_DOCS", [[c("c-uri", ["contains"], "format=openapi", "swagger")]]),
+               ("RECOVERY", [[c("c-uri", ["contains"], "GeneratePasswordResetToken", "ValidateUserName", "forgot_password")]])]
+    u41 = []
+    for n, (name, sel) in enumerate(kinds41):
+        sels = dict({f"k{k}": kinds41[k][1] for k in range(n)}, kind=sel)
+        u41.append(own(f"TD_SIEM_U41_{name}", f"Proxy request with an application reconnaissance marker ({name.lower().replace('_', ' ')})", "INFO", "T1595.002",
+                       {"category": "proxy"}, sels, "kind" + "".join(f" and not k{k}" for k in range(n)), None, desc=quiet))
+    u41.append(dict(id="TD_SIEM_U41", title="Two or more kinds of application reconnaissance marker from one source against one host", sev="MEDIUM", attack="T1595.002",
+                    desc="Upstream also reports a single not-found canary or unsigned token, which TD_WEB_* and IOC rules already match.",
+                    corr={"type": "value_count", "rules": [r["id"] for r in u41], "group_by": ["c-ip", "cs-host"], "field": "_rule", "timespan": "30d", "gte": 2}))
+    def prox(s, url, ip="10.0.0.9"):
+        return {"fmt": "squid", "file": "access.log", "line": f"{SIEM_T0 + s:.3f}    120 {ip} TCP_MISS/200 512 GET {url} - HIER_DIRECT/203.0.113.30 text/html"}
+    out.append(dict(unit="U41", ref=FSH + "artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql:7-24", anchor="| where array_length(Markers) >= 2",
+                    rules=u41, fixtures=[
+        (["TD_SIEM_U41", "TD_SIEM_U41_SOURCE_MAP", "TD_SIEM_U41_API_DOCS"], [prox(0, "http://app.example/static/main.js.map"), prox(60, "http://app.example/swagger/index.html")]),
+        (["TD_SIEM_U41", "TD_SIEM_U41_CANARY", "TD_SIEM_U41_UNSIGNED_TOKEN", "TD_SIEM_U41_FORGED_OAUTH", "TD_SIEM_U41_RUNTIME_CONFIG", "TD_SIEM_U41_RECOVERY"],
+         [prox(0, "http://app.example/zzz-nonexistent-1"), prox(1, "http://app.example/x?t=eyJhbGciOiJub25lIn0"), prox(2, "http://app.example/cb?code=AAAA"),
+          prox(3, "http://app.example/env.js"), prox(4, "http://app.example/forgot_password")]),
+        (["TD_SIEM_U41_SOURCE_MAP", "TD_SIEM_U41_API_DOCS"], [prox(0, "http://app.example/static/main.js.map"), prox(60, "http://other.example/swagger/index.html")]),
+        (["TD_SIEM_U41_SOURCE_MAP"], [prox(0, "http://app.example/a.js.map"), prox(60, "http://app.example/b.js.map")]),  # one kind twice
+        ([], [prox(0, "http://app.example/index.html")])]))
+
+    # EVE-SUBDOMAINS: one inside host looks up 50 or more different names under one
+    # parent domain (the last two labels).
+    def dnsq(i, s, name, src="10.5.0.30"):
+        return ev(s, "dns", src_ip=src, src_port=20000 + i, dest_ip="10.5.0.53", dest_port=53, proto="UDP",
+                  dns={"type": "query", "id": i + 1, "rrname": name, "rrtype": "A", "tx_id": 0})
+    out.append(dict(unit="EVE-SUBDOMAINS", ref="general/suricata-eve/eve_hunts.py:75-77,134-162", anchor='help="different names under one parent domain (50)"',
+                    refs=["tests/eve/run_tests.py:100-113"], rules=[
+        own("TD_EVE_SUBDOMAINS_QUERY", "DNS query from an inside host (Suricata EVE)", "INFO", "T1071.004", suri_ls,
+            {"q": [[c("event_type", ["cased"], "dns"), c("dns.type", ["cased"], "query", "request"), c("src_ip", ["cidr", "expand"], *HOME)]]}, "q", None, desc=quiet),
+        dict(id="TD_EVE_SUBDOMAINS", title="Inside host looked up 50 or more different names under one parent domain", sev="LOW", attack="T1071.004",
+             desc="The parent is the last two labels (no public-suffix logic, as upstream). Names are counted as logged (upstream lowercases). Upstream reads "
+                  "the whole input; the window here is 30 days.",
+             corr={"type": "value_count", "rules": ["TD_EVE_SUBDOMAINS_QUERY"], "group_by": ["src_ip", "QueryParent"], "field": "QueryName", "timespan": "30d", "gte": 50})],
+        # Cases transcribed from tests/eve/run_tests.py:100-113 (names and counts as upstream builds them).
+        fixtures=[(["TD_EVE_SUBDOMAINS", "TD_EVE_SUBDOMAINS_QUERY"], [dnsq(k, k, f"d{k:03d}a9f3c1.exfil-example.net") for k in range(60)]),
+                  (["TD_EVE_SUBDOMAINS_QUERY"], [dnsq(k, k, f"{('www', 'api', 'cdn', 'img', 'mail')[k % 5]}.shop-example.net", src="10.5.0.31") for k in range(60)]),
+                  (["TD_EVE_SUBDOMAINS_QUERY"], [dnsq(k, k, f"h{k:03d}.cdn-example.net", src="10.5.0.32") for k in range(40)]),
+                  (["TD_EVE_SUBDOMAINS_QUERY"], [dnsq(k, k, f"www.site{k:03d}-example.net", src="10.5.0.33") for k in range(60)]),
+                  ([], [dnsq(k, k, f"d{k:03d}a9f3c1.exfil-example.net", src="203.0.113.30") for k in range(60)])]))
 
     return out + siem_ports_u46() + siem_ports_listeners()
 
@@ -3870,35 +4256,9 @@ def kql_cases(td, unit, rel, rules, skip=None, differ=None):
 
 
 # Units this PR does not port, with the reason (inventory and the PR report).
-# GENERATE_FALSE: the join needs a step that matches ordinary records. Referenced
-# rules report on their own (6a: Sigma's generate is not modelled), so the port
-# would add a finding for every such record.
-GENERATE_FALSE = "needs Sigma correlation 'generate: false' (a referenced rule that does not report on its own): "
 SIEM_UNSUPPORTED = {
-    "U03": (BSH + "03-ai-agent-page-reader-next-to-attack-traffic.kql",
-            GENERATE_FALSE + "the attack side is any curl or python-requests request, which would report on every such request"),
-    "ZEEK-B-READER-ATTACK": (ZB + "page-reader-with-attack-traffic.zeek",
-                             GENERATE_FALSE + "the second step is any curl or python-requests request (tool_user_agents, main.zeek:44-46)"),
-    "U04": (BSH + "04-user-agent-family-burst-from-one-source.kql",
-            GENERATE_FALSE + "the family count needs one rule per user agent family, and the browser and other families match every request"),
-    "U07": (BSH + "07-azure-capability-checks-validate-sweeps-and-kudu-sign-ins.kql",
-            GENERATE_FALSE + "the steps are every PutBlob, PutBlockList and DeleteBlob"),
-    "U11": (BSH + "08-aws-credentials-used-at-machine-speed.kql",
-            GENERATE_FALSE + "the steps are every decrypted GetParameter and every SendCommand"),
-    "U17": (GSH + "04-server-calls-back-to-the-address-that-probed-it.kql",
-            GENERATE_FALSE + "the second step is every outbound connection"),
-    "ZEEK-B-CALLBACK": (ZB + "callback-to-prober.zeek", GENERATE_FALSE + "the second step is every outbound established connection"),
-    "U18": (GSH + "06-a-spray-that-ends-in-a-successful-sign-in.kql", GENERATE_FALSE + "the join needs every successful sign-in"),
-    "U19-fail-then-success": (GSH + "07-service-principal-secret-failures-then-success.kql",
-                              GENERATE_FALSE + "the failures-and-success branch needs every successful service principal sign-in; the three-principals branch is TD_SIEM_U19"),
-    "U38": (FSH + "artex/sentinel/hunting/23-norma-page-reads-and-the-enrichment-probe.kql",
-            GENERATE_FALSE + "hunt 23 needs every Go-http-client/1.1 GET, hunt 26 every successful sign-in, hunt 27 a count of 50 paths a day that ordinary visitors reach"),
-    "U41": (FSH + "artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql",
-            GENERATE_FALSE + "the kind count needs one rule per marker kind, and source maps, runtime config, API documentation and account recovery requests are ordinary"),
-    "EVE-SUBDOMAINS": ("general/suricata-eve/eve_hunts.py",
-                       GENERATE_FALSE + "an own-selection correlation reads Raw only (6a item 4), so grouping by the derived QueryParent needs a referenced rule that matches every DNS query"),
     "U44": (FSH + "hacksynth/sentinel/hunting/02-hacksynth-network-and-target-logs.kql",
-            "the authlog adapter keeps no fields of an sshd line in Raw (user, address and port are not readable by a rule), and the sshd and model API joins need 'generate: false'"),
+            "the authlog adapter keeps no fields of an sshd line in Raw (user, address and port are not readable by a rule)"),
     "U45": (FSH + "virga/sentinel/hunting/04-executables-with-an-embedded-model-on-the-network.kql",
             "keys on the executable's size (InitiatingProcessFileSize, FileSize over 1.5 GB); no AgentDFIR host adapter records a file size"),
 }
@@ -3919,8 +4279,9 @@ def convert_siem(td, blobs, td_commit, valid_attack, version, attribution):
                 m.update(logsource=r["ls"], selections=r["sels"], condition=r["cond"])
             if r.get("corr"):
                 m["correlation"] = r["corr"]
-            refs = [u["ref"]] + r.get("refs", [])
-            for x in r.get("refs", []):
+            extra = u.get("refs", []) + r.get("refs", [])
+            refs = [u["ref"]] + extra
+            for x in extra:
                 p = x.split(":")[0]
                 if p not in blobs:
                     sys.exit(f"{r['id']}: {x} is not an upstream file")

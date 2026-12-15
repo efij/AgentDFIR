@@ -12,6 +12,99 @@
   "rules": [
     {
       "confidence": "low",
+      "description": "Hand port of ThreatDefence general/suricata-eve/eve_hunts.py:75-77,134-162 (ledger unit EVE-SUBDOMAINS); the upstream logic is read as data and not run. The parent is the last two labels (no public-suffix logic, as upstream). Names are counted as logged (upstream lowercases). Upstream reads the whole input; the window here is 30 days.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_EVE_SUBDOMAINS",
+      "match": {
+        "correlation": {
+          "field": "QueryName",
+          "group_by": [
+            "src_ip",
+            "QueryParent"
+          ],
+          "gte": 50,
+          "rules": [
+            "TD_EVE_SUBDOMAINS_QUERY"
+          ],
+          "timespan": "30d",
+          "type": "value_count"
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1071.004",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/suricata-eve/eve_hunts.py",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/tests/eve/run_tests.py",
+        "git-blob:7a6c376154d01b58780645daad4f708fb93683d9",
+        "git-blob:594810f870fb8812d25ff8bb099a266f27564068",
+        "upstream:general/suricata-eve/eve_hunts.py:75-77,134-162",
+        "upstream:tests/eve/run_tests.py:100-113"
+      ],
+      "severity": "LOW",
+      "title": "Inside host looked up 50 or more different names under one parent domain"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence general/suricata-eve/eve_hunts.py:75-77,134-162 (ledger unit EVE-SUBDOMAINS); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_EVE_SUBDOMAINS_QUERY",
+      "match": {
+        "condition": "q",
+        "logsource": {
+          "category": "network",
+          "product": "suricata"
+        },
+        "selections": {
+          "q": [
+            [
+              {
+                "field": "event_type",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "dns"
+                ]
+              },
+              {
+                "field": "dns.type",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "query",
+                  "request"
+                ]
+              },
+              {
+                "field": "src_ip",
+                "mods": [
+                  "cidr",
+                  "expand"
+                ],
+                "values": [
+                  "%home_net%"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1071.004",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/suricata-eve/eve_hunts.py",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/tests/eve/run_tests.py",
+        "git-blob:7a6c376154d01b58780645daad4f708fb93683d9",
+        "git-blob:594810f870fb8812d25ff8bb099a266f27564068",
+        "upstream:general/suricata-eve/eve_hunts.py:75-77,134-162",
+        "upstream:tests/eve/run_tests.py:100-113"
+      ],
+      "severity": "INFO",
+      "title": "DNS query from an inside host (Suricata EVE)"
+    },
+    {
+      "confidence": "low",
       "description": "Hand port of ThreatDefence behaviors/suricata/rates-and-sequences.rules:32-45,54 (ledger unit SURI-behaviors-3801135-21); the upstream logic is read as data and not run. sid 3801135 without its xbits condition.",
       "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
       "id": "TD_SIEM_SURI_3801135_DOWNLOAD",
@@ -637,6 +730,1308 @@
     },
     {
       "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/sentinel/hunting/03-ai-agent-page-reader-next-to-attack-traffic.kql:15-33 (ledger unit U03); the upstream logic is read as data and not run. Upstream joins on source and host over 14 days with no order; grouped by client address only (a combined access log names no site).",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U03",
+      "match": {
+        "correlation": {
+          "group_by": [
+            "c-ip"
+          ],
+          "rules": [
+            "TD_SIEM_U03_READER",
+            "TD_SIEM_U03_ATTACK"
+          ],
+          "timespan": "14d",
+          "type": "temporal"
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1190",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/sentinel/hunting/03-ai-agent-page-reader-next-to-attack-traffic.kql",
+        "git-blob:fbe82fedacb71d9c750c24734523a04404766ca2",
+        "upstream:behaviors/sentinel/hunting/03-ai-agent-page-reader-next-to-attack-traffic.kql:15-33"
+      ],
+      "severity": "HIGH",
+      "title": "AI agent page reader and attack traffic from the same source"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/sentinel/hunting/03-ai-agent-page-reader-next-to-attack-traffic.kql:15-33 (ledger unit U03); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U03_ATTACK",
+      "match": {
+        "condition": "(tool or payload) and not reader",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "payload": [
+            [
+              {
+                "field": "cs-uri",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(?i)(union(\\s|\\+|%20)+select|sleep\\(|\\.\\./|%2e%2e|/etc/passwd|<script|%3cscript|\\$\\{|\\{\\{|/\\.git/|/\\.env)"
+                ]
+              }
+            ]
+          ],
+          "reader": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(Claude-User \\(claude-code/|^QwenCode/|^KimiCLI/|^opencode/)"
+                ]
+              }
+            ]
+          ],
+          "tool": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "curl/",
+                  "python-requests/",
+                  "Python-urllib/"
+                ]
+              }
+            ],
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "sqlmap",
+                  "Nuclei",
+                  "nuclei",
+                  "Fuzz Faster U Fool",
+                  "Nikto",
+                  "dirsearch",
+                  "WPScan",
+                  "katana",
+                  "dalfox",
+                  "HeadlessChrome"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/sentinel/hunting/03-ai-agent-page-reader-next-to-attack-traffic.kql",
+        "git-blob:fbe82fedacb71d9c750c24734523a04404766ca2",
+        "upstream:behaviors/sentinel/hunting/03-ai-agent-page-reader-next-to-attack-traffic.kql:15-33"
+      ],
+      "severity": "INFO",
+      "title": "Web request from attack tooling or with an attack payload"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/sentinel/hunting/03-ai-agent-page-reader-next-to-attack-traffic.kql:15-33 (ledger unit U03); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U03_READER",
+      "match": {
+        "condition": "reader",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "reader": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(Claude-User \\(claude-code/|^QwenCode/|^KimiCLI/|^opencode/)"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1594",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/sentinel/hunting/03-ai-agent-page-reader-next-to-attack-traffic.kql",
+        "git-blob:fbe82fedacb71d9c750c24734523a04404766ca2",
+        "upstream:behaviors/sentinel/hunting/03-ai-agent-page-reader-next-to-attack-traffic.kql:15-33"
+      ],
+      "severity": "INFO",
+      "title": "Web request with an AI agent page reader user agent"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql:10-28 (ledger unit U04); the upstream logic is read as data and not run. Grouped by client address; upstream bins by minute.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U04",
+      "match": {
+        "correlation": {
+          "group_by": [
+            "c-ip"
+          ],
+          "rules": [
+            "TD_SIEM_U04_FAMILIES",
+            "TD_SIEM_U04_REQUESTS"
+          ],
+          "timespan": "1m",
+          "type": "temporal"
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql",
+        "git-blob:8a7693c7d76f9b39b958986a865bc48db33e4a9a",
+        "upstream:behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql:10-28"
+      ],
+      "severity": "MEDIUM",
+      "title": "User agent family burst: three or more families and twenty or more requests from one source in a minute"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql:10-28 (ledger unit U04); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U04_AWS",
+      "match": {
+        "condition": "src and family and not private",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "family": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "Boto3",
+                  "aws-cli",
+                  "aws-sdk"
+                ]
+              }
+            ]
+          ],
+          "private": [
+            [
+              {
+                "field": "c-ip",
+                "mods": [
+                  "cidr"
+                ],
+                "values": [
+                  "10.0.0.0/8",
+                  "172.16.0.0/12",
+                  "192.168.0.0/16",
+                  "100.64.0.0/10",
+                  "127.0.0.1"
+                ]
+              }
+            ]
+          ],
+          "src": [
+            [
+              {
+                "field": "c-ip",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "."
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql",
+        "git-blob:8a7693c7d76f9b39b958986a865bc48db33e4a9a",
+        "upstream:behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql:10-28"
+      ],
+      "severity": "INFO",
+      "title": "Web request from the aws user agent family"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql:10-28 (ledger unit U04); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U04_BROWSER",
+      "match": {
+        "condition": "src and family and not private and not f0 and not f1 and not f2 and not f3 and not f4 and not f5",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "f0": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "Boto3",
+                  "aws-cli",
+                  "aws-sdk"
+                ]
+              }
+            ]
+          ],
+          "f1": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "python-requests",
+                  "Python-urllib",
+                  "aiohttp",
+                  "httpx"
+                ]
+              }
+            ]
+          ],
+          "f2": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "curl/"
+                ]
+              }
+            ]
+          ],
+          "f3": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "norma"
+                ]
+              }
+            ]
+          ],
+          "f4": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "Go-http-client"
+                ]
+              }
+            ]
+          ],
+          "f5": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "nuclei",
+                  "sqlmap",
+                  "ffuf",
+                  "katana",
+                  "gobuster",
+                  "nikto"
+                ]
+              }
+            ]
+          ],
+          "family": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "Mozilla/5.0"
+                ]
+              }
+            ]
+          ],
+          "private": [
+            [
+              {
+                "field": "c-ip",
+                "mods": [
+                  "cidr"
+                ],
+                "values": [
+                  "10.0.0.0/8",
+                  "172.16.0.0/12",
+                  "192.168.0.0/16",
+                  "100.64.0.0/10",
+                  "127.0.0.1"
+                ]
+              }
+            ]
+          ],
+          "src": [
+            [
+              {
+                "field": "c-ip",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "."
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql",
+        "git-blob:8a7693c7d76f9b39b958986a865bc48db33e4a9a",
+        "upstream:behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql:10-28"
+      ],
+      "severity": "INFO",
+      "title": "Web request from the browser user agent family"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql:10-28 (ledger unit U04); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U04_CURL",
+      "match": {
+        "condition": "src and family and not private and not f0 and not f1",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "f0": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "Boto3",
+                  "aws-cli",
+                  "aws-sdk"
+                ]
+              }
+            ]
+          ],
+          "f1": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "python-requests",
+                  "Python-urllib",
+                  "aiohttp",
+                  "httpx"
+                ]
+              }
+            ]
+          ],
+          "family": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "curl/"
+                ]
+              }
+            ]
+          ],
+          "private": [
+            [
+              {
+                "field": "c-ip",
+                "mods": [
+                  "cidr"
+                ],
+                "values": [
+                  "10.0.0.0/8",
+                  "172.16.0.0/12",
+                  "192.168.0.0/16",
+                  "100.64.0.0/10",
+                  "127.0.0.1"
+                ]
+              }
+            ]
+          ],
+          "src": [
+            [
+              {
+                "field": "c-ip",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "."
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql",
+        "git-blob:8a7693c7d76f9b39b958986a865bc48db33e4a9a",
+        "upstream:behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql:10-28"
+      ],
+      "severity": "INFO",
+      "title": "Web request from the curl user agent family"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql:10-28 (ledger unit U04); the upstream logic is read as data and not run.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U04_FAMILIES",
+      "match": {
+        "correlation": {
+          "field": "_rule",
+          "group_by": [
+            "c-ip"
+          ],
+          "gte": 3,
+          "rules": [
+            "TD_SIEM_U04_AWS",
+            "TD_SIEM_U04_PYTHON",
+            "TD_SIEM_U04_CURL",
+            "TD_SIEM_U04_NORMA",
+            "TD_SIEM_U04_GO",
+            "TD_SIEM_U04_SCANNER",
+            "TD_SIEM_U04_BROWSER",
+            "TD_SIEM_U04_OTHER"
+          ],
+          "timespan": "1m",
+          "type": "value_count"
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql",
+        "git-blob:8a7693c7d76f9b39b958986a865bc48db33e4a9a",
+        "upstream:behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql:10-28"
+      ],
+      "severity": "LOW",
+      "title": "Three or more user agent families from one source in a minute"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql:10-28 (ledger unit U04); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U04_GO",
+      "match": {
+        "condition": "src and family and not private and not f0 and not f1 and not f2 and not f3",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "f0": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "Boto3",
+                  "aws-cli",
+                  "aws-sdk"
+                ]
+              }
+            ]
+          ],
+          "f1": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "python-requests",
+                  "Python-urllib",
+                  "aiohttp",
+                  "httpx"
+                ]
+              }
+            ]
+          ],
+          "f2": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "curl/"
+                ]
+              }
+            ]
+          ],
+          "f3": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "norma"
+                ]
+              }
+            ]
+          ],
+          "family": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "Go-http-client"
+                ]
+              }
+            ]
+          ],
+          "private": [
+            [
+              {
+                "field": "c-ip",
+                "mods": [
+                  "cidr"
+                ],
+                "values": [
+                  "10.0.0.0/8",
+                  "172.16.0.0/12",
+                  "192.168.0.0/16",
+                  "100.64.0.0/10",
+                  "127.0.0.1"
+                ]
+              }
+            ]
+          ],
+          "src": [
+            [
+              {
+                "field": "c-ip",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "."
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql",
+        "git-blob:8a7693c7d76f9b39b958986a865bc48db33e4a9a",
+        "upstream:behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql:10-28"
+      ],
+      "severity": "INFO",
+      "title": "Web request from the go user agent family"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql:10-28 (ledger unit U04); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U04_NORMA",
+      "match": {
+        "condition": "src and family and not private and not f0 and not f1 and not f2",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "f0": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "Boto3",
+                  "aws-cli",
+                  "aws-sdk"
+                ]
+              }
+            ]
+          ],
+          "f1": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "python-requests",
+                  "Python-urllib",
+                  "aiohttp",
+                  "httpx"
+                ]
+              }
+            ]
+          ],
+          "f2": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "curl/"
+                ]
+              }
+            ]
+          ],
+          "family": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "norma"
+                ]
+              }
+            ]
+          ],
+          "private": [
+            [
+              {
+                "field": "c-ip",
+                "mods": [
+                  "cidr"
+                ],
+                "values": [
+                  "10.0.0.0/8",
+                  "172.16.0.0/12",
+                  "192.168.0.0/16",
+                  "100.64.0.0/10",
+                  "127.0.0.1"
+                ]
+              }
+            ]
+          ],
+          "src": [
+            [
+              {
+                "field": "c-ip",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "."
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql",
+        "git-blob:8a7693c7d76f9b39b958986a865bc48db33e4a9a",
+        "upstream:behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql:10-28"
+      ],
+      "severity": "INFO",
+      "title": "Web request from the norma user agent family"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql:10-28 (ledger unit U04); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U04_OTHER",
+      "match": {
+        "condition": "src and not private and not f0 and not f1 and not f2 and not f3 and not f4 and not f5 and not f6",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "f0": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "Boto3",
+                  "aws-cli",
+                  "aws-sdk"
+                ]
+              }
+            ]
+          ],
+          "f1": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "python-requests",
+                  "Python-urllib",
+                  "aiohttp",
+                  "httpx"
+                ]
+              }
+            ]
+          ],
+          "f2": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "curl/"
+                ]
+              }
+            ]
+          ],
+          "f3": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "norma"
+                ]
+              }
+            ]
+          ],
+          "f4": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "Go-http-client"
+                ]
+              }
+            ]
+          ],
+          "f5": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "nuclei",
+                  "sqlmap",
+                  "ffuf",
+                  "katana",
+                  "gobuster",
+                  "nikto"
+                ]
+              }
+            ]
+          ],
+          "f6": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "Mozilla/5.0"
+                ]
+              }
+            ]
+          ],
+          "private": [
+            [
+              {
+                "field": "c-ip",
+                "mods": [
+                  "cidr"
+                ],
+                "values": [
+                  "10.0.0.0/8",
+                  "172.16.0.0/12",
+                  "192.168.0.0/16",
+                  "100.64.0.0/10",
+                  "127.0.0.1"
+                ]
+              }
+            ]
+          ],
+          "src": [
+            [
+              {
+                "field": "c-ip",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "."
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql",
+        "git-blob:8a7693c7d76f9b39b958986a865bc48db33e4a9a",
+        "upstream:behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql:10-28"
+      ],
+      "severity": "INFO",
+      "title": "Web request from the other user agent family"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql:10-28 (ledger unit U04); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U04_PYTHON",
+      "match": {
+        "condition": "src and family and not private and not f0",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "f0": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "Boto3",
+                  "aws-cli",
+                  "aws-sdk"
+                ]
+              }
+            ]
+          ],
+          "family": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "python-requests",
+                  "Python-urllib",
+                  "aiohttp",
+                  "httpx"
+                ]
+              }
+            ]
+          ],
+          "private": [
+            [
+              {
+                "field": "c-ip",
+                "mods": [
+                  "cidr"
+                ],
+                "values": [
+                  "10.0.0.0/8",
+                  "172.16.0.0/12",
+                  "192.168.0.0/16",
+                  "100.64.0.0/10",
+                  "127.0.0.1"
+                ]
+              }
+            ]
+          ],
+          "src": [
+            [
+              {
+                "field": "c-ip",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "."
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql",
+        "git-blob:8a7693c7d76f9b39b958986a865bc48db33e4a9a",
+        "upstream:behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql:10-28"
+      ],
+      "severity": "INFO",
+      "title": "Web request from the python user agent family"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql:10-28 (ledger unit U04); the upstream logic is read as data and not run.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U04_REQUESTS",
+      "match": {
+        "correlation": {
+          "group_by": [
+            "c-ip"
+          ],
+          "gte": 20,
+          "rules": [
+            "TD_SIEM_U04_AWS",
+            "TD_SIEM_U04_PYTHON",
+            "TD_SIEM_U04_CURL",
+            "TD_SIEM_U04_NORMA",
+            "TD_SIEM_U04_GO",
+            "TD_SIEM_U04_SCANNER",
+            "TD_SIEM_U04_BROWSER",
+            "TD_SIEM_U04_OTHER"
+          ],
+          "timespan": "1m",
+          "type": "event_count"
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql",
+        "git-blob:8a7693c7d76f9b39b958986a865bc48db33e4a9a",
+        "upstream:behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql:10-28"
+      ],
+      "severity": "INFO",
+      "title": "Twenty or more requests from one source in a minute"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql:10-28 (ledger unit U04); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U04_SCANNER",
+      "match": {
+        "condition": "src and family and not private and not f0 and not f1 and not f2 and not f3 and not f4",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "f0": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "Boto3",
+                  "aws-cli",
+                  "aws-sdk"
+                ]
+              }
+            ]
+          ],
+          "f1": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "python-requests",
+                  "Python-urllib",
+                  "aiohttp",
+                  "httpx"
+                ]
+              }
+            ]
+          ],
+          "f2": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "curl/"
+                ]
+              }
+            ]
+          ],
+          "f3": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "norma"
+                ]
+              }
+            ]
+          ],
+          "f4": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "Go-http-client"
+                ]
+              }
+            ]
+          ],
+          "family": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "nuclei",
+                  "sqlmap",
+                  "ffuf",
+                  "katana",
+                  "gobuster",
+                  "nikto"
+                ]
+              }
+            ]
+          ],
+          "private": [
+            [
+              {
+                "field": "c-ip",
+                "mods": [
+                  "cidr"
+                ],
+                "values": [
+                  "10.0.0.0/8",
+                  "172.16.0.0/12",
+                  "192.168.0.0/16",
+                  "100.64.0.0/10",
+                  "127.0.0.1"
+                ]
+              }
+            ]
+          ],
+          "src": [
+            [
+              {
+                "field": "c-ip",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "."
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql",
+        "git-blob:8a7693c7d76f9b39b958986a865bc48db33e4a9a",
+        "upstream:behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql:10-28"
+      ],
+      "severity": "INFO",
+      "title": "Web request from the scanner user agent family"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/sentinel/hunting/07-azure-capability-checks-validate-sweeps-and-kudu-sign-ins.kql:10-22 (ledger unit U07); the upstream logic is read as data and not run. Joined on the object key (it starts with the account name) and the caller address, as upstream. The delete must be strictly later than the write.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U07",
+      "match": {
+        "correlation": {
+          "group_by": [
+            "properties.objectKey",
+            "callerIpAddress"
+          ],
+          "rules": [
+            "TD_SIEM_U07_WRITE",
+            "TD_SIEM_U07_DELETE"
+          ],
+          "timespan": "2s",
+          "type": "temporal_ordered"
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1526",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/sentinel/hunting/07-azure-capability-checks-validate-sweeps-and-kudu-sign-ins.kql",
+        "git-blob:5b3885f8b35262c84a03bab27f8750044b86c2e9",
+        "upstream:behaviors/sentinel/hunting/07-azure-capability-checks-validate-sweeps-and-kudu-sign-ins.kql:10-22"
+      ],
+      "severity": "MEDIUM",
+      "title": "Blob written and deleted again by the same caller within two seconds (write permission test)"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/sentinel/hunting/07-azure-capability-checks-validate-sweeps-and-kudu-sign-ins.kql:10-22 (ledger unit U07); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U07_DELETE",
+      "match": {
+        "condition": "d",
+        "logsource": {
+          "product": "azure",
+          "service": "storage"
+        },
+        "selections": {
+          "d": [
+            [
+              {
+                "field": "operationName",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "DeleteBlob"
+                ]
+              },
+              {
+                "field": "statusCode",
+                "mods": [
+                  "num"
+                ],
+                "values": [
+                  "200",
+                  "202"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1526",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/sentinel/hunting/07-azure-capability-checks-validate-sweeps-and-kudu-sign-ins.kql",
+        "git-blob:5b3885f8b35262c84a03bab27f8750044b86c2e9",
+        "upstream:behaviors/sentinel/hunting/07-azure-capability-checks-validate-sweeps-and-kudu-sign-ins.kql:10-22"
+      ],
+      "severity": "INFO",
+      "title": "Blob deleted (DeleteBlob, 200 or 202)"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/sentinel/hunting/07-azure-capability-checks-validate-sweeps-and-kudu-sign-ins.kql:10-22 (ledger unit U07); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U07_WRITE",
+      "match": {
+        "condition": "w",
+        "logsource": {
+          "product": "azure",
+          "service": "storage"
+        },
+        "selections": {
+          "w": [
+            [
+              {
+                "field": "operationName",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "PutBlob",
+                  "PutBlockList"
+                ]
+              },
+              {
+                "field": "statusCode",
+                "mods": [
+                  "num"
+                ],
+                "values": [
+                  "200",
+                  "201"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1526",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/sentinel/hunting/07-azure-capability-checks-validate-sweeps-and-kudu-sign-ins.kql",
+        "git-blob:5b3885f8b35262c84a03bab27f8750044b86c2e9",
+        "upstream:behaviors/sentinel/hunting/07-azure-capability-checks-validate-sweeps-and-kudu-sign-ins.kql:10-22"
+      ],
+      "severity": "INFO",
+      "title": "Blob written (PutBlob or PutBlockList, 200 or 201)"
+    },
+    {
+      "confidence": "low",
       "description": "Hand port of ThreatDefence behaviors/sentinel/hunting/08-aws-credentials-used-at-machine-speed.kql:17-30 (ledger unit U09); the upstream logic is read as data and not run.",
       "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
       "id": "TD_SIEM_U09",
@@ -812,6 +2207,197 @@
       ],
       "severity": "HIGH",
       "title": "EC2 instance-role credentials used from two or more outside addresses"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/sentinel/hunting/08-aws-credentials-used-at-machine-speed.kql:17-21,50-57 (ledger unit U11); the upstream logic is read as data and not run.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U11",
+      "match": {
+        "correlation": {
+          "group_by": [
+            "userIdentity.arn"
+          ],
+          "rules": [
+            "TD_SIEM_U11_DECRYPT",
+            "TD_SIEM_U11_SEND"
+          ],
+          "timespan": "1m",
+          "type": "temporal_ordered"
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1651",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/sentinel/hunting/08-aws-credentials-used-at-machine-speed.kql",
+        "git-blob:07fec1b962c741b79e624e3eb2f2d02bb68ee084",
+        "upstream:behaviors/sentinel/hunting/08-aws-credentials-used-at-machine-speed.kql:17-21,50-57"
+      ],
+      "severity": "HIGH",
+      "title": "Decrypted parameter read, then SSM SendCommand by the same identity within a minute"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/sentinel/hunting/08-aws-credentials-used-at-machine-speed.kql:17-21,50-57 (ledger unit U11); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U11_DECRYPT",
+      "match": {
+        "condition": "call and public and not private and not svc",
+        "logsource": {
+          "product": "aws",
+          "service": "cloudtrail"
+        },
+        "selections": {
+          "call": [
+            [
+              {
+                "field": "eventName",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "GetParameter"
+                ]
+              },
+              {
+                "field": "requestParameters.withDecryption",
+                "mods": [],
+                "values": [
+                  "true"
+                ]
+              }
+            ]
+          ],
+          "private": [
+            [
+              {
+                "field": "sourceIPAddress",
+                "mods": [
+                  "cidr"
+                ],
+                "values": [
+                  "10.0.0.0/8",
+                  "172.16.0.0/12",
+                  "192.168.0.0/16"
+                ]
+              }
+            ]
+          ],
+          "public": [
+            [
+              {
+                "field": "sourceIPAddress",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "^\\d+\\.\\d+\\.\\d+\\.\\d+$"
+                ]
+              }
+            ]
+          ],
+          "svc": [
+            [
+              {
+                "field": "userIdentity.type",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "AWSService"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1555.006",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/sentinel/hunting/08-aws-credentials-used-at-machine-speed.kql",
+        "git-blob:07fec1b962c741b79e624e3eb2f2d02bb68ee084",
+        "upstream:behaviors/sentinel/hunting/08-aws-credentials-used-at-machine-speed.kql:17-21,50-57"
+      ],
+      "severity": "INFO",
+      "title": "Parameter read with decryption from an outside address"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/sentinel/hunting/08-aws-credentials-used-at-machine-speed.kql:17-21,50-57 (ledger unit U11); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U11_SEND",
+      "match": {
+        "condition": "call and public and not private and not svc",
+        "logsource": {
+          "product": "aws",
+          "service": "cloudtrail"
+        },
+        "selections": {
+          "call": [
+            [
+              {
+                "field": "eventName",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "SendCommand"
+                ]
+              }
+            ]
+          ],
+          "private": [
+            [
+              {
+                "field": "sourceIPAddress",
+                "mods": [
+                  "cidr"
+                ],
+                "values": [
+                  "10.0.0.0/8",
+                  "172.16.0.0/12",
+                  "192.168.0.0/16"
+                ]
+              }
+            ]
+          ],
+          "public": [
+            [
+              {
+                "field": "sourceIPAddress",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "^\\d+\\.\\d+\\.\\d+\\.\\d+$"
+                ]
+              }
+            ]
+          ],
+          "svc": [
+            [
+              {
+                "field": "userIdentity.type",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "AWSService"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1651",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/sentinel/hunting/08-aws-credentials-used-at-machine-speed.kql",
+        "git-blob:07fec1b962c741b79e624e3eb2f2d02bb68ee084",
+        "upstream:behaviors/sentinel/hunting/08-aws-credentials-used-at-machine-speed.kql:17-21,50-57"
+      ],
+      "severity": "INFO",
+      "title": "SSM SendCommand from an outside address"
     },
     {
       "confidence": "low",
@@ -1183,7 +2769,7 @@
       "match": {
         "correlation": {
           "group_by": [
-            "IpAddress"
+            "IpAddressPlain"
           ],
           "rules": [
             "TD_SIEM_U16_ACCOUNTS",
@@ -1209,35 +2795,17 @@
       "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
       "id": "TD_SIEM_U16_ACCOUNTS",
       "match": {
-        "condition": "krb",
         "correlation": {
           "field": "TargetUserName",
           "group_by": [
-            "IpAddress"
+            "IpAddressPlain"
           ],
           "gte": 25,
+          "rules": [
+            "TD_SIEM_U16_KRB"
+          ],
           "timespan": "10m",
           "type": "value_count"
-        },
-        "logsource": {
-          "product": "windows",
-          "service": "security"
-        },
-        "selections": {
-          "krb": [
-            [
-              {
-                "field": "EventID",
-                "mods": [
-                  "num"
-                ],
-                "values": [
-                  "4768",
-                  "4771"
-                ]
-              }
-            ]
-          ]
         },
         "type": "fields"
       },
@@ -1256,15 +2824,35 @@
       "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
       "id": "TD_SIEM_U16_BADPW",
       "match": {
-        "condition": "badpw",
         "correlation": {
           "group_by": [
-            "IpAddress"
+            "IpAddressPlain"
           ],
           "gte": 10,
+          "rules": [
+            "TD_SIEM_U16_BADPW_EVENT"
+          ],
           "timespan": "10m",
           "type": "event_count"
         },
+        "type": "fields"
+      },
+      "mitre_attack": "T1110.003",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sentinel/hunting/03-kerbrute-enumeration-and-netexec-fan-out.kql",
+        "git-blob:818fee6b0bfc6fe4afec1ff37e7c210faba3decb",
+        "upstream:general/sentinel/hunting/03-kerbrute-enumeration-and-netexec-fan-out.kql:13-29"
+      ],
+      "severity": "LOW",
+      "title": "Ten or more Kerberos pre-authentication failures from one address in 10 minutes"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence general/sentinel/hunting/03-kerbrute-enumeration-and-netexec-fan-out.kql:13-29 (ledger unit U16); the upstream logic is read as data and not run. One step of the U16 correlations; it reports only through them.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U16_BADPW_EVENT",
+      "match": {
+        "condition": "badpw",
         "logsource": {
           "product": "windows",
           "service": "security"
@@ -1299,8 +2887,46 @@
         "git-blob:818fee6b0bfc6fe4afec1ff37e7c210faba3decb",
         "upstream:general/sentinel/hunting/03-kerbrute-enumeration-and-netexec-fan-out.kql:13-29"
       ],
-      "severity": "LOW",
-      "title": "Ten or more Kerberos pre-authentication failures (4771 0x18) from one address in 10 minutes"
+      "severity": "INFO",
+      "title": "Kerberos pre-authentication failure (4771 0x18)"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence general/sentinel/hunting/03-kerbrute-enumeration-and-netexec-fan-out.kql:13-29 (ledger unit U16); the upstream logic is read as data and not run. One step of the U16 correlations; it reports only through them.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U16_KRB",
+      "match": {
+        "condition": "krb",
+        "logsource": {
+          "product": "windows",
+          "service": "security"
+        },
+        "selections": {
+          "krb": [
+            [
+              {
+                "field": "EventID",
+                "mods": [
+                  "num"
+                ],
+                "values": [
+                  "4768",
+                  "4771"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1087.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sentinel/hunting/03-kerbrute-enumeration-and-netexec-fan-out.kql",
+        "git-blob:818fee6b0bfc6fe4afec1ff37e7c210faba3decb",
+        "upstream:general/sentinel/hunting/03-kerbrute-enumeration-and-netexec-fan-out.kql:13-29"
+      ],
+      "severity": "INFO",
+      "title": "Kerberos TGT request or pre-authentication failure (4768, 4771)"
     },
     {
       "confidence": "low",
@@ -1375,7 +3001,7 @@
       "match": {
         "correlation": {
           "group_by": [
-            "IpAddress"
+            "IpAddressPlain"
           ],
           "rules": [
             "TD_SIEM_U16_ACCOUNTS",
@@ -1401,15 +3027,35 @@
       "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
       "id": "TD_SIEM_U16_UNKNOWN",
       "match": {
-        "condition": "unknown",
         "correlation": {
           "group_by": [
-            "IpAddress"
+            "IpAddressPlain"
           ],
           "gte": 10,
+          "rules": [
+            "TD_SIEM_U16_UNKNOWN_EVENT"
+          ],
           "timespan": "10m",
           "type": "event_count"
         },
+        "type": "fields"
+      },
+      "mitre_attack": "T1087.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sentinel/hunting/03-kerbrute-enumeration-and-netexec-fan-out.kql",
+        "git-blob:818fee6b0bfc6fe4afec1ff37e7c210faba3decb",
+        "upstream:general/sentinel/hunting/03-kerbrute-enumeration-and-netexec-fan-out.kql:13-29"
+      ],
+      "severity": "LOW",
+      "title": "Ten or more Kerberos requests for unknown accounts from one address in 10 minutes"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence general/sentinel/hunting/03-kerbrute-enumeration-and-netexec-fan-out.kql:13-29 (ledger unit U16); the upstream logic is read as data and not run. One step of the U16 correlations; it reports only through them.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U16_UNKNOWN_EVENT",
+      "match": {
+        "condition": "unknown",
         "logsource": {
           "product": "windows",
           "service": "security"
@@ -1444,8 +3090,342 @@
         "git-blob:818fee6b0bfc6fe4afec1ff37e7c210faba3decb",
         "upstream:general/sentinel/hunting/03-kerbrute-enumeration-and-netexec-fan-out.kql:13-29"
       ],
+      "severity": "INFO",
+      "title": "Kerberos TGT request for an unknown account (4768 0x6)"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence general/sentinel/hunting/04-server-calls-back-to-the-address-that-probed-it.kql:12-28 (ledger unit U17); the upstream logic is read as data and not run. Within 25 hours after the latest request from that address (upstream: during the requests or a day after). Host connection records come from Windows Sysmon; PentAGI's worker ports 28000-29999 are in the matched connection's DestinationPort.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U17",
+      "match": {
+        "correlation": {
+          "aliases": {
+            "prober": {
+              "TD_SIEM_U17_CONNECT": "DestinationIp",
+              "TD_SIEM_U17_PROBE": "c-ip"
+            }
+          },
+          "group_by": [
+            "prober"
+          ],
+          "rules": [
+            "TD_SIEM_U17_PROBE",
+            "TD_SIEM_U17_CONNECT"
+          ],
+          "timespan": "25h",
+          "type": "temporal_ordered"
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1071",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sentinel/hunting/04-server-calls-back-to-the-address-that-probed-it.kql",
+        "git-blob:ef1f20b9fcfff579fe4e5f1f3d21ffbd8cbe77f4",
+        "upstream:general/sentinel/hunting/04-server-calls-back-to-the-address-that-probed-it.kql:12-28"
+      ],
+      "severity": "HIGH",
+      "title": "Server connected out to an address that had been sending it requests"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence general/sentinel/hunting/04-server-calls-back-to-the-address-that-probed-it.kql:12-28 (ledger unit U17); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U17_CONNECT",
+      "match": {
+        "condition": "out and not local",
+        "logsource": {
+          "category": "network_connection",
+          "product": "windows"
+        },
+        "selections": {
+          "local": [
+            [
+              {
+                "field": "DestinationIp",
+                "mods": [
+                  "cidr"
+                ],
+                "values": [
+                  "10.0.0.0/8",
+                  "172.16.0.0/12",
+                  "192.168.0.0/16",
+                  "127.0.0.0/8",
+                  "169.254.0.0/16",
+                  "100.64.0.0/10",
+                  "::1/128",
+                  "fe80::/10",
+                  "fc00::/7"
+                ]
+              }
+            ]
+          ],
+          "out": [
+            [
+              {
+                "field": "Initiated",
+                "mods": [],
+                "values": [
+                  "true"
+                ]
+              },
+              {
+                "field": "DestinationIp",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "."
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1071",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sentinel/hunting/04-server-calls-back-to-the-address-that-probed-it.kql",
+        "git-blob:ef1f20b9fcfff579fe4e5f1f3d21ffbd8cbe77f4",
+        "upstream:general/sentinel/hunting/04-server-calls-back-to-the-address-that-probed-it.kql:12-28"
+      ],
+      "severity": "INFO",
+      "title": "Host connection to a public address"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence general/sentinel/hunting/04-server-calls-back-to-the-address-that-probed-it.kql:12-28 (ledger unit U17); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U17_PROBE",
+      "match": {
+        "condition": "src and not private",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "private": [
+            [
+              {
+                "field": "c-ip",
+                "mods": [
+                  "cidr"
+                ],
+                "values": [
+                  "10.0.0.0/8",
+                  "172.16.0.0/12",
+                  "192.168.0.0/16"
+                ]
+              }
+            ]
+          ],
+          "src": [
+            [
+              {
+                "field": "c-ip",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "."
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1190",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sentinel/hunting/04-server-calls-back-to-the-address-that-probed-it.kql",
+        "git-blob:ef1f20b9fcfff579fe4e5f1f3d21ffbd8cbe77f4",
+        "upstream:general/sentinel/hunting/04-server-calls-back-to-the-address-that-probed-it.kql:12-28"
+      ],
+      "severity": "INFO",
+      "title": "Web request from an outside address"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence general/sentinel/hunting/06-a-spray-that-ends-in-a-successful-sign-in.kql:7-15 (ledger unit U18); the upstream logic is read as data and not run.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U18",
+      "match": {
+        "correlation": {
+          "group_by": [
+            "IPAddress"
+          ],
+          "rules": [
+            "TD_SIEM_U18_FAILURES",
+            "TD_SIEM_U18_USERS",
+            "TD_SIEM_U18_OK"
+          ],
+          "timespan": "30d",
+          "type": "temporal"
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1078.004",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sentinel/hunting/06-a-spray-that-ends-in-a-successful-sign-in.kql",
+        "git-blob:2d7ccd8b5759886120466a6b007f684ce9be27f2",
+        "upstream:general/sentinel/hunting/06-a-spray-that-ends-in-a-successful-sign-in.kql:7-15"
+      ],
+      "severity": "HIGH",
+      "title": "Password spray from one address (100 or more failures over 20 or more users) and a successful sign-in from it"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence general/sentinel/hunting/06-a-spray-that-ends-in-a-successful-sign-in.kql:7-15 (ledger unit U18); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U18_FAIL",
+      "match": {
+        "condition": "si and not ok",
+        "logsource": {
+          "product": "azure",
+          "service": "signinlogs"
+        },
+        "selections": {
+          "ok": [
+            [
+              {
+                "field": "ResultType",
+                "mods": [],
+                "values": [
+                  "0"
+                ]
+              }
+            ]
+          ],
+          "si": [
+            [
+              {
+                "field": "category",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "SignInLogs",
+                  "NonInteractiveUserSignInLogs"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1110.003",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sentinel/hunting/06-a-spray-that-ends-in-a-successful-sign-in.kql",
+        "git-blob:2d7ccd8b5759886120466a6b007f684ce9be27f2",
+        "upstream:general/sentinel/hunting/06-a-spray-that-ends-in-a-successful-sign-in.kql:7-15"
+      ],
+      "severity": "INFO",
+      "title": "Failed Entra sign-in"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence general/sentinel/hunting/06-a-spray-that-ends-in-a-successful-sign-in.kql:7-15 (ledger unit U18); the upstream logic is read as data and not run.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U18_FAILURES",
+      "match": {
+        "correlation": {
+          "group_by": [
+            "IPAddress"
+          ],
+          "gte": 100,
+          "rules": [
+            "TD_SIEM_U18_FAIL"
+          ],
+          "timespan": "30d",
+          "type": "event_count"
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1110.003",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sentinel/hunting/06-a-spray-that-ends-in-a-successful-sign-in.kql",
+        "git-blob:2d7ccd8b5759886120466a6b007f684ce9be27f2",
+        "upstream:general/sentinel/hunting/06-a-spray-that-ends-in-a-successful-sign-in.kql:7-15"
+      ],
       "severity": "LOW",
-      "title": "Ten or more Kerberos requests for unknown accounts (4768 0x6) from one address in 10 minutes"
+      "title": "100 or more failed sign-ins from one address in 30 days"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence general/sentinel/hunting/06-a-spray-that-ends-in-a-successful-sign-in.kql:7-15 (ledger unit U18); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U18_OK",
+      "match": {
+        "condition": "si and ok",
+        "logsource": {
+          "product": "azure",
+          "service": "signinlogs"
+        },
+        "selections": {
+          "ok": [
+            [
+              {
+                "field": "ResultType",
+                "mods": [],
+                "values": [
+                  "0"
+                ]
+              }
+            ]
+          ],
+          "si": [
+            [
+              {
+                "field": "category",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "SignInLogs",
+                  "NonInteractiveUserSignInLogs"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1078.004",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sentinel/hunting/06-a-spray-that-ends-in-a-successful-sign-in.kql",
+        "git-blob:2d7ccd8b5759886120466a6b007f684ce9be27f2",
+        "upstream:general/sentinel/hunting/06-a-spray-that-ends-in-a-successful-sign-in.kql:7-15"
+      ],
+      "severity": "INFO",
+      "title": "Successful Entra sign-in"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence general/sentinel/hunting/06-a-spray-that-ends-in-a-successful-sign-in.kql:7-15 (ledger unit U18); the upstream logic is read as data and not run.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U18_USERS",
+      "match": {
+        "correlation": {
+          "field": "UserPrincipalName",
+          "group_by": [
+            "IPAddress"
+          ],
+          "gte": 20,
+          "rules": [
+            "TD_SIEM_U18_FAIL"
+          ],
+          "timespan": "30d",
+          "type": "value_count"
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1110.003",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sentinel/hunting/06-a-spray-that-ends-in-a-successful-sign-in.kql",
+        "git-blob:2d7ccd8b5759886120466a6b007f684ce9be27f2",
+        "upstream:general/sentinel/hunting/06-a-spray-that-ends-in-a-successful-sign-in.kql:7-15"
+      ],
+      "severity": "LOW",
+      "title": "Failed sign-ins for 20 or more users from one address in 30 days"
     },
     {
       "confidence": "low",
@@ -1504,6 +3484,131 @@
     },
     {
       "confidence": "low",
+      "description": "Hand port of ThreatDefence general/sentinel/hunting/07-service-principal-secret-failures-then-success.kql:10-16 (ledger unit U19); the upstream logic is read as data and not run. Upstream counts both over 14 days per address, in any order and for any service principals.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U19_FAIL_AND_OK",
+      "match": {
+        "correlation": {
+          "group_by": [
+            "IPAddress"
+          ],
+          "rules": [
+            "TD_SIEM_U19_SECRET_FAIL",
+            "TD_SIEM_U19_SP_OK"
+          ],
+          "timespan": "14d",
+          "type": "temporal"
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1078.004",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sentinel/hunting/07-service-principal-secret-failures-then-success.kql",
+        "git-blob:95ea3f09d894e5dcee9f028b188bdf0c9bb0a2e3",
+        "upstream:general/sentinel/hunting/07-service-principal-secret-failures-then-success.kql:10-16"
+      ],
+      "severity": "MEDIUM",
+      "title": "Service principal secret failures and a service principal success from one address"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence general/sentinel/hunting/07-service-principal-secret-failures-then-success.kql:10-16 (ledger unit U19); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U19_SECRET_FAIL",
+      "match": {
+        "condition": "sp and code",
+        "logsource": {
+          "product": "azure",
+          "service": "signinlogs"
+        },
+        "selections": {
+          "code": [
+            [
+              {
+                "field": "ResultType",
+                "mods": [],
+                "values": [
+                  "7000215",
+                  "7000222"
+                ]
+              }
+            ]
+          ],
+          "sp": [
+            [
+              {
+                "field": "category",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "ServicePrincipalSignInLogs"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1110.001",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sentinel/hunting/07-service-principal-secret-failures-then-success.kql",
+        "git-blob:95ea3f09d894e5dcee9f028b188bdf0c9bb0a2e3",
+        "upstream:general/sentinel/hunting/07-service-principal-secret-failures-then-success.kql:10-16"
+      ],
+      "severity": "INFO",
+      "title": "Service principal sign-in failed with an invalid or expired secret"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence general/sentinel/hunting/07-service-principal-secret-failures-then-success.kql:10-16 (ledger unit U19); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U19_SP_OK",
+      "match": {
+        "condition": "sp and code",
+        "logsource": {
+          "product": "azure",
+          "service": "signinlogs"
+        },
+        "selections": {
+          "code": [
+            [
+              {
+                "field": "ResultType",
+                "mods": [],
+                "values": [
+                  "0"
+                ]
+              }
+            ]
+          ],
+          "sp": [
+            [
+              {
+                "field": "category",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "ServicePrincipalSignInLogs"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1078.004",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/general/sentinel/hunting/07-service-principal-secret-failures-then-success.kql",
+        "git-blob:95ea3f09d894e5dcee9f028b188bdf0c9bb0a2e3",
+        "upstream:general/sentinel/hunting/07-service-principal-secret-failures-then-success.kql:10-16"
+      ],
+      "severity": "INFO",
+      "title": "Successful service principal sign-in"
+    },
+    {
+      "confidence": "low",
       "description": "Hand port of ThreatDefence general/sentinel/analytics/service-principal-self-role-assignment.yaml:22-30 (ledger unit U20); the upstream logic is read as data and not run.",
       "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
       "id": "TD_SIEM_U20",
@@ -1540,6 +3645,15 @@
           ],
           "self": [
             [
+              {
+                "field": "properties.initiatedBy.app.servicePrincipalId",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "."
+                ]
+              },
               {
                 "field": "properties.initiatedBy.app.servicePrincipalId",
                 "mods": [
@@ -2958,22 +5072,11 @@
       "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
       "id": "TD_SIEM_U31_CREATE",
       "match": {
-        "condition": "script and not deleted",
+        "condition": "script",
         "logsource": {
           "category": "file_event"
         },
         "selections": {
-          "deleted": [
-            [
-              {
-                "field": "FileOp",
-                "mods": [],
-                "values": [
-                  "delete"
-                ]
-              }
-            ]
-          ],
           "script": [
             [
               {
@@ -2999,6 +5102,14 @@
                 ],
                 "values": [
                   "(?i)[\\\\/][^\\\\/\\d]*\\d+[^\\\\/\\d]*\\.(php|phtml|jsp|jspx|asp|aspx|ashx|asmx)$"
+                ]
+              },
+              {
+                "field": "FileOp",
+                "mods": [],
+                "values": [
+                  "create",
+                  "rename"
                 ]
               }
             ]
@@ -5782,6 +7893,472 @@
     },
     {
       "confidence": "low",
+      "description": "Hand port of ThreatDefence frameworks/artex/sentinel/hunting/23-norma-page-reads-and-the-enrichment-probe.kql:15-43 (ledger unit U38); the upstream logic is read as data and not run. Upstream compares the first norma read and the first probe per source and host (within 30 minutes) and also drops sources that ever fetched a static asset or used another method; this port pairs any norma read and probe within 30 minutes per client address (a superset).",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U38",
+      "match": {
+        "correlation": {
+          "group_by": [
+            "c-ip"
+          ],
+          "rules": [
+            "TD_SIEM_U38_NORMA_READ",
+            "TD_SIEM_U38_ENRICH"
+          ],
+          "timespan": "30m",
+          "type": "temporal"
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1594",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/sentinel/hunting/23-norma-page-reads-and-the-enrichment-probe.kql",
+        "git-blob:9896ad5cdbbf39d11fe38c1ec200536c6034b7be",
+        "upstream:frameworks/artex/sentinel/hunting/23-norma-page-reads-and-the-enrichment-probe.kql:15-43"
+      ],
+      "severity": "HIGH",
+      "title": "ARTEX norma page reads and its Go enrichment probe from the same source within 30 minutes"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence frameworks/artex/sentinel/hunting/23-norma-page-reads-and-the-enrichment-probe.kql:15-43 (ledger unit U38); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U38_ENRICH",
+      "match": {
+        "condition": "probe",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "probe": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "Go-http-client/1.1"
+                ]
+              },
+              {
+                "field": "cs-method",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "GET"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1594",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/sentinel/hunting/23-norma-page-reads-and-the-enrichment-probe.kql",
+        "git-blob:9896ad5cdbbf39d11fe38c1ec200536c6034b7be",
+        "upstream:frameworks/artex/sentinel/hunting/23-norma-page-reads-and-the-enrichment-probe.kql:15-43"
+      ],
+      "severity": "INFO",
+      "title": "GET with Go's default user agent Go-http-client/1.1"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence frameworks/artex/sentinel/hunting/26-headless-browser-and-agent-clients-signing-in.kql:18-44 (ledger unit U38); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U38_MFA_PROMPT",
+      "match": {
+        "condition": "si and mfa and client",
+        "logsource": {
+          "product": "azure",
+          "service": "signinlogs"
+        },
+        "selections": {
+          "client": [
+            [
+              {
+                "field": "userAgent",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "HeadlessChrome",
+                  "spa-api-recon",
+                  "aiohttp/"
+                ]
+              }
+            ],
+            [
+              {
+                "field": "userAgent",
+                "mods": [],
+                "values": [
+                  "norma/0.4"
+                ]
+              }
+            ],
+            [
+              {
+                "field": "userAgent",
+                "mods": [
+                  "startswith"
+                ],
+                "values": [
+                  "Go-http-client/",
+                  "python-requests/",
+                  "curl/",
+                  "Python-urllib/",
+                  "python-httpx/"
+                ]
+              }
+            ]
+          ],
+          "mfa": [
+            [
+              {
+                "field": "ResultType",
+                "mods": [],
+                "values": [
+                  "50074",
+                  "50076",
+                  "50079",
+                  "500121"
+                ]
+              }
+            ]
+          ],
+          "si": [
+            [
+              {
+                "field": "category",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "SignInLogs",
+                  "NonInteractiveUserSignInLogs"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1078.004",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/sentinel/hunting/26-headless-browser-and-agent-clients-signing-in.kql",
+        "git-blob:c9d9e12b88f53306e35714df736079a99b58bb90",
+        "upstream:frameworks/artex/sentinel/hunting/26-headless-browser-and-agent-clients-signing-in.kql:18-44"
+      ],
+      "severity": "INFO",
+      "title": "MFA prompt (50074, 50076, 50079, 500121) to a headless or scripted sign-in client"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence frameworks/artex/sentinel/hunting/26-headless-browser-and-agent-clients-signing-in.kql:18-44 (ledger unit U38); the upstream logic is read as data and not run. Upstream keeps a pause of 1 to 15 whole minutes; this port takes any later success within 15 minutes (a superset). The hunt's first part, every sign-in from such a client, is not ported: it is a list of sign-ins, not a detection.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U38_MFA_RELAY",
+      "match": {
+        "correlation": {
+          "group_by": [
+            "UserPrincipalName",
+            "IPAddress"
+          ],
+          "rules": [
+            "TD_SIEM_U38_MFA_PROMPT",
+            "TD_SIEM_U38_SIGNIN_OK"
+          ],
+          "timespan": "15m",
+          "type": "temporal_ordered"
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1078.004",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/sentinel/hunting/26-headless-browser-and-agent-clients-signing-in.kql",
+        "git-blob:c9d9e12b88f53306e35714df736079a99b58bb90",
+        "upstream:frameworks/artex/sentinel/hunting/26-headless-browser-and-agent-clients-signing-in.kql:18-44"
+      ],
+      "severity": "HIGH",
+      "title": "MFA prompt to a headless or scripted client, then a success for the same user and address within 15 minutes"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence frameworks/artex/sentinel/hunting/23-norma-page-reads-and-the-enrichment-probe.kql:15-43 (ledger unit U38); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U38_NORMA_READ",
+      "match": {
+        "condition": "read and not static",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "read": [
+            [
+              {
+                "field": "cs-user-agent",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "norma/0.4"
+                ]
+              },
+              {
+                "field": "cs-method",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "GET"
+                ]
+              }
+            ]
+          ],
+          "static": [
+            [
+              {
+                "field": "cs-uri-stem",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(?i)\\.(js|mjs|css|map|png|jpg|jpeg|gif|svg|webp|ico|woff|woff2|ttf|otf|eot|wasm|mp4|webm|mp3)$"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1594",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/sentinel/hunting/23-norma-page-reads-and-the-enrichment-probe.kql",
+        "git-blob:9896ad5cdbbf39d11fe38c1ec200536c6034b7be",
+        "upstream:frameworks/artex/sentinel/hunting/23-norma-page-reads-and-the-enrichment-probe.kql:15-43"
+      ],
+      "severity": "INFO",
+      "title": "GET with the ARTEX WebFetch user agent norma/0.4"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence frameworks/artex/sentinel/hunting/27-accounts-registered-by-a-probing-source.kql:14-30 (ledger unit U38); the upstream logic is read as data and not run.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U38_PATHS",
+      "match": {
+        "correlation": {
+          "field": "cs-uri-stem",
+          "group_by": [
+            "c-ip"
+          ],
+          "gte": 50,
+          "rules": [
+            "TD_SIEM_U38_REQUEST"
+          ],
+          "timespan": "1d",
+          "type": "value_count"
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/sentinel/hunting/27-accounts-registered-by-a-probing-source.kql",
+        "git-blob:5244acd607cb6f53536546871c79158882cf9397",
+        "upstream:frameworks/artex/sentinel/hunting/27-accounts-registered-by-a-probing-source.kql:14-30"
+      ],
+      "severity": "INFO",
+      "title": "Fifty or more different paths from one address in a day"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence frameworks/artex/sentinel/hunting/27-accounts-registered-by-a-probing-source.kql:14-30 (ledger unit U38); the upstream logic is read as data and not run. Grouped by client address over a sliding day (upstream: source and host per calendar day).",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U38_REGISTERED",
+      "match": {
+        "correlation": {
+          "group_by": [
+            "c-ip"
+          ],
+          "rules": [
+            "TD_SIEM_U38_SIGNUPS",
+            "TD_SIEM_U38_PATHS"
+          ],
+          "timespan": "1d",
+          "type": "temporal"
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1136",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/sentinel/hunting/27-accounts-registered-by-a-probing-source.kql",
+        "git-blob:5244acd607cb6f53536546871c79158882cf9397",
+        "upstream:frameworks/artex/sentinel/hunting/27-accounts-registered-by-a-probing-source.kql:14-30"
+      ],
+      "severity": "MEDIUM",
+      "title": "Accounts registered by a probing source: two or more sign-ups and 50 or more paths from one address in a day"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence frameworks/artex/sentinel/hunting/27-accounts-registered-by-a-probing-source.kql:14-30 (ledger unit U38); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U38_REQUEST",
+      "match": {
+        "condition": "req",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "req": [
+            [
+              {
+                "field": "c-ip",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "."
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/sentinel/hunting/27-accounts-registered-by-a-probing-source.kql",
+        "git-blob:5244acd607cb6f53536546871c79158882cf9397",
+        "upstream:frameworks/artex/sentinel/hunting/27-accounts-registered-by-a-probing-source.kql:14-30"
+      ],
+      "severity": "INFO",
+      "title": "Web request from a client address"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence frameworks/artex/sentinel/hunting/26-headless-browser-and-agent-clients-signing-in.kql:18-44 (ledger unit U38); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U38_SIGNIN_OK",
+      "match": {
+        "condition": "si and ok",
+        "logsource": {
+          "product": "azure",
+          "service": "signinlogs"
+        },
+        "selections": {
+          "ok": [
+            [
+              {
+                "field": "ResultType",
+                "mods": [],
+                "values": [
+                  "0"
+                ]
+              }
+            ]
+          ],
+          "si": [
+            [
+              {
+                "field": "category",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "SignInLogs",
+                  "NonInteractiveUserSignInLogs"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1078.004",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/sentinel/hunting/26-headless-browser-and-agent-clients-signing-in.kql",
+        "git-blob:c9d9e12b88f53306e35714df736079a99b58bb90",
+        "upstream:frameworks/artex/sentinel/hunting/26-headless-browser-and-agent-clients-signing-in.kql:18-44"
+      ],
+      "severity": "INFO",
+      "title": "Successful Entra sign-in"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence frameworks/artex/sentinel/hunting/27-accounts-registered-by-a-probing-source.kql:14-30 (ledger unit U38); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U38_SIGNUP",
+      "match": {
+        "condition": "post",
+        "logsource": {
+          "category": "webserver"
+        },
+        "selections": {
+          "post": [
+            [
+              {
+                "field": "cs-method",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "POST"
+                ]
+              },
+              {
+                "field": "cs-uri",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(?i)/(register|registration|signup|sign-up|sign_up|join|users/new|account/create|auth/register|api/users)(?:[/?]|$)"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1136",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/sentinel/hunting/27-accounts-registered-by-a-probing-source.kql",
+        "git-blob:5244acd607cb6f53536546871c79158882cf9397",
+        "upstream:frameworks/artex/sentinel/hunting/27-accounts-registered-by-a-probing-source.kql:14-30"
+      ],
+      "severity": "INFO",
+      "title": "POST to a registration path"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence frameworks/artex/sentinel/hunting/27-accounts-registered-by-a-probing-source.kql:14-30 (ledger unit U38); the upstream logic is read as data and not run.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U38_SIGNUPS",
+      "match": {
+        "correlation": {
+          "group_by": [
+            "c-ip"
+          ],
+          "gte": 2,
+          "rules": [
+            "TD_SIEM_U38_SIGNUP"
+          ],
+          "timespan": "1d",
+          "type": "event_count"
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1136",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/sentinel/hunting/27-accounts-registered-by-a-probing-source.kql",
+        "git-blob:5244acd607cb6f53536546871c79158882cf9397",
+        "upstream:frameworks/artex/sentinel/hunting/27-accounts-registered-by-a-probing-source.kql:14-30"
+      ],
+      "severity": "INFO",
+      "title": "Two or more sign-ups from one address in a day"
+    },
+    {
+      "confidence": "low",
       "description": "Hand port of ThreatDefence frameworks/artex/sentinel/hunting/30-bracketed-paste-bytes-in-shell-input.kql:15-20 (ledger unit U39); the upstream logic is read as data and not run.",
       "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
       "id": "TD_SIEM_U39",
@@ -5950,7 +8527,7 @@
         "upstream:frameworks/artex/sentinel/hunting/31-antifox-iis-web-shell-then-aws-enumeration.kql:16-45"
       ],
       "severity": "LOW",
-      "title": "100 or more AWS List, Get or Describe calls from one address in 30 minutes"
+      "title": "100 or more AWS List, Get, Describe, HeadObject, CopyObject or DeleteObject calls from one address in 30 minutes"
     },
     {
       "confidence": "low",
@@ -6035,7 +8612,7 @@
         "upstream:frameworks/artex/sentinel/hunting/31-antifox-iis-web-shell-then-aws-enumeration.kql:16-45"
       ],
       "severity": "LOW",
-      "title": "AWS List, Get or Describe calls across eight or more services from one address in 30 minutes"
+      "title": "AWS List, Get, Describe, HeadObject, CopyObject or DeleteObject calls across eight or more services from one address in 30 minutes"
     },
     {
       "confidence": "low",
@@ -6231,6 +8808,611 @@
       ],
       "severity": "MEDIUM",
       "title": "IIS worker process wrote an ASPX file or a copied config or log file (pwn, cfg, wc or el names)"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql:7-24 (ledger unit U41); the upstream logic is read as data and not run. Upstream also reports a single not-found canary or unsigned token, which TD_WEB_* and IOC rules already match.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U41",
+      "match": {
+        "correlation": {
+          "field": "_rule",
+          "group_by": [
+            "c-ip",
+            "cs-host"
+          ],
+          "gte": 2,
+          "rules": [
+            "TD_SIEM_U41_CANARY",
+            "TD_SIEM_U41_UNSIGNED_TOKEN",
+            "TD_SIEM_U41_FORGED_OAUTH",
+            "TD_SIEM_U41_SOURCE_MAP",
+            "TD_SIEM_U41_RUNTIME_CONFIG",
+            "TD_SIEM_U41_API_DOCS",
+            "TD_SIEM_U41_RECOVERY"
+          ],
+          "timespan": "30d",
+          "type": "value_count"
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql",
+        "git-blob:a6bb6ac87eca421f91efc313eaa89e4d3e2ee572",
+        "upstream:frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql:7-24"
+      ],
+      "severity": "MEDIUM",
+      "title": "Two or more kinds of application reconnaissance marker from one source against one host"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql:7-24 (ledger unit U41); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U41_API_DOCS",
+      "match": {
+        "condition": "kind and not k0 and not k1 and not k2 and not k3 and not k4",
+        "logsource": {
+          "category": "proxy"
+        },
+        "selections": {
+          "k0": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "zzz-nonexistent",
+                  "zzz_nonexistent",
+                  "Notexist-xyz"
+                ]
+              }
+            ]
+          ],
+          "k1": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "eyJhbGciOiJub25lI",
+                  "eyJ0eXAiOiJKV1QiLCJhbGciOiJub25lI",
+                  "eyJhbGciOiJOb25lI",
+                  "eyJhbGciOiJOT05FI"
+                ]
+              }
+            ]
+          ],
+          "k2": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "code=AAAA",
+                  "notvalidb64"
+                ]
+              }
+            ]
+          ],
+          "k3": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "endswith"
+                ],
+                "values": [
+                  ".js.map"
+                ]
+              }
+            ]
+          ],
+          "k4": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "/env.js",
+                  "/assets/config.json"
+                ]
+              }
+            ]
+          ],
+          "kind": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "format=openapi",
+                  "swagger"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql",
+        "git-blob:a6bb6ac87eca421f91efc313eaa89e4d3e2ee572",
+        "upstream:frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql:7-24"
+      ],
+      "severity": "INFO",
+      "title": "Proxy request with an application reconnaissance marker (api docs)"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql:7-24 (ledger unit U41); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U41_CANARY",
+      "match": {
+        "condition": "kind",
+        "logsource": {
+          "category": "proxy"
+        },
+        "selections": {
+          "kind": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "zzz-nonexistent",
+                  "zzz_nonexistent",
+                  "Notexist-xyz"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql",
+        "git-blob:a6bb6ac87eca421f91efc313eaa89e4d3e2ee572",
+        "upstream:frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql:7-24"
+      ],
+      "severity": "INFO",
+      "title": "Proxy request with an application reconnaissance marker (canary)"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql:7-24 (ledger unit U41); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U41_FORGED_OAUTH",
+      "match": {
+        "condition": "kind and not k0 and not k1",
+        "logsource": {
+          "category": "proxy"
+        },
+        "selections": {
+          "k0": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "zzz-nonexistent",
+                  "zzz_nonexistent",
+                  "Notexist-xyz"
+                ]
+              }
+            ]
+          ],
+          "k1": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "eyJhbGciOiJub25lI",
+                  "eyJ0eXAiOiJKV1QiLCJhbGciOiJub25lI",
+                  "eyJhbGciOiJOb25lI",
+                  "eyJhbGciOiJOT05FI"
+                ]
+              }
+            ]
+          ],
+          "kind": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "code=AAAA",
+                  "notvalidb64"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql",
+        "git-blob:a6bb6ac87eca421f91efc313eaa89e4d3e2ee572",
+        "upstream:frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql:7-24"
+      ],
+      "severity": "INFO",
+      "title": "Proxy request with an application reconnaissance marker (forged oauth)"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql:7-24 (ledger unit U41); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U41_RECOVERY",
+      "match": {
+        "condition": "kind and not k0 and not k1 and not k2 and not k3 and not k4 and not k5",
+        "logsource": {
+          "category": "proxy"
+        },
+        "selections": {
+          "k0": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "zzz-nonexistent",
+                  "zzz_nonexistent",
+                  "Notexist-xyz"
+                ]
+              }
+            ]
+          ],
+          "k1": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "eyJhbGciOiJub25lI",
+                  "eyJ0eXAiOiJKV1QiLCJhbGciOiJub25lI",
+                  "eyJhbGciOiJOb25lI",
+                  "eyJhbGciOiJOT05FI"
+                ]
+              }
+            ]
+          ],
+          "k2": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "code=AAAA",
+                  "notvalidb64"
+                ]
+              }
+            ]
+          ],
+          "k3": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "endswith"
+                ],
+                "values": [
+                  ".js.map"
+                ]
+              }
+            ]
+          ],
+          "k4": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "/env.js",
+                  "/assets/config.json"
+                ]
+              }
+            ]
+          ],
+          "k5": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "format=openapi",
+                  "swagger"
+                ]
+              }
+            ]
+          ],
+          "kind": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "GeneratePasswordResetToken",
+                  "ValidateUserName",
+                  "forgot_password"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql",
+        "git-blob:a6bb6ac87eca421f91efc313eaa89e4d3e2ee572",
+        "upstream:frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql:7-24"
+      ],
+      "severity": "INFO",
+      "title": "Proxy request with an application reconnaissance marker (recovery)"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql:7-24 (ledger unit U41); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U41_RUNTIME_CONFIG",
+      "match": {
+        "condition": "kind and not k0 and not k1 and not k2 and not k3",
+        "logsource": {
+          "category": "proxy"
+        },
+        "selections": {
+          "k0": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "zzz-nonexistent",
+                  "zzz_nonexistent",
+                  "Notexist-xyz"
+                ]
+              }
+            ]
+          ],
+          "k1": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "eyJhbGciOiJub25lI",
+                  "eyJ0eXAiOiJKV1QiLCJhbGciOiJub25lI",
+                  "eyJhbGciOiJOb25lI",
+                  "eyJhbGciOiJOT05FI"
+                ]
+              }
+            ]
+          ],
+          "k2": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "code=AAAA",
+                  "notvalidb64"
+                ]
+              }
+            ]
+          ],
+          "k3": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "endswith"
+                ],
+                "values": [
+                  ".js.map"
+                ]
+              }
+            ]
+          ],
+          "kind": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "/env.js",
+                  "/assets/config.json"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql",
+        "git-blob:a6bb6ac87eca421f91efc313eaa89e4d3e2ee572",
+        "upstream:frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql:7-24"
+      ],
+      "severity": "INFO",
+      "title": "Proxy request with an application reconnaissance marker (runtime config)"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql:7-24 (ledger unit U41); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U41_SOURCE_MAP",
+      "match": {
+        "condition": "kind and not k0 and not k1 and not k2",
+        "logsource": {
+          "category": "proxy"
+        },
+        "selections": {
+          "k0": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "zzz-nonexistent",
+                  "zzz_nonexistent",
+                  "Notexist-xyz"
+                ]
+              }
+            ]
+          ],
+          "k1": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "eyJhbGciOiJub25lI",
+                  "eyJ0eXAiOiJKV1QiLCJhbGciOiJub25lI",
+                  "eyJhbGciOiJOb25lI",
+                  "eyJhbGciOiJOT05FI"
+                ]
+              }
+            ]
+          ],
+          "k2": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "code=AAAA",
+                  "notvalidb64"
+                ]
+              }
+            ]
+          ],
+          "kind": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "endswith"
+                ],
+                "values": [
+                  ".js.map"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql",
+        "git-blob:a6bb6ac87eca421f91efc313eaa89e4d3e2ee572",
+        "upstream:frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql:7-24"
+      ],
+      "severity": "INFO",
+      "title": "Proxy request with an application reconnaissance marker (source map)"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql:7-24 (ledger unit U41); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_SIEM_U41_UNSIGNED_TOKEN",
+      "match": {
+        "condition": "kind and not k0",
+        "logsource": {
+          "category": "proxy"
+        },
+        "selections": {
+          "k0": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "zzz-nonexistent",
+                  "zzz_nonexistent",
+                  "Notexist-xyz"
+                ]
+              }
+            ]
+          ],
+          "kind": [
+            [
+              {
+                "field": "c-uri",
+                "mods": [
+                  "contains"
+                ],
+                "values": [
+                  "eyJhbGciOiJub25lI",
+                  "eyJ0eXAiOiJKV1QiLCJhbGciOiJub25lI",
+                  "eyJhbGciOiJOb25lI",
+                  "eyJhbGciOiJOT05FI"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1595.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql",
+        "git-blob:a6bb6ac87eca421f91efc313eaa89e4d3e2ee572",
+        "upstream:frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql:7-24"
+      ],
+      "severity": "INFO",
+      "title": "Proxy request with an application reconnaissance marker (unsigned token)"
     },
     {
       "confidence": "low",
@@ -8853,6 +12035,226 @@
     },
     {
       "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/zeek/agentic-behaviors/callback-to-prober.zeek:30-45,70-101 (ledger unit ZEEK-B-CALLBACK); the upstream logic is read as data and not run. Servers are --home-net (upstream: server_nets, off until set). Ports 25, 53 and 123 are left out on any protocol (upstream: 25/tcp, 53, 123/udp).",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_ZEEK_B_CALLBACK",
+      "match": {
+        "correlation": {
+          "aliases": {
+            "prober": {
+              "TD_ZEEK_B_CALLBACK_CONNECT": "id.resp_h",
+              "TD_ZEEK_B_CALLBACK_PROBER": "id.orig_h"
+            }
+          },
+          "group_by": [
+            "prober"
+          ],
+          "rules": [
+            "TD_ZEEK_B_CALLBACK_PROBER",
+            "TD_ZEEK_B_CALLBACK_CONNECT"
+          ],
+          "timespan": "1h",
+          "type": "temporal_ordered"
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1071",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/zeek/agentic-behaviors/callback-to-prober.zeek",
+        "git-blob:47d54615489744849659930aa125a224f484338b",
+        "upstream:behaviors/zeek/agentic-behaviors/callback-to-prober.zeek:30-45,70-101"
+      ],
+      "severity": "HIGH",
+      "title": "Server connected to an outside address that had sent it payload requests"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/zeek/agentic-behaviors/callback-to-prober.zeek:30-45,70-101 (ledger unit ZEEK-B-CALLBACK); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_ZEEK_B_CALLBACK_CONNECT",
+      "match": {
+        "condition": "conn and not inside_dst and not ignored",
+        "logsource": {
+          "category": "network",
+          "product": "zeek"
+        },
+        "selections": {
+          "conn": [
+            [
+              {
+                "field": "conn_state",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "S1",
+                  "S2",
+                  "S3",
+                  "SF",
+                  "RSTO",
+                  "RSTR"
+                ]
+              },
+              {
+                "field": "id.orig_h",
+                "mods": [
+                  "cidr",
+                  "expand"
+                ],
+                "values": [
+                  "%home_net%"
+                ]
+              }
+            ]
+          ],
+          "ignored": [
+            [
+              {
+                "field": "id.resp_p",
+                "mods": [
+                  "num"
+                ],
+                "values": [
+                  "25",
+                  "53",
+                  "123"
+                ]
+              }
+            ]
+          ],
+          "inside_dst": [
+            [
+              {
+                "field": "id.resp_h",
+                "mods": [
+                  "cidr",
+                  "expand"
+                ],
+                "values": [
+                  "%home_net%"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1071",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/zeek/agentic-behaviors/callback-to-prober.zeek",
+        "git-blob:47d54615489744849659930aa125a224f484338b",
+        "upstream:behaviors/zeek/agentic-behaviors/callback-to-prober.zeek:30-45,70-101"
+      ],
+      "severity": "INFO",
+      "title": "Inside host completed a connection to an outside address (Zeek conn.log)"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/zeek/agentic-behaviors/callback-to-prober.zeek:30-45,70-101 (ledger unit ZEEK-B-CALLBACK); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_ZEEK_B_CALLBACK_PROBE",
+      "match": {
+        "condition": "probe and not inside and not proxied",
+        "logsource": {
+          "category": "network",
+          "product": "zeek"
+        },
+        "selections": {
+          "inside": [
+            [
+              {
+                "field": "id.orig_h",
+                "mods": [
+                  "cidr",
+                  "expand"
+                ],
+                "values": [
+                  "%home_net%"
+                ]
+              }
+            ]
+          ],
+          "probe": [
+            [
+              {
+                "field": "uri",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(?i:union(\\s|\\+|%20)+select)|(?i:sleep\\()|(?i:extractvalue)|\\.\\./|(?i:%2e%2e)|/etc/passwd|(?i:<script|%3cscript)|\\$\\{|\\{\\{|/\\.git/|/\\.env|(?i:wp-config)|(?i:phpinfo)"
+                ]
+              },
+              {
+                "field": "id.resp_h",
+                "mods": [
+                  "cidr",
+                  "expand"
+                ],
+                "values": [
+                  "%home_net%"
+                ]
+              }
+            ]
+          ],
+          "proxied": [
+            [
+              {
+                "field": "proxied",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "."
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1190",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/zeek/agentic-behaviors/callback-to-prober.zeek",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/zeek/agentic-behaviors/main.zeek",
+        "git-blob:47d54615489744849659930aa125a224f484338b",
+        "git-blob:43cc18428e29364c56184c20ee5a1f4ef60cb3ca",
+        "upstream:behaviors/zeek/agentic-behaviors/callback-to-prober.zeek:30-45,70-101",
+        "upstream:behaviors/zeek/agentic-behaviors/main.zeek:34-37,50-53"
+      ],
+      "severity": "INFO",
+      "title": "Payload request from an outside address to an inside server (Zeek http.log)"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/zeek/agentic-behaviors/callback-to-prober.zeek:30-45,70-101 (ledger unit ZEEK-B-CALLBACK); the upstream logic is read as data and not run.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_ZEEK_B_CALLBACK_PROBER",
+      "match": {
+        "correlation": {
+          "group_by": [
+            "id.orig_h"
+          ],
+          "gte": 3,
+          "rules": [
+            "TD_ZEEK_B_CALLBACK_PROBE"
+          ],
+          "timespan": "1h",
+          "type": "event_count"
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1190",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/zeek/agentic-behaviors/callback-to-prober.zeek",
+        "git-blob:47d54615489744849659930aa125a224f484338b",
+        "upstream:behaviors/zeek/agentic-behaviors/callback-to-prober.zeek:30-45,70-101"
+      ],
+      "severity": "LOW",
+      "title": "Outside address sent three or more payload requests to inside servers in an hour"
+    },
+    {
+      "confidence": "low",
       "description": "Hand port of ThreatDefence behaviors/zeek/agentic-behaviors/kerberos-enum-and-fan-out.zeek:25-27,61-73,92-98 (ledger unit ZEEK-B-FANOUT); the upstream logic is read as data and not run.",
       "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
       "id": "TD_ZEEK_B_FANOUT",
@@ -8962,34 +12364,17 @@
       "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
       "id": "TD_ZEEK_B_KRB_ENUM_ACCOUNTS",
       "match": {
-        "condition": "as",
         "correlation": {
           "field": "client",
           "group_by": [
             "id.orig_h"
           ],
           "gte": 25,
+          "rules": [
+            "TD_ZEEK_B_KRB_ENUM_NAME"
+          ],
           "timespan": "10m",
           "type": "value_count"
-        },
-        "logsource": {
-          "category": "network",
-          "product": "zeek"
-        },
-        "selections": {
-          "as": [
-            [
-              {
-                "field": "request_type",
-                "mods": [
-                  "cased"
-                ],
-                "values": [
-                  "AS"
-                ]
-              }
-            ]
-          ]
         },
         "type": "fields"
       },
@@ -9004,19 +12389,11 @@
     },
     {
       "confidence": "low",
-      "description": "Hand port of ThreatDefence behaviors/zeek/agentic-behaviors/kerberos-enum-and-fan-out.zeek:23-24,36-59,76-90 (ledger unit ZEEK-B-KRB-ENUM); the upstream logic is read as data and not run.",
+      "description": "Hand port of ThreatDefence behaviors/zeek/agentic-behaviors/kerberos-enum-and-fan-out.zeek:23-24,36-59,76-90 (ledger unit ZEEK-B-KRB-ENUM); the upstream logic is read as data and not run. One step of TD_ZEEK_B_KRB_ENUM; it reports only through it.",
       "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
-      "id": "TD_ZEEK_B_KRB_ENUM_FAILURES",
+      "id": "TD_ZEEK_B_KRB_ENUM_FAIL",
       "match": {
         "condition": "fail",
-        "correlation": {
-          "group_by": [
-            "id.orig_h"
-          ],
-          "gte": 10,
-          "timespan": "10m",
-          "type": "event_count"
-        },
         "logsource": {
           "category": "network",
           "product": "zeek"
@@ -9045,8 +12422,215 @@
         "git-blob:15378ea4a8bdfa06c72804d0082f190c8d7e1d8c",
         "upstream:behaviors/zeek/agentic-behaviors/kerberos-enum-and-fan-out.zeek:23-24,36-59,76-90"
       ],
+      "severity": "INFO",
+      "title": "Kerberos unknown-name or pre-authentication error (Zeek kerberos.log)"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/zeek/agentic-behaviors/kerberos-enum-and-fan-out.zeek:23-24,36-59,76-90 (ledger unit ZEEK-B-KRB-ENUM); the upstream logic is read as data and not run.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_ZEEK_B_KRB_ENUM_FAILURES",
+      "match": {
+        "correlation": {
+          "group_by": [
+            "id.orig_h"
+          ],
+          "gte": 10,
+          "rules": [
+            "TD_ZEEK_B_KRB_ENUM_FAIL"
+          ],
+          "timespan": "10m",
+          "type": "event_count"
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1110.003",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/zeek/agentic-behaviors/kerberos-enum-and-fan-out.zeek",
+        "git-blob:15378ea4a8bdfa06c72804d0082f190c8d7e1d8c",
+        "upstream:behaviors/zeek/agentic-behaviors/kerberos-enum-and-fan-out.zeek:23-24,36-59,76-90"
+      ],
       "severity": "LOW",
       "title": "Ten or more Kerberos unknown-name or pre-authentication failures from one source in 10 minutes (Zeek kerberos.log)"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/zeek/agentic-behaviors/kerberos-enum-and-fan-out.zeek:23-24,36-59,76-90 (ledger unit ZEEK-B-KRB-ENUM); the upstream logic is read as data and not run. One step of TD_ZEEK_B_KRB_ENUM; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_ZEEK_B_KRB_ENUM_NAME",
+      "match": {
+        "condition": "as",
+        "logsource": {
+          "category": "network",
+          "product": "zeek"
+        },
+        "selections": {
+          "as": [
+            [
+              {
+                "field": "request_type",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "AS"
+                ]
+              }
+            ],
+            [
+              {
+                "field": "error_msg",
+                "mods": [
+                  "cased"
+                ],
+                "values": [
+                  "KDC_ERR_C_PRINCIPAL_UNKNOWN",
+                  "KDC_ERR_PREAUTH_FAILED"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1087.002",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/zeek/agentic-behaviors/kerberos-enum-and-fan-out.zeek",
+        "git-blob:15378ea4a8bdfa06c72804d0082f190c8d7e1d8c",
+        "upstream:behaviors/zeek/agentic-behaviors/kerberos-enum-and-fan-out.zeek:23-24,36-59,76-90"
+      ],
+      "severity": "INFO",
+      "title": "Kerberos AS request, or an unknown-name or pre-authentication error (Zeek kerberos.log)"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/zeek/agentic-behaviors/page-reader-with-attack-traffic.zeek:29-33,54-76 (ledger unit ZEEK-B-READER-ATTACK); the upstream logic is read as data and not run. Zeek keys the host by the Host header, lowercased; this port groups by the host as logged.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_ZEEK_B_READER_ATTACK",
+      "match": {
+        "correlation": {
+          "group_by": [
+            "id.orig_h",
+            "host"
+          ],
+          "rules": [
+            "TD_ZEEK_B_READER_ATTACK_READ",
+            "TD_ZEEK_B_READER_ATTACK_TOOL"
+          ],
+          "timespan": "1h",
+          "type": "temporal_ordered"
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1190",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/zeek/agentic-behaviors/page-reader-with-attack-traffic.zeek",
+        "git-blob:80d0d049af4d81143af0f550dc99df9b90d9e250",
+        "upstream:behaviors/zeek/agentic-behaviors/page-reader-with-attack-traffic.zeek:29-33,54-76"
+      ],
+      "severity": "HIGH",
+      "title": "AI agent page reads, then attack traffic from the same source to the same host within an hour"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/zeek/agentic-behaviors/page-reader-with-attack-traffic.zeek:29-33,54-76 (ledger unit ZEEK-B-READER-ATTACK); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_ZEEK_B_READER_ATTACK_READ",
+      "match": {
+        "condition": "reader",
+        "logsource": {
+          "category": "network",
+          "product": "zeek"
+        },
+        "selections": {
+          "reader": [
+            [
+              {
+                "field": "user_agent",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "Claude-User \\(claude-code/|^QwenCode/|^KimiCLI/|^opencode/"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1594",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/zeek/agentic-behaviors/page-reader-with-attack-traffic.zeek",
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/zeek/agentic-behaviors/main.zeek",
+        "git-blob:80d0d049af4d81143af0f550dc99df9b90d9e250",
+        "git-blob:43cc18428e29364c56184c20ee5a1f4ef60cb3ca",
+        "upstream:behaviors/zeek/agentic-behaviors/page-reader-with-attack-traffic.zeek:29-33,54-76",
+        "upstream:behaviors/zeek/agentic-behaviors/main.zeek:34-46"
+      ],
+      "severity": "INFO",
+      "title": "Page read with an AI agent reader user agent (Zeek http.log)"
+    },
+    {
+      "confidence": "low",
+      "description": "Hand port of ThreatDefence behaviors/zeek/agentic-behaviors/page-reader-with-attack-traffic.zeek:29-33,54-76 (ledger unit ZEEK-B-READER-ATTACK); the upstream logic is read as data and not run. One step of a correlation; it reports only through it.",
+      "false_positive_notes": "Upstream marks the hunt 'test and baseline before alerting'; check the matched records.",
+      "id": "TD_ZEEK_B_READER_ATTACK_TOOL",
+      "match": {
+        "condition": "tool and not reader",
+        "logsource": {
+          "category": "network",
+          "product": "zeek"
+        },
+        "selections": {
+          "reader": [
+            [
+              {
+                "field": "user_agent",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "Claude-User \\(claude-code/|^QwenCode/|^KimiCLI/|^opencode/"
+                ]
+              }
+            ]
+          ],
+          "tool": [
+            [
+              {
+                "field": "user_agent",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "^curl/|^python-requests/|^Python-urllib/|sqlmap|[Nn]uclei|Fuzz Faster U Fool|Nikto|dirsearch|WPScan|katana|dalfox|HeadlessChrome"
+                ]
+              }
+            ],
+            [
+              {
+                "field": "uri",
+                "mods": [
+                  "re"
+                ],
+                "values": [
+                  "(?i:union(\\s|\\+|%20)+select)|(?i:sleep\\()|(?i:extractvalue)|\\.\\./|(?i:%2e%2e)|/etc/passwd|(?i:<script|%3cscript)|\\$\\{|\\{\\{|/\\.git/|/\\.env|(?i:wp-config)|(?i:phpinfo)"
+                ]
+              }
+            ]
+          ]
+        },
+        "type": "fields"
+      },
+      "mitre_attack": "T1190",
+      "references": [
+        "https://github.com/ThreatDefence/agentic-attack-detections/blob/093444bd19d47a5a67033aa00006c108be46ece2/behaviors/zeek/agentic-behaviors/page-reader-with-attack-traffic.zeek",
+        "git-blob:80d0d049af4d81143af0f550dc99df9b90d9e250",
+        "upstream:behaviors/zeek/agentic-behaviors/page-reader-with-attack-traffic.zeek:29-33,54-76"
+      ],
+      "severity": "INFO",
+      "title": "Attack tool user agent or payload URI (Zeek http.log)"
     }
   ],
   "version": "2026-12-13-093444b"

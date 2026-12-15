@@ -15,6 +15,18 @@
       "path": "behaviors/sentinel/hunting/02-ai-model-api-traffic-from-servers.kql"
     },
     {
+      "blob": "fbe82fedacb71d9c750c24734523a04404766ca2",
+      "path": "behaviors/sentinel/hunting/03-ai-agent-page-reader-next-to-attack-traffic.kql"
+    },
+    {
+      "blob": "8a7693c7d76f9b39b958986a865bc48db33e4a9a",
+      "path": "behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql"
+    },
+    {
+      "blob": "5b3885f8b35262c84a03bab27f8750044b86c2e9",
+      "path": "behaviors/sentinel/hunting/07-azure-capability-checks-validate-sweeps-and-kudu-sign-ins.kql"
+    },
+    {
       "blob": "07fec1b962c741b79e624e3eb2f2d02bb68ee084",
       "path": "behaviors/sentinel/hunting/08-aws-credentials-used-at-machine-speed.kql"
     },
@@ -449,6 +461,22 @@
     {
       "blob": "4faeb2fa33ce72083f781d1f39cac9bd1d487f25",
       "path": "frameworks/artemis/zeek/intel/artemis.intel"
+    },
+    {
+      "blob": "a6bb6ac87eca421f91efc313eaa89e4d3e2ee572",
+      "path": "frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql"
+    },
+    {
+      "blob": "9896ad5cdbbf39d11fe38c1ec200536c6034b7be",
+      "path": "frameworks/artex/sentinel/hunting/23-norma-page-reads-and-the-enrichment-probe.kql"
+    },
+    {
+      "blob": "c9d9e12b88f53306e35714df736079a99b58bb90",
+      "path": "frameworks/artex/sentinel/hunting/26-headless-browser-and-agent-clients-signing-in.kql"
+    },
+    {
+      "blob": "5244acd607cb6f53536546871c79158882cf9397",
+      "path": "frameworks/artex/sentinel/hunting/27-accounts-registered-by-a-probing-source.kql"
     },
     {
       "blob": "431da175ada9e8f838054c8fe975d97e089617b1",
@@ -2947,6 +2975,14 @@
       "path": "general/sentinel/hunting/03-kerbrute-enumeration-and-netexec-fan-out.kql"
     },
     {
+      "blob": "ef1f20b9fcfff579fe4e5f1f3d21ffbd8cbe77f4",
+      "path": "general/sentinel/hunting/04-server-calls-back-to-the-address-that-probed-it.kql"
+    },
+    {
+      "blob": "2d7ccd8b5759886120466a6b007f684ce9be27f2",
+      "path": "general/sentinel/hunting/06-a-spray-that-ends-in-a-successful-sign-in.kql"
+    },
+    {
       "blob": "95ea3f09d894e5dcee9f028b188bdf0c9bb0a2e3",
       "path": "general/sentinel/hunting/07-service-principal-secret-failures-then-success.kql"
     },
@@ -3251,6 +3287,10 @@
       "path": "general/sigma/web/web_wsus_admin_api_from_internet.yml"
     },
     {
+      "blob": "7a6c376154d01b58780645daad4f708fb93683d9",
+      "path": "general/suricata-eve/eve_hunts.py"
+    },
+    {
       "blob": "a2409c88a7f1f3b5f164350edf02b746b32fd842",
       "path": "iocs/indicators.csv"
     },
@@ -3301,6 +3341,10 @@
     {
       "blob": "669317cae3aa40530ac8bc6f6114515eda18f799",
       "path": "tests/benign/network/benign-baseline.pcap"
+    },
+    {
+      "blob": "594810f870fb8812d25ff8bb099a266f27564068",
+      "path": "tests/eve/run_tests.py"
     },
     {
       "blob": "a379d933a9f13f539e187e6cadce9fe0e0b6d12c",
@@ -4752,17 +4796,17 @@
   "license": "MIT",
   "outputs": {
     "rules/threatdefence-network.json": "bac417451bba7d60c8517b20152a20b0a41923a5807c1fc1cd771eca7e2a77f2",
-    "rules/threatdefence-siem.json": "6e0d55743bbf568964999db02f5131448b80e31c6955bda3cdc41f60b997088c",
+    "rules/threatdefence-siem.json": "e8b75216ab90727f9fee01041605debeebde58ba5e307edd0f317c98c14a3b35",
     "rules/threatdefence-sigma.json": "f87d82b5a4b247673d38edc95050d7b2be545d6b6cc526014925b9920e1b29ef",
     "rules/threatdefence-yara.json": "17422527cd6a57b448bf81506a603472c219ccf694c666ec1b0dbafc94181708",
-    "rules/upstream/inventory.json": "bd420810fe12837d3a87c9d8d1e7bc8be1905a0cdd6d11d9785983e40c58d63f",
+    "rules/upstream/inventory.json": "2c69c3490d95185bf244d51944e9eea3ed884972d8812a048c2fa721160641d7",
     "rules/upstream/ja4-labels.json": "6aee9fc7833e0ec30190e8b4df9b447f24dbdc5aa73c0cf318abe3a3ec197374",
     "rules/upstream/threatdefence-iocs.json": "9b05556e40b340298ee48578a363962f3730597e39e7e551839e58d1a81884df",
     "testdata/upstream/threatdefence/network/extra.jsonl": "ed207fd5bb9fa025e135f8157bdce693ab4939c0cf647002659c73ac9ad71af0",
     "testdata/upstream/threatdefence/network/native-eve.jsonl": "ba9ea49e94e0651131d704a5340459fa4818f92feed13ae6d341426525abe287",
     "testdata/upstream/threatdefence/network/native-pcap.jsonl": "3db9e70082c738ed2127af76c3168d87ca44386a8f746158f42f6a0bf53c1996",
     "testdata/upstream/threatdefence/network/ports-pcap.jsonl": "4c91d68081b41db5619cd06323b0be609dc5187a2e646e072f09b97e629e6c0f",
-    "testdata/upstream/threatdefence/siem/siem.jsonl": "63a71bfb590b39ca269944638b21a6b0a1946043d23d9a733debb4f027095841"
+    "testdata/upstream/threatdefence/siem/siem.jsonl": "e68679df304c4835b5a1dcfadc8a2ea5dae8aeefebd36a8f624dc044d9f466fc"
   },
   "pysigma_version": "2.2.0",
   "pyyaml_version": "6.0.4",

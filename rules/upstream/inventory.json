@@ -6,8 +6,8 @@
       "general": 4035
     },
     "by_disposition": {
-      "excluded": 4252,
-      "partial": 413,
+      "excluded": 4241,
+      "partial": 424,
       "partial:untested": 46,
       "supported": 709,
       "unsupported": 17
@@ -89,9 +89,9 @@
       "rules": 21
     },
     "siem": {
-      "rules": 153,
-      "units": 32,
-      "units_unsupported": 14
+      "rules": 217,
+      "units": 43,
+      "units_unsupported": 2
     },
     "sigma": {
       "by_disposition": {
@@ -386,23 +386,57 @@
     {
       "blob": "fbe82fedacb71d9c750c24734523a04404766ca2",
       "class": "behavior",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "behaviors/sentinel/hunting/03-ai-agent-page-reader-next-to-attack-traffic.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR",
-      "siem_units_unsupported": {
-        "U03": "needs Sigma correlation 'generate: false' (a referenced rule that does not report on its own): the attack side is any curl or python-requests request, which would report on every such request"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U03",
+        "TD_SIEM_U03_ATTACK",
+        "TD_SIEM_U03_READER"
+      ],
+      "siem_units": {
+        "U03": [
+          "TD_SIEM_U03_READER",
+          "TD_SIEM_U03_ATTACK",
+          "TD_SIEM_U03"
+        ]
       }
     },
     {
       "blob": "8a7693c7d76f9b39b958986a865bc48db33e4a9a",
       "class": "behavior",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR",
-      "siem_units_unsupported": {
-        "U04": "needs Sigma correlation 'generate: false' (a referenced rule that does not report on its own): the family count needs one rule per user agent family, and the browser and other families match every request"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U04",
+        "TD_SIEM_U04_AWS",
+        "TD_SIEM_U04_BROWSER",
+        "TD_SIEM_U04_CURL",
+        "TD_SIEM_U04_FAMILIES",
+        "TD_SIEM_U04_GO",
+        "TD_SIEM_U04_NORMA",
+        "TD_SIEM_U04_OTHER",
+        "TD_SIEM_U04_PYTHON",
+        "TD_SIEM_U04_REQUESTS",
+        "TD_SIEM_U04_SCANNER"
+      ],
+      "siem_units": {
+        "U04": [
+          "TD_SIEM_U04_AWS",
+          "TD_SIEM_U04_PYTHON",
+          "TD_SIEM_U04_CURL",
+          "TD_SIEM_U04_NORMA",
+          "TD_SIEM_U04_GO",
+          "TD_SIEM_U04_SCANNER",
+          "TD_SIEM_U04_BROWSER",
+          "TD_SIEM_U04_OTHER",
+          "TD_SIEM_U04_FAMILIES",
+          "TD_SIEM_U04_REQUESTS",
+          "TD_SIEM_U04"
+        ]
       }
     },
     {
@@ -424,12 +458,21 @@
     {
       "blob": "5b3885f8b35262c84a03bab27f8750044b86c2e9",
       "class": "behavior",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "behaviors/sentinel/hunting/07-azure-capability-checks-validate-sweeps-and-kudu-sign-ins.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR",
-      "siem_units_unsupported": {
-        "U07": "needs Sigma correlation 'generate: false' (a referenced rule that does not report on its own): the steps are every PutBlob, PutBlockList and DeleteBlob"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U07",
+        "TD_SIEM_U07_DELETE",
+        "TD_SIEM_U07_WRITE"
+      ],
+      "siem_units": {
+        "U07": [
+          "TD_SIEM_U07_WRITE",
+          "TD_SIEM_U07_DELETE",
+          "TD_SIEM_U07"
+        ]
       }
     },
     {
@@ -441,7 +484,10 @@
       "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
       "rule_ids": [
         "TD_SIEM_U09",
-        "TD_SIEM_U10"
+        "TD_SIEM_U10",
+        "TD_SIEM_U11",
+        "TD_SIEM_U11_DECRYPT",
+        "TD_SIEM_U11_SEND"
       ],
       "siem_units": {
         "U09": [
@@ -449,10 +495,12 @@
         ],
         "U10": [
           "TD_SIEM_U10"
+        ],
+        "U11": [
+          "TD_SIEM_U11_DECRYPT",
+          "TD_SIEM_U11_SEND",
+          "TD_SIEM_U11"
         ]
-      },
-      "siem_units_unsupported": {
-        "U11": "needs Sigma correlation 'generate: false' (a referenced rule that does not report on its own): the steps are every decrypted GetParameter and every SendCommand"
       }
     },
     {
@@ -802,10 +850,19 @@
       "path": "behaviors/zeek/agentic-behaviors/callback-to-prober.zeek",
       "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
       "rule_ids": [
+        "TD_ZEEK_B_CALLBACK",
+        "TD_ZEEK_B_CALLBACK_CONNECT",
+        "TD_ZEEK_B_CALLBACK_PROBE",
+        "TD_ZEEK_B_CALLBACK_PROBER",
         "TD_ZEEK_META_NOTICE"
       ],
-      "siem_units_unsupported": {
-        "ZEEK-B-CALLBACK": "needs Sigma correlation 'generate: false' (a referenced rule that does not report on its own): the second step is every outbound established connection"
+      "siem_units": {
+        "ZEEK-B-CALLBACK": [
+          "TD_ZEEK_B_CALLBACK_PROBE",
+          "TD_ZEEK_B_CALLBACK_PROBER",
+          "TD_ZEEK_B_CALLBACK_CONNECT",
+          "TD_ZEEK_B_CALLBACK"
+        ]
       }
     },
     {
@@ -994,7 +1051,9 @@
         "TD_ZEEK_B_FANOUT",
         "TD_ZEEK_B_KRB_ENUM",
         "TD_ZEEK_B_KRB_ENUM_ACCOUNTS",
+        "TD_ZEEK_B_KRB_ENUM_FAIL",
         "TD_ZEEK_B_KRB_ENUM_FAILURES",
+        "TD_ZEEK_B_KRB_ENUM_NAME",
         "TD_ZEEK_META_NOTICE"
       ],
       "siem_units": {
@@ -1002,6 +1061,8 @@
           "TD_ZEEK_B_FANOUT"
         ],
         "ZEEK-B-KRB-ENUM": [
+          "TD_ZEEK_B_KRB_ENUM_NAME",
+          "TD_ZEEK_B_KRB_ENUM_FAIL",
           "TD_ZEEK_B_KRB_ENUM_ACCOUNTS",
           "TD_ZEEK_B_KRB_ENUM_FAILURES",
           "TD_ZEEK_B_KRB_ENUM"
@@ -1016,8 +1077,18 @@
       "path": "behaviors/zeek/agentic-behaviors/main.zeek",
       "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
       "rule_ids": [
+        "TD_ZEEK_B_CALLBACK_PROBE",
+        "TD_ZEEK_B_READER_ATTACK_READ",
         "TD_ZEEK_META_NOTICE"
-      ]
+      ],
+      "siem_units": {
+        "ZEEK-B-CALLBACK": [
+          "TD_ZEEK_B_CALLBACK_PROBE"
+        ],
+        "ZEEK-B-READER-ATTACK": [
+          "TD_ZEEK_B_READER_ATTACK_READ"
+        ]
+      }
     },
     {
       "blob": "1051f7a78a7514c8420c4490a9ec3aa857560655",
@@ -1050,10 +1121,17 @@
       "path": "behaviors/zeek/agentic-behaviors/page-reader-with-attack-traffic.zeek",
       "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
       "rule_ids": [
+        "TD_ZEEK_B_READER_ATTACK",
+        "TD_ZEEK_B_READER_ATTACK_READ",
+        "TD_ZEEK_B_READER_ATTACK_TOOL",
         "TD_ZEEK_META_NOTICE"
       ],
-      "siem_units_unsupported": {
-        "ZEEK-B-READER-ATTACK": "needs Sigma correlation 'generate: false' (a referenced rule that does not report on its own): the second step is any curl or python-requests request (tool_user_agents, main.zeek:44-46)"
+      "siem_units": {
+        "ZEEK-B-READER-ATTACK": [
+          "TD_ZEEK_B_READER_ATTACK_READ",
+          "TD_ZEEK_B_READER_ATTACK_TOOL",
+          "TD_ZEEK_B_READER_ATTACK"
+        ]
       }
     },
     {
@@ -8767,12 +8845,31 @@
     {
       "blob": "a6bb6ac87eca421f91efc313eaa89e4d3e2ee572",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR",
-      "siem_units_unsupported": {
-        "U41": "needs Sigma correlation 'generate: false' (a referenced rule that does not report on its own): the kind count needs one rule per marker kind, and source maps, runtime config, API documentation and account recovery requests are ordinary"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U41",
+        "TD_SIEM_U41_API_DOCS",
+        "TD_SIEM_U41_CANARY",
+        "TD_SIEM_U41_FORGED_OAUTH",
+        "TD_SIEM_U41_RECOVERY",
+        "TD_SIEM_U41_RUNTIME_CONFIG",
+        "TD_SIEM_U41_SOURCE_MAP",
+        "TD_SIEM_U41_UNSIGNED_TOKEN"
+      ],
+      "siem_units": {
+        "U41": [
+          "TD_SIEM_U41_CANARY",
+          "TD_SIEM_U41_UNSIGNED_TOKEN",
+          "TD_SIEM_U41_FORGED_OAUTH",
+          "TD_SIEM_U41_SOURCE_MAP",
+          "TD_SIEM_U41_RUNTIME_CONFIG",
+          "TD_SIEM_U41_API_DOCS",
+          "TD_SIEM_U41_RECOVERY",
+          "TD_SIEM_U41"
+        ]
       }
     },
     {
@@ -8810,12 +8907,21 @@
     {
       "blob": "9896ad5cdbbf39d11fe38c1ec200536c6034b7be",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/artex/sentinel/hunting/23-norma-page-reads-and-the-enrichment-probe.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR",
-      "siem_units_unsupported": {
-        "U38": "needs Sigma correlation 'generate: false' (a referenced rule that does not report on its own): hunt 23 needs every Go-http-client/1.1 GET, hunt 26 every successful sign-in, hunt 27 a count of 50 paths a day that ordinary visitors reach"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U38",
+        "TD_SIEM_U38_ENRICH",
+        "TD_SIEM_U38_NORMA_READ"
+      ],
+      "siem_units": {
+        "U38": [
+          "TD_SIEM_U38_NORMA_READ",
+          "TD_SIEM_U38_ENRICH",
+          "TD_SIEM_U38"
+        ]
       }
     },
     {
@@ -8837,18 +8943,46 @@
     {
       "blob": "c9d9e12b88f53306e35714df736079a99b58bb90",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/artex/sentinel/hunting/26-headless-browser-and-agent-clients-signing-in.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U38_MFA_PROMPT",
+        "TD_SIEM_U38_MFA_RELAY",
+        "TD_SIEM_U38_SIGNIN_OK"
+      ],
+      "siem_units": {
+        "U38": [
+          "TD_SIEM_U38_MFA_PROMPT",
+          "TD_SIEM_U38_SIGNIN_OK",
+          "TD_SIEM_U38_MFA_RELAY"
+        ]
+      }
     },
     {
       "blob": "5244acd607cb6f53536546871c79158882cf9397",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/artex/sentinel/hunting/27-accounts-registered-by-a-probing-source.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U38_PATHS",
+        "TD_SIEM_U38_REGISTERED",
+        "TD_SIEM_U38_REQUEST",
+        "TD_SIEM_U38_SIGNUP",
+        "TD_SIEM_U38_SIGNUPS"
+      ],
+      "siem_units": {
+        "U38": [
+          "TD_SIEM_U38_SIGNUP",
+          "TD_SIEM_U38_REQUEST",
+          "TD_SIEM_U38_SIGNUPS",
+          "TD_SIEM_U38_PATHS",
+          "TD_SIEM_U38_REGISTERED"
+        ]
+      }
     },
     {
       "blob": "431da175ada9e8f838054c8fe975d97e089617b1",
@@ -14827,7 +14961,7 @@
       "path": "frameworks/hacksynth/sentinel/hunting/02-hacksynth-network-and-target-logs.kql",
       "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR",
       "siem_units_unsupported": {
-        "U44": "the authlog adapter keeps no fields of an sshd line in Raw (user, address and port are not readable by a rule), and the sshd and model API joins need 'generate: false'"
+        "U44": "the authlog adapter keeps no fields of an sshd line in Raw (user, address and port are not readable by a rule)"
       }
     },
     {
@@ -22266,12 +22400,18 @@
         "TD_SIEM_U16",
         "TD_SIEM_U16_ACCOUNTS",
         "TD_SIEM_U16_BADPW",
+        "TD_SIEM_U16_BADPW_EVENT",
+        "TD_SIEM_U16_KRB",
         "TD_SIEM_U16_NETLOGON",
         "TD_SIEM_U16_SPRAY",
-        "TD_SIEM_U16_UNKNOWN"
+        "TD_SIEM_U16_UNKNOWN",
+        "TD_SIEM_U16_UNKNOWN_EVENT"
       ],
       "siem_units": {
         "U16": [
+          "TD_SIEM_U16_KRB",
+          "TD_SIEM_U16_UNKNOWN_EVENT",
+          "TD_SIEM_U16_BADPW_EVENT",
           "TD_SIEM_U16_ACCOUNTS",
           "TD_SIEM_U16_UNKNOWN",
           "TD_SIEM_U16_BADPW",
@@ -22284,12 +22424,21 @@
     {
       "blob": "ef1f20b9fcfff579fe4e5f1f3d21ffbd8cbe77f4",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "general/sentinel/hunting/04-server-calls-back-to-the-address-that-probed-it.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR",
-      "siem_units_unsupported": {
-        "U17": "needs Sigma correlation 'generate: false' (a referenced rule that does not report on its own): the second step is every outbound connection"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U17",
+        "TD_SIEM_U17_CONNECT",
+        "TD_SIEM_U17_PROBE"
+      ],
+      "siem_units": {
+        "U17": [
+          "TD_SIEM_U17_PROBE",
+          "TD_SIEM_U17_CONNECT",
+          "TD_SIEM_U17"
+        ]
       }
     },
     {
@@ -22303,12 +22452,25 @@
     {
       "blob": "2d7ccd8b5759886120466a6b007f684ce9be27f2",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "general/sentinel/hunting/06-a-spray-that-ends-in-a-successful-sign-in.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR",
-      "siem_units_unsupported": {
-        "U18": "needs Sigma correlation 'generate: false' (a referenced rule that does not report on its own): the join needs every successful sign-in"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U18",
+        "TD_SIEM_U18_FAIL",
+        "TD_SIEM_U18_FAILURES",
+        "TD_SIEM_U18_OK",
+        "TD_SIEM_U18_USERS"
+      ],
+      "siem_units": {
+        "U18": [
+          "TD_SIEM_U18_FAIL",
+          "TD_SIEM_U18_OK",
+          "TD_SIEM_U18_FAILURES",
+          "TD_SIEM_U18_USERS",
+          "TD_SIEM_U18"
+        ]
       }
     },
     {
@@ -22319,15 +22481,16 @@
       "path": "general/sentinel/hunting/07-service-principal-secret-failures-then-success.kql",
       "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
       "rule_ids": [
-        "TD_SIEM_U19"
+        "TD_SIEM_U19_FAIL_AND_OK",
+        "TD_SIEM_U19_SECRET_FAIL",
+        "TD_SIEM_U19_SP_OK"
       ],
       "siem_units": {
         "U19": [
-          "TD_SIEM_U19"
+          "TD_SIEM_U19_SECRET_FAIL",
+          "TD_SIEM_U19_SP_OK",
+          "TD_SIEM_U19_FAIL_AND_OK"
         ]
-      },
-      "siem_units_unsupported": {
-        "U19-fail-then-success": "needs Sigma correlation 'generate: false' (a referenced rule that does not report on its own): the failures-and-success branch needs every successful service principal sign-in; the three-principals branch is TD_SIEM_U19"
       }
     },
     {
@@ -23297,12 +23460,19 @@
     {
       "blob": "7a6c376154d01b58780645daad4f708fb93683d9",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "script",
       "path": "general/suricata-eve/eve_hunts.py",
-      "reason": "upstream script; never executed",
-      "siem_units_unsupported": {
-        "EVE-SUBDOMAINS": "needs Sigma correlation 'generate: false' (a referenced rule that does not report on its own): an own-selection correlation reads Raw only (6a item 4), so grouping by the derived QueryParent needs a referenced rule that matches every DNS query"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_EVE_SUBDOMAINS",
+        "TD_EVE_SUBDOMAINS_QUERY"
+      ],
+      "siem_units": {
+        "EVE-SUBDOMAINS": [
+          "TD_EVE_SUBDOMAINS_QUERY",
+          "TD_EVE_SUBDOMAINS"
+        ]
       }
     },
     {
@@ -45102,10 +45272,20 @@
     {
       "blob": "594810f870fb8812d25ff8bb099a266f27564068",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "test",
       "path": "tests/eve/run_tests.py",
-      "reason": "test for another engine"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_EVE_SUBDOMAINS",
+        "TD_EVE_SUBDOMAINS_QUERY"
+      ],
+      "siem_units": {
+        "EVE-SUBDOMAINS": [
+          "TD_EVE_SUBDOMAINS_QUERY",
+          "TD_EVE_SUBDOMAINS"
+        ]
+      }
     },
     {
       "blob": "87e59a5b4e664d40ac8529f09fad7754e7f02696",

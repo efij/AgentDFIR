@@ -3,10 +3,12 @@ package correlate
 import (
 	"bufio"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/efij/AgentDFIR/v5/internal/endpoint"
 	"github.com/efij/AgentDFIR/v5/internal/rulepack"
@@ -144,5 +146,38 @@ func TestSiemPackFixtures(t *testing.T) {
 		if fired[id] == 0 || quiet[id] == 0 {
 			t.Errorf("%s: %d fixture(s) where it fires and %d where it stays quiet, want at least one of each", id, fired[id], quiet[id])
 		}
+	}
+}
+
+// TestSiemPackBenignWebLog: ten minutes of a kube-probe health check every
+// second and a browser that fetches one page twice every 30 seconds (#126
+// review) give no SIEM finding: the per-request steps of U03, U04, U17, U38
+// and U43 report only through their correlations.
+func TestSiemPackBenignWebLog(t *testing.T) {
+	packs, _, err := rulepack.Embedded()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t0 := time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)
+	var b strings.Builder
+	for s := 0; s < 600; s++ {
+		ts := t0.Add(time.Duration(s) * time.Second).Format("02/Jan/2006:15:04:05 -0700")
+		fmt.Fprintf(&b, "10.0.0.5 - - [%s] \"GET /healthz HTTP/1.1\" 200 2 \"-\" \"kube-probe/1.29\"\n", ts)
+		if s%30 == 0 {
+			for i := 0; i < 2; i++ {
+				fmt.Fprintf(&b, "198.51.100.7 - - [%s] \"GET /products/list HTTP/1.1\" 200 512 \"-\" \"Mozilla/5.0\"\n", ts)
+			}
+		}
+	}
+	p := filepath.Join(t.TempDir(), "access.log")
+	if err := os.WriteFile(p, []byte(b.String()), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	res, err := endpoint.Load(p, endpoint.FormatWebAccess)
+	if err != nil || len(res.Records) != 640 {
+		t.Fatalf("load: %v, %d records", err, len(res.Records))
+	}
+	if got := ruleCount(EvaluateExternal(res.Records, packs, ExternalOptions{}).Findings); len(got) != 0 {
+		t.Fatalf("findings on a benign web log: %v", got)
 	}
 }
