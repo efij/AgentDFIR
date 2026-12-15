@@ -16,13 +16,25 @@ import (
 var derivedFields = map[string]func(endpoint.Record) []string{
 	"TargetDirectory": func(r endpoint.Record) []string { return dirs(r, "TargetFilename") },
 	"ImageDirectory":  func(r endpoint.Record) []string { return dirs(r, "Image") },
-	// QueryParent drops the first label; no public-suffix logic.
+	// QueryParent is the last two labels, lowercased, of a name with more
+	// than two: upstream's parent() (general/suricata-eve/eve_hunts.py:75-77),
+	// with no public-suffix logic (a name under co.uk counts under co.uk).
 	"QueryParent": func(r endpoint.Record) []string {
 		var out []string
 		for _, q := range r.Raw["QueryName"] {
-			if _, p, ok := strings.Cut(q, "."); ok && p != "" {
-				out = append(out, p)
+			labels := strings.Split(strings.ToLower(strings.TrimSuffix(q, ".")), ".")
+			if len(labels) > 2 {
+				out = append(out, labels[len(labels)-2]+"."+labels[len(labels)-1])
 			}
+		}
+		return out
+	},
+	// IpAddressPlain is the Windows Security IpAddress without the IPv4-mapped
+	// prefix ::ffff:, as Kusto's trim_start(@"::ffff:", IpAddress) gives it.
+	"IpAddressPlain": func(r endpoint.Record) []string {
+		var out []string
+		for _, a := range r.Raw["IpAddress"] {
+			out = append(out, strings.TrimPrefix(a, "::ffff:"))
 		}
 		return out
 	},

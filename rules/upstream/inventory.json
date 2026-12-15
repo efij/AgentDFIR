@@ -6,8 +6,8 @@
       "general": 4035
     },
     "by_disposition": {
-      "excluded": 4338,
-      "partial": 327,
+      "excluded": 4241,
+      "partial": 424,
       "partial:untested": 46,
       "supported": 709,
       "unsupported": 17
@@ -87,6 +87,11 @@
     "network_extra": {
       "ja4_labels": 68,
       "rules": 21
+    },
+    "siem": {
+      "rules": 217,
+      "units": 43,
+      "units_unsupported": 2
     },
     "sigma": {
       "by_disposition": {
@@ -345,34 +350,94 @@
     {
       "blob": "647c5a53c84ce568ed647d9c853a4641438f4594",
       "class": "behavior",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "behaviors/sentinel/hunting/01-ai-agent-in-auto-approve-mode-driving-attack-tools.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U46_AGENT_POC_PAYLOADS"
+      ],
+      "siem_units": {
+        "U46": [
+          "TD_SIEM_U46_AGENT_POC_PAYLOADS"
+        ]
+      }
     },
     {
       "blob": "c1f124a6d55c259f02da0aaa0552592a290612ec",
       "class": "behavior",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "behaviors/sentinel/hunting/02-ai-model-api-traffic-from-servers.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U02_CHINA",
+        "TD_SIEM_U02_GATEWAY",
+        "TD_SIEM_U02_WESTERN"
+      ],
+      "siem_units": {
+        "U02": [
+          "TD_SIEM_U02_CHINA",
+          "TD_SIEM_U02_GATEWAY",
+          "TD_SIEM_U02_WESTERN"
+        ]
+      }
     },
     {
       "blob": "fbe82fedacb71d9c750c24734523a04404766ca2",
       "class": "behavior",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "behaviors/sentinel/hunting/03-ai-agent-page-reader-next-to-attack-traffic.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U03",
+        "TD_SIEM_U03_ATTACK",
+        "TD_SIEM_U03_READER"
+      ],
+      "siem_units": {
+        "U03": [
+          "TD_SIEM_U03_READER",
+          "TD_SIEM_U03_ATTACK",
+          "TD_SIEM_U03"
+        ]
+      }
     },
     {
       "blob": "8a7693c7d76f9b39b958986a865bc48db33e4a9a",
       "class": "behavior",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U04",
+        "TD_SIEM_U04_AWS",
+        "TD_SIEM_U04_BROWSER",
+        "TD_SIEM_U04_CURL",
+        "TD_SIEM_U04_FAMILIES",
+        "TD_SIEM_U04_GO",
+        "TD_SIEM_U04_NORMA",
+        "TD_SIEM_U04_OTHER",
+        "TD_SIEM_U04_PYTHON",
+        "TD_SIEM_U04_REQUESTS",
+        "TD_SIEM_U04_SCANNER"
+      ],
+      "siem_units": {
+        "U04": [
+          "TD_SIEM_U04_AWS",
+          "TD_SIEM_U04_PYTHON",
+          "TD_SIEM_U04_CURL",
+          "TD_SIEM_U04_NORMA",
+          "TD_SIEM_U04_GO",
+          "TD_SIEM_U04_SCANNER",
+          "TD_SIEM_U04_BROWSER",
+          "TD_SIEM_U04_OTHER",
+          "TD_SIEM_U04_FAMILIES",
+          "TD_SIEM_U04_REQUESTS",
+          "TD_SIEM_U04"
+        ]
+      }
     },
     {
       "blob": "effebfd4e93e182b906c85259912809bd0a0c280",
@@ -393,34 +458,84 @@
     {
       "blob": "5b3885f8b35262c84a03bab27f8750044b86c2e9",
       "class": "behavior",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "behaviors/sentinel/hunting/07-azure-capability-checks-validate-sweeps-and-kudu-sign-ins.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U07",
+        "TD_SIEM_U07_DELETE",
+        "TD_SIEM_U07_WRITE"
+      ],
+      "siem_units": {
+        "U07": [
+          "TD_SIEM_U07_WRITE",
+          "TD_SIEM_U07_DELETE",
+          "TD_SIEM_U07"
+        ]
+      }
     },
     {
       "blob": "07fec1b962c741b79e624e3eb2f2d02bb68ee084",
       "class": "behavior",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "behaviors/sentinel/hunting/08-aws-credentials-used-at-machine-speed.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U09",
+        "TD_SIEM_U10",
+        "TD_SIEM_U11",
+        "TD_SIEM_U11_DECRYPT",
+        "TD_SIEM_U11_SEND"
+      ],
+      "siem_units": {
+        "U09": [
+          "TD_SIEM_U09"
+        ],
+        "U10": [
+          "TD_SIEM_U10"
+        ],
+        "U11": [
+          "TD_SIEM_U11_DECRYPT",
+          "TD_SIEM_U11_SEND",
+          "TD_SIEM_U11"
+        ]
+      }
     },
     {
       "blob": "4e0fcffe8c8206ea313d9383a47c5366a5a1b960",
       "class": "behavior",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "behaviors/sentinel/hunting/09-aws-permission-testing-and-the-foothold-that-follows.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U12"
+      ],
+      "siem_units": {
+        "U12": [
+          "TD_SIEM_U12"
+        ]
+      }
     },
     {
       "blob": "437252b0b41ed00c83349e51fab05ba5a9808f1c",
       "class": "behavior",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "behaviors/sentinel/hunting/10-probes-for-ai-assistant-files-mcp-servers-and-model-endpoints.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U13",
+        "TD_SIEM_U13_FILE"
+      ],
+      "siem_units": {
+        "U13": [
+          "TD_SIEM_U13_FILE",
+          "TD_SIEM_U13"
+        ]
+      }
     },
     {
       "blob": "d4ae2282890566ce51d388a22c4382c5513cfcd7",
@@ -656,21 +771,36 @@
       "disposition": "partial",
       "kind": "suricata",
       "native_unsupported": {
-        "3801080": "flow:not_established",
-        "3801081": "flags",
         "3801088": "flags",
-        "3801134": "flowbits:unset",
-        "3801135": "xbits:isset"
+        "3801134": "flowbits:unset"
       },
       "path": "behaviors/suricata/rates-and-sequences.rules",
       "reason": "vendored to rules/upstream/suricata/behaviors/suricata/rates-and-sequences.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 16 noalert sid(s) only set a flow bit and get no rule",
       "rule_ids": [
+        "TD_SIEM_SURI_3801135_DOWNLOAD",
+        "TD_SIEM_SURI_3801135_MARK",
         "TD_SURI_3801080",
+        "TD_SURI_3801080_NATIVE",
         "TD_SURI_3801081",
+        "TD_SURI_3801081_NATIVE",
         "TD_SURI_3801088",
         "TD_SURI_3801134",
-        "TD_SURI_3801135"
-      ]
+        "TD_SURI_3801135",
+        "TD_SURI_3801135_NATIVE"
+      ],
+      "siem_units": {
+        "SURI-behaviors-3801080-18": [
+          "TD_SURI_3801080_NATIVE"
+        ],
+        "SURI-behaviors-3801081-19": [
+          "TD_SURI_3801081_NATIVE"
+        ],
+        "SURI-behaviors-3801135-21": [
+          "TD_SIEM_SURI_3801135_MARK",
+          "TD_SIEM_SURI_3801135_DOWNLOAD",
+          "TD_SURI_3801135_NATIVE"
+        ]
+      }
     },
     {
       "blob": "48872541bf48707af7886f7780b397ce01b96c71",
@@ -720,8 +850,20 @@
       "path": "behaviors/zeek/agentic-behaviors/callback-to-prober.zeek",
       "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
       "rule_ids": [
+        "TD_ZEEK_B_CALLBACK",
+        "TD_ZEEK_B_CALLBACK_CONNECT",
+        "TD_ZEEK_B_CALLBACK_PROBE",
+        "TD_ZEEK_B_CALLBACK_PROBER",
         "TD_ZEEK_META_NOTICE"
-      ]
+      ],
+      "siem_units": {
+        "ZEEK-B-CALLBACK": [
+          "TD_ZEEK_B_CALLBACK_PROBE",
+          "TD_ZEEK_B_CALLBACK_PROBER",
+          "TD_ZEEK_B_CALLBACK_CONNECT",
+          "TD_ZEEK_B_CALLBACK"
+        ]
+      }
     },
     {
       "blob": "4dd8f1ae5d4ae4f58ed2aac05a2e3201f663ba18",
@@ -906,8 +1048,26 @@
       "path": "behaviors/zeek/agentic-behaviors/kerberos-enum-and-fan-out.zeek",
       "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
       "rule_ids": [
+        "TD_ZEEK_B_FANOUT",
+        "TD_ZEEK_B_KRB_ENUM",
+        "TD_ZEEK_B_KRB_ENUM_ACCOUNTS",
+        "TD_ZEEK_B_KRB_ENUM_FAIL",
+        "TD_ZEEK_B_KRB_ENUM_FAILURES",
+        "TD_ZEEK_B_KRB_ENUM_NAME",
         "TD_ZEEK_META_NOTICE"
-      ]
+      ],
+      "siem_units": {
+        "ZEEK-B-FANOUT": [
+          "TD_ZEEK_B_FANOUT"
+        ],
+        "ZEEK-B-KRB-ENUM": [
+          "TD_ZEEK_B_KRB_ENUM_NAME",
+          "TD_ZEEK_B_KRB_ENUM_FAIL",
+          "TD_ZEEK_B_KRB_ENUM_ACCOUNTS",
+          "TD_ZEEK_B_KRB_ENUM_FAILURES",
+          "TD_ZEEK_B_KRB_ENUM"
+        ]
+      }
     },
     {
       "blob": "43cc18428e29364c56184c20ee5a1f4ef60cb3ca",
@@ -917,8 +1077,18 @@
       "path": "behaviors/zeek/agentic-behaviors/main.zeek",
       "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
       "rule_ids": [
+        "TD_ZEEK_B_CALLBACK_PROBE",
+        "TD_ZEEK_B_READER_ATTACK_READ",
         "TD_ZEEK_META_NOTICE"
-      ]
+      ],
+      "siem_units": {
+        "ZEEK-B-CALLBACK": [
+          "TD_ZEEK_B_CALLBACK_PROBE"
+        ],
+        "ZEEK-B-READER-ATTACK": [
+          "TD_ZEEK_B_READER_ATTACK_READ"
+        ]
+      }
     },
     {
       "blob": "1051f7a78a7514c8420c4490a9ec3aa857560655",
@@ -951,8 +1121,18 @@
       "path": "behaviors/zeek/agentic-behaviors/page-reader-with-attack-traffic.zeek",
       "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
       "rule_ids": [
+        "TD_ZEEK_B_READER_ATTACK",
+        "TD_ZEEK_B_READER_ATTACK_READ",
+        "TD_ZEEK_B_READER_ATTACK_TOOL",
         "TD_ZEEK_META_NOTICE"
-      ]
+      ],
+      "siem_units": {
+        "ZEEK-B-READER-ATTACK": [
+          "TD_ZEEK_B_READER_ATTACK_READ",
+          "TD_ZEEK_B_READER_ATTACK_TOOL",
+          "TD_ZEEK_B_READER_ATTACK"
+        ]
+      }
     },
     {
       "blob": "0d2aa45aa51ffb261a93da9d06931cb22a99dd5a",
@@ -7363,10 +7543,18 @@
     {
       "blob": "bb8fd9837d071f64567175495f2fbcb081dbf9ce",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/agent-zero/sentinel/hunting/01-agent-zero-on-a-host-or-exposed.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U46_AGENT_ZERO_UI"
+      ],
+      "siem_units": {
+        "U46": [
+          "TD_SIEM_U46_AGENT_ZERO_UI"
+        ]
+      }
     },
     {
       "blob": "2333402409a15b284c5683d9aae898a792bd8957",
@@ -7478,10 +7666,18 @@
     {
       "blob": "edc4bfbf3dad02493be88cda5b875442df5dca69",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/agentic-bug-hunter/sentinel/hunting/01-agentic-bug-hunter-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_AGENTIC_BUG_HUNTER"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_AGENTIC_BUG_HUNTER"
+        ]
+      }
     },
     {
       "blob": "cc72855e91bb9edb360503d743a394cdbb5b0402",
@@ -7962,10 +8158,18 @@
     {
       "blob": "8eaf1b0c5ea902c27a356100c06e7ebc66eeb2d6",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/ares/sentinel/hunting/03-ares-markers-in-web-and-proxy-logs.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U46_ARES_ESC8"
+      ],
+      "siem_units": {
+        "U46": [
+          "TD_SIEM_U46_ARES_ESC8"
+        ]
+      }
     },
     {
       "blob": "4346e2e96e3de5bccbb70a06fd8469422f85c39b",
@@ -8172,10 +8376,18 @@
     {
       "blob": "1b9241dd46cf3b129e6a66309c928c3994af7031",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/aria-x/sentinel/hunting/01-aria-x-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_ARIA_X"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_ARIA_X"
+        ]
+      }
     },
     {
       "blob": "7241ed032217473d34937d8d22d6652bc58b37af",
@@ -8633,10 +8845,32 @@
     {
       "blob": "a6bb6ac87eca421f91efc313eaa89e4d3e2ee572",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U41",
+        "TD_SIEM_U41_API_DOCS",
+        "TD_SIEM_U41_CANARY",
+        "TD_SIEM_U41_FORGED_OAUTH",
+        "TD_SIEM_U41_RECOVERY",
+        "TD_SIEM_U41_RUNTIME_CONFIG",
+        "TD_SIEM_U41_SOURCE_MAP",
+        "TD_SIEM_U41_UNSIGNED_TOKEN"
+      ],
+      "siem_units": {
+        "U41": [
+          "TD_SIEM_U41_CANARY",
+          "TD_SIEM_U41_UNSIGNED_TOKEN",
+          "TD_SIEM_U41_FORGED_OAUTH",
+          "TD_SIEM_U41_SOURCE_MAP",
+          "TD_SIEM_U41_RUNTIME_CONFIG",
+          "TD_SIEM_U41_API_DOCS",
+          "TD_SIEM_U41_RECOVERY",
+          "TD_SIEM_U41"
+        ]
+      }
     },
     {
       "blob": "e507652ebb27117a2746cf15d9a3f1ef6b3ea51b",
@@ -8673,10 +8907,22 @@
     {
       "blob": "9896ad5cdbbf39d11fe38c1ec200536c6034b7be",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/artex/sentinel/hunting/23-norma-page-reads-and-the-enrichment-probe.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U38",
+        "TD_SIEM_U38_ENRICH",
+        "TD_SIEM_U38_NORMA_READ"
+      ],
+      "siem_units": {
+        "U38": [
+          "TD_SIEM_U38_NORMA_READ",
+          "TD_SIEM_U38_ENRICH",
+          "TD_SIEM_U38"
+        ]
+      }
     },
     {
       "blob": "b269dccd93cce59c6aa9693ba66416891baa1888",
@@ -8697,50 +8943,126 @@
     {
       "blob": "c9d9e12b88f53306e35714df736079a99b58bb90",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/artex/sentinel/hunting/26-headless-browser-and-agent-clients-signing-in.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U38_MFA_PROMPT",
+        "TD_SIEM_U38_MFA_RELAY",
+        "TD_SIEM_U38_SIGNIN_OK"
+      ],
+      "siem_units": {
+        "U38": [
+          "TD_SIEM_U38_MFA_PROMPT",
+          "TD_SIEM_U38_SIGNIN_OK",
+          "TD_SIEM_U38_MFA_RELAY"
+        ]
+      }
     },
     {
       "blob": "5244acd607cb6f53536546871c79158882cf9397",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/artex/sentinel/hunting/27-accounts-registered-by-a-probing-source.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U38_PATHS",
+        "TD_SIEM_U38_REGISTERED",
+        "TD_SIEM_U38_REQUEST",
+        "TD_SIEM_U38_SIGNUP",
+        "TD_SIEM_U38_SIGNUPS"
+      ],
+      "siem_units": {
+        "U38": [
+          "TD_SIEM_U38_SIGNUP",
+          "TD_SIEM_U38_REQUEST",
+          "TD_SIEM_U38_SIGNUPS",
+          "TD_SIEM_U38_PATHS",
+          "TD_SIEM_U38_REGISTERED"
+        ]
+      }
     },
     {
       "blob": "431da175ada9e8f838054c8fe975d97e089617b1",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/artex/sentinel/hunting/28-artex-running-on-a-monitored-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_ARTEX",
+        "TD_SIEM_U42_CONSOLE",
+        "TD_SIEM_U42_NOISE"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_ARTEX"
+        ],
+        "U42": [
+          "TD_SIEM_U42_NOISE",
+          "TD_SIEM_U42_CONSOLE"
+        ]
+      }
     },
     {
       "blob": "7a2f812b6dad41f9ed8df47df28718c24ba4ed89",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/artex/sentinel/hunting/29-artex-console-traffic-in-proxy-logs.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U42_CONSOLE"
+      ],
+      "siem_units": {
+        "U42": [
+          "TD_SIEM_U42_CONSOLE"
+        ]
+      }
     },
     {
       "blob": "fd55089fe211985134150cd37ccd63ca5b095f31",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/artex/sentinel/hunting/30-bracketed-paste-bytes-in-shell-input.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U39"
+      ],
+      "siem_units": {
+        "U39": [
+          "TD_SIEM_U39"
+        ]
+      }
     },
     {
       "blob": "a809f18d666b82fd94aa31cf84938a578f1ed4dc",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/artex/sentinel/hunting/31-antifox-iis-web-shell-then-aws-enumeration.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U40",
+        "TD_SIEM_U40_AWS_CALLS",
+        "TD_SIEM_U40_AWS_SERVICES",
+        "TD_SIEM_U40_W3WP_CONFIG",
+        "TD_SIEM_U40_W3WP_SHELL",
+        "TD_SIEM_U40_W3WP_WRITE"
+      ],
+      "siem_units": {
+        "U40": [
+          "TD_SIEM_U40_W3WP_CONFIG",
+          "TD_SIEM_U40_W3WP_SHELL",
+          "TD_SIEM_U40_W3WP_WRITE",
+          "TD_SIEM_U40_AWS_SERVICES",
+          "TD_SIEM_U40_AWS_CALLS",
+          "TD_SIEM_U40"
+        ]
+      }
     },
     {
       "blob": "7e85b48141f80930b9744a6111bfa9b45120a856",
@@ -9585,10 +9907,22 @@
     {
       "blob": "245e4dd605c9eca008a27565d1fe36a0675e9fa2",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/autopt/sentinel/hunting/01-autopt-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_AUTOPT",
+        "TD_SIEM_U46_AUTOPT_XRAY"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_AUTOPT"
+        ],
+        "U46": [
+          "TD_SIEM_U46_AUTOPT_XRAY"
+        ]
+      }
     },
     {
       "blob": "b4039a8d210e30493fac400f4734ba8321b1b3c5",
@@ -9601,10 +9935,18 @@
     {
       "blob": "712c32facaba033bc8a93a15d17fe242805918df",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/autopt/sentinel/hunting/03-autopt-markers-in-web-and-proxy-logs.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U46_AUTOPT_DOCKER_START"
+      ],
+      "siem_units": {
+        "U46": [
+          "TD_SIEM_U46_AUTOPT_DOCKER_START"
+        ]
+      }
     },
     {
       "blob": "48fd06aeeb159e770e31ccdafa07f28644025d4c",
@@ -9745,10 +10087,18 @@
     {
       "blob": "e4de954cd2e826288d6245896d86144bb6d1eb7e",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/autoredteam/sentinel/hunting/01-autoredteam-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U46_AUTOREDTEAM_REPORT"
+      ],
+      "siem_units": {
+        "U46": [
+          "TD_SIEM_U46_AUTOREDTEAM_REPORT"
+        ]
+      }
     },
     {
       "blob": "0b6dedbe51708ccea3cc3d6d94a66dd2246d7810",
@@ -9881,10 +10231,18 @@
     {
       "blob": "611e228043b5e32acfe57eb4ed5b89bfbbc15943",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/blitzstrike/sentinel/hunting/01-blitzstrike-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_BLITZSTRIKE"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_BLITZSTRIKE"
+        ]
+      }
     },
     {
       "blob": "f42d8d22a2c7d5fe5190661a9fa74e7dddc4a3e8",
@@ -9897,10 +10255,20 @@
     {
       "blob": "625bde72f83acc4698cbece63b3acc7aa49c7bb4",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/blitzstrike/sentinel/hunting/03-blitzstrike-markers-in-web-and-proxy-logs.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U46_BLITZSTRIKE_PROXY",
+        "TD_SIEM_U46_BLITZSTRIKE_WEB"
+      ],
+      "siem_units": {
+        "U46": [
+          "TD_SIEM_U46_BLITZSTRIKE_WEB",
+          "TD_SIEM_U46_BLITZSTRIKE_PROXY"
+        ]
+      }
     },
     {
       "blob": "8ebbf4d17df7092ed659babdec838d301c78f0db",
@@ -10073,10 +10441,18 @@
     {
       "blob": "b4125a61269f7682b0af22b70237840c54805c1c",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/breachweave/sentinel/hunting/01-breachweave-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_BREACHWEAVE"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_BREACHWEAVE"
+        ]
+      }
     },
     {
       "blob": "731603bb33d5b7126bb647281b3d52cc673408be",
@@ -10089,10 +10465,18 @@
     {
       "blob": "30f1d3362dba94e1171555c5542ca38ca1dc9201",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/breachweave/sentinel/hunting/03-breachweave-markers-in-web-and-proxy-logs.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U46_BREACHWEAVE_CONSOLE"
+      ],
+      "siem_units": {
+        "U46": [
+          "TD_SIEM_U46_BREACHWEAVE_CONSOLE"
+        ]
+      }
     },
     {
       "blob": "e683d292e6f0c1d6d97cf65dfa4159de80254c8a",
@@ -10318,10 +10702,22 @@
     {
       "blob": "8a80d390af2de58dfb03409efbfc4c140be39393",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/burp-ai-agent/sentinel/hunting/01-burp-ai-agent-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_BURP_AI_AGENT",
+        "TD_SIEM_U46_BURP_AI_AGENT_CLI"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_BURP_AI_AGENT"
+        ],
+        "U46": [
+          "TD_SIEM_U46_BURP_AI_AGENT_CLI"
+        ]
+      }
     },
     {
       "blob": "4a131d67405091b433585f0964531ad5150d03ad",
@@ -10526,10 +10922,18 @@
     {
       "blob": "297013677ee094671ddacd39dc574e6f7ce12c89",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/cai/sentinel/hunting/03-cai-telemetry-api-and-fetch-markers-in-network-logs.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U46_CAI_STREAM_TOKENS"
+      ],
+      "siem_units": {
+        "U46": [
+          "TD_SIEM_U46_CAI_STREAM_TOKENS"
+        ]
+      }
     },
     {
       "blob": "91336b0cbfd0df8222166dc7bea454c27cc8a31e",
@@ -10898,10 +11302,24 @@
     {
       "blob": "0755c92d2cac00f2b439d746a3c771e9f3cf8d5f",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/cairn/sentinel/hunting/03-cairn-server-dispatcher-and-workers-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_CAIRN",
+        "TD_SIEM_U46_CAIRN_DB",
+        "TD_SIEM_U46_CAIRN_PROCESS"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_CAIRN"
+        ],
+        "U46": [
+          "TD_SIEM_U46_CAIRN_PROCESS",
+          "TD_SIEM_U46_CAIRN_DB"
+        ]
+      }
     },
     {
       "blob": "1c96b8576a3134b0af3c602a274f937e9716a455",
@@ -10914,18 +11332,36 @@
     {
       "blob": "959a4de37c260d6547e768b111d90473afe972db",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/cairn/sentinel/hunting/05-uploader-shells-and-skimmer-loaders-on-web-servers.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U24_CRONTAB",
+        "TD_SIEM_U24_WEBPROC"
+      ],
+      "siem_units": {
+        "U24": [
+          "TD_SIEM_U24_WEBPROC",
+          "TD_SIEM_U24_CRONTAB"
+        ]
+      }
     },
     {
       "blob": "361288c3b2e3d24d7e2758608f0af8f693d71821",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/cairn/sentinel/hunting/06-card-data-staging-and-wipe-in-databases.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U33"
+      ],
+      "siem_units": {
+        "U33": [
+          "TD_SIEM_U33"
+        ]
+      }
     },
     {
       "blob": "fe595ea97fac4d4fba06696d74e135d1e4e96232",
@@ -11253,10 +11689,18 @@
     {
       "blob": "a31f6c0fb22a69b92d14a2c7ba76b717fe857b2e",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/chying-agent/sentinel/hunting/01-chying-agent-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_CHYING_AGENT"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_CHYING_AGENT"
+        ]
+      }
     },
     {
       "blob": "3f3b49bb6d92df374c99258b91f276bcab66ce3a",
@@ -11269,10 +11713,20 @@
     {
       "blob": "eca8d8ce5ca2c6667ac60c0b9c78d6273454035b",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/chying-agent/sentinel/hunting/03-chying-agent-dashboard-and-web-terminal-markers.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U46_CHYING_API_PROXY",
+        "TD_SIEM_U46_CHYING_API_WEB"
+      ],
+      "siem_units": {
+        "U46": [
+          "TD_SIEM_U46_CHYING_API_WEB",
+          "TD_SIEM_U46_CHYING_API_PROXY"
+        ]
+      }
     },
     {
       "blob": "d3c52d2a2826f69e046b86242d4f4e92df8fe7f0",
@@ -11406,10 +11860,18 @@
     {
       "blob": "5fefa44914695e7a2770ef4863e0a03fdceaeebd",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/clearwing/sentinel/hunting/01-clearwing-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_CLEARWING"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_CLEARWING"
+        ]
+      }
     },
     {
       "blob": "81bb12b823105545785f7a391c8aaeb289ea4f3f",
@@ -12136,10 +12598,18 @@
     {
       "blob": "42c336d7cc009c80a99d486acc8bde5aaa0997c9",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/cyber-autoagent/sentinel/hunting/04-threat-emulation-markers-on-targets.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U46_CYBER_AUTOAGENT_EMULATION"
+      ],
+      "siem_units": {
+        "U46": [
+          "TD_SIEM_U46_CYBER_AUTOAGENT_EMULATION"
+        ]
+      }
     },
     {
       "blob": "33904579309bcb25ee5a7b020337fec204c47d73",
@@ -12329,10 +12799,18 @@
     {
       "blob": "cf943bf40dedb8794276ca02c11070e0e7fbde9d",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/cyber-harness/sentinel/hunting/01-cyber-harness-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_CYBER_HARNESS"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_CYBER_HARNESS"
+        ]
+      }
     },
     {
       "blob": "6eddcd66e5eb8723a23985515990d414e0930a4f",
@@ -12776,10 +13254,18 @@
     {
       "blob": "c2809066bc558cc37a7083999616c37c74c04b50",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/cyberstrikeai/sentinel/hunting/05-cyberstrikeai-console-on-your-network.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_CYBERSTRIKEAI"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_CYBERSTRIKEAI"
+        ]
+      }
     },
     {
       "blob": "a6bfc4bc693fff51ac8fb02b84e8c0a18fbbcb2b",
@@ -13239,10 +13725,20 @@
     {
       "blob": "57351253dbe6e87a83fbb55bf0aa26e2a7203f0b",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/deadend-cli/sentinel/hunting/02-deadend-cli-markers-in-web-and-proxy-logs.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U46_DEADEND_MARKERS_PROXY",
+        "TD_SIEM_U46_DEADEND_MARKERS_WEB"
+      ],
+      "siem_units": {
+        "U46": [
+          "TD_SIEM_U46_DEADEND_MARKERS_WEB",
+          "TD_SIEM_U46_DEADEND_MARKERS_PROXY"
+        ]
+      }
     },
     {
       "blob": "2f298fcca759b21a5d02435ddda6a91e71dc8cd5",
@@ -13608,10 +14104,18 @@
     {
       "blob": "84ed5bc743fc2f58522383e4cc8314b885355d70",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/echidna/sentinel/hunting/01-echidna-server-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_ECHIDNA"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_ECHIDNA"
+        ]
+      }
     },
     {
       "blob": "9665a4a452d8e3009d6c12179c9ae89b85c920fb",
@@ -13774,10 +14278,18 @@
     {
       "blob": "5b3c37a210826e3fcba04def0ea47e70217e440d",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/ghostcrew-pentestagent/sentinel/hunting/03-ghostcrew-pentestagent-mcp-server-and-browser.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_GHOSTCREW_PENTESTAGENT"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_GHOSTCREW_PENTESTAGENT"
+        ]
+      }
     },
     {
       "blob": "eeb3109240c896a9a87651a76f50b07126cfd47c",
@@ -13899,10 +14411,18 @@
     {
       "blob": "d813691e966c6e61575386f6a6cc834d62ce5376",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/guardian/sentinel/hunting/01-guardian-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U46_GUARDIAN_SCANNER_CHILD"
+      ],
+      "siem_units": {
+        "U46": [
+          "TD_SIEM_U46_GUARDIAN_SCANNER_CHILD"
+        ]
+      }
     },
     {
       "blob": "58aa74b43d5dcb72450be560d728b3c35eda641d",
@@ -14081,10 +14601,18 @@
     {
       "blob": "96706a8410c24943ea95c6bd53b1c58b3b527107",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/h-pentest/sentinel/hunting/01-h-pentest-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_H_PENTEST"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_H_PENTEST"
+        ]
+      }
     },
     {
       "blob": "2ac1949a65841b8f310c74317efb7ed0f2b51fd5",
@@ -14247,10 +14775,20 @@
     {
       "blob": "c1c63449580712c8a4b79ed6ed79442b304d9184",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/hackingbuddygpt/sentinel/hunting/03-hackingbuddygpt-markers-in-web-and-proxy-logs.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U46_HACKINGBUDDYGPT_PROXY",
+        "TD_SIEM_U46_HACKINGBUDDYGPT_WEB"
+      ],
+      "siem_units": {
+        "U46": [
+          "TD_SIEM_U46_HACKINGBUDDYGPT_WEB",
+          "TD_SIEM_U46_HACKINGBUDDYGPT_PROXY"
+        ]
+      }
     },
     {
       "blob": "b290aa8f06d23f052267c83da4dd88d7c07a755d",
@@ -14421,7 +14959,10 @@
       "disposition": "excluded",
       "kind": "sentinel",
       "path": "frameworks/hacksynth/sentinel/hunting/02-hacksynth-network-and-target-logs.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR",
+      "siem_units_unsupported": {
+        "U44": "the authlog adapter keeps no fields of an sshd line in Raw (user, address and port are not readable by a rule)"
+      }
     },
     {
       "blob": "e927ca69c44909ae0ef9e21c586a4bb8af4c251e",
@@ -14567,10 +15108,18 @@
     {
       "blob": "6c4a6e031ee8894428dbe06017ea83873c49aed9",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/hermes/sentinel/hunting/01-hermes-in-attack-mode-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U46_HERMES_CHILD_TOOLS"
+      ],
+      "siem_units": {
+        "U46": [
+          "TD_SIEM_U46_HERMES_CHILD_TOOLS"
+        ]
+      }
     },
     {
       "blob": "d8b9cce28ddde5e2bbe91a27a25af255e388e2e4",
@@ -14583,18 +15132,42 @@
     {
       "blob": "29e5b40b2ec76cbae4424ab536df2501e87eb3aa",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/hermes/sentinel/hunting/03-carbonato-docker-worm-running-hermes.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U37_HERMES_DOCKER_API_SURI",
+        "TD_SIEM_U37_HERMES_DOCKER_API_ZEEK"
+      ],
+      "siem_units": {
+        "U37": [
+          "TD_SIEM_U37_HERMES_DOCKER_API_SURI",
+          "TD_SIEM_U37_HERMES_DOCKER_API_ZEEK"
+        ]
+      }
     },
     {
       "blob": "9867f537d172d0c58733590757b787427865b5fe",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/hermes/sentinel/hunting/04-hermes-consoles-telegram-and-exposed-results.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_HERMES",
+        "TD_SIEM_U46_HERMES_RESULTS_PROXY",
+        "TD_SIEM_U46_HERMES_RESULTS_WEB"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_HERMES"
+        ],
+        "U46": [
+          "TD_SIEM_U46_HERMES_RESULTS_WEB",
+          "TD_SIEM_U46_HERMES_RESULTS_PROXY"
+        ]
+      }
     },
     {
       "blob": "0f60421bf7b630af4806e3cc64bbd9fe3d2041ec",
@@ -14829,10 +15402,20 @@
     {
       "blob": "03b76bdec545dc6bda31e0b94de5bf3d711e714c",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/hexstrike-redteam/sentinel/hunting/01-hexstrike-redteam-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U46_HEXSTRIKE_INSTALL_SCRIPTS",
+        "TD_SIEM_U46_HEXSTRIKE_SETUP"
+      ],
+      "siem_units": {
+        "U46": [
+          "TD_SIEM_U46_HEXSTRIKE_SETUP",
+          "TD_SIEM_U46_HEXSTRIKE_INSTALL_SCRIPTS"
+        ]
+      }
     },
     {
       "blob": "db0fd773013b8a2ea725a42df8e07fecaac965fe",
@@ -15025,10 +15608,18 @@
     {
       "blob": "5fb8a948cf6ab9b68f20a3b93adcaf3223a2f2a5",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/hexstrike/sentinel/hunting/03-hexstrike-server-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_HEXSTRIKE"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_HEXSTRIKE"
+        ]
+      }
     },
     {
       "blob": "f00bfb933569b83cf4681741e578433b8ec5a332",
@@ -15221,26 +15812,54 @@
     {
       "blob": "b40265bb503c93281214ed5d890d4a495503c768",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/incalmo/sentinel/hunting/01-incalmo-c2-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_INCALMO"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_INCALMO"
+        ]
+      }
     },
     {
       "blob": "b4c083ed5eb52654a10971d5b1b276765763590d",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/incalmo/sentinel/hunting/02-incalmo-implant-and-commands-on-your-hosts.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U46_INCALMO_KILL_AGENT",
+        "TD_SIEM_U46_INCALMO_SANDCAT"
+      ],
+      "siem_units": {
+        "U46": [
+          "TD_SIEM_U46_INCALMO_SANDCAT",
+          "TD_SIEM_U46_INCALMO_KILL_AGENT"
+        ]
+      }
     },
     {
       "blob": "7dd54da9349704ec97c3bd4601d79266faf62155",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/incalmo/sentinel/hunting/03-incalmo-c2-protocol-and-api-in-network-logs.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U46_INCALMO_API_PROXY",
+        "TD_SIEM_U46_INCALMO_API_WEB"
+      ],
+      "siem_units": {
+        "U46": [
+          "TD_SIEM_U46_INCALMO_API_WEB",
+          "TD_SIEM_U46_INCALMO_API_PROXY"
+        ]
+      }
     },
     {
       "blob": "c5d52dcf9ec0d63d9405639161d18312d84e2eb2",
@@ -15608,10 +16227,18 @@
     {
       "blob": "7f9787d2721aa5f5689e6be1c8773dc494d7679e",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/lazyown/sentinel/hunting/01-lazyown-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_LAZYOWN"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_LAZYOWN"
+        ]
+      }
     },
     {
       "blob": "dbd78d7f3cb98d96186091c2e7573b5abbf744aa",
@@ -15916,10 +16543,18 @@
     {
       "blob": "1f7e7aa9d29de31887d1682d0a7ac2b0c16ad8b5",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/mcp-kali-server/sentinel/hunting/01-mcp-kali-server-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_MCP_KALI_SERVER"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_MCP_KALI_SERVER"
+        ]
+      }
     },
     {
       "blob": "33af40d2e14989cabd0eaf3690479244f8006f84",
@@ -16099,10 +16734,20 @@
     {
       "blob": "f836671a84ec7e27690da123f0650281fb76c1d0",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/mergen/sentinel/hunting/02-mergen-markers-in-web-and-proxy-logs.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U46_MERGEN_PROBE_PROXY",
+        "TD_SIEM_U46_MERGEN_PROBE_WEB"
+      ],
+      "siem_units": {
+        "U46": [
+          "TD_SIEM_U46_MERGEN_PROBE_WEB",
+          "TD_SIEM_U46_MERGEN_PROBE_PROXY"
+        ]
+      }
     },
     {
       "blob": "b257546d137d241d794dcba6cd60df04d1d99bcf",
@@ -16617,10 +17262,20 @@
     {
       "blob": "a962936b70546ba4f63edae8fc531eafdf46e2f8",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/neurosploit/sentinel/hunting/01-neurosploit-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_NEUROSPLOIT",
+        "TD_SIEM_U36_NEUROSPLOIT_CONSOLE"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_NEUROSPLOIT_CONSOLE",
+          "TD_SIEM_U36_NEUROSPLOIT"
+        ]
+      }
     },
     {
       "blob": "bb168727fef8df7fb3b14e62b5f7605de4f2e605",
@@ -16880,10 +17535,18 @@
     {
       "blob": "598ba309d51fa64706ee9dd28c105b52807c17ab",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/numasec/sentinel/hunting/01-numasec-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_NUMASEC"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_NUMASEC"
+        ]
+      }
     },
     {
       "blob": "37ec3ff395eb7dc7a7bb7e603532a26890e6560e",
@@ -17064,10 +17727,18 @@
     {
       "blob": "37087e32cc278866be32a7b6dc70b722da6929bc",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/nyxstrike/sentinel/hunting/01-nyxstrike-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_NYXSTRIKE"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_NYXSTRIKE"
+        ]
+      }
     },
     {
       "blob": "fb70956a4556a7c4fca0908431d4e7cf71b297f0",
@@ -17283,10 +17954,18 @@
     {
       "blob": "edd5f2380ca328051af48676fd053bd126e2c105",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/openhack/sentinel/hunting/01-openhack-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_OPENHACK"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_OPENHACK"
+        ]
+      }
     },
     {
       "blob": "9f2055f497f800643f7c5fb0e3aaec6a1ff1a290",
@@ -17538,18 +18217,38 @@
     {
       "blob": "58c62b29baacca4f4b9e942b611a7007d06bd583",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/pentagi/sentinel/hunting/04-every-page-fetched-twice-at-once.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U43",
+        "TD_SIEM_U43_PAIR"
+      ],
+      "siem_units": {
+        "U43": [
+          "TD_SIEM_U43_PAIR",
+          "TD_SIEM_U43"
+        ]
+      }
     },
     {
       "blob": "1a3ff28e070c1e747c0aedbed185d7ff8150dcee",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/pentagi/sentinel/hunting/05-pentagi-console-traffic-in-proxy-logs.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U46_PENTAGI_CONSOLE_API",
+        "TD_SIEM_U46_PENTAGI_PLAYGROUND"
+      ],
+      "siem_units": {
+        "U46": [
+          "TD_SIEM_U46_PENTAGI_PLAYGROUND",
+          "TD_SIEM_U46_PENTAGI_CONSOLE_API"
+        ]
+      }
     },
     {
       "blob": "c69c04ba8f8ff4f6b41105ffaccbad30ae74937b",
@@ -17700,10 +18399,18 @@
     {
       "blob": "0e72ee9b24dce8b9d3695416b191816dac1ed1e5",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/pentest-agent-suite/sentinel/hunting/01-pentest-agent-suite-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_PENTEST_AGENT_SUITE"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_PENTEST_AGENT_SUITE"
+        ]
+      }
     },
     {
       "blob": "b8273fa5f348dec64bf8e11174e812bf3dca7a0e",
@@ -18275,10 +18982,22 @@
     {
       "blob": "bb402713bf98c33fc8a5b0de6bcfa7bfea68fe1b",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/pentest-harness/sentinel/hunting/01-pentest-harness-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_PENTEST_HARNESS",
+        "TD_SIEM_U46_PENTEST_HARNESS_WEB"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_PENTEST_HARNESS"
+        ],
+        "U46": [
+          "TD_SIEM_U46_PENTEST_HARNESS_WEB"
+        ]
+      }
     },
     {
       "blob": "3791d4c0b84e83856c5b9812e4a1bd5a99f2c2f4",
@@ -18584,10 +19303,18 @@
     {
       "blob": "e30c3f9107db39104bc996f642ddd01a44e9bbef",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/pentestcode/sentinel/hunting/01-pentestcode-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_PENTESTCODE"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_PENTESTCODE"
+        ]
+      }
     },
     {
       "blob": "2371e74b89747ec1748c834c8f405b46e108528a",
@@ -18786,10 +19513,18 @@
     {
       "blob": "7b835606df38089874e973c03821c6ee9f20cb36",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/pentesterflow/sentinel/hunting/01-pentesterflow-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_PENTESTERFLOW"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_PENTESTERFLOW"
+        ]
+      }
     },
     {
       "blob": "10648d303f387b83911e75199781b3df5388463e",
@@ -18961,10 +19696,20 @@
     {
       "blob": "e3d583572904ba42d696b3d5186cbc53974eee5e",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/pentestgpt/sentinel/hunting/03-pentestgpt-telemetry-and-inspector-in-network-logs.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U46_PENTESTGPT_INSPECTOR_PROXY",
+        "TD_SIEM_U46_PENTESTGPT_INSPECTOR_WEB"
+      ],
+      "siem_units": {
+        "U46": [
+          "TD_SIEM_U46_PENTESTGPT_INSPECTOR_WEB",
+          "TD_SIEM_U46_PENTESTGPT_INSPECTOR_PROXY"
+        ]
+      }
     },
     {
       "blob": "a6b750eae73537e089cfee8f1dd4d7898ae29fab",
@@ -19616,10 +20361,20 @@
     {
       "blob": "4199c6bfa98120bfbdfdf9c6ce98bfc9cdbfb507",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/redamon/sentinel/hunting/01-redamon-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U46_REDAMON_FILES",
+        "TD_SIEM_U46_REDAMON_SANDBOX"
+      ],
+      "siem_units": {
+        "U46": [
+          "TD_SIEM_U46_REDAMON_SANDBOX",
+          "TD_SIEM_U46_REDAMON_FILES"
+        ]
+      }
     },
     {
       "blob": "26f46c29c1eebbbb8253db7929dfb12b53480824",
@@ -19823,10 +20578,20 @@
     {
       "blob": "2c7b49da021f235449e510767b05dfa86d6444fb",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/sage-mythic/sentinel/hunting/03-sage-mythic-phoenix-and-model-traffic-in-web-and-proxy-logs.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U37_SAGE_PHOENIX_SURI",
+        "TD_SIEM_U37_SAGE_PHOENIX_ZEEK"
+      ],
+      "siem_units": {
+        "U37": [
+          "TD_SIEM_U37_SAGE_PHOENIX_SURI",
+          "TD_SIEM_U37_SAGE_PHOENIX_ZEEK"
+        ]
+      }
     },
     {
       "blob": "59989a891689637f20c171eb950612db28172c25",
@@ -20015,10 +20780,18 @@
     {
       "blob": "ebc9c2f1380b23468c7d29e6eacb155dfae81734",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/sapper-v2/sentinel/hunting/01-sapper-v2-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_SAPPER_V2"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_SAPPER_V2"
+        ]
+      }
     },
     {
       "blob": "db7b44ca64ead59662914013ce88a4c06638552a",
@@ -20163,10 +20936,18 @@
     {
       "blob": "16a2c35e8395bc1d4466665efc217b8f1a7fa36d",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/shannon/sentinel/hunting/01-shannon-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U46_SHANNON_BROWSER_FILES"
+      ],
+      "siem_units": {
+        "U46": [
+          "TD_SIEM_U46_SHANNON_BROWSER_FILES"
+        ]
+      }
     },
     {
       "blob": "d7b28ffe85346c9aba86367d03af548f11be7c20",
@@ -20509,10 +21290,18 @@
     {
       "blob": "3e6aba4a3147d81cdc5d8769796033bb45f74a7f",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/vigilo/sentinel/hunting/01-vigilo-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_VIGILO"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_VIGILO"
+        ]
+      }
     },
     {
       "blob": "73d85538a3d39cc18aae50bc95e1d18f75125e76",
@@ -20695,10 +21484,18 @@
     {
       "blob": "7ffd1eae9083b0ccffe9d5c3844a5d052abbc789",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/virga/sentinel/hunting/01-virga-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_VIRGA"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_VIRGA"
+        ]
+      }
     },
     {
       "blob": "968056b89f5cd35ae739ce1815e908ed5195a185",
@@ -20711,10 +21508,18 @@
     {
       "blob": "d58ff16dcc15e0a58e93f1b6175104bd5cc5cf7a",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/virga/sentinel/hunting/03-virga-beacons-and-console-in-proxy-and-web-logs.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U46_VIRGA_SESSION_API"
+      ],
+      "siem_units": {
+        "U46": [
+          "TD_SIEM_U46_VIRGA_SESSION_API"
+        ]
+      }
     },
     {
       "blob": "d8e031b6b6994e267dca80d1217b326dd9235cbd",
@@ -20722,7 +21527,10 @@
       "disposition": "excluded",
       "kind": "sentinel",
       "path": "frameworks/virga/sentinel/hunting/04-executables-with-an-embedded-model-on-the-network.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR",
+      "siem_units_unsupported": {
+        "U45": "keys on the executable's size (InitiatingProcessFileSize, FileSize over 1.5 GB); no AgentDFIR host adapter records a file size"
+      }
     },
     {
       "blob": "018cf2d4a789af466670413ce48aaf1ee9d94207",
@@ -20884,10 +21692,20 @@
     {
       "blob": "a3a17ad46119976637fa039ad9dd9c7c4aaa3c60",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/vulnbot/sentinel/hunting/01-vulnbot-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U46_VULNBOT_CLI",
+        "TD_SIEM_U46_VULNBOT_LOGS"
+      ],
+      "siem_units": {
+        "U46": [
+          "TD_SIEM_U46_VULNBOT_CLI",
+          "TD_SIEM_U46_VULNBOT_LOGS"
+        ]
+      }
     },
     {
       "blob": "f24933d429a2118cca651bdf560c5d0266c555df",
@@ -20900,10 +21718,20 @@
     {
       "blob": "f69676ca913f16a1f4403433b2f73409c3e12f14",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/vulnbot/sentinel/hunting/03-vulnbot-api-and-model-downloads-in-proxy-logs.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U46_VULNBOT_KB_PROXY",
+        "TD_SIEM_U46_VULNBOT_KB_WEB"
+      ],
+      "siem_units": {
+        "U46": [
+          "TD_SIEM_U46_VULNBOT_KB_WEB",
+          "TD_SIEM_U46_VULNBOT_KB_PROXY"
+        ]
+      }
     },
     {
       "blob": "b7bb19b83b539da816ac77f4bf4e609c3d054e82",
@@ -21263,10 +22091,18 @@
     {
       "blob": "8c1fcc4a8597048e3f53b90ea6730a9bed2ca6f1",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "frameworks/zerosecurity/sentinel/hunting/01-zerosecurity-on-a-host.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U36_ZEROSECURITY"
+      ],
+      "siem_units": {
+        "U36": [
+          "TD_SIEM_U36_ZEROSECURITY"
+        ]
+      }
     },
     {
       "blob": "98c71e5aaa54563f8f905d6bb3d8260767661488",
@@ -21488,10 +22324,22 @@
     {
       "blob": "4f160877cf6c5c9477355402991b2742a52cf489",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "general/sentinel/analytics/config-backup-file-served.yaml",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U15",
+        "TD_SIEM_U15_PATHS",
+        "TD_SIEM_U15_SERVED"
+      ],
+      "siem_units": {
+        "U15": [
+          "TD_SIEM_U15_PATHS",
+          "TD_SIEM_U15_SERVED",
+          "TD_SIEM_U15"
+        ]
+      }
     },
     {
       "blob": "47314c108e45063b54fd49e07f2a22a501b0421a",
@@ -21504,10 +22352,18 @@
     {
       "blob": "a121dd63b0b6a6aa30103b257857926afd8c9373",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "general/sentinel/analytics/service-principal-self-role-assignment.yaml",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U20"
+      ],
+      "siem_units": {
+        "U20": [
+          "TD_SIEM_U20"
+        ]
+      }
     },
     {
       "blob": "ef593a6627323e7a9bfee44397d6878735428bad",
@@ -21536,18 +22392,54 @@
     {
       "blob": "818fee6b0bfc6fe4afec1ff37e7c210faba3decb",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "general/sentinel/hunting/03-kerbrute-enumeration-and-netexec-fan-out.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U16",
+        "TD_SIEM_U16_ACCOUNTS",
+        "TD_SIEM_U16_BADPW",
+        "TD_SIEM_U16_BADPW_EVENT",
+        "TD_SIEM_U16_KRB",
+        "TD_SIEM_U16_NETLOGON",
+        "TD_SIEM_U16_SPRAY",
+        "TD_SIEM_U16_UNKNOWN",
+        "TD_SIEM_U16_UNKNOWN_EVENT"
+      ],
+      "siem_units": {
+        "U16": [
+          "TD_SIEM_U16_KRB",
+          "TD_SIEM_U16_UNKNOWN_EVENT",
+          "TD_SIEM_U16_BADPW_EVENT",
+          "TD_SIEM_U16_ACCOUNTS",
+          "TD_SIEM_U16_UNKNOWN",
+          "TD_SIEM_U16_BADPW",
+          "TD_SIEM_U16",
+          "TD_SIEM_U16_SPRAY",
+          "TD_SIEM_U16_NETLOGON"
+        ]
+      }
     },
     {
       "blob": "ef1f20b9fcfff579fe4e5f1f3d21ffbd8cbe77f4",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "general/sentinel/hunting/04-server-calls-back-to-the-address-that-probed-it.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U17",
+        "TD_SIEM_U17_CONNECT",
+        "TD_SIEM_U17_PROBE"
+      ],
+      "siem_units": {
+        "U17": [
+          "TD_SIEM_U17_PROBE",
+          "TD_SIEM_U17_CONNECT",
+          "TD_SIEM_U17"
+        ]
+      }
     },
     {
       "blob": "5bd1b1ef37d0f166bf12c842216e19dd5837933e",
@@ -21560,18 +22452,46 @@
     {
       "blob": "2d7ccd8b5759886120466a6b007f684ce9be27f2",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "general/sentinel/hunting/06-a-spray-that-ends-in-a-successful-sign-in.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U18",
+        "TD_SIEM_U18_FAIL",
+        "TD_SIEM_U18_FAILURES",
+        "TD_SIEM_U18_OK",
+        "TD_SIEM_U18_USERS"
+      ],
+      "siem_units": {
+        "U18": [
+          "TD_SIEM_U18_FAIL",
+          "TD_SIEM_U18_OK",
+          "TD_SIEM_U18_FAILURES",
+          "TD_SIEM_U18_USERS",
+          "TD_SIEM_U18"
+        ]
+      }
     },
     {
       "blob": "95ea3f09d894e5dcee9f028b188bdf0c9bb0a2e3",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "general/sentinel/hunting/07-service-principal-secret-failures-then-success.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U19_FAIL_AND_OK",
+        "TD_SIEM_U19_SECRET_FAIL",
+        "TD_SIEM_U19_SP_OK"
+      ],
+      "siem_units": {
+        "U19": [
+          "TD_SIEM_U19_SECRET_FAIL",
+          "TD_SIEM_U19_SP_OK",
+          "TD_SIEM_U19_FAIL_AND_OK"
+        ]
+      }
     },
     {
       "blob": "ae9ef79643c82f52c2013de40ad4956a310324a1",
@@ -21584,10 +22504,22 @@
     {
       "blob": "da8a1ebf119b76bd8fee73426d2a1b6815786222",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "general/sentinel/hunting/09-bulk-key-vault-secret-reads.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U21",
+        "TD_SIEM_U21_GETS",
+        "TD_SIEM_U21_VAULTS"
+      ],
+      "siem_units": {
+        "U21": [
+          "TD_SIEM_U21_GETS",
+          "TD_SIEM_U21_VAULTS",
+          "TD_SIEM_U21"
+        ]
+      }
     },
     {
       "blob": "be7d532c5cf4942c844e4c01bd91a6a40030b1d2",
@@ -21600,10 +22532,22 @@
     {
       "blob": "22f4e615de9c3aa5be661bd60bb96688b60294fd",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "general/sentinel/hunting/11-cognito-sign-up-abuse-and-the-discovery-sweep-after-it.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U22",
+        "TD_SIEM_U23"
+      ],
+      "siem_units": {
+        "U22": [
+          "TD_SIEM_U22"
+        ],
+        "U23": [
+          "TD_SIEM_U23"
+        ]
+      }
     },
     {
       "blob": "04f15b6d65c16eaeda1abd930f03194b78ee733e",
@@ -21616,34 +22560,76 @@
     {
       "blob": "42d74af52d3a05c37b2470e9eea867e94c78b608",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "general/sentinel/hunting/13-scripts-written-into-web-directories.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U24",
+        "TD_SIEM_U24_CRONTAB",
+        "TD_SIEM_U24_WEBPROC"
+      ],
+      "siem_units": {
+        "U24": [
+          "TD_SIEM_U24",
+          "TD_SIEM_U24_WEBPROC",
+          "TD_SIEM_U24_CRONTAB"
+        ]
+      }
     },
     {
       "blob": "c87d55bb113d69bbf7bdbc55688030e7e3e86327",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "general/sentinel/hunting/14-servers-calling-webhook-and-tunnel-services.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U25"
+      ],
+      "siem_units": {
+        "U25": [
+          "TD_SIEM_U25"
+        ]
+      }
     },
     {
       "blob": "0b08933705d190f35aaebf5245a3fd2796fd288b",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "general/sentinel/hunting/15-kerberoasting-dcsync-and-winrm-fan-out.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U26_DCSYNC",
+        "TD_SIEM_U26_RC4",
+        "TD_SIEM_U26_WINRM"
+      ],
+      "siem_units": {
+        "U26": [
+          "TD_SIEM_U26_RC4",
+          "TD_SIEM_U26_DCSYNC",
+          "TD_SIEM_U26_WINRM"
+        ]
+      }
     },
     {
       "blob": "9e44a0d4e47b00cb5175c57b79128ea1796b49f9",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "general/sentinel/hunting/16-scripted-microsoft-graph-bursts-by-an-application.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U27",
+        "TD_SIEM_U27_DENIED"
+      ],
+      "siem_units": {
+        "U27": [
+          "TD_SIEM_U27",
+          "TD_SIEM_U27_DENIED"
+        ]
+      }
     },
     {
       "blob": "41b04932a55bc3b48d03041e3932281cb5fd58d8",
@@ -21664,26 +22650,78 @@
     {
       "blob": "7a540aa4de7fabba1a18527493842ab47bef6d92",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "general/sentinel/hunting/19-commands-reading-several-kinds-of-secret-files.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U30",
+        "TD_SIEM_U30_APPCONFIG",
+        "TD_SIEM_U30_AWS",
+        "TD_SIEM_U30_AZURE",
+        "TD_SIEM_U30_DB",
+        "TD_SIEM_U30_ENV",
+        "TD_SIEM_U30_GIT",
+        "TD_SIEM_U30_KUBE",
+        "TD_SIEM_U30_SHADOW",
+        "TD_SIEM_U30_SSHKEY"
+      ],
+      "siem_units": {
+        "U30": [
+          "TD_SIEM_U30_SHADOW",
+          "TD_SIEM_U30_ENV",
+          "TD_SIEM_U30_SSHKEY",
+          "TD_SIEM_U30_AWS",
+          "TD_SIEM_U30_AZURE",
+          "TD_SIEM_U30_KUBE",
+          "TD_SIEM_U30_GIT",
+          "TD_SIEM_U30_DB",
+          "TD_SIEM_U30_APPCONFIG",
+          "TD_SIEM_U30"
+        ]
+      }
     },
     {
       "blob": "06be6fbbe21117389d8709f0a796c05aff3088c1",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "general/sentinel/hunting/20-short-lived-web-shells-with-numbered-names.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U31",
+        "TD_SIEM_U31_CREATE",
+        "TD_SIEM_U31_DELETE",
+        "TD_SIEM_U31_SHORTLIVED"
+      ],
+      "siem_units": {
+        "U31": [
+          "TD_SIEM_U31_CREATE",
+          "TD_SIEM_U31_DELETE",
+          "TD_SIEM_U31_SHORTLIVED",
+          "TD_SIEM_U31"
+        ]
+      }
     },
     {
       "blob": "59e7983045315dff32326c1d192ef765c17cb2e5",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "sentinel",
       "path": "general/sentinel/hunting/21-one-client-sweeping-many-paths-in-a-minute.kql",
-      "reason": "Microsoft Sentinel query for another engine; not evaluated by AgentDFIR"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U32",
+        "TD_SIEM_U32_ERRORS",
+        "TD_SIEM_U32_PATHS"
+      ],
+      "siem_units": {
+        "U32": [
+          "TD_SIEM_U32_PATHS",
+          "TD_SIEM_U32_ERRORS",
+          "TD_SIEM_U32"
+        ]
+      }
     },
     {
       "blob": "5b49bc57618a83f0791d9a2e20c2333acca2a08a",
@@ -22422,10 +23460,20 @@
     {
       "blob": "7a6c376154d01b58780645daad4f708fb93683d9",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "script",
       "path": "general/suricata-eve/eve_hunts.py",
-      "reason": "upstream script; never executed"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_EVE_SUBDOMAINS",
+        "TD_EVE_SUBDOMAINS_QUERY"
+      ],
+      "siem_units": {
+        "EVE-SUBDOMAINS": [
+          "TD_EVE_SUBDOMAINS_QUERY",
+          "TD_EVE_SUBDOMAINS"
+        ]
+      }
     },
     {
       "blob": "3789fe5b4743263f65266be36f8930b52a9c6a74",
@@ -44224,10 +45272,20 @@
     {
       "blob": "594810f870fb8812d25ff8bb099a266f27564068",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "test",
       "path": "tests/eve/run_tests.py",
-      "reason": "test for another engine"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_EVE_SUBDOMAINS",
+        "TD_EVE_SUBDOMAINS_QUERY"
+      ],
+      "siem_units": {
+        "EVE-SUBDOMAINS": [
+          "TD_EVE_SUBDOMAINS_QUERY",
+          "TD_EVE_SUBDOMAINS"
+        ]
+      }
     },
     {
       "blob": "87e59a5b4e664d40ac8529f09fad7754e7f02696",
@@ -44272,10 +45330,20 @@
     {
       "blob": "a379d933a9f13f539e187e6cadce9fe0e0b6d12c",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "test",
       "path": "tests/kql/fixtures/behaviors/hunting/10-probes-for-ai-assistant-files-mcp-servers-and-model-endpoints.jsonl",
-      "reason": "test for another engine"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U13",
+        "TD_SIEM_U13_FILE"
+      ],
+      "siem_units": {
+        "U13": [
+          "TD_SIEM_U13_FILE",
+          "TD_SIEM_U13"
+        ]
+      }
     },
     {
       "blob": "ef59477cf7ef92ecc942041cb78a13b004dae4e8",
@@ -44328,26 +45396,50 @@
     {
       "blob": "8bcd38747d51b286c8fe1c192711d1d1e15ca35b",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "test",
       "path": "tests/kql/fixtures/general/hunting/19-commands-reading-several-kinds-of-secret-files.jsonl",
-      "reason": "test for another engine"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U30"
+      ],
+      "siem_units": {
+        "U30": [
+          "TD_SIEM_U30"
+        ]
+      }
     },
     {
       "blob": "4f828a74dbd43bfd4b333dd7beeb03d55aa0dcf3",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "test",
       "path": "tests/kql/fixtures/general/hunting/20-short-lived-web-shells-with-numbered-names.jsonl",
-      "reason": "test for another engine"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U31"
+      ],
+      "siem_units": {
+        "U31": [
+          "TD_SIEM_U31"
+        ]
+      }
     },
     {
       "blob": "ed7a5e4de2d14ddcd424730b4d92009fe183c811",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "test",
       "path": "tests/kql/fixtures/general/hunting/21-one-client-sweeping-many-paths-in-a-minute.jsonl",
-      "reason": "test for another engine"
+      "reason": "hand-ported as data into rules in rules/threatdefence-siem.json; the upstream query or engine is not run",
+      "rule_ids": [
+        "TD_SIEM_U32"
+      ],
+      "siem_units": {
+        "U32": [
+          "TD_SIEM_U32"
+        ]
+      }
     },
     {
       "blob": "8bf3862b6f0250d44505a74e1a07609a8b1256ae",

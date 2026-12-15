@@ -160,8 +160,8 @@ func TestEveryEmittedLogsourceRoutes(t *testing.T) {
 	fires := map[Logsource]bool{}
 	for _, p := range packs {
 		for _, r := range p.Rules {
-			if r.Match.Type != "fields" {
-				continue
+			if r.Match.Type != "fields" || r.Match.Logsource == nil {
+				continue // a correlation over rules has no logsource of its own
 			}
 			f := filepath.Join(tdFixtures, strings.ToLower(strings.TrimPrefix(r.ID, "TD_"))+".jsonl")
 			evs := positiveEvents(t, f)
@@ -211,10 +211,18 @@ func TestEveryEmittedLogsourceRoutes(t *testing.T) {
 		t.Fatal(err)
 	}
 	recs = append(recs, pc.Records...)
+	recs = append(recs, siemFixtureRecords(t)...)
 	for _, rec := range recs {
 		for _, p := range packs {
 			for _, r := range p.Rules {
-				if ok, _ := r.MatchRecord(rec); ok {
+				if r.Match.Logsource == nil {
+					continue
+				}
+				ok, _ := r.MatchRecord(rec)
+				if !ok && r.Match.Correlation != nil {
+					ok, _ = r.matchBase(rec, nil) // an own-selection correlation counts these
+				}
+				if ok {
 					fires[*r.Match.Logsource] = true
 				}
 			}
@@ -222,7 +230,7 @@ func TestEveryEmittedLogsourceRoutes(t *testing.T) {
 	}
 	for _, p := range packs {
 		for _, r := range p.Rules {
-			if r.Match.Type == "fields" && !fires[*r.Match.Logsource] {
+			if r.Match.Type == "fields" && r.Match.Logsource != nil && !fires[*r.Match.Logsource] {
 				t.Errorf("%s/%s: logsource %+v has no positive fixture that fires", p.Pack, r.ID, *r.Match.Logsource)
 			}
 		}
@@ -377,6 +385,50 @@ func extraFixtureRecords(t *testing.T) []endpoint.Record {
 				t.Fatal(err)
 			}
 			res, err := endpoint.Load(p, format)
+			if err != nil {
+				t.Fatal(err)
+			}
+			recs = append(recs, res.Records...)
+		}
+	}
+	return recs
+}
+
+// siemFixtureRecords loads every line of the SIEM port fixtures through its
+// adapter, one file per fixture and format.
+func siemFixtureRecords(t *testing.T) []endpoint.Record {
+	t.Helper()
+	data, err := os.ReadFile("../../testdata/upstream/threatdefence/siem/siem.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var recs []endpoint.Record
+	for i, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
+		var fx struct {
+			Lines []struct {
+				Fmt, File string
+				Line      json.RawMessage
+			}
+		}
+		if err := json.Unmarshal([]byte(line), &fx); err != nil {
+			t.Fatal(err)
+		}
+		byFile, formats := map[string][]string{}, map[string]string{}
+		for _, l := range fx.Lines {
+			s := string(l.Line)
+			var text string
+			if json.Unmarshal(l.Line, &text) == nil {
+				s = text
+			}
+			byFile[l.File] = append(byFile[l.File], s)
+			formats[l.File] = l.Fmt
+		}
+		for name, lines := range byFile {
+			p := filepath.Join(t.TempDir(), fmt.Sprintf("%d-%s", i, name))
+			if err := os.WriteFile(p, []byte(strings.Join(lines, "\n")+"\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			res, err := endpoint.Load(p, endpoint.Format(formats[name]))
 			if err != nil {
 				t.Fatal(err)
 			}

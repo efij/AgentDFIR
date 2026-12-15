@@ -7,6 +7,38 @@
       "path": "LICENSE"
     },
     {
+      "blob": "647c5a53c84ce568ed647d9c853a4641438f4594",
+      "path": "behaviors/sentinel/hunting/01-ai-agent-in-auto-approve-mode-driving-attack-tools.kql"
+    },
+    {
+      "blob": "c1f124a6d55c259f02da0aaa0552592a290612ec",
+      "path": "behaviors/sentinel/hunting/02-ai-model-api-traffic-from-servers.kql"
+    },
+    {
+      "blob": "fbe82fedacb71d9c750c24734523a04404766ca2",
+      "path": "behaviors/sentinel/hunting/03-ai-agent-page-reader-next-to-attack-traffic.kql"
+    },
+    {
+      "blob": "8a7693c7d76f9b39b958986a865bc48db33e4a9a",
+      "path": "behaviors/sentinel/hunting/04-user-agent-family-burst-from-one-source.kql"
+    },
+    {
+      "blob": "5b3885f8b35262c84a03bab27f8750044b86c2e9",
+      "path": "behaviors/sentinel/hunting/07-azure-capability-checks-validate-sweeps-and-kudu-sign-ins.kql"
+    },
+    {
+      "blob": "07fec1b962c741b79e624e3eb2f2d02bb68ee084",
+      "path": "behaviors/sentinel/hunting/08-aws-credentials-used-at-machine-speed.kql"
+    },
+    {
+      "blob": "4e0fcffe8c8206ea313d9383a47c5366a5a1b960",
+      "path": "behaviors/sentinel/hunting/09-aws-permission-testing-and-the-foothold-that-follows.kql"
+    },
+    {
+      "blob": "437252b0b41ed00c83349e51fab05ba5a9808f1c",
+      "path": "behaviors/sentinel/hunting/10-probes-for-ai-assistant-files-mcp-servers-and-model-endpoints.kql"
+    },
+    {
       "blob": "d4ae2282890566ce51d388a22c4382c5513cfcd7",
       "path": "behaviors/sigma/cloud/aws/aws_cloudtrail_access_denied.yml"
     },
@@ -191,6 +223,10 @@
       "path": "feeds/suricata/td-ipv4.lst"
     },
     {
+      "blob": "bb8fd9837d071f64567175495f2fbcb081dbf9ce",
+      "path": "frameworks/agent-zero/sentinel/hunting/01-agent-zero-on-a-host-or-exposed.kql"
+    },
+    {
       "blob": "337934d57c1d97e363b179b46358e4691e17bd38",
       "path": "frameworks/agent-zero/sigma/process_creation/proc_creation_agent_zero_container_or_tunnel.yml"
     },
@@ -209,6 +245,10 @@
     {
       "blob": "d6e58e0b9297ad070292a9b744df3ff35d021b29",
       "path": "frameworks/agent-zero/zeek/intel/agent-zero.intel"
+    },
+    {
+      "blob": "edc4bfbf3dad02493be88cda5b875442df5dca69",
+      "path": "frameworks/agentic-bug-hunter/sentinel/hunting/01-agentic-bug-hunter-on-a-host.kql"
     },
     {
       "blob": "9711a1fc5019b6d2583c503fa65b8f6dd1b7572b",
@@ -295,6 +335,10 @@
       "path": "frameworks/apex/zeek/intel/apex.intel"
     },
     {
+      "blob": "8eaf1b0c5ea902c27a356100c06e7ebc66eeb2d6",
+      "path": "frameworks/ares/sentinel/hunting/03-ares-markers-in-web-and-proxy-logs.kql"
+    },
+    {
       "blob": "39f5829026f62c4825a0e01cda8471e1051dd792",
       "path": "frameworks/ares/sigma/file_event/file_event_lnx_ares_files.yml"
     },
@@ -341,6 +385,10 @@
     {
       "blob": "65cc6e7e399624222370c6df4ac9e581a4aaa7af",
       "path": "frameworks/ares/yara/ares.yar"
+    },
+    {
+      "blob": "1b9241dd46cf3b129e6a66309c928c3994af7031",
+      "path": "frameworks/aria-x/sentinel/hunting/01-aria-x-on-a-host.kql"
     },
     {
       "blob": "531c050ac302d519d57dd1d1e9e59dcdae2e7adf",
@@ -413,6 +461,38 @@
     {
       "blob": "4faeb2fa33ce72083f781d1f39cac9bd1d487f25",
       "path": "frameworks/artemis/zeek/intel/artemis.intel"
+    },
+    {
+      "blob": "a6bb6ac87eca421f91efc313eaa89e4d3e2ee572",
+      "path": "frameworks/artex/sentinel/hunting/04-application-reconnaissance-in-web-logs.kql"
+    },
+    {
+      "blob": "9896ad5cdbbf39d11fe38c1ec200536c6034b7be",
+      "path": "frameworks/artex/sentinel/hunting/23-norma-page-reads-and-the-enrichment-probe.kql"
+    },
+    {
+      "blob": "c9d9e12b88f53306e35714df736079a99b58bb90",
+      "path": "frameworks/artex/sentinel/hunting/26-headless-browser-and-agent-clients-signing-in.kql"
+    },
+    {
+      "blob": "5244acd607cb6f53536546871c79158882cf9397",
+      "path": "frameworks/artex/sentinel/hunting/27-accounts-registered-by-a-probing-source.kql"
+    },
+    {
+      "blob": "431da175ada9e8f838054c8fe975d97e089617b1",
+      "path": "frameworks/artex/sentinel/hunting/28-artex-running-on-a-monitored-host.kql"
+    },
+    {
+      "blob": "7a2f812b6dad41f9ed8df47df28718c24ba4ed89",
+      "path": "frameworks/artex/sentinel/hunting/29-artex-console-traffic-in-proxy-logs.kql"
+    },
+    {
+      "blob": "fd55089fe211985134150cd37ccd63ca5b095f31",
+      "path": "frameworks/artex/sentinel/hunting/30-bracketed-paste-bytes-in-shell-input.kql"
+    },
+    {
+      "blob": "a809f18d666b82fd94aa31cf84938a578f1ed4dc",
+      "path": "frameworks/artex/sentinel/hunting/31-antifox-iis-web-shell-then-aws-enumeration.kql"
     },
     {
       "blob": "7e85b48141f80930b9744a6111bfa9b45120a856",
@@ -555,6 +635,14 @@
       "path": "frameworks/autopentester/yara/autopentester.yar"
     },
     {
+      "blob": "245e4dd605c9eca008a27565d1fe36a0675e9fa2",
+      "path": "frameworks/autopt/sentinel/hunting/01-autopt-on-a-host.kql"
+    },
+    {
+      "blob": "712c32facaba033bc8a93a15d17fe242805918df",
+      "path": "frameworks/autopt/sentinel/hunting/03-autopt-markers-in-web-and-proxy-logs.kql"
+    },
+    {
       "blob": "48fd06aeeb159e770e31ccdafa07f28644025d4c",
       "path": "frameworks/autopt/sigma/file_event/file_event_autopt_results.yml"
     },
@@ -587,6 +675,10 @@
       "path": "frameworks/autopt/zeek/intel/autopt.intel"
     },
     {
+      "blob": "e4de954cd2e826288d6245896d86144bb6d1eb7e",
+      "path": "frameworks/autoredteam/sentinel/hunting/01-autoredteam-on-a-host.kql"
+    },
+    {
       "blob": "770e144b368ebaebaacddb5b89f60d6c8695ea6b",
       "path": "frameworks/autoredteam/sigma/process_creation/proc_creation_lnx_autoredteam_operator_tooling.yml"
     },
@@ -609,6 +701,14 @@
     {
       "blob": "7cfe57ddb034531ed00e3b3075946ba07c115164",
       "path": "frameworks/autoredteam/yara/autoredteam.yar"
+    },
+    {
+      "blob": "611e228043b5e32acfe57eb4ed5b89bfbbc15943",
+      "path": "frameworks/blitzstrike/sentinel/hunting/01-blitzstrike-on-a-host.kql"
+    },
+    {
+      "blob": "625bde72f83acc4698cbece63b3acc7aa49c7bb4",
+      "path": "frameworks/blitzstrike/sentinel/hunting/03-blitzstrike-markers-in-web-and-proxy-logs.kql"
     },
     {
       "blob": "8ebbf4d17df7092ed659babdec838d301c78f0db",
@@ -647,6 +747,14 @@
       "path": "frameworks/blitzstrike/zeek/intel/blitzstrike.intel"
     },
     {
+      "blob": "b4125a61269f7682b0af22b70237840c54805c1c",
+      "path": "frameworks/breachweave/sentinel/hunting/01-breachweave-on-a-host.kql"
+    },
+    {
+      "blob": "30f1d3362dba94e1171555c5542ca38ca1dc9201",
+      "path": "frameworks/breachweave/sentinel/hunting/03-breachweave-markers-in-web-and-proxy-logs.kql"
+    },
+    {
       "blob": "4d9708da2f0f2b76c6efddd1dee5049429cb304f",
       "path": "frameworks/breachweave/sigma/file_event/file_event_breachweave_files.yml"
     },
@@ -683,6 +791,10 @@
       "path": "frameworks/bugtraceai/suricata/bugtraceai-ip.rules"
     },
     {
+      "blob": "8a80d390af2de58dfb03409efbfc4c140be39393",
+      "path": "frameworks/burp-ai-agent/sentinel/hunting/01-burp-ai-agent-on-a-host.kql"
+    },
+    {
       "blob": "373d3249cd9a20fc6254215ae02cbd91cb65a94b",
       "path": "frameworks/burp-ai-agent/sigma/dns_query/dns_query_burp_ai_agent_test_domains.yml"
     },
@@ -713,6 +825,10 @@
     {
       "blob": "9298bb8b3ce30cb9d2c2b23b6f21d6807776590b",
       "path": "frameworks/burp-ai-agent/yara/burp-ai-agent.yar"
+    },
+    {
+      "blob": "297013677ee094671ddacd39dc574e6f7ce12c89",
+      "path": "frameworks/cai/sentinel/hunting/03-cai-telemetry-api-and-fetch-markers-in-network-logs.kql"
     },
     {
       "blob": "91336b0cbfd0df8222166dc7bea454c27cc8a31e",
@@ -783,6 +899,18 @@
       "path": "frameworks/cain/yara/cain.yar"
     },
     {
+      "blob": "0755c92d2cac00f2b439d746a3c771e9f3cf8d5f",
+      "path": "frameworks/cairn/sentinel/hunting/03-cairn-server-dispatcher-and-workers-on-a-host.kql"
+    },
+    {
+      "blob": "959a4de37c260d6547e768b111d90473afe972db",
+      "path": "frameworks/cairn/sentinel/hunting/05-uploader-shells-and-skimmer-loaders-on-web-servers.kql"
+    },
+    {
+      "blob": "361288c3b2e3d24d7e2758608f0af8f693d71821",
+      "path": "frameworks/cairn/sentinel/hunting/06-card-data-staging-and-wipe-in-databases.kql"
+    },
+    {
       "blob": "fe595ea97fac4d4fba06696d74e135d1e4e96232",
       "path": "frameworks/cairn/sigma/dns_query/dns_query_cairn_campaign_skimmer_hosts.yml"
     },
@@ -823,6 +951,14 @@
       "path": "frameworks/chufeng/suricata/chufeng-ip.rules"
     },
     {
+      "blob": "a31f6c0fb22a69b92d14a2c7ba76b717fe857b2e",
+      "path": "frameworks/chying-agent/sentinel/hunting/01-chying-agent-on-a-host.kql"
+    },
+    {
+      "blob": "eca8d8ce5ca2c6667ac60c0b9c78d6273454035b",
+      "path": "frameworks/chying-agent/sentinel/hunting/03-chying-agent-dashboard-and-web-terminal-markers.kql"
+    },
+    {
       "blob": "d3c52d2a2826f69e046b86242d4f4e92df8fe7f0",
       "path": "frameworks/chying-agent/sigma/file_event/file_event_chying_agent_files.yml"
     },
@@ -845,6 +981,10 @@
     {
       "blob": "03caee76c5b6b51f35f062426b281ede3e87f080",
       "path": "frameworks/chying-agent/yara/chying-agent.yar"
+    },
+    {
+      "blob": "5fefa44914695e7a2770ef4863e0a03fdceaeebd",
+      "path": "frameworks/clearwing/sentinel/hunting/01-clearwing-on-a-host.kql"
     },
     {
       "blob": "439eaa90f5cbdb4c64807f9771ada6372524adde",
@@ -967,6 +1107,10 @@
       "path": "frameworks/ctf-agent/zeek/intel/ctf-agent.intel"
     },
     {
+      "blob": "42c336d7cc009c80a99d486acc8bde5aaa0997c9",
+      "path": "frameworks/cyber-autoagent/sentinel/hunting/04-threat-emulation-markers-on-targets.kql"
+    },
+    {
       "blob": "33904579309bcb25ee5a7b020337fec204c47d73",
       "path": "frameworks/cyber-autoagent/sigma/dns_query/dns_query_cyber_autoagent_dalfox_callback.yml"
     },
@@ -1009,6 +1153,10 @@
     {
       "blob": "bbc156b02810228323476fdbcdb331727fe63d27",
       "path": "frameworks/cyber-autoagent/yara/cyber-autoagent.yar"
+    },
+    {
+      "blob": "cf943bf40dedb8794276ca02c11070e0e7fbde9d",
+      "path": "frameworks/cyber-harness/sentinel/hunting/01-cyber-harness-on-a-host.kql"
     },
     {
       "blob": "f487a487f636170746b94c060c205d84817553c9",
@@ -1081,6 +1229,10 @@
     {
       "blob": "382557d0e90b86547bc110371d274e42a35ff2a0",
       "path": "frameworks/cyberstrike/suricata/cyberstrike-ip.rules"
+    },
+    {
+      "blob": "c2809066bc558cc37a7083999616c37c74c04b50",
+      "path": "frameworks/cyberstrikeai/sentinel/hunting/05-cyberstrikeai-console-on-your-network.kql"
     },
     {
       "blob": "a6bfc4bc693fff51ac8fb02b84e8c0a18fbbcb2b",
@@ -1171,6 +1323,10 @@
       "path": "frameworks/darkmoon/zeek/intel/darkmoon.intel"
     },
     {
+      "blob": "57351253dbe6e87a83fbb55bf0aa26e2a7203f0b",
+      "path": "frameworks/deadend-cli/sentinel/hunting/02-deadend-cli-markers-in-web-and-proxy-logs.kql"
+    },
+    {
       "blob": "f78fbf1f0d03c666b9301645c42d40f445da7746",
       "path": "frameworks/deadend-cli/sigma/dns_query/dns_query_deadend_cli_trace_collector.yml"
     },
@@ -1243,6 +1399,10 @@
       "path": "frameworks/decepticon/zeek/intel/decepticon.intel"
     },
     {
+      "blob": "84ed5bc743fc2f58522383e4cc8314b885355d70",
+      "path": "frameworks/echidna/sentinel/hunting/01-echidna-server-on-a-host.kql"
+    },
+    {
       "blob": "368d31b0f096ffef9d211b5f902842848025e43a",
       "path": "frameworks/echidna/sigma/process_creation/proc_creation_lnx_echidna_server_helpers.yml"
     },
@@ -1267,6 +1427,10 @@
       "path": "frameworks/exploit-agent/yara/exploit-agent.yar"
     },
     {
+      "blob": "5b3c37a210826e3fcba04def0ea47e70217e440d",
+      "path": "frameworks/ghostcrew-pentestagent/sentinel/hunting/03-ghostcrew-pentestagent-mcp-server-and-browser.kql"
+    },
+    {
       "blob": "eeb3109240c896a9a87651a76f50b07126cfd47c",
       "path": "frameworks/ghostcrew-pentestagent/sigma/file_event/file_event_ghostcrew_pentestagent_files.yml"
     },
@@ -1289,6 +1453,10 @@
     {
       "blob": "4f1cfdb92456a9a25268edc53050e74f9fa4cb2f",
       "path": "frameworks/ghostcrew-pentestagent/yara/ghostcrew-pentestagent.yar"
+    },
+    {
+      "blob": "d813691e966c6e61575386f6a6cc834d62ce5376",
+      "path": "frameworks/guardian/sentinel/hunting/01-guardian-on-a-host.kql"
     },
     {
       "blob": "8f040aba589a13363c15b9e0200a440d37d34bfb",
@@ -1331,6 +1499,10 @@
       "path": "frameworks/guardian/zeek/intel/guardian.intel"
     },
     {
+      "blob": "96706a8410c24943ea95c6bd53b1c58b3b527107",
+      "path": "frameworks/h-pentest/sentinel/hunting/01-h-pentest-on-a-host.kql"
+    },
+    {
       "blob": "c3b9120ce9a709507d61bd92420759671cf47752",
       "path": "frameworks/h-pentest/sigma/file_event/file_event_lnx_h_pentest_files.yml"
     },
@@ -1353,6 +1525,10 @@
     {
       "blob": "63ec053a44052e53f2ea461ca2312e3f609212c4",
       "path": "frameworks/h-pentest/yara/h-pentest.yar"
+    },
+    {
+      "blob": "c1c63449580712c8a4b79ed6ed79442b304d9184",
+      "path": "frameworks/hackingbuddygpt/sentinel/hunting/03-hackingbuddygpt-markers-in-web-and-proxy-logs.kql"
     },
     {
       "blob": "03fb9edddef1ef919ef660af5a0035519b71a845",
@@ -1415,6 +1591,18 @@
       "path": "frameworks/hacksynth/yara/hacksynth.yar"
     },
     {
+      "blob": "6c4a6e031ee8894428dbe06017ea83873c49aed9",
+      "path": "frameworks/hermes/sentinel/hunting/01-hermes-in-attack-mode-on-a-host.kql"
+    },
+    {
+      "blob": "29e5b40b2ec76cbae4424ab536df2501e87eb3aa",
+      "path": "frameworks/hermes/sentinel/hunting/03-carbonato-docker-worm-running-hermes.kql"
+    },
+    {
+      "blob": "9867f537d172d0c58733590757b787427865b5fe",
+      "path": "frameworks/hermes/sentinel/hunting/04-hermes-consoles-telegram-and-exposed-results.kql"
+    },
+    {
       "blob": "0f60421bf7b630af4806e3cc64bbd9fe3d2041ec",
       "path": "frameworks/hermes/sigma/file_event/file_event_lnx_hermes_attack_files.yml"
     },
@@ -1451,6 +1639,10 @@
       "path": "frameworks/hermes/zeek/intel/hermes.intel"
     },
     {
+      "blob": "03b76bdec545dc6bda31e0b94de5bf3d711e714c",
+      "path": "frameworks/hexstrike-redteam/sentinel/hunting/01-hexstrike-redteam-on-a-host.kql"
+    },
+    {
       "blob": "832cb5701cc56d31ec3536fdd10268a304cde85e",
       "path": "frameworks/hexstrike-redteam/sigma/file_event/file_event_lnx_hexstrike_redteam_boaz_output.yml"
     },
@@ -1483,6 +1675,10 @@
       "path": "frameworks/hexstrike-redteam/zeek/intel/hexstrike-redteam.intel"
     },
     {
+      "blob": "5fb8a948cf6ab9b68f20a3b93adcaf3223a2f2a5",
+      "path": "frameworks/hexstrike/sentinel/hunting/03-hexstrike-server-on-a-host.kql"
+    },
+    {
       "blob": "6b5719d0a73e2b10369d0216867977d6b4bc1bdc",
       "path": "frameworks/hexstrike/sigma/process_creation/proc_creation_lnx_hexstrike_server_or_mcp_client.yml"
     },
@@ -1513,6 +1709,18 @@
     {
       "blob": "bd3a66ba8e6fad240829139f5c77729251c24040",
       "path": "frameworks/hexstrike/zeek/hexstrike/main.zeek"
+    },
+    {
+      "blob": "b40265bb503c93281214ed5d890d4a495503c768",
+      "path": "frameworks/incalmo/sentinel/hunting/01-incalmo-c2-on-a-host.kql"
+    },
+    {
+      "blob": "b4c083ed5eb52654a10971d5b1b276765763590d",
+      "path": "frameworks/incalmo/sentinel/hunting/02-incalmo-implant-and-commands-on-your-hosts.kql"
+    },
+    {
+      "blob": "7dd54da9349704ec97c3bd4601d79266faf62155",
+      "path": "frameworks/incalmo/sentinel/hunting/03-incalmo-c2-protocol-and-api-in-network-logs.kql"
     },
     {
       "blob": "ab04fc79dce56b8eb4179a0101ff41bd113f34b4",
@@ -1591,6 +1799,10 @@
       "path": "frameworks/kaligpt/zeek/intel/kaligpt.intel"
     },
     {
+      "blob": "7f9787d2721aa5f5689e6be1c8773dc494d7679e",
+      "path": "frameworks/lazyown/sentinel/hunting/01-lazyown-on-a-host.kql"
+    },
+    {
       "blob": "5012d4453a3b65d8239dbc10065d1fe4e458804a",
       "path": "frameworks/lazyown/sigma/dns_query/dns_query_lazyown_dns_c2.yml"
     },
@@ -1643,6 +1855,10 @@
       "path": "frameworks/luan1aoagent/zeek/luan1aoagent/main.zeek"
     },
     {
+      "blob": "1f7e7aa9d29de31887d1682d0a7ac2b0c16ad8b5",
+      "path": "frameworks/mcp-kali-server/sentinel/hunting/01-mcp-kali-server-on-a-host.kql"
+    },
+    {
       "blob": "48770c5f159f6698293b4e3a09e0a396966e1bde",
       "path": "frameworks/mcp-kali-server/sigma/file_event/file_event_lnx_mcp_kali_server_files.yml"
     },
@@ -1673,6 +1889,10 @@
     {
       "blob": "4b842f41ba26276a9bd7790d0936c1203cca4459",
       "path": "frameworks/mcp-kali-server/yara/mcp-kali-server.yar"
+    },
+    {
+      "blob": "f836671a84ec7e27690da123f0650281fb76c1d0",
+      "path": "frameworks/mergen/sentinel/hunting/02-mergen-markers-in-web-and-proxy-logs.kql"
     },
     {
       "blob": "b257546d137d241d794dcba6cd60df04d1d99bcf",
@@ -1779,6 +1999,10 @@
       "path": "frameworks/nebula/zeek/intel/nebula.intel"
     },
     {
+      "blob": "a962936b70546ba4f63edae8fc531eafdf46e2f8",
+      "path": "frameworks/neurosploit/sentinel/hunting/01-neurosploit-on-a-host.kql"
+    },
+    {
       "blob": "e4cc945284d9f39e20b64a2b06017851ec9c6adc",
       "path": "frameworks/neurosploit/sigma/dns_query/dns_query_neurosploit_oob_callback.yml"
     },
@@ -1831,6 +2055,10 @@
       "path": "frameworks/neurosploit/zeek/intel/neurosploit.intel"
     },
     {
+      "blob": "598ba309d51fa64706ee9dd28c105b52807c17ab",
+      "path": "frameworks/numasec/sentinel/hunting/01-numasec-on-a-host.kql"
+    },
+    {
       "blob": "7ae03f0c03640fecc29f91c940415c2004853fc5",
       "path": "frameworks/numasec/sigma/file_event/file_event_numasec_files.yml"
     },
@@ -1867,6 +2095,10 @@
       "path": "frameworks/numasec/zeek/intel/numasec.intel"
     },
     {
+      "blob": "37087e32cc278866be32a7b6dc70b722da6929bc",
+      "path": "frameworks/nyxstrike/sentinel/hunting/01-nyxstrike-on-a-host.kql"
+    },
+    {
       "blob": "137f31b879edc93b78301f6701e5336f74c9ac38",
       "path": "frameworks/nyxstrike/sigma/file_event/file_event_lnx_nyxstrike_data.yml"
     },
@@ -1901,6 +2133,10 @@
     {
       "blob": "bf3a6ba8a007cda92c1d6697ac310e7648feb6ba",
       "path": "frameworks/open-kritt/suricata/open-kritt-ip.rules"
+    },
+    {
+      "blob": "edd5f2380ca328051af48676fd053bd126e2c105",
+      "path": "frameworks/openhack/sentinel/hunting/01-openhack-on-a-host.kql"
     },
     {
       "blob": "ee1b6022f38a2f4f92f4a1d4c93dd62b58e644da",
@@ -1951,6 +2187,14 @@
       "path": "frameworks/openhack/zeek/intel/openhack.intel"
     },
     {
+      "blob": "58c62b29baacca4f4b9e942b611a7007d06bd583",
+      "path": "frameworks/pentagi/sentinel/hunting/04-every-page-fetched-twice-at-once.kql"
+    },
+    {
+      "blob": "1a3ff28e070c1e747c0aedbed185d7ff8150dcee",
+      "path": "frameworks/pentagi/sentinel/hunting/05-pentagi-console-traffic-in-proxy-logs.kql"
+    },
+    {
       "blob": "c69c04ba8f8ff4f6b41105ffaccbad30ae74937b",
       "path": "frameworks/pentagi/sigma/dns_query/dns_query_pentagi_update_service.yml"
     },
@@ -1977,6 +2221,10 @@
     {
       "blob": "3079573e2cd2789a2bd1c207714fb89f87913d7b",
       "path": "frameworks/pentagi/zeek/intel/pentagi.intel"
+    },
+    {
+      "blob": "0e72ee9b24dce8b9d3695416b191816dac1ed1e5",
+      "path": "frameworks/pentest-agent-suite/sentinel/hunting/01-pentest-agent-suite-on-a-host.kql"
     },
     {
       "blob": "a575aff51c78c26b268a52527cc783a2f7c258bd",
@@ -2083,6 +2331,10 @@
       "path": "frameworks/pentest-copilot/zeek/intel/pentest-copilot.intel"
     },
     {
+      "blob": "bb402713bf98c33fc8a5b0de6bcfa7bfea68fe1b",
+      "path": "frameworks/pentest-harness/sentinel/hunting/01-pentest-harness-on-a-host.kql"
+    },
+    {
       "blob": "8394c6f08b95f331f821da70ff7f04f5027bb118",
       "path": "frameworks/pentest-harness/sigma/file_event/file_event_pentest_harness_home_files.yml"
     },
@@ -2139,6 +2391,10 @@
       "path": "frameworks/pentestagent/yara/pentestagent.yar"
     },
     {
+      "blob": "e30c3f9107db39104bc996f642ddd01a44e9bbef",
+      "path": "frameworks/pentestcode/sentinel/hunting/01-pentestcode-on-a-host.kql"
+    },
+    {
       "blob": "67bafb318f07089ddbd02eef625bbd46985aa33d",
       "path": "frameworks/pentestcode/sigma/file_event/file_event_pentestcode_files.yml"
     },
@@ -2179,6 +2435,10 @@
       "path": "frameworks/pentestcode/zeek/intel/pentestcode.intel"
     },
     {
+      "blob": "7b835606df38089874e973c03821c6ee9f20cb36",
+      "path": "frameworks/pentesterflow/sentinel/hunting/01-pentesterflow-on-a-host.kql"
+    },
+    {
       "blob": "c8bf3a7b0fcc3f5a05bd569293d3e8b95c35fafb",
       "path": "frameworks/pentesterflow/sigma/file_event/file_event_pentesterflow_files.yml"
     },
@@ -2209,6 +2469,10 @@
     {
       "blob": "3750bed4e1f9a302d7c2607a3ac4e88da7bee48a",
       "path": "frameworks/pentesterflow/zeek/intel/pentesterflow.intel"
+    },
+    {
+      "blob": "e3d583572904ba42d696b3d5186cbc53974eee5e",
+      "path": "frameworks/pentestgpt/sentinel/hunting/03-pentestgpt-telemetry-and-inspector-in-network-logs.kql"
     },
     {
       "blob": "a6b750eae73537e089cfee8f1dd4d7898ae29fab",
@@ -2339,6 +2603,10 @@
       "path": "frameworks/redai/yara/redai.yar"
     },
     {
+      "blob": "4199c6bfa98120bfbdfdf9c6ce98bfc9cdbfb507",
+      "path": "frameworks/redamon/sentinel/hunting/01-redamon-on-a-host.kql"
+    },
+    {
       "blob": "2d8b06a84ad01af3893d098fb77823df91f9aca6",
       "path": "frameworks/redamon/sigma/dns_query/dns_query_redamon_ownership_check.yml"
     },
@@ -2369,6 +2637,10 @@
     {
       "blob": "a1bbebcd8cd063fbfd2adc22b04a5bee35a2df41",
       "path": "frameworks/redcell/suricata/redcell-ip.rules"
+    },
+    {
+      "blob": "2c7b49da021f235449e510767b05dfa86d6444fb",
+      "path": "frameworks/sage-mythic/sentinel/hunting/03-sage-mythic-phoenix-and-model-traffic-in-web-and-proxy-logs.kql"
     },
     {
       "blob": "501551de72616c7ac4134db6d435e6bfe2d59f38",
@@ -2411,6 +2683,10 @@
       "path": "frameworks/sage-mythic/yara/sage-mythic.yar"
     },
     {
+      "blob": "ebc9c2f1380b23468c7d29e6eacb155dfae81734",
+      "path": "frameworks/sapper-v2/sentinel/hunting/01-sapper-v2-on-a-host.kql"
+    },
+    {
       "blob": "1509366ced8cb9b579fd7ca206dfc127b38d716f",
       "path": "frameworks/sapper-v2/sigma/file_event/file_event_lnx_sapper_v2_files.yml"
     },
@@ -2433,6 +2709,10 @@
     {
       "blob": "ac8a2fc617b23b20edb465ffad759e5364f23bee",
       "path": "frameworks/sapper-v2/yara/sapper-v2.yar"
+    },
+    {
+      "blob": "16a2c35e8395bc1d4466665efc217b8f1a7fa36d",
+      "path": "frameworks/shannon/sentinel/hunting/01-shannon-on-a-host.kql"
     },
     {
       "blob": "bdf8d94c76474ba809802a08a77d6bceb646930d",
@@ -2487,6 +2767,10 @@
       "path": "frameworks/t3mp3st/suricata/t3mp3st-ip.rules"
     },
     {
+      "blob": "3e6aba4a3147d81cdc5d8769796033bb45f74a7f",
+      "path": "frameworks/vigilo/sentinel/hunting/01-vigilo-on-a-host.kql"
+    },
+    {
       "blob": "5010901fd663155ac8aa3317711e40327af0218f",
       "path": "frameworks/vigilo/sigma/file_event/file_event_lnx_vigilo_files.yml"
     },
@@ -2519,6 +2803,14 @@
       "path": "frameworks/vigilo/zeek/intel/vigilo.intel"
     },
     {
+      "blob": "7ffd1eae9083b0ccffe9d5c3844a5d052abbc789",
+      "path": "frameworks/virga/sentinel/hunting/01-virga-on-a-host.kql"
+    },
+    {
+      "blob": "d58ff16dcc15e0a58e93f1b6175104bd5cc5cf7a",
+      "path": "frameworks/virga/sentinel/hunting/03-virga-beacons-and-console-in-proxy-and-web-logs.kql"
+    },
+    {
       "blob": "018cf2d4a789af466670413ce48aaf1ee9d94207",
       "path": "frameworks/virga/sigma/file_event/file_event_virga_files.yml"
     },
@@ -2549,6 +2841,14 @@
     {
       "blob": "bf8a8a8009e1ffcf4acebdf8a8b7fc296076d7c0",
       "path": "frameworks/virga/zeek/intel/virga.intel"
+    },
+    {
+      "blob": "a3a17ad46119976637fa039ad9dd9c7c4aaa3c60",
+      "path": "frameworks/vulnbot/sentinel/hunting/01-vulnbot-on-a-host.kql"
+    },
+    {
+      "blob": "f69676ca913f16a1f4403433b2f73409c3e12f14",
+      "path": "frameworks/vulnbot/sentinel/hunting/03-vulnbot-api-and-model-downloads-in-proxy-logs.kql"
     },
     {
       "blob": "b7bb19b83b539da816ac77f4bf4e609c3d054e82",
@@ -2615,6 +2915,10 @@
       "path": "frameworks/z3r0/suricata/z3r0-ip.rules"
     },
     {
+      "blob": "8c1fcc4a8597048e3f53b90ea6730a9bed2ca6f1",
+      "path": "frameworks/zerosecurity/sentinel/hunting/01-zerosecurity-on-a-host.kql"
+    },
+    {
       "blob": "3248fec0c6bcaf9fbe8c708d1de644acc0bcc9a1",
       "path": "frameworks/zerosecurity/sigma/dns_query/dns_query_zerosecurity_cloud.yml"
     },
@@ -2657,6 +2961,66 @@
     {
       "blob": "41ceadeeb368a779dc7577ee2d623d3489995a8b",
       "path": "frameworks/zerosecurity/zeek/intel/zerosecurity.intel"
+    },
+    {
+      "blob": "4f160877cf6c5c9477355402991b2742a52cf489",
+      "path": "general/sentinel/analytics/config-backup-file-served.yaml"
+    },
+    {
+      "blob": "a121dd63b0b6a6aa30103b257857926afd8c9373",
+      "path": "general/sentinel/analytics/service-principal-self-role-assignment.yaml"
+    },
+    {
+      "blob": "818fee6b0bfc6fe4afec1ff37e7c210faba3decb",
+      "path": "general/sentinel/hunting/03-kerbrute-enumeration-and-netexec-fan-out.kql"
+    },
+    {
+      "blob": "ef1f20b9fcfff579fe4e5f1f3d21ffbd8cbe77f4",
+      "path": "general/sentinel/hunting/04-server-calls-back-to-the-address-that-probed-it.kql"
+    },
+    {
+      "blob": "2d7ccd8b5759886120466a6b007f684ce9be27f2",
+      "path": "general/sentinel/hunting/06-a-spray-that-ends-in-a-successful-sign-in.kql"
+    },
+    {
+      "blob": "95ea3f09d894e5dcee9f028b188bdf0c9bb0a2e3",
+      "path": "general/sentinel/hunting/07-service-principal-secret-failures-then-success.kql"
+    },
+    {
+      "blob": "da8a1ebf119b76bd8fee73426d2a1b6815786222",
+      "path": "general/sentinel/hunting/09-bulk-key-vault-secret-reads.kql"
+    },
+    {
+      "blob": "22f4e615de9c3aa5be661bd60bb96688b60294fd",
+      "path": "general/sentinel/hunting/11-cognito-sign-up-abuse-and-the-discovery-sweep-after-it.kql"
+    },
+    {
+      "blob": "42d74af52d3a05c37b2470e9eea867e94c78b608",
+      "path": "general/sentinel/hunting/13-scripts-written-into-web-directories.kql"
+    },
+    {
+      "blob": "c87d55bb113d69bbf7bdbc55688030e7e3e86327",
+      "path": "general/sentinel/hunting/14-servers-calling-webhook-and-tunnel-services.kql"
+    },
+    {
+      "blob": "0b08933705d190f35aaebf5245a3fd2796fd288b",
+      "path": "general/sentinel/hunting/15-kerberoasting-dcsync-and-winrm-fan-out.kql"
+    },
+    {
+      "blob": "9e44a0d4e47b00cb5175c57b79128ea1796b49f9",
+      "path": "general/sentinel/hunting/16-scripted-microsoft-graph-bursts-by-an-application.kql"
+    },
+    {
+      "blob": "7a540aa4de7fabba1a18527493842ab47bef6d92",
+      "path": "general/sentinel/hunting/19-commands-reading-several-kinds-of-secret-files.kql"
+    },
+    {
+      "blob": "06be6fbbe21117389d8709f0a796c05aff3088c1",
+      "path": "general/sentinel/hunting/20-short-lived-web-shells-with-numbered-names.kql"
+    },
+    {
+      "blob": "59e7983045315dff32326c1d192ef765c17cb2e5",
+      "path": "general/sentinel/hunting/21-one-client-sweeping-many-paths-in-a-minute.kql"
     },
     {
       "blob": "5b49bc57618a83f0791d9a2e20c2333acca2a08a",
@@ -2923,6 +3287,10 @@
       "path": "general/sigma/web/web_wsus_admin_api_from_internet.yml"
     },
     {
+      "blob": "7a6c376154d01b58780645daad4f708fb93683d9",
+      "path": "general/suricata-eve/eve_hunts.py"
+    },
+    {
       "blob": "a2409c88a7f1f3b5f164350edf02b746b32fd842",
       "path": "iocs/indicators.csv"
     },
@@ -2973,6 +3341,26 @@
     {
       "blob": "669317cae3aa40530ac8bc6f6114515eda18f799",
       "path": "tests/benign/network/benign-baseline.pcap"
+    },
+    {
+      "blob": "594810f870fb8812d25ff8bb099a266f27564068",
+      "path": "tests/eve/run_tests.py"
+    },
+    {
+      "blob": "a379d933a9f13f539e187e6cadce9fe0e0b6d12c",
+      "path": "tests/kql/fixtures/behaviors/hunting/10-probes-for-ai-assistant-files-mcp-servers-and-model-endpoints.jsonl"
+    },
+    {
+      "blob": "8bcd38747d51b286c8fe1c192711d1d1e15ca35b",
+      "path": "tests/kql/fixtures/general/hunting/19-commands-reading-several-kinds-of-secret-files.jsonl"
+    },
+    {
+      "blob": "4f828a74dbd43bfd4b333dd7beeb03d55aa0dcf3",
+      "path": "tests/kql/fixtures/general/hunting/20-short-lived-web-shells-with-numbered-names.jsonl"
+    },
+    {
+      "blob": "ed7a5e4de2d14ddcd424730b4d92009fe183c811",
+      "path": "tests/kql/fixtures/general/hunting/21-one-client-sweeping-many-paths-in-a-minute.jsonl"
     },
     {
       "blob": "bc3bbfee673817846b1dcfd07798d9084dad36a2",
@@ -4404,19 +4792,21 @@
     }
   ],
   "generator": "tools/sigma-import/generate.py",
-  "generator_version": "8",
+  "generator_version": "9",
   "license": "MIT",
   "outputs": {
     "rules/threatdefence-network.json": "bac417451bba7d60c8517b20152a20b0a41923a5807c1fc1cd771eca7e2a77f2",
+    "rules/threatdefence-siem.json": "b9359bf61aa5ec79d28e5efbffe91032408dcfdfa365cb5c4d609e7c4c41f180",
     "rules/threatdefence-sigma.json": "f87d82b5a4b247673d38edc95050d7b2be545d6b6cc526014925b9920e1b29ef",
     "rules/threatdefence-yara.json": "17422527cd6a57b448bf81506a603472c219ccf694c666ec1b0dbafc94181708",
-    "rules/upstream/inventory.json": "35b8b9808087138899ad665e343105e73947c2ce22dc7a830bfc0a3e43bd3cdc",
+    "rules/upstream/inventory.json": "2c69c3490d95185bf244d51944e9eea3ed884972d8812a048c2fa721160641d7",
     "rules/upstream/ja4-labels.json": "6aee9fc7833e0ec30190e8b4df9b447f24dbdc5aa73c0cf318abe3a3ec197374",
     "rules/upstream/threatdefence-iocs.json": "9b05556e40b340298ee48578a363962f3730597e39e7e551839e58d1a81884df",
     "testdata/upstream/threatdefence/network/extra.jsonl": "ed207fd5bb9fa025e135f8157bdce693ab4939c0cf647002659c73ac9ad71af0",
     "testdata/upstream/threatdefence/network/native-eve.jsonl": "ba9ea49e94e0651131d704a5340459fa4818f92feed13ae6d341426525abe287",
     "testdata/upstream/threatdefence/network/native-pcap.jsonl": "3db9e70082c738ed2127af76c3168d87ca44386a8f746158f42f6a0bf53c1996",
-    "testdata/upstream/threatdefence/network/ports-pcap.jsonl": "4c91d68081b41db5619cd06323b0be609dc5187a2e646e072f09b97e629e6c0f"
+    "testdata/upstream/threatdefence/network/ports-pcap.jsonl": "4c91d68081b41db5619cd06323b0be609dc5187a2e646e072f09b97e629e6c0f",
+    "testdata/upstream/threatdefence/siem/siem.jsonl": "e68679df304c4835b5a1dcfadc8a2ea5dae8aeefebd36a8f624dc044d9f466fc"
   },
   "pysigma_version": "2.2.0",
   "pyyaml_version": "6.0.4",

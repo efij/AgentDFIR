@@ -53,7 +53,8 @@ func TestCorrelationChaining(t *testing.T) {
 		recs = append(recs, extProc(t0.Add(time.Minute), host2, "login ok", "ok:1"))
 		return ruleCount(EvaluateExternal(recs, packs, ExternalOptions{}).Findings)
 	}
-	if got := run(3, "h1"); got["BURST"] != 1 || got["BRUTE"] != 1 {
+	// BURST feeds BRUTE and, without generate, reports nothing itself.
+	if got := run(3, "h1"); got["BURST"] != 0 || got["BRUTE"] != 1 {
 		t.Fatalf("3 failures then a success: %v", got)
 	}
 	if got := run(2, "h1"); got["BURST"] != 0 || got["BRUTE"] != 0 {
@@ -113,7 +114,7 @@ func TestCorrelationSkipsTimelessRecords(t *testing.T) {
 	packs := []rulepack.Pack{{Rules: []rulepack.Rule{
 		fieldsRule("X", "CommandLine", "whoami", anyProc, nil),
 		fieldsRule("XC", "CommandLine", "whoami", anyProc, &rulepack.Correlation{Type: "event_count", GroupBy: []string{"host"}, Timespan: "1h", GTE: 2}),
-		corrOnly("XR", &rulepack.Correlation{Type: "event_count", Rules: []string{"X"}, GroupBy: []string{"host"}, Timespan: "1h", GTE: 2}),
+		corrOnly("XR", &rulepack.Correlation{Type: "event_count", Rules: []string{"X"}, GroupBy: []string{"host"}, Timespan: "1h", GTE: 2, Generate: true}),
 	}}}
 	t0 := time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)
 	var recs []endpoint.Record
@@ -150,4 +151,36 @@ func TestCorrelationFindingTextNewTypes(t *testing.T) {
 		}
 	}
 	t.Fatal("XR did not fire")
+}
+
+// Sigma 2.1 generate: rules a correlation references report nothing on
+// their own unless a referencing correlation sets generate: true. They still
+// feed the correlation and count as evaluated.
+func TestCorrelationGenerate(t *testing.T) {
+	pack := func(gen bool) []rulepack.Pack {
+		return []rulepack.Pack{{Rules: []rulepack.Rule{
+			fieldsRule("STEP", "CommandLine", "curl", linuxProc, nil),
+			corrOnly("PAIR", &rulepack.Correlation{Type: "event_count", Rules: []string{"STEP"}, GroupBy: []string{"host"}, Timespan: "5m", GTE: 2, Generate: gen}),
+			corrOnly("TOP", &rulepack.Correlation{Type: "event_count", Rules: []string{"PAIR"}, GroupBy: []string{"host"}, Timespan: "5m", GTE: 1}),
+		}}}
+	}
+	t0 := time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)
+	one := []endpoint.Record{extProc(t0, "h1", "curl a", "c:1")}
+	two := append(one, extProc(t0.Add(time.Second), "h1", "curl b", "c:2"))
+	res := EvaluateExternal(one, pack(false), ExternalOptions{})
+	if got := ruleCount(res.Findings); len(got) != 0 {
+		t.Fatalf("a referenced rule alone reported: %v", got)
+	}
+	for _, c := range res.Coverage {
+		if c.Rule == "STEP" {
+			t.Fatalf("a non-generating rule listed as not evaluated: %+v", c)
+		}
+	}
+	// PAIR fires and feeds TOP, but is itself referenced: only TOP reports.
+	if got := ruleCount(EvaluateExternal(two, pack(false), ExternalOptions{}).Findings); got["TOP"] != 1 || got["PAIR"] != 0 || got["STEP"] != 0 {
+		t.Fatalf("chain without generate: %v", got)
+	}
+	if got := ruleCount(EvaluateExternal(two, pack(true), ExternalOptions{}).Findings); got["STEP"] != 2 || got["TOP"] != 1 {
+		t.Fatalf("generate: true keeps the step's findings: %v", got)
+	}
 }

@@ -24,6 +24,9 @@ func TestNetworkExtraFixtures(t *testing.T) {
 	}
 	ids := map[string]bool{}
 	for _, p := range packs {
+		if p.Pack != "threatdefence-network" { // the SIEM pack's Zeek ports have their own fixtures
+			continue
+		}
 		for _, r := range p.Rules {
 			if r.Match.Logsource != nil && r.Match.Logsource.Product == "pcap" {
 				continue // the body ports: pcap streams, rulepack.TestNetworkPackPcapFixtures

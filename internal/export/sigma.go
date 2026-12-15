@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -31,7 +32,9 @@ import (
 // Sigma selections; only pack rules are exported (documented limitation).
 // Fields rules with a correlation are skipped and counted: a Sigma
 // correlation is a second document over a named base rule, not a
-// selection, and the _rule extension has no Sigma form at all.
+// selection, and the _rule extension has no Sigma form at all. A rule such
+// a correlation references without generate is skipped too: it reports
+// only through the correlation, so exported alone it would alert alone.
 
 var sigmaTagRe = regexp.MustCompile(`^(T\d{4})(?:\.(\d{3}))?$`)
 
@@ -65,7 +68,7 @@ func WriteSigmaDir(packs []rulepack.Pack, dir string) ([]string, int, error) {
 // SigmaYAML renders one rule as a Sigma document, or "" when the rule has
 // no single-document Sigma form (a fields rule with a correlation).
 func SigmaYAML(p rulepack.Pack, r rulepack.Rule) string {
-	if r.Match.Type == "fields" && (r.Match.Correlation != nil || r.Match.Logsource == nil || len(r.Match.Selections) == 0) {
+	if r.Match.Type == "fields" && (r.Match.Correlation != nil || r.Match.Logsource == nil || len(r.Match.Selections) == 0 || quietIn(p, r.ID)) {
 		return ""
 	}
 	var b strings.Builder
@@ -229,4 +232,19 @@ func sigmaLevel(sev string) string {
 	default:
 		return "informational"
 	}
+}
+
+// quietIn reports whether id is referenced by correlations of p and none of
+// them sets generate (the engine's rule, correlate.ExternalEngine).
+func quietIn(p rulepack.Pack, id string) bool {
+	ref := false
+	for _, r := range p.Rules {
+		if c := r.Match.Correlation; c != nil && slices.Contains(c.Rules, id) {
+			if c.Generate {
+				return false
+			}
+			ref = true
+		}
+	}
+	return ref
 }

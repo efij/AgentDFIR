@@ -132,6 +132,10 @@ type Correlation struct {
 	Percentile float64            `json:"percentile,omitempty"` // value_percentile, 0 < p <= 100
 	// Aliases: alias name (used in GroupBy) -> referenced rule ID -> field.
 	Aliases map[string]map[string]string `json:"aliases,omitempty"`
+	// Generate (Sigma 2.1): the referenced rules also report on their own.
+	// Without it (Sigma's default) they only feed this correlation; a rule
+	// reports when it is referenced by no correlation or by one that sets it.
+	Generate bool `json:"generate,omitempty"`
 }
 
 // Pack is a versioned collection of rules.
