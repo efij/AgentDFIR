@@ -41,18 +41,17 @@ import (
 //	                   Cookie (Set-Cookie for a response) left out,
 //	                   duplicate names joined with ", ", trailing blanks
 //	                   trimmed (8.13.2, 8.13.29, 8.13.30)
-//	http.header_names  "\r\n" + each name + "\r\n", then an extra "\r\n" (8.13.32)
+//	http.header_names  "\r\n" + each name once + "\r\n", then an extra "\r\n" (8.13.32)
 //	http.cookie        the Cookie value, no leading space or CRLF (8.13.29)
 //	http.content_type  the Content-Type value
-//	http.uri           the request target with a leading "//" made "/", the
-//	                   one normalization the docs show (8.13.14); http.url
-//	                   is the target as sent
+//	http.url           the request target as sent; rules read Suricata's
+//	                   normalized http.uri, which rulepack derives from it
 //
 // The http.response_* names are the same buffers for the response.
 // Bodies (http.http_request_body, http.http_response_body) are decoded
-// (chunked, gzip), capped at pcapMaxBody, printable (bytes outside
-// printable ASCII, tab, CR and LF become "."), and share the record's
-// MaxRawBytes budget.
+// (chunked, gzip), capped at pcapMaxBody, printable (printable ASCII, tab,
+// CR, LF and printable UTF-8 text stay; every other byte becomes "."), and
+// share the record's MaxRawBytes budget.
 
 const (
 	FormatPcap Format = "pcap"

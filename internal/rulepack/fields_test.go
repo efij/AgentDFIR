@@ -597,3 +597,27 @@ func TestNewModifierCombinationsRejected(t *testing.T) {
 		}
 	}
 }
+
+// TestRequiredLiteral: the literal the regex prefilter demands is one
+// every match holds; case-folded, optional and alternative parts give none.
+func TestRequiredLiteral(t *testing.T) {
+	for pat, want := range map[string]string{
+		`(?s)^.*_next/static.*$`: "_next/static", `(?is)^.*abc.*$`: "", `foo|barbaz`: "", `a(?:bcd)+e`: "bcd",
+		`x?yz`: "yz", `(?:abc)?d`: "d", `\x22serverInfo\x22`: `"serverInfo"`, `\A[\s\S]{2,9}lit\z`: "lit",
+		`(?i:Autonomous)</title>`: "</title>", `ab{0,3}c`: "a", "�xy": "", `(`: "",
+	} {
+		if got := requiredLiteral(pat); got != want {
+			t.Errorf("requiredLiteral(%q) = %q, want %q", pat, got, want)
+		}
+	}
+	// The prefilter changes no answer: a value without the literal never matched.
+	c, err := compileCond(FieldCond{Field: "b", Mods: []string{"re"}, Values: []string{`(?:abc)?d\d`}}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for v, want := range map[string]bool{"d1": true, "abcd2": true, "abc": false, "": false} {
+		if got := c.one(0, v, nil); got != want {
+			t.Errorf("%q: %v, want %v", v, got, want)
+		}
+	}
+}

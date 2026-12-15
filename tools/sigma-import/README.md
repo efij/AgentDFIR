@@ -12,6 +12,7 @@ nothing here is a dependency of the Go module.
 | `testdata/upstream/threatdefence/network/native-eve.jsonl` | one positive and one negative EVE event per native rule, built from the rule's literals |
 | `testdata/upstream/threatdefence/network/extra.jsonl` | positive and negative Zeek and EVE log lines for the Zeek ports, intel, dataset, JA4 and exposure-header rules |
 | `rules/upstream/ja4-labels.json` | the lab's JA4 (TLS client) labels from `lab/tls-fingerprints/fingerprints.csv`, as reference data (no rule) |
+| `testdata/upstream/threatdefence/network/native-pcap.jsonl`, `ports-pcap.jsonl` | one positive and one negative TCP stream per rule on pcap records (bodies, payloads), written as a pcap by the Go test |
 | `rules/upstream/suricata/` | the upstream `.rules` files of `frameworks/*/suricata/`, `behaviors/suricata/` and `retired/*/suricata/`, copied unchanged |
 | `rules/upstream/threatdefence-iocs.json` | incident pack, embedded and opt-in: `hunt --incident td-artex` (`--iocs` still works) |
 | `rules/upstream/inventory.json` | every tracked upstream file with class, disposition and reason |
@@ -92,6 +93,17 @@ follow the Suricata 8.0.8 keyword docs:
 | `bsize`, `dotprefix` | an anchored length `re`; `(?:\A\|\.)` before the content less its dot |
 | header addresses and ports | `cidr` (`$HOME_NET`, `$HTTP_SERVERS` as `%home_net%`, `$EXTERNAL_NET` as its negation) and `num` on `src_ip`, `dest_ip`, `src_port`, `dest_port` |
 | `threshold: type limit`, `flowbits: set` | ignored: they change how often Suricata alerts, not what matches |
+| `http.request_body`, `http.response_body` | the pcap body (`http.http_request_body`, `http.http_response_body`: decoded, cut at 64 KiB, printable). Content bytes at or above 0x80 must be printable UTF-8 text, which the body keeps; control bytes, other high bytes and `nocase` on non-ASCII letters stop the rule |
+| `content` or `pcre` with no sticky buffer | `tcp.payload` (`flow:to_server`) or `tcp.toclient.payload` (`to_client`): the first 4 KiB of that direction of the stream, on the stream's first record |
+| `dsize:<n>` | `tcp.first_segment_len` (or `tcp.toclient.first_segment_len`) with `num`: the first segment, not every packet |
+| `flowbits:isset` | the one signature that sets the bit (often `noalert`), folded in: its request conditions on the same transaction record, since pcap pairs each request with its response. A bit with several setters stops the rule |
+
+A rule on a body, payload or segment field has logsource `product: pcap`,
+`category: network`: only pcap records carry those fields (EVE and Zeek
+logs have no bodies), so the logsource rejects every other record before
+a value is read. `xbits`, `flags`, `flowbits:unset`, `flow:not_established`
+and other keywords leave the sid without a native rule; the inventory names
+the keyword under `native_unsupported`.
 
 Zeek content goes to the same pack, read as data:
 
@@ -100,9 +112,16 @@ Zeek content goes to the same pack, read as data:
 - `TD_DS_IPV4`, `TD_DS_IPV4_CIDR`: the dataset rules sids 3801070/3801071 over `feeds/suricata/td-ipv4.lst`; a complete /24 is one CIDR in the second rule.
 - `TD_JA4_ARTEX_DOC` (`frameworks/artex/source-code-signals.md:21`) and `TD_EXP_ARTEX_PROXY_HEADER` (`exposure/artex-proxy-pool.csv`).
 
-Body and payload buffers (PR 4d-3), `flowbits:isset`, `xbits`, `flags`,
-`dsize` and other keywords leave the sid without a native rule; the
-inventory names the keyword under `native_unsupported`.
+The Zeek body and segment checks (`ai-stack-probes.zeek` and the framework
+`main.zeek` files, `tcp-implant.sig`) are ported by hand as data in
+`zeek_body_ports()`, each naming its lines and an anchor that must still be
+in the file. The response matchers of `exposure/nuclei/*.yaml` become
+`TD_EXP_<template>` rules, the passive counterpart of the exposure scans.
+Both run over pcap transactions. Their fixtures
+(`testdata/upstream/threatdefence/network/ports-pcap.jsonl`) are pcap
+streams checked by the Python mirror here and by the Go test through the
+real pcap reader; `samples.jsonl` lists the notices the upstream Zeek tests
+expect on the vendored sample pcaps.
 
 Dispositions: `supported` (converted, and upstream fixture events agree),
 `partial` (converted with a stated limit), `partial:untested` (converted,

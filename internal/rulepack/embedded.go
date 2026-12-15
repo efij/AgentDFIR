@@ -50,7 +50,16 @@ type PackSource struct {
 
 // Embedded returns the packs compiled into this binary, with their
 // provenance, sorted by pack name so results are deterministic.
-func Embedded() ([]Pack, []PackSource, error) {
+func Embedded() ([]Pack, []PackSource, error) { return embedded(true) }
+
+// EmbeddedPacks is Embedded without the provenance, for callers that do
+// not report it: it skips hashing the pack bytes (milliseconds per run).
+func EmbeddedPacks() ([]Pack, error) {
+	packs, _, err := embedded(false)
+	return packs, err
+}
+
+func embedded(provenance bool) ([]Pack, []PackSource, error) {
 	entries, err := fs.ReadDir(packFS, "packs")
 	if err != nil {
 		return nil, nil, err
@@ -74,8 +83,11 @@ func Embedded() ([]Pack, []PackSource, error) {
 		if err != nil {
 			return nil, nil, fmt.Errorf("embedded pack %s: %w", name, err)
 		}
-		sum := sha256.Sum256(data)
 		packs = append(packs, *p)
+		if !provenance {
+			continue
+		}
+		sum := sha256.Sum256(data)
 		srcs = append(srcs, PackSource{
 			Pack: p.Pack, Version: p.Version, SHA256: hex.EncodeToString(sum[:]),
 			Rules: len(p.Rules), Origin: "embedded",

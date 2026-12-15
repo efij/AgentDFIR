@@ -44,8 +44,8 @@ func networkPack(t *testing.T) (tier1, native map[string]Rule) {
 // matches the same way; as an imported alert it reaches no native rule.
 func TestNetworkPackFixtures(t *testing.T) {
 	tier1, native := networkPack(t)
-	if len(tier1) != 952 || len(native) != 575 {
-		t.Fatalf("network pack: %d Tier 1 and %d native rules, want 952 and 575", len(tier1), len(native))
+	if len(tier1) != 952 || len(native) != 947 {
+		t.Fatalf("network pack: %d Tier 1 and %d native rules, want 952 and 947", len(tier1), len(native))
 	}
 	data, err := os.ReadFile(nativeFixtures)
 	if err != nil {
@@ -86,8 +86,8 @@ func TestNetworkPackFixtures(t *testing.T) {
 			t.Errorf("%s matched an imported alert record", id)
 		}
 	}
-	for id := range native {
-		if seen[id+":match"] != 1 || seen[id+":nomatch"] != 1 {
+	for id, r := range native {
+		if r.Match.Logsource.Product == "suricata" && (seen[id+":match"] != 1 || seen[id+":nomatch"] != 1) {
 			t.Errorf("%s: %d positive and %d negative fixtures, want 1 and 1", id, seen[id+":match"], seen[id+":nomatch"])
 		}
 	}

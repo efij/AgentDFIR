@@ -25,6 +25,9 @@ func TestNetworkExtraFixtures(t *testing.T) {
 	ids := map[string]bool{}
 	for _, p := range packs {
 		for _, r := range p.Rules {
+			if r.Match.Logsource != nil && r.Match.Logsource.Product == "pcap" {
+				continue // the body ports: pcap streams, rulepack.TestNetworkPackPcapFixtures
+			}
 			for _, pre := range []string{"TD_ZEEK_", "TD_ZINTEL_", "TD_DS_", "TD_JA4_", "TD_EXP_"} {
 				if strings.HasPrefix(r.ID, pre) {
 					ids[r.ID] = true

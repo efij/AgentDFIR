@@ -24,7 +24,8 @@ INPUTS = ["rules/starter-pack.json", "rules/community-pack.json", "internal/cata
 OUTPUTS = ["rules/threatdefence-sigma.json", "rules/threatdefence-yara.json", "rules/threatdefence-network.json",
            "rules/upstream/threatdefence-iocs.json", "rules/upstream/inventory.json", "rules/upstream/threatdefence.lock.json",
            "testdata/upstream/threatdefence/network/native-eve.jsonl", "testdata/upstream/threatdefence/network/extra.jsonl",
-           "rules/upstream/ja4-labels.json"]
+           "rules/upstream/ja4-labels.json", "testdata/upstream/threatdefence/network/native-pcap.jsonl",
+           "testdata/upstream/threatdefence/network/ports-pcap.jsonl"]
 
 
 def outputs(root):
@@ -202,6 +203,43 @@ LEDGER_4D2 = set("""
 3819718 3819719 3819720 3819723 3819801 3819803 3819911 3819931 3819932""".split())
 
 
+# The _NATIVE sids of the ledger's PR 4d-3 rows (body and payload buffers).
+# 3801088 (xbits across connections) and 3801134 (flowbits with a threshold
+# across transactions) need correlation rules and stay Tier 1 only.
+LEDGER_4D3 = set("""
+3800040 3800041 3800043 3800081 3800082 3800083 3800085 3800086 3800088 3800089 3801001 3801002 
+3801005 3801006 3801007 3801020 3801021 3801032 3801044 3801045 3801061 3801062 3801063 3801065 
+3801067 3801069 3801088 3801134 3802010 3802011 3802020 3802021 3803012 3804003 3804004 3804014 
+3805010 3805021 3806001 3806004 3806011 3806013 3807001 3807002 3808002 3808003 3808008 3808009 
+3808010 3809002 3809004 3809007 3809008 3809009 3810002 3810005 3810006 3810007 3810009 3810010 
+3810011 3811001 3811002 3811310 3811312 3811313 3811324 3811803 3812501 3812502 3812503 3812504 
+3812505 3812603 3812604 3812605 3812702 3812802 3812803 3812804 3812904 3812905 3812906 3812908 
+3812911 3812912 3812913 3813002 3813010 3813104 3813105 3813106 3813121 3813122 3813123 3813124 
+3813125 3813126 3813127 3813128 3813163 3813164 3813182 3813186 3813202 3813203 3813204 3813205 
+3813206 3813223 3813243 3813244 3813245 3813261 3813262 3813263 3813264 3813265 3813266 3813267 
+3813282 3813284 3813310 3813311 3813322 3813323 3813342 3813366 3813373 3813374 3813422 3813423 
+3813424 3813441 3813442 3813443 3813444 3813445 3814001 3814002 3814003 3814004 3814005 3814006 
+3814020 3814021 3815012 3815013 3815015 3816004 3816030 3816031 3817007 3817011 3817020 3817021 
+3817022 3817023 3817024 3817101 3817102 3817103 3817105 3817205 3817206 3817212 3817215 3817216 
+3817217 3817218 3817221 3817222 3817322 3817323 3817324 3817341 3817342 3817343 3817344 3817362 
+3817364 3817367 3817368 3817405 3817409 3817410 3817414 3817415 3817416 3817417 3817510 3817511 
+3817513 3817514 3817515 3817516 3817517 3817606 3817607 3817610 3817611 3817613 3817701 3817702 
+3817703 3817704 3817705 3817706 3817707 3817708 3817910 3817911 3817912 3817913 3817914 3817915 
+3818009 3818010 3818018 3818019 3818020 3818022 3818024 3818101 3818103 3818104 3818106 3818107 
+3818108 3818109 3818113 3818114 3818115 3818116 3818201 3818210 3818211 3818212 3818213 3818214 
+3818215 3818301 3818302 3818303 3818304 3818310 3818312 3818314 3818404 3818405 3818406 3818407 
+3818408 3818410 3818411 3818412 3818413 3818510 3818511 3818512 3818513 3818514 3818515 3818516 
+3818517 3818601 3818602 3818603 3818604 3818605 3818607 3818608 3818702 3818706 3818709 3818712 
+3818716 3818717 3818810 3818811 3818812 3818813 3818814 3818815 3818816 3818903 3818904 3818905 
+3819010 3819011 3819014 3819015 3819101 3819102 3819103 3819104 3819105 3819107 3819108 3819109 
+3819201 3819202 3819203 3819204 3819205 3819206 3819207 3819208 3819209 3819210 3819211 3819214 
+3819216 3819217 3819218 3819219 3819220 3819221 3819225 3819226 3819301 3819302 3819303 3819304 
+3819305 3819306 3819307 3819308 3819310 3819311 3819312 3819313 3819314 3819316 3819318 3819322 
+3819410 3819413 3819414 3819415 3819504 3819505 3819507 3819508 3819509 3819510 3819511 3819512 
+3819517 3819518 3819519 3819603 3819604 3819610 3819611 3819709 3819710 3819714 3819715 3819721 
+3819722 3819802 3819805 3819808 3819809 3819905 3819907 3819908 3819909 3819912 3819917""".split()) - {"3801088", "3801134"}
+
+
 def gen():
     sys.path.insert(0, str(HERE))
     import generate
@@ -212,7 +250,7 @@ def native(line):
     g = gen()
     head, o = g.suri_options(line)
     sid, t1 = g.suri_rule(o, "x", "c", "b", set())
-    return g.native_rule(head, o, sid, t1)[0]
+    return g.native_rule(head, o, sid, t1, {})[0]
 
 
 def conds(r):
@@ -226,12 +264,11 @@ class SuricataNative(unittest.TestCase):
     def test_suricata_translation_covers_ledger(self):
         inv = json.loads((REPO / "rules/upstream/inventory.json").read_text())
         unsup = {sid: why for it in inv["items"] for sid, why in it.get("native_unsupported", {}).items()}
-        self.assertEqual({s: unsup[s] for s in LEDGER_4D2 if s in unsup}, {})
-        ids = {r["id"] for r in json.loads((REPO / "rules/threatdefence-network.json").read_text())["rules"]}
-        self.assertEqual(sorted(s for s in LEDGER_4D2 if f"TD_SURI_{s}_NATIVE" not in ids), [])
+        self.assertEqual({s: unsup[s] for s in LEDGER_4D2 | LEDGER_4D3 if s in unsup}, {})
+        rules = {r["id"]: r for r in json.loads((REPO / "rules/threatdefence-network.json").read_text())["rules"]}
+        self.assertEqual(sorted(s for s in LEDGER_4D2 | LEDGER_4D3 if f"TD_SURI_{s}_NATIVE" not in rules), [])
         # Every sid without a native rule names the keyword that stopped it.
-        for why in unsup.values():
-            self.assertRegex(why, r"^(http\.(request|response)_body \(body buffer|content without a sticky buffer|flowbits:isset|xbits:isset|flags|dsize|flow:not_established)")
+        self.assertEqual(sorted(unsup.values()), ["flags", "flags", "flow:not_established", "flowbits:unset", "xbits:isset"])
 
     def test_suricata_distance_within_to_regex(self):
         g = gen()
@@ -282,8 +319,42 @@ class SuricataNative(unittest.TestCase):
             native(HDR.format('http.host; content:"Evil";'))
         with self.assertRaisesRegex(gen().Unsupported, "response buffer"):
             native(HDR.format('http.stat_code; content:"200";'))  # to_server: Suricata never inspects it
-        with self.assertRaisesRegex(gen().Unsupported, "body buffer"):
-            native(HDR.format('http.request_body; content:"a";'))
+
+    def test_body_and_payload_buffers(self):
+        """Bodies, payloads and segment sizes route to pcap records only."""
+        r = native(HDR.format('http.method; content:"POST"; http.request_body; content:"|22|jsonrpc|22|";'))
+        self.assertEqual(r["match"]["logsource"], {"product": "pcap", "category": "network"})
+        self.assertEqual(r["match"]["selections"]["match"][0][0], {"field": "http.http_request_body", "mods": ["contains", "cased"], "values": ['"jsonrpc"']})
+        r = native(HDR.replace("to_server", "to_client").format('http.response_body; content:"<title>|e8 a1 8d e8 bf b9|";'))
+        self.assertEqual(conds(r)["http.http_response_body"]["values"], ["<title>衍迹"])  # UTF-8 text, kept by pcap's printable body
+        self.assertEqual(native(HDR.format('http.uri; content:"/x";'))["match"]["logsource"]["product"], "suricata")
+        for opts, why in (('http.response_body; content:"a|00|b";', "control byte"), ('http.response_body; content:"|ff|";', "not UTF-8"),
+                          ('http.response_body; content:"|c3 a9|"; nocase;', "nocase on non-ASCII"), ('http.uri; content:"|c3 a9|";', "byte >= 0x80"),
+                          ('http.response_body; pcre:"/a\\x01/";', "control byte")):
+            with self.assertRaisesRegex(gen().Unsupported, why, msg=opts):
+                native(HDR.format(opts))
+        tcp = 'alert tcp any any -> any 445 (msg:"m"; flow:established,{}; {} classtype:misc-activity; sid:3800004; rev:1; metadata:confidence Low;)'
+        r = native(tcp.format("to_server", 'dsize:4; content:"CSB1"; depth:4;'))
+        self.assertEqual([(c["field"], c["values"]) for c in r["match"]["selections"]["match"][0]],
+                         [("tcp.first_segment_len", ["4"]), ("tcp.payload", [r"\A[\s\S]{0,0}CSB1"]), ("dest_port", ["445"])])
+        self.assertIn("tcp.toclient.payload", conds(native(tcp.format("to_client", 'content:"__X__";'))))
+        with self.assertRaisesRegex(gen().Unsupported, "without flow direction"):
+            native(tcp.format("established", 'content:"x";').replace("established,established", "established"))
+
+    def test_flowbits_folded_into_the_transaction(self):
+        """A tested bit is its one setter's request on the same record; two setters stop it."""
+        g = gen()
+        setter = 'alert http $EXTERNAL_NET any -> $HTTP_SERVERS any (msg:"m"; flow:established,to_server; http.uri; content:"/v1/models"; startswith; flowbits:set,b; noalert; classtype:misc-activity; sid:3800005; rev:1;)'
+        tester = HDR.replace("to_server", "to_client").format('flowbits:isset,b; http.stat_code; content:"200"; http.response_body; content:"|22|data|22|";')
+        head, o = g.suri_options(tester)
+        sid, t1 = g.suri_rule(o, "x", "c", "b", set())
+        sh, so = g.suri_options(setter)
+        r, _ = g.native_rule(head, o, sid, t1, {"b": [(sh, so, "3800005")]})
+        c = conds(r)
+        self.assertEqual((c["http.uri"]["mods"], c["http.status"]["values"], c["http.http_response_body"]["values"]), (["startswith", "cased"], ["200"], ['"data"']))
+        self.assertIn({"field": "dest_ip", "mods": ["cidr", "expand"], "values": ["%home_net%"]}, r["match"]["selections"]["match"][0])
+        with self.assertRaisesRegex(g.Unsupported, "2 setters"):
+            g.native_rule(head, o, sid, t1, {"b": [(sh, so, "1"), (sh, so, "2")]})
 
     def test_dotprefix(self):
         g = gen()

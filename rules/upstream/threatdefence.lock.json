@@ -151,6 +151,38 @@
       "path": "exposure/consoles.csv"
     },
     {
+      "blob": "43bd80758c700990ea286da80d78fb6741965e8e",
+      "path": "exposure/nuclei/agent-zero-console.yaml"
+    },
+    {
+      "blob": "4d5448fb41b3cc451e2a1e5022a0f326d35eb435",
+      "path": "exposure/nuclei/artex-console.yaml"
+    },
+    {
+      "blob": "84748a42bfa4375543f7021c7a8263e32d509b2f",
+      "path": "exposure/nuclei/cairn-console.yaml"
+    },
+    {
+      "blob": "1fc3a50a2aab5c6934583a7a69c89fae464145f4",
+      "path": "exposure/nuclei/cyberstrikeai-console.yaml"
+    },
+    {
+      "blob": "0160ab962afea79d8f190d28c4269f68db235c72",
+      "path": "exposure/nuclei/hermes-agent-console.yaml"
+    },
+    {
+      "blob": "2a966319d1b7d192883545f27870837f027ec7ef",
+      "path": "exposure/nuclei/hexstrike-server.yaml"
+    },
+    {
+      "blob": "9885b709e73c5d03df0da80550fbee210de94dcd",
+      "path": "exposure/nuclei/pentagi-console.yaml"
+    },
+    {
+      "blob": "a72e8d975b64e8f7a6c90bda8f5ebae42279ca53",
+      "path": "exposure/nuclei/pentestswarm-console.yaml"
+    },
+    {
       "blob": "d3351319f74befadc82d75026d4b61351ac9a3de",
       "path": "feeds/suricata/agentic-datasets.rules"
     },
@@ -1097,6 +1129,10 @@
     {
       "blob": "77eef95678206befa45af5788c1b1ea8cd7e4cf4",
       "path": "frameworks/cyberstrikeai/zeek/cyberstrikeai/main.zeek"
+    },
+    {
+      "blob": "6d1b2630cb7f7edf45eb78a3440f92c948b45929",
+      "path": "frameworks/cyberstrikeai/zeek/cyberstrikeai/tcp-implant.sig"
     },
     {
       "blob": "b8c39b2db6d1fb609e223c29fec6c961192a1e04",
@@ -4368,17 +4404,19 @@
     }
   ],
   "generator": "tools/sigma-import/generate.py",
-  "generator_version": "7",
+  "generator_version": "8",
   "license": "MIT",
   "outputs": {
-    "rules/threatdefence-network.json": "676d07b0fa2681d74aff2f828016d820b8a9bd24a94ae5cb4f097d3f55d3a31c",
+    "rules/threatdefence-network.json": "bac417451bba7d60c8517b20152a20b0a41923a5807c1fc1cd771eca7e2a77f2",
     "rules/threatdefence-sigma.json": "f87d82b5a4b247673d38edc95050d7b2be545d6b6cc526014925b9920e1b29ef",
     "rules/threatdefence-yara.json": "17422527cd6a57b448bf81506a603472c219ccf694c666ec1b0dbafc94181708",
-    "rules/upstream/inventory.json": "02aa51406af94e3d3c0dd595f80a205ce8e9025132e514fde96bd1855dae4278",
+    "rules/upstream/inventory.json": "35b8b9808087138899ad665e343105e73947c2ce22dc7a830bfc0a3e43bd3cdc",
     "rules/upstream/ja4-labels.json": "6aee9fc7833e0ec30190e8b4df9b447f24dbdc5aa73c0cf318abe3a3ec197374",
     "rules/upstream/threatdefence-iocs.json": "9b05556e40b340298ee48578a363962f3730597e39e7e551839e58d1a81884df",
     "testdata/upstream/threatdefence/network/extra.jsonl": "ed207fd5bb9fa025e135f8157bdce693ab4939c0cf647002659c73ac9ad71af0",
-    "testdata/upstream/threatdefence/network/native-eve.jsonl": "ba9ea49e94e0651131d704a5340459fa4818f92feed13ae6d341426525abe287"
+    "testdata/upstream/threatdefence/network/native-eve.jsonl": "ba9ea49e94e0651131d704a5340459fa4818f92feed13ae6d341426525abe287",
+    "testdata/upstream/threatdefence/network/native-pcap.jsonl": "3db9e70082c738ed2127af76c3168d87ca44386a8f746158f42f6a0bf53c1996",
+    "testdata/upstream/threatdefence/network/ports-pcap.jsonl": "4c91d68081b41db5619cd06323b0be609dc5187a2e646e072f09b97e629e6c0f"
   },
   "pysigma_version": "2.2.0",
   "pyyaml_version": "6.0.4",
