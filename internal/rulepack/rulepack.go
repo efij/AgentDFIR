@@ -342,7 +342,13 @@ func badReference(ref string) bool {
 	if strings.HasPrefix(ref, "/") || strings.HasPrefix(ref, "\\") || strings.HasPrefix(ref, "~") {
 		return true
 	}
-	for _, seg := range strings.FieldsFunc(ref, func(r rune) bool { return r == '/' || r == '\\' }) {
+	for ref != "" { // each segment between / or \, without allocating (it runs per reference at every start)
+		seg := ref
+		if i := strings.IndexAny(ref, `/\`); i >= 0 {
+			seg, ref = ref[:i], ref[i+1:]
+		} else {
+			ref = ""
+		}
 		if seg == ".." {
 			return true
 		}

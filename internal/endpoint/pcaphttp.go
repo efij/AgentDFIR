@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 )
 
 // httpMsg is one parsed HTTP request or response.
@@ -344,12 +346,35 @@ func headerBuffer(m *httpMsg, cookie string) string {
 	return b.String()
 }
 
-func printable(b []byte) string {
-	out := []byte(string(b))
-	for i, c := range out {
-		if (c < 0x20 || c > 0x7e) && c != '\t' && c != '\r' && c != '\n' {
-			out[i] = '.'
+// headerNames is Suricata's http.header_names: each name once (the first
+// spelling, as in Suricata's header table), in wire order, each after a
+// CRLF, then a closing CRLF CRLF.
+func headerNames(names []string) string {
+	var b strings.Builder
+	seen := map[string]bool{}
+	for _, n := range names {
+		if lk := strings.ToLower(n); !seen[lk] {
+			seen[lk] = true
+			b.WriteString("\r\n" + n)
 		}
+	}
+	return b.String() + "\r\n\r\n"
+}
+
+// printable keeps printable ASCII, tab, CR, LF and printable UTF-8 text
+// (unicode.IsGraphic: a page in any script); every byte of anything else
+// (controls, invalid UTF-8, format characters such as bidi overrides and
+// zero-width spaces) becomes ".".
+func printable(b []byte) string {
+	out := make([]byte, 0, len(b))
+	for len(b) > 0 {
+		r, n := utf8.DecodeRune(b)
+		if r == '\t' || r == '\r' || r == '\n' || (r >= 0x20 && r < 0x7f) || (r >= 0x80 && r != utf8.RuneError && unicode.IsGraphic(r)) {
+			out = append(out, b[:n]...)
+		} else {
+			out = append(out, "...."[:n]...)
+		}
+		b = b[n:]
 	}
 	return string(out)
 }
@@ -393,11 +418,9 @@ func (a *pcapAsm) emitHTTP(s *tcpStream, req, resp *httpMsg) {
 	}
 	httpAlias(&r, host, req.target, req.method, req.get("User-Agent"), req.get("Referer"), status)
 	alias(&r, "cs-headers", strings.Join(req.lines, "\n"))
-	uri := req.target
-	for strings.HasPrefix(uri, "//") {
-		uri = uri[1:]
-	}
-	for _, f := range [][2]string{{"http.hostname", host}, {"http.url", req.target}, {"http.uri", uri},
+	// http.uri is not set here: rulepack derives Suricata's normalized URI
+	// from http.url, as for EVE records.
+	for _, f := range [][2]string{{"http.hostname", host}, {"http.url", req.target},
 		{"http.http_method", req.method}, {"http.http_user_agent", req.get("User-Agent")},
 		{"http.http_refer", req.get("Referer")}, {"http.protocol", req.proto}, {"http.cookie", req.get("Cookie")},
 		{"http.content_type", req.get("Content-Type")}} {
@@ -405,7 +428,7 @@ func (a *pcapAsm) emitHTTP(s *tcpStream, req, resp *httpMsg) {
 	}
 	if len(req.names) > 0 {
 		alias(&r, "http.header", headerBuffer(req, "Cookie"))
-		alias(&r, "http.header_names", "\r\n"+strings.Join(req.names, "\r\n")+"\r\n\r\n")
+		alias(&r, "http.header_names", headerNames(req.names))
 	}
 	if resp != nil {
 		alias(&r, "sc-headers", strings.Join(resp.lines, "\n"))
@@ -416,7 +439,7 @@ func (a *pcapAsm) emitHTTP(s *tcpStream, req, resp *httpMsg) {
 		}
 		if len(resp.names) > 0 {
 			alias(&r, "http.response_header", headerBuffer(resp, "Set-Cookie"))
-			alias(&r, "http.response_header_names", "\r\n"+strings.Join(resp.names, "\r\n")+"\r\n\r\n")
+			alias(&r, "http.response_header_names", headerNames(resp.names))
 		}
 		stem, _, _ := strings.Cut(strings.ToLower(req.target), "?")
 		img := strings.HasPrefix(strings.ToLower(ct), "image/")

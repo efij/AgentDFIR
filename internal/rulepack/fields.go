@@ -28,12 +28,14 @@ import (
 	"net/netip"
 	"path"
 	"regexp"
+	"regexp/syntax"
 	"slices"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/efij/AgentDFIR/v5/internal/endpoint"
 )
@@ -71,6 +73,7 @@ type condProg struct {
 	all    bool
 	cased  bool // fieldref: compare exactly
 	res    []*regexp.Regexp
+	needs  []string // per regex: a literal every match holds (requiredLiteral), or ""
 	nums   []float64
 	nets   []netip.Prefix // cidr, parsed at load
 	refs   []string       // fieldref: the other field names
@@ -245,7 +248,46 @@ func (c *condProg) one(i int, v string, rec *endpoint.Record) bool {
 		}
 		return false
 	}
+	if n := c.needs[i]; n != "" && !strings.Contains(v, n) {
+		return false // a 64 KiB body costs a substring search, not a regex scan
+	}
 	return c.res[i].MatchString(v)
+}
+
+// requiredLiteral returns a literal that every match of pat contains (the
+// longest one a walk of the parsed pattern finds), or "" when it knows
+// none. Case-folded literals and U+FFFD (which matches any invalid UTF-8
+// byte) are never required.
+func requiredLiteral(pat string) string {
+	re, err := syntax.Parse(pat, syntax.Perl)
+	if err != nil {
+		return ""
+	}
+	var walk func(*syntax.Regexp) string
+	walk = func(re *syntax.Regexp) string {
+		switch re.Op {
+		case syntax.OpLiteral:
+			if re.Flags&syntax.FoldCase == 0 && !slices.Contains(re.Rune, utf8.RuneError) {
+				return string(re.Rune)
+			}
+		case syntax.OpCapture, syntax.OpPlus:
+			return walk(re.Sub[0])
+		case syntax.OpRepeat:
+			if re.Min > 0 {
+				return walk(re.Sub[0])
+			}
+		case syntax.OpConcat:
+			best := ""
+			for _, s := range re.Sub {
+				if l := walk(s); len(l) > len(best) {
+					best = l
+				}
+			}
+			return best
+		}
+		return ""
+	}
+	return walk(re)
 }
 
 // addrLike reports whether v holds only the characters of an IPv4 or IPv6
@@ -596,7 +638,7 @@ func compileCond(fc FieldCond, ph map[string][]string) (condProg, error) {
 			if err != nil {
 				return c, fmt.Errorf("field %s: bad regex: %w", fc.Field, err)
 			}
-			c.res = append(c.res, x)
+			c.res, c.needs = append(c.res, x), append(c.needs, requiredLiteral(v))
 		default:
 			pat, err := sigmaPattern(v, wild, windash, c.cased)
 			if err != nil {
@@ -606,7 +648,7 @@ func compileCond(fc FieldCond, ph map[string][]string) (condProg, error) {
 			if err != nil {
 				return c, fmt.Errorf("field %s: %w", fc.Field, err)
 			}
-			c.res = append(c.res, x)
+			c.res, c.needs = append(c.res, x), append(c.needs, requiredLiteral(pat))
 		}
 	}
 	return c, nil
@@ -955,7 +997,8 @@ var (
 	// the Zeek ports) by product to a sensor's traffic records, never to its
 	// alerts (TD_SURI_<sid>, TD_ZEEK_META_NOTICE name those).
 	networkSources = map[string][]string{"suricata": {"suricata", "pcap"},
-		"zeek": {"zeek-conn", "zeek-http", "zeek-dns", "zeek-ssl", "zeek-x509", "zeek-files", "zeek-ssh", "zeek-kerberos"}}
+		"zeek": {"zeek-conn", "zeek-http", "zeek-dns", "zeek-ssl", "zeek-x509", "zeek-files", "zeek-ssh", "zeek-kerberos"},
+		"pcap": {"pcap"}} // pcap alone holds bodies and payloads (product pcap)
 	// azureAll: until v6 every Azure diagnostic record was azure-activity,
 	// so the v5 services keep matching the sources split out of it.
 	azureAll = []string{"azure-activity", "azure-keyvault", "azure-storage-log", "azure-appgw", "azure-frontdoor"}

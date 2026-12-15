@@ -1,0 +1,86 @@
+{"addr": "203.0.113.79", "fires": true, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:61", "rule": "TD_ZEEK_B_AIFILE_SERVED"}
+{"addr": "203.0.113.71", "fires": true, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:62", "rule": "TD_ZEEK_B_AIFILE_SERVED"}
+{"addr": "203.0.113.70", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:63", "rule": "TD_ZEEK_B_AIFILE_SERVED"}
+{"addr": "203.0.113.72", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:64", "rule": "TD_ZEEK_B_AIFILE_SERVED"}
+{"addr": "203.0.113.72", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:64", "rule": "TD_ZEEK_B_MCP_OPEN"}
+{"addr": "203.0.113.72", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:64", "rule": "TD_ZEEK_B_MODEL_OPEN"}
+{"addr": "203.0.113.72", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:64", "rule": "TD_ZEEK_B_MCP_LISTED"}
+{"addr": "203.0.113.72", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:64", "rule": "TD_ZEEK_B_MCP_CALLED"}
+{"addr": "203.0.113.73", "fires": true, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:65", "rule": "TD_ZEEK_B_MCP_OPEN"}
+{"addr": "203.0.113.74", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:66", "rule": "TD_ZEEK_B_AIFILE_SERVED"}
+{"addr": "203.0.113.74", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:66", "rule": "TD_ZEEK_B_MCP_OPEN"}
+{"addr": "203.0.113.74", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:66", "rule": "TD_ZEEK_B_MODEL_OPEN"}
+{"addr": "203.0.113.74", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:66", "rule": "TD_ZEEK_B_MCP_LISTED"}
+{"addr": "203.0.113.74", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:66", "rule": "TD_ZEEK_B_MCP_CALLED"}
+{"addr": "203.0.113.75", "fires": true, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:67", "rule": "TD_ZEEK_B_MODEL_OPEN"}
+{"addr": "203.0.113.76", "fires": true, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:68", "rule": "TD_ZEEK_B_MODEL_OPEN"}
+{"addr": "203.0.113.77", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:69", "rule": "TD_ZEEK_B_AIFILE_SERVED"}
+{"addr": "203.0.113.77", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:69", "rule": "TD_ZEEK_B_MCP_OPEN"}
+{"addr": "203.0.113.77", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:69", "rule": "TD_ZEEK_B_MODEL_OPEN"}
+{"addr": "203.0.113.77", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:69", "rule": "TD_ZEEK_B_MCP_LISTED"}
+{"addr": "203.0.113.77", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:69", "rule": "TD_ZEEK_B_MCP_CALLED"}
+{"addr": "203.0.113.78", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:70", "rule": "TD_ZEEK_B_AIFILE_SERVED"}
+{"addr": "203.0.113.78", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:70", "rule": "TD_ZEEK_B_MCP_OPEN"}
+{"addr": "203.0.113.78", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:70", "rule": "TD_ZEEK_B_MODEL_OPEN"}
+{"addr": "203.0.113.78", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:70", "rule": "TD_ZEEK_B_MCP_LISTED"}
+{"addr": "203.0.113.78", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:70", "rule": "TD_ZEEK_B_MCP_CALLED"}
+{"addr": "198.51.100.90", "fires": true, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:72", "rule": "TD_ZEEK_B_MCP_LISTED"}
+{"addr": "198.51.100.90", "fires": true, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:73", "rule": "TD_ZEEK_B_MCP_CALLED"}
+{"addr": "198.51.100.91", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:74", "rule": "TD_ZEEK_B_AIFILE_SERVED"}
+{"addr": "198.51.100.91", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:74", "rule": "TD_ZEEK_B_MCP_OPEN"}
+{"addr": "198.51.100.91", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:74", "rule": "TD_ZEEK_B_MODEL_OPEN"}
+{"addr": "198.51.100.91", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:74", "rule": "TD_ZEEK_B_MCP_LISTED"}
+{"addr": "198.51.100.91", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:74", "rule": "TD_ZEEK_B_MCP_CALLED"}
+{"addr": "198.51.100.92", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:75", "rule": "TD_ZEEK_B_AIFILE_SERVED"}
+{"addr": "198.51.100.92", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:75", "rule": "TD_ZEEK_B_MCP_OPEN"}
+{"addr": "198.51.100.92", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:75", "rule": "TD_ZEEK_B_MODEL_OPEN"}
+{"addr": "198.51.100.92", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:75", "rule": "TD_ZEEK_B_MCP_LISTED"}
+{"addr": "198.51.100.92", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:75", "rule": "TD_ZEEK_B_MCP_CALLED"}
+{"addr": "198.51.100.94", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:76", "rule": "TD_ZEEK_B_AIFILE_SERVED"}
+{"addr": "198.51.100.94", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:76", "rule": "TD_ZEEK_B_MCP_OPEN"}
+{"addr": "198.51.100.94", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:76", "rule": "TD_ZEEK_B_MODEL_OPEN"}
+{"addr": "198.51.100.94", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:76", "rule": "TD_ZEEK_B_MCP_LISTED"}
+{"addr": "198.51.100.94", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:76", "rule": "TD_ZEEK_B_MCP_CALLED"}
+{"addr": "198.51.100.93", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:77", "rule": "TD_ZEEK_B_AIFILE_SERVED"}
+{"addr": "198.51.100.93", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:77", "rule": "TD_ZEEK_B_MCP_OPEN"}
+{"addr": "198.51.100.93", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:77", "rule": "TD_ZEEK_B_MODEL_OPEN"}
+{"addr": "198.51.100.93", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:77", "rule": "TD_ZEEK_B_MCP_LISTED"}
+{"addr": "198.51.100.93", "fires": false, "home_net": "10.0.0.0/8", "pcap": "behaviors-sample.pcap", "ref": "behaviors/zeek/tests/run_tests.sh:77", "rule": "TD_ZEEK_B_MCP_CALLED"}
+{"addr": "10.0.0.8:8000", "fires": true, "pcap": "autocve-sample.pcap", "ref": "frameworks/autocve/tests/run_zeek_tests.sh:18", "rule": "TD_ZEEK_AUTOCVE_BODY"}
+{"addr": "10.0.0.8:3000", "fires": true, "pcap": "autocve-sample.pcap", "ref": "frameworks/autocve/tests/run_zeek_tests.sh:19", "rule": "TD_ZEEK_AUTOCVE_BODY"}
+{"addr": "198.51.100.50", "fires": false, "pcap": "autocve-sample.pcap", "ref": "frameworks/autocve/tests/run_zeek_tests.sh:20", "rule": "TD_ZEEK_AUTOCVE_BODY"}
+{"addr": "198.51.100.51", "fires": false, "pcap": "autocve-sample.pcap", "ref": "frameworks/autocve/tests/run_zeek_tests.sh:21", "rule": "TD_ZEEK_AUTOCVE_BODY"}
+{"addr": "10.0.0.20", "fires": true, "pcap": "cairn-sample.pcap", "ref": "frameworks/cairn/tests/run_zeek_tests.sh:16", "rule": "TD_ZEEK_CAIRN_BODY"}
+{"addr": "10.0.0.21", "fires": true, "pcap": "cairn-sample.pcap", "ref": "frameworks/cairn/tests/run_zeek_tests.sh:17", "rule": "TD_ZEEK_CAIRN_BODY"}
+{"addr": "10.0.0.22", "fires": true, "pcap": "cairn-sample.pcap", "ref": "frameworks/cairn/tests/run_zeek_tests.sh:18", "rule": "TD_ZEEK_CAIRN_BODY"}
+{"addr": "10.0.0.23", "fires": true, "pcap": "cairn-sample.pcap", "ref": "frameworks/cairn/tests/run_zeek_tests.sh:19", "rule": "TD_ZEEK_CAIRN_BODY"}
+{"addr": "10.0.0.24", "fires": true, "pcap": "cairn-sample.pcap", "ref": "frameworks/cairn/tests/run_zeek_tests.sh:20", "rule": "TD_ZEEK_CAIRN_BODY"}
+{"addr": "10.0.0.25", "fires": true, "pcap": "cairn-sample.pcap", "ref": "frameworks/cairn/tests/run_zeek_tests.sh:21", "rule": "TD_ZEEK_CAIRN_BODY"}
+{"addr": "10.0.0.40", "fires": false, "pcap": "cairn-sample.pcap", "ref": "frameworks/cairn/tests/run_zeek_tests.sh:22", "rule": "TD_ZEEK_CAIRN_BODY"}
+{"addr": "10.0.0.41", "fires": false, "pcap": "cairn-sample.pcap", "ref": "frameworks/cairn/tests/run_zeek_tests.sh:23", "rule": "TD_ZEEK_CAIRN_BODY"}
+{"addr": "10.0.0.42", "fires": false, "pcap": "cairn-sample.pcap", "ref": "frameworks/cairn/tests/run_zeek_tests.sh:24", "rule": "TD_ZEEK_CAIRN_BODY"}
+{"addr": "10.0.0.43", "fires": false, "pcap": "cairn-sample.pcap", "ref": "frameworks/cairn/tests/run_zeek_tests.sh:25", "rule": "TD_ZEEK_CAIRN_BODY"}
+{"addr": "10.0.0.44", "fires": false, "pcap": "cairn-sample.pcap", "ref": "frameworks/cairn/tests/run_zeek_tests.sh:26", "rule": "TD_ZEEK_CAIRN_BODY"}
+{"addr": "10.0.0.20", "fires": true, "pcap": "hermes-sample.pcap", "ref": "frameworks/hermes/tests/run_zeek_tests.sh:16", "rule": "TD_ZEEK_HERMES_BODY"}
+{"addr": "10.0.0.21", "fires": true, "pcap": "hermes-sample.pcap", "ref": "frameworks/hermes/tests/run_zeek_tests.sh:17", "rule": "TD_ZEEK_HERMES_BODY"}
+{"addr": "10.0.0.22", "fires": true, "pcap": "hermes-sample.pcap", "ref": "frameworks/hermes/tests/run_zeek_tests.sh:18", "rule": "TD_ZEEK_HERMES_BODY"}
+{"addr": "10.0.0.40", "fires": false, "pcap": "hermes-sample.pcap", "ref": "frameworks/hermes/tests/run_zeek_tests.sh:20", "rule": "TD_ZEEK_HERMES_BODY"}
+{"addr": "10.0.0.41", "fires": false, "pcap": "hermes-sample.pcap", "ref": "frameworks/hermes/tests/run_zeek_tests.sh:21", "rule": "TD_ZEEK_HERMES_BODY"}
+{"addr": "10.0.0.42", "fires": false, "pcap": "hermes-sample.pcap", "ref": "frameworks/hermes/tests/run_zeek_tests.sh:22", "rule": "TD_ZEEK_HERMES_BODY"}
+{"addr": "", "fires": true, "pcap": "cyberstrikeai-sample.pcap", "ref": "frameworks/cyberstrikeai/tests/run_zeek_tests.sh:16-18", "rule": "TD_ZEEK_CSAI_OSPROBE_BODY"}
+{"addr": "", "fires": true, "pcap": "cyberstrikeai-sample.pcap", "ref": "frameworks/cyberstrikeai/tests/run_zeek_tests.sh:16-18", "rule": "TD_ZEEK_CSAI_TCPIMPLANT"}
+{"addr": "10.0.0.51", "fires": false, "pcap": "cyberstrikeai-sample.pcap", "ref": "frameworks/cyberstrikeai/tests/run_zeek_tests.sh:24", "rule": "TD_ZEEK_CSAI_TCPIMPLANT"}
+{"addr": "198.51.100.99", "fires": false, "pcap": "cyberstrikeai-sample.pcap", "ref": "frameworks/cyberstrikeai/tests/run_zeek_tests.sh:22", "rule": "TD_ZEEK_CSAI_OSPROBE_BODY"}
+{"addr": "198.51.100.99", "fires": false, "pcap": "cyberstrikeai-sample.pcap", "ref": "frameworks/cyberstrikeai/tests/run_zeek_tests.sh:22", "rule": "TD_ZEEK_CSAI_TCPIMPLANT"}
+{"addr": "10.0.0.50", "fires": false, "pcap": "cyberstrikeai-sample.pcap", "ref": "frameworks/cyberstrikeai/tests/run_zeek_tests.sh:23", "rule": "TD_ZEEK_CSAI_OSPROBE_BODY"}
+{"addr": "10.0.0.50", "fires": false, "pcap": "cyberstrikeai-sample.pcap", "ref": "frameworks/cyberstrikeai/tests/run_zeek_tests.sh:23", "rule": "TD_ZEEK_CSAI_TCPIMPLANT"}
+{"addr": "10.0.0.52", "fires": false, "pcap": "cyberstrikeai-sample.pcap", "ref": "frameworks/cyberstrikeai/tests/run_zeek_tests.sh:25", "rule": "TD_ZEEK_CSAI_OSPROBE_BODY"}
+{"addr": "10.0.0.52", "fires": false, "pcap": "cyberstrikeai-sample.pcap", "ref": "frameworks/cyberstrikeai/tests/run_zeek_tests.sh:25", "rule": "TD_ZEEK_CSAI_TCPIMPLANT"}
+{"addr": "10.0.0.53", "fires": false, "pcap": "cyberstrikeai-sample.pcap", "ref": "frameworks/cyberstrikeai/tests/run_zeek_tests.sh:26", "rule": "TD_ZEEK_CSAI_OSPROBE_BODY"}
+{"addr": "10.0.0.53", "fires": false, "pcap": "cyberstrikeai-sample.pcap", "ref": "frameworks/cyberstrikeai/tests/run_zeek_tests.sh:26", "rule": "TD_ZEEK_CSAI_TCPIMPLANT"}
+{"addr": "", "fires": true, "pcap": "hexstrike-sample.pcap", "ref": "frameworks/hexstrike/tests/run_zeek_tests.sh:16-18", "rule": "TD_ZEEK_HEX_BODY"}
+{"addr": "198.51.100.50", "fires": false, "pcap": "hexstrike-sample.pcap", "ref": "frameworks/hexstrike/tests/run_zeek_tests.sh:28", "rule": "TD_ZEEK_HEX_BODY"}
+{"addr": "", "fires": true, "pcap": "luan1aoagent-sample.pcap", "ref": "frameworks/luan1aoagent/tests/run_zeek_tests.sh:20", "rule": "TD_ZEEK_LUAN_BODY"}
+{"addr": "198.51.100.50", "fires": false, "pcap": "luan1aoagent-sample.pcap", "ref": "frameworks/luan1aoagent/tests/run_zeek_tests.sh:22", "rule": "TD_ZEEK_LUAN_BODY"}
+{"addr": "198.51.100.51", "fires": false, "pcap": "luan1aoagent-sample.pcap", "ref": "frameworks/luan1aoagent/tests/run_zeek_tests.sh:23", "rule": "TD_ZEEK_LUAN_BODY"}
+{"addr": "198.51.100.52", "fires": false, "pcap": "luan1aoagent-sample.pcap", "ref": "frameworks/luan1aoagent/tests/run_zeek_tests.sh:24", "rule": "TD_ZEEK_LUAN_BODY"}

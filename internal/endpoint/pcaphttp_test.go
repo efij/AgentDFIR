@@ -36,7 +36,7 @@ func TestPcapHTTPTransaction(t *testing.T) {
 	pkts = append(pkts, v.send("GET //a?q=1 HTTP/1.1\r\nHost: shop.example.test:8080\r\nUser-Agent: ua1\r\nCookie: s=1\r\nX-A: 1 \r\nx-a: 2\r\n\r\n"+
 		"HEAD /b HTTP/1.1\r\nHost: shop.example.test\r\n\r\n"+
 		"GET /static/icon.png HTTP/1.1\r\nHost: shop.example.test\r\n\r\n"))
-	pkts = append(pkts, v.reply("HTTP/1.1 100 Continue\r\n\r\nHTTP/1.1 200 OK\r\nContent-Type: text/html\r\nSet-Cookie: t=2\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhel\x01o\r\n0\r\n\r\n"))
+	pkts = append(pkts, v.reply("HTTP/1.1 100 Continue\r\n\r\nHTTP/1.1 200 OK\r\nContent-Type: text/html\r\nSet-Cookie: t=2\r\nTransfer-Encoding: chunked\r\n\r\n12\r\nhel\x01o \u8861\u8ff9\u202e\xff\u00b7\r\n0\r\n\r\n"))
 	pkts = append(pkts, v.reply("HTTP/1.1 404 Not Found\r\nContent-Length: 10\r\n\r\n"))
 	icon := "\x89PNG\r\n\x1a\nicon bytes"
 	pkts = append(pkts, v.reply(fmt.Sprintf("HTTP/1.1 200 OK\r\nContent-Type: image/png\r\nContent-Length: %d\r\n\r\n%s", len(icon), icon)))
@@ -53,15 +53,16 @@ func TestPcapHTTPTransaction(t *testing.T) {
 	}
 	a, hd, ic := h[0], h[1], h[2]
 	for k, want := range map[string]string{
-		"http.url": "//a?q=1", "http.uri": "/a?q=1", "http.hostname": "shop.example.test", "http.http_method": "GET",
+		"http.url": "//a?q=1", "http.uri": "", "http.hostname": "shop.example.test", "http.http_method": "GET",
 		"http.http_user_agent": "ua1", "http.status": "200", "http.cookie": "s=1", "http.response_cookie": "t=2",
 		"http.header":            "Host: shop.example.test:8080\r\nUser-Agent: ua1\r\nX-A: 1, 2\r\n",
-		"http.header_names":      "\r\nHost\r\nUser-Agent\r\nCookie\r\nX-A\r\nx-a\r\n\r\n",
+		"http.header_names":      "\r\nHost\r\nUser-Agent\r\nCookie\r\nX-A\r\n\r\n", // each name once
 		"cs-headers":             "Host: shop.example.test:8080\nUser-Agent: ua1\nCookie: s=1\nX-A: 1\nx-a: 2",
 		"sc-headers":             "Content-Type: text/html\nSet-Cookie: t=2\nTransfer-Encoding: chunked",
 		"http.response_header":   "Content-Type: text/html\r\nTransfer-Encoding: chunked\r\n",
-		"http.http_content_type": "text/html", "http.http_response_body": "hel.o", "cs-uri-query": "q=1",
-		"c-useragent": "ua1", "sc-status": "200", "app_proto": "http", "src_port": "41000", "dest_port": "80",
+		"http.http_content_type": "text/html", "cs-uri-query": "q=1",
+		"http.http_response_body": "hel.o \u8861\u8ff9....\u00b7", // UTF-8 text kept; control, bidi override and invalid bytes are dots
+		"c-useragent":             "ua1", "sc-status": "200", "app_proto": "http", "src_port": "41000", "dest_port": "80",
 	} {
 		if got := raw1(a, k); got != want {
 			t.Errorf("%s = %q, want %q", k, got, want)

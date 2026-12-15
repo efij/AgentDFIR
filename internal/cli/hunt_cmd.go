@@ -312,7 +312,7 @@ func huntEndpoint(files, yaraRoots []string, rulesDir string, f endpoint.Format,
 	if err != nil {
 		return nil, nil, err
 	}
-	packs, _, err := rulepack.Embedded()
+	packs, err := rulepack.EmbeddedPacks()
 	if err != nil {
 		return nil, nil, err
 	}

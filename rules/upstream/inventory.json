@@ -6,8 +6,8 @@
       "general": 4035
     },
     "by_disposition": {
-      "excluded": 4347,
-      "partial": 318,
+      "excluded": 4338,
+      "partial": 327,
       "partial:untested": 46,
       "supported": 709,
       "unsupported": 17
@@ -83,6 +83,7 @@
       "shared_console_ips": 58,
       "shared_console_ips_in_feeds_ipv4": 38
     },
+    "network_body_ports": 21,
     "network_extra": {
       "ja4_labels": 68,
       "rules": 21
@@ -103,19 +104,17 @@
     "suricata": {
       "files": 160,
       "native": {
-        "rules": 575,
+        "rules": 947,
         "superset_sids": [
+          "3817409",
+          "3817410",
           "3817411"
         ],
-        "unsupported": 377,
+        "unsupported": 5,
         "unsupported_by_reason": {
-          "content without a sticky buffer (payload, PR 4d-3)": 15,
-          "dsize": 1,
           "flags": 2,
           "flow:not_established": 1,
-          "flowbits:isset": 7,
-          "http.request_body (body buffer, PR 4d-3)": 172,
-          "http.response_body (body buffer, PR 4d-3)": 178,
+          "flowbits:unset": 1,
           "xbits:isset": 1
         }
       },
@@ -582,18 +581,8 @@
       "class": "behavior",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3801044": "http.response_body (body buffer, PR 4d-3)",
-        "3801045": "http.request_body (body buffer, PR 4d-3)",
-        "3801061": "flowbits:isset",
-        "3801062": "flowbits:isset",
-        "3801063": "http.request_body (body buffer, PR 4d-3)",
-        "3801065": "flowbits:isset",
-        "3801067": "flowbits:isset",
-        "3801069": "flowbits:isset"
-      },
       "path": "behaviors/suricata/behaviors.rules",
-      "reason": "vendored to rules/upstream/suricata/behaviors/suricata/behaviors.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 24 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE); 3 noalert sid(s) only set a flow bit and get no rule",
+      "reason": "vendored to rules/upstream/suricata/behaviors/suricata/behaviors.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 32 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE); 3 noalert sid(s) only set a flow bit and get no rule",
       "rule_ids": [
         "TD_SURI_3801010",
         "TD_SURI_3801010_NATIVE",
@@ -614,7 +603,9 @@
         "TD_SURI_3801043",
         "TD_SURI_3801043_NATIVE",
         "TD_SURI_3801044",
+        "TD_SURI_3801044_NATIVE",
         "TD_SURI_3801045",
+        "TD_SURI_3801045_NATIVE",
         "TD_SURI_3801050",
         "TD_SURI_3801050_NATIVE",
         "TD_SURI_3801051",
@@ -638,11 +629,17 @@
         "TD_SURI_3801060",
         "TD_SURI_3801060_NATIVE",
         "TD_SURI_3801061",
+        "TD_SURI_3801061_NATIVE",
         "TD_SURI_3801062",
+        "TD_SURI_3801062_NATIVE",
         "TD_SURI_3801063",
+        "TD_SURI_3801063_NATIVE",
         "TD_SURI_3801065",
+        "TD_SURI_3801065_NATIVE",
         "TD_SURI_3801067",
+        "TD_SURI_3801067_NATIVE",
         "TD_SURI_3801069",
+        "TD_SURI_3801069_NATIVE",
         "TD_SURI_3804010",
         "TD_SURI_3804010_NATIVE",
         "TD_SURI_3804013",
@@ -662,7 +659,7 @@
         "3801080": "flow:not_established",
         "3801081": "flags",
         "3801088": "flags",
-        "3801134": "flowbits:isset",
+        "3801134": "flowbits:unset",
         "3801135": "xbits:isset"
       },
       "path": "behaviors/suricata/rates-and-sequences.rules",
@@ -697,8 +694,13 @@
       "disposition": "partial",
       "kind": "zeek",
       "path": "behaviors/zeek/agentic-behaviors/ai-stack-probes.zeek",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_B_AIFILE_SERVED, TD_ZEEK_B_MCP_CALLED, TD_ZEEK_B_MCP_LISTED, TD_ZEEK_B_MCP_OPEN, TD_ZEEK_B_MODEL_OPEN, TD_ZEEK_META_NOTICE); the upstream engine is not run",
       "rule_ids": [
+        "TD_ZEEK_B_AIFILE_SERVED",
+        "TD_ZEEK_B_MCP_CALLED",
+        "TD_ZEEK_B_MCP_LISTED",
+        "TD_ZEEK_B_MCP_OPEN",
+        "TD_ZEEK_B_MODEL_OPEN",
         "TD_ZEEK_META_NOTICE"
       ]
     },
@@ -2361,66 +2363,90 @@
     {
       "blob": "43bd80758c700990ea286da80d78fb6741965e8e",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "exposure",
       "path": "exposure/nuclei/agent-zero-console.yaml",
-      "reason": "exposed-console inventory; never imported as indicators"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_EXP_AGENT_ZERO_CONSOLE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_EXP_AGENT_ZERO_CONSOLE"
+      ]
     },
     {
       "blob": "4d5448fb41b3cc451e2a1e5022a0f326d35eb435",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "exposure",
       "path": "exposure/nuclei/artex-console.yaml",
-      "reason": "exposed-console inventory; never imported as indicators"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_EXP_ARTEX_CONSOLE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_EXP_ARTEX_CONSOLE"
+      ]
     },
     {
       "blob": "84748a42bfa4375543f7021c7a8263e32d509b2f",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "exposure",
       "path": "exposure/nuclei/cairn-console.yaml",
-      "reason": "exposed-console inventory; never imported as indicators"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_EXP_CAIRN_CONSOLE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_EXP_CAIRN_CONSOLE"
+      ]
     },
     {
       "blob": "1fc3a50a2aab5c6934583a7a69c89fae464145f4",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "exposure",
       "path": "exposure/nuclei/cyberstrikeai-console.yaml",
-      "reason": "exposed-console inventory; never imported as indicators"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_EXP_CYBERSTRIKEAI_CONSOLE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_EXP_CYBERSTRIKEAI_CONSOLE"
+      ]
     },
     {
       "blob": "0160ab962afea79d8f190d28c4269f68db235c72",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "exposure",
       "path": "exposure/nuclei/hermes-agent-console.yaml",
-      "reason": "exposed-console inventory; never imported as indicators"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_EXP_HERMES_AGENT_CONSOLE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_EXP_HERMES_AGENT_CONSOLE"
+      ]
     },
     {
       "blob": "2a966319d1b7d192883545f27870837f027ec7ef",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "exposure",
       "path": "exposure/nuclei/hexstrike-server.yaml",
-      "reason": "exposed-console inventory; never imported as indicators"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_EXP_HEXSTRIKE_SERVER); the upstream engine is not run",
+      "rule_ids": [
+        "TD_EXP_HEXSTRIKE_SERVER"
+      ]
     },
     {
       "blob": "9885b709e73c5d03df0da80550fbee210de94dcd",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "exposure",
       "path": "exposure/nuclei/pentagi-console.yaml",
-      "reason": "exposed-console inventory; never imported as indicators"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_EXP_PENTAGI_CONSOLE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_EXP_PENTAGI_CONSOLE"
+      ]
     },
     {
       "blob": "a72e8d975b64e8f7a6c90bda8f5ebae42279ca53",
       "class": "general",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "exposure",
       "path": "exposure/nuclei/pentestswarm-console.yaml",
-      "reason": "exposed-console inventory; never imported as indicators"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_EXP_PENTESTSWARM_CONSOLE); the upstream engine is not run",
+      "rule_ids": [
+        "TD_EXP_PENTESTSWARM_CONSOLE"
+      ]
     },
     {
       "blob": "9cc42748f208d1722978058944ced6ce35f51ffc",
@@ -7383,15 +7409,13 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3807001": "http.response_body (body buffer, PR 4d-3)",
-        "3807002": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/agent-zero/suricata/agent-zero.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/agent-zero/suricata/agent-zero.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 1 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/agent-zero/suricata/agent-zero.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 3 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3807001",
+        "TD_SURI_3807001_NATIVE",
         "TD_SURI_3807002",
+        "TD_SURI_3807002_NATIVE",
         "TD_SURI_3807003",
         "TD_SURI_3807003_NATIVE"
       ]
@@ -7571,17 +7595,8 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3819704": "http.request_body (body buffer, PR 4d-3)",
-        "3819709": "http.request_body (body buffer, PR 4d-3)",
-        "3819710": "http.request_body (body buffer, PR 4d-3)",
-        "3819714": "http.request_body (body buffer, PR 4d-3)",
-        "3819715": "http.request_body (body buffer, PR 4d-3)",
-        "3819721": "http.response_body (body buffer, PR 4d-3)",
-        "3819722": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/agentic-bug-hunter/suricata/agentic-bug-hunter.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/agentic-bug-hunter/suricata/agentic-bug-hunter.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 16 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/agentic-bug-hunter/suricata/agentic-bug-hunter.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 23 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3819701",
         "TD_SURI_3819701_NATIVE",
@@ -7590,6 +7605,7 @@
         "TD_SURI_3819703",
         "TD_SURI_3819703_NATIVE",
         "TD_SURI_3819704",
+        "TD_SURI_3819704_NATIVE",
         "TD_SURI_3819705",
         "TD_SURI_3819705_NATIVE",
         "TD_SURI_3819706",
@@ -7599,7 +7615,9 @@
         "TD_SURI_3819708",
         "TD_SURI_3819708_NATIVE",
         "TD_SURI_3819709",
+        "TD_SURI_3819709_NATIVE",
         "TD_SURI_3819710",
+        "TD_SURI_3819710_NATIVE",
         "TD_SURI_3819711",
         "TD_SURI_3819711_NATIVE",
         "TD_SURI_3819712",
@@ -7607,7 +7625,9 @@
         "TD_SURI_3819713",
         "TD_SURI_3819713_NATIVE",
         "TD_SURI_3819714",
+        "TD_SURI_3819714_NATIVE",
         "TD_SURI_3819715",
+        "TD_SURI_3819715_NATIVE",
         "TD_SURI_3819716",
         "TD_SURI_3819716_NATIVE",
         "TD_SURI_3819717",
@@ -7619,7 +7639,9 @@
         "TD_SURI_3819720",
         "TD_SURI_3819720_NATIVE",
         "TD_SURI_3819721",
+        "TD_SURI_3819721_NATIVE",
         "TD_SURI_3819722",
+        "TD_SURI_3819722_NATIVE",
         "TD_SURI_3819723",
         "TD_SURI_3819723_NATIVE"
       ]
@@ -7847,21 +7869,19 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3813243": "http.request_body (body buffer, PR 4d-3)",
-        "3813244": "http.request_body (body buffer, PR 4d-3)",
-        "3813245": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/apex/suricata/apex.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/apex/suricata/apex.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 2 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/apex/suricata/apex.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 5 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3813241",
         "TD_SURI_3813241_NATIVE",
         "TD_SURI_3813242",
         "TD_SURI_3813242_NATIVE",
         "TD_SURI_3813243",
+        "TD_SURI_3813243_NATIVE",
         "TD_SURI_3813244",
-        "TD_SURI_3813245"
+        "TD_SURI_3813244_NATIVE",
+        "TD_SURI_3813245",
+        "TD_SURI_3813245_NATIVE"
       ]
     },
     {
@@ -8076,21 +8096,19 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3813441": "content without a sticky buffer (payload, PR 4d-3)",
-        "3813442": "content without a sticky buffer (payload, PR 4d-3)",
-        "3813443": "content without a sticky buffer (payload, PR 4d-3)",
-        "3813444": "content without a sticky buffer (payload, PR 4d-3)",
-        "3813445": "content without a sticky buffer (payload, PR 4d-3)"
-      },
       "path": "frameworks/ares/suricata/ares.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/ares/suricata/ares.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 1 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/ares/suricata/ares.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 6 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3813441",
+        "TD_SURI_3813441_NATIVE",
         "TD_SURI_3813442",
+        "TD_SURI_3813442_NATIVE",
         "TD_SURI_3813443",
+        "TD_SURI_3813443_NATIVE",
         "TD_SURI_3813444",
+        "TD_SURI_3813444_NATIVE",
         "TD_SURI_3813445",
+        "TD_SURI_3813445_NATIVE",
         "TD_SURI_3813446",
         "TD_SURI_3813446_NATIVE"
       ]
@@ -8241,25 +8259,23 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3819410": "http.response_body (body buffer, PR 4d-3)",
-        "3819413": "http.response_body (body buffer, PR 4d-3)",
-        "3819414": "http.response_body (body buffer, PR 4d-3)",
-        "3819415": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/aria-x/suricata/aria-x.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/aria-x/suricata/aria-x.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 4 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/aria-x/suricata/aria-x.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 8 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3819401",
         "TD_SURI_3819401_NATIVE",
         "TD_SURI_3819410",
+        "TD_SURI_3819410_NATIVE",
         "TD_SURI_3819411",
         "TD_SURI_3819411_NATIVE",
         "TD_SURI_3819412",
         "TD_SURI_3819412_NATIVE",
         "TD_SURI_3819413",
+        "TD_SURI_3819413_NATIVE",
         "TD_SURI_3819414",
+        "TD_SURI_3819414_NATIVE",
         "TD_SURI_3819415",
+        "TD_SURI_3819415_NATIVE",
         "TD_SURI_3819416",
         "TD_SURI_3819416_NATIVE"
       ]
@@ -8431,17 +8447,15 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3813322": "http.request_body (body buffer, PR 4d-3)",
-        "3813323": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/artemis/suricata/artemis.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/artemis/suricata/artemis.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 2 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/artemis/suricata/artemis.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 4 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3813321",
         "TD_SURI_3813321_NATIVE",
         "TD_SURI_3813322",
+        "TD_SURI_3813322_NATIVE",
         "TD_SURI_3813323",
+        "TD_SURI_3813323_NATIVE",
         "TD_SURI_3813324",
         "TD_SURI_3813324_NATIVE"
       ]
@@ -9076,20 +9090,8 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3800040": "http.response_body (body buffer, PR 4d-3)",
-        "3800041": "http.response_body (body buffer, PR 4d-3)",
-        "3800043": "http.response_body (body buffer, PR 4d-3)",
-        "3800081": "http.response_body (body buffer, PR 4d-3)",
-        "3800082": "http.response_body (body buffer, PR 4d-3)",
-        "3800083": "http.response_body (body buffer, PR 4d-3)",
-        "3800085": "http.response_body (body buffer, PR 4d-3)",
-        "3800086": "http.response_body (body buffer, PR 4d-3)",
-        "3800088": "http.response_body (body buffer, PR 4d-3)",
-        "3800089": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/artex/suricata/artex.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/artex/suricata/artex.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 45 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/artex/suricata/artex.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 55 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3800001",
         "TD_SURI_3800001_NATIVE",
@@ -9134,10 +9136,13 @@
         "TD_SURI_3800033",
         "TD_SURI_3800033_NATIVE",
         "TD_SURI_3800040",
+        "TD_SURI_3800040_NATIVE",
         "TD_SURI_3800041",
+        "TD_SURI_3800041_NATIVE",
         "TD_SURI_3800042",
         "TD_SURI_3800042_NATIVE",
         "TD_SURI_3800043",
+        "TD_SURI_3800043_NATIVE",
         "TD_SURI_3800060",
         "TD_SURI_3800060_NATIVE",
         "TD_SURI_3800061",
@@ -9177,16 +9182,23 @@
         "TD_SURI_3800080",
         "TD_SURI_3800080_NATIVE",
         "TD_SURI_3800081",
+        "TD_SURI_3800081_NATIVE",
         "TD_SURI_3800082",
+        "TD_SURI_3800082_NATIVE",
         "TD_SURI_3800083",
+        "TD_SURI_3800083_NATIVE",
         "TD_SURI_3800084",
         "TD_SURI_3800084_NATIVE",
         "TD_SURI_3800085",
+        "TD_SURI_3800085_NATIVE",
         "TD_SURI_3800086",
+        "TD_SURI_3800086_NATIVE",
         "TD_SURI_3800087",
         "TD_SURI_3800087_NATIVE",
         "TD_SURI_3800088",
+        "TD_SURI_3800088_NATIVE",
         "TD_SURI_3800089",
+        "TD_SURI_3800089_NATIVE",
         "TD_SURI_3800090",
         "TD_SURI_3800090_NATIVE",
         "TD_SURI_3800091",
@@ -9261,9 +9273,10 @@
       "disposition": "partial",
       "kind": "zeek",
       "path": "frameworks/artex/zeek/artex/main.zeek",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_ARTEX_AUTH, TD_ZEEK_ARTEX_PROBEPATH, TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_ARTEX_AUTH, TD_ZEEK_ARTEX_CONSOLE, TD_ZEEK_ARTEX_PROBEPATH, TD_ZEEK_META_NOTICE); the upstream engine is not run",
       "rule_ids": [
         "TD_ZEEK_ARTEX_AUTH",
+        "TD_ZEEK_ARTEX_CONSOLE",
         "TD_ZEEK_ARTEX_PROBEPATH",
         "TD_ZEEK_META_NOTICE"
       ]
@@ -9333,15 +9346,13 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3811001": "http.response_body (body buffer, PR 4d-3)",
-        "3811002": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/autocve/suricata/autocve.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/autocve/suricata/autocve.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file",
+      "reason": "vendored to rules/upstream/suricata/frameworks/autocve/suricata/autocve.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 2 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3811001",
-        "TD_SURI_3811002"
+        "TD_SURI_3811001_NATIVE",
+        "TD_SURI_3811002",
+        "TD_SURI_3811002_NATIVE"
       ]
     },
     {
@@ -9382,8 +9393,9 @@
       "disposition": "partial",
       "kind": "zeek",
       "path": "frameworks/autocve/zeek/autocve/main.zeek",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_AUTOCVE_BODY, TD_ZEEK_META_NOTICE); the upstream engine is not run",
       "rule_ids": [
+        "TD_ZEEK_AUTOCVE_BODY",
         "TD_ZEEK_META_NOTICE"
       ]
     },
@@ -9495,27 +9507,25 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3813121": "http.request_body (body buffer, PR 4d-3)",
-        "3813122": "http.request_body (body buffer, PR 4d-3)",
-        "3813123": "http.request_body (body buffer, PR 4d-3)",
-        "3813124": "http.request_body (body buffer, PR 4d-3)",
-        "3813125": "http.request_body (body buffer, PR 4d-3)",
-        "3813126": "http.request_body (body buffer, PR 4d-3)",
-        "3813127": "http.request_body (body buffer, PR 4d-3)",
-        "3813128": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/autopentester/suricata/autopentester.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/autopentester/suricata/autopentester.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 1 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/autopentester/suricata/autopentester.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 9 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3813121",
+        "TD_SURI_3813121_NATIVE",
         "TD_SURI_3813122",
+        "TD_SURI_3813122_NATIVE",
         "TD_SURI_3813123",
+        "TD_SURI_3813123_NATIVE",
         "TD_SURI_3813124",
+        "TD_SURI_3813124_NATIVE",
         "TD_SURI_3813125",
+        "TD_SURI_3813125_NATIVE",
         "TD_SURI_3813126",
+        "TD_SURI_3813126_NATIVE",
         "TD_SURI_3813127",
+        "TD_SURI_3813127_NATIVE",
         "TD_SURI_3813128",
+        "TD_SURI_3813128_NATIVE",
         "TD_SURI_3813129",
         "TD_SURI_3813129_NATIVE"
       ]
@@ -9662,21 +9672,19 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3812603": "http.response_body (body buffer, PR 4d-3)",
-        "3812604": "http.response_body (body buffer, PR 4d-3)",
-        "3812605": "http.response_body (body buffer, PR 4d-3)",
-        "3812606": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/autopt/suricata/autopt.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/autopt/suricata/autopt.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 1 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/autopt/suricata/autopt.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 5 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3812602",
         "TD_SURI_3812602_NATIVE",
         "TD_SURI_3812603",
+        "TD_SURI_3812603_NATIVE",
         "TD_SURI_3812604",
+        "TD_SURI_3812604_NATIVE",
         "TD_SURI_3812605",
-        "TD_SURI_3812606"
+        "TD_SURI_3812605_NATIVE",
+        "TD_SURI_3812606",
+        "TD_SURI_3812606_NATIVE"
       ]
     },
     {
@@ -9805,19 +9813,17 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3817322": "http.request_body (body buffer, PR 4d-3)",
-        "3817323": "http.response_body (body buffer, PR 4d-3)",
-        "3817324": "content without a sticky buffer (payload, PR 4d-3)"
-      },
       "path": "frameworks/autoredteam/suricata/autoredteam.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/autoredteam/suricata/autoredteam.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 1 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/autoredteam/suricata/autoredteam.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 4 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3817321",
         "TD_SURI_3817321_NATIVE",
         "TD_SURI_3817322",
+        "TD_SURI_3817322_NATIVE",
         "TD_SURI_3817323",
-        "TD_SURI_3817324"
+        "TD_SURI_3817323_NATIVE",
+        "TD_SURI_3817324",
+        "TD_SURI_3817324_NATIVE"
       ]
     },
     {
@@ -9973,14 +9979,8 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3819010": "http.request_body (body buffer, PR 4d-3)",
-        "3819011": "http.request_body (body buffer, PR 4d-3)",
-        "3819014": "http.request_body (body buffer, PR 4d-3)",
-        "3819015": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/blitzstrike/suricata/blitzstrike.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/blitzstrike/suricata/blitzstrike.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 11 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/blitzstrike/suricata/blitzstrike.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 15 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3819001",
         "TD_SURI_3819001_NATIVE",
@@ -10001,13 +10001,17 @@
         "TD_SURI_3819009",
         "TD_SURI_3819009_NATIVE",
         "TD_SURI_3819010",
+        "TD_SURI_3819010_NATIVE",
         "TD_SURI_3819011",
+        "TD_SURI_3819011_NATIVE",
         "TD_SURI_3819012",
         "TD_SURI_3819012_NATIVE",
         "TD_SURI_3819013",
         "TD_SURI_3819013_NATIVE",
         "TD_SURI_3819014",
-        "TD_SURI_3819015"
+        "TD_SURI_3819014_NATIVE",
+        "TD_SURI_3819015",
+        "TD_SURI_3819015_NATIVE"
       ]
     },
     {
@@ -10175,55 +10179,53 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3819301": "http.response_body (body buffer, PR 4d-3)",
-        "3819302": "http.response_body (body buffer, PR 4d-3)",
-        "3819303": "http.response_body (body buffer, PR 4d-3)",
-        "3819304": "http.response_body (body buffer, PR 4d-3)",
-        "3819305": "http.response_body (body buffer, PR 4d-3)",
-        "3819306": "http.response_body (body buffer, PR 4d-3)",
-        "3819307": "http.response_body (body buffer, PR 4d-3)",
-        "3819308": "http.response_body (body buffer, PR 4d-3)",
-        "3819310": "http.request_body (body buffer, PR 4d-3)",
-        "3819311": "http.request_body (body buffer, PR 4d-3)",
-        "3819312": "http.request_body (body buffer, PR 4d-3)",
-        "3819313": "http.request_body (body buffer, PR 4d-3)",
-        "3819314": "http.request_body (body buffer, PR 4d-3)",
-        "3819316": "http.request_body (body buffer, PR 4d-3)",
-        "3819318": "http.response_body (body buffer, PR 4d-3)",
-        "3819321": "http.request_body (body buffer, PR 4d-3)",
-        "3819322": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/breachweave/suricata/breachweave.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/breachweave/suricata/breachweave.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 5 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/breachweave/suricata/breachweave.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 22 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3819301",
+        "TD_SURI_3819301_NATIVE",
         "TD_SURI_3819302",
+        "TD_SURI_3819302_NATIVE",
         "TD_SURI_3819303",
+        "TD_SURI_3819303_NATIVE",
         "TD_SURI_3819304",
+        "TD_SURI_3819304_NATIVE",
         "TD_SURI_3819305",
+        "TD_SURI_3819305_NATIVE",
         "TD_SURI_3819306",
+        "TD_SURI_3819306_NATIVE",
         "TD_SURI_3819307",
+        "TD_SURI_3819307_NATIVE",
         "TD_SURI_3819308",
+        "TD_SURI_3819308_NATIVE",
         "TD_SURI_3819309",
         "TD_SURI_3819309_NATIVE",
         "TD_SURI_3819310",
+        "TD_SURI_3819310_NATIVE",
         "TD_SURI_3819311",
+        "TD_SURI_3819311_NATIVE",
         "TD_SURI_3819312",
+        "TD_SURI_3819312_NATIVE",
         "TD_SURI_3819313",
+        "TD_SURI_3819313_NATIVE",
         "TD_SURI_3819314",
+        "TD_SURI_3819314_NATIVE",
         "TD_SURI_3819315",
         "TD_SURI_3819315_NATIVE",
         "TD_SURI_3819316",
+        "TD_SURI_3819316_NATIVE",
         "TD_SURI_3819317",
         "TD_SURI_3819317_NATIVE",
         "TD_SURI_3819318",
+        "TD_SURI_3819318_NATIVE",
         "TD_SURI_3819319",
         "TD_SURI_3819319_NATIVE",
         "TD_SURI_3819320",
         "TD_SURI_3819320_NATIVE",
         "TD_SURI_3819321",
-        "TD_SURI_3819322"
+        "TD_SURI_3819321_NATIVE",
+        "TD_SURI_3819322",
+        "TD_SURI_3819322_NATIVE"
       ]
     },
     {
@@ -10414,20 +10416,13 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3818702": "http.request_body (body buffer, PR 4d-3)",
-        "3818706": "http.request_body (body buffer, PR 4d-3)",
-        "3818709": "http.request_body (body buffer, PR 4d-3)",
-        "3818712": "http.request_body (body buffer, PR 4d-3)",
-        "3818716": "http.response_body (body buffer, PR 4d-3)",
-        "3818717": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/burp-ai-agent/suricata/burp-ai-agent.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/burp-ai-agent/suricata/burp-ai-agent.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 11 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/burp-ai-agent/suricata/burp-ai-agent.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 17 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3818701",
         "TD_SURI_3818701_NATIVE",
         "TD_SURI_3818702",
+        "TD_SURI_3818702_NATIVE",
         "TD_SURI_3818703",
         "TD_SURI_3818703_NATIVE",
         "TD_SURI_3818704",
@@ -10435,16 +10430,19 @@
         "TD_SURI_3818705",
         "TD_SURI_3818705_NATIVE",
         "TD_SURI_3818706",
+        "TD_SURI_3818706_NATIVE",
         "TD_SURI_3818707",
         "TD_SURI_3818707_NATIVE",
         "TD_SURI_3818708",
         "TD_SURI_3818708_NATIVE",
         "TD_SURI_3818709",
+        "TD_SURI_3818709_NATIVE",
         "TD_SURI_3818710",
         "TD_SURI_3818710_NATIVE",
         "TD_SURI_3818711",
         "TD_SURI_3818711_NATIVE",
         "TD_SURI_3818712",
+        "TD_SURI_3818712_NATIVE",
         "TD_SURI_3818713",
         "TD_SURI_3818713_NATIVE",
         "TD_SURI_3818714",
@@ -10452,7 +10450,9 @@
         "TD_SURI_3818715",
         "TD_SURI_3818715_NATIVE",
         "TD_SURI_3818716",
-        "TD_SURI_3818717"
+        "TD_SURI_3818716_NATIVE",
+        "TD_SURI_3818717",
+        "TD_SURI_3818717_NATIVE"
       ]
     },
     {
@@ -10619,13 +10619,8 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3816004": "http.request_body (body buffer, PR 4d-3)",
-        "3816030": "http.response_body (body buffer, PR 4d-3)",
-        "3816031": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/cai/suricata/cai.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/cai/suricata/cai.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 11 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/cai/suricata/cai.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 14 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3816001",
         "TD_SURI_3816001_NATIVE",
@@ -10634,6 +10629,7 @@
         "TD_SURI_3816003",
         "TD_SURI_3816003_NATIVE",
         "TD_SURI_3816004",
+        "TD_SURI_3816004_NATIVE",
         "TD_SURI_3816010",
         "TD_SURI_3816010_NATIVE",
         "TD_SURI_3816011",
@@ -10647,7 +10643,9 @@
         "TD_SURI_3816020",
         "TD_SURI_3816020_NATIVE",
         "TD_SURI_3816030",
+        "TD_SURI_3816030_NATIVE",
         "TD_SURI_3816031",
+        "TD_SURI_3816031_NATIVE",
         "TD_SURI_3816032",
         "TD_SURI_3816032_NATIVE",
         "TD_SURI_3816033",
@@ -10804,23 +10802,21 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3813202": "http.request_body (body buffer, PR 4d-3)",
-        "3813203": "http.request_body (body buffer, PR 4d-3)",
-        "3813204": "http.request_body (body buffer, PR 4d-3)",
-        "3813205": "http.request_body (body buffer, PR 4d-3)",
-        "3813206": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/cain/suricata/cain.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/cain/suricata/cain.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 1 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/cain/suricata/cain.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 6 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3813201",
         "TD_SURI_3813201_NATIVE",
         "TD_SURI_3813202",
+        "TD_SURI_3813202_NATIVE",
         "TD_SURI_3813203",
+        "TD_SURI_3813203_NATIVE",
         "TD_SURI_3813204",
+        "TD_SURI_3813204_NATIVE",
         "TD_SURI_3813205",
-        "TD_SURI_3813206"
+        "TD_SURI_3813205_NATIVE",
+        "TD_SURI_3813206",
+        "TD_SURI_3813206_NATIVE"
       ]
     },
     {
@@ -11043,35 +11039,33 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3801001": "http.response_body (body buffer, PR 4d-3)",
-        "3801002": "http.response_body (body buffer, PR 4d-3)",
-        "3801005": "http.response_body (body buffer, PR 4d-3)",
-        "3801006": "http.response_body (body buffer, PR 4d-3)",
-        "3801007": "http.response_body (body buffer, PR 4d-3)",
-        "3801020": "http.request_body (body buffer, PR 4d-3)",
-        "3801021": "http.request_body (body buffer, PR 4d-3)",
-        "3801032": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/cairn/suricata/cairn.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/cairn/suricata/cairn.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 22 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/cairn/suricata/cairn.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 30 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3801001",
+        "TD_SURI_3801001_NATIVE",
         "TD_SURI_3801002",
+        "TD_SURI_3801002_NATIVE",
         "TD_SURI_3801003",
         "TD_SURI_3801003_NATIVE",
         "TD_SURI_3801004",
         "TD_SURI_3801004_NATIVE",
         "TD_SURI_3801005",
+        "TD_SURI_3801005_NATIVE",
         "TD_SURI_3801006",
+        "TD_SURI_3801006_NATIVE",
         "TD_SURI_3801007",
+        "TD_SURI_3801007_NATIVE",
         "TD_SURI_3801020",
+        "TD_SURI_3801020_NATIVE",
         "TD_SURI_3801021",
+        "TD_SURI_3801021_NATIVE",
         "TD_SURI_3801030",
         "TD_SURI_3801030_NATIVE",
         "TD_SURI_3801031",
         "TD_SURI_3801031_NATIVE",
         "TD_SURI_3801032",
+        "TD_SURI_3801032_NATIVE",
         "TD_SURI_3801100",
         "TD_SURI_3801100_NATIVE",
         "TD_SURI_3801101",
@@ -11164,8 +11158,9 @@
       "disposition": "partial",
       "kind": "zeek",
       "path": "frameworks/cairn/zeek/cairn/main.zeek",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_CAIRN_BODY, TD_ZEEK_META_NOTICE); the upstream engine is not run",
       "rule_ids": [
+        "TD_ZEEK_CAIRN_BODY",
         "TD_ZEEK_META_NOTICE"
       ]
     },
@@ -11334,27 +11329,25 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3817701": "content without a sticky buffer (payload, PR 4d-3)",
-        "3817702": "content without a sticky buffer (payload, PR 4d-3)",
-        "3817703": "content without a sticky buffer (payload, PR 4d-3)",
-        "3817704": "http.response_body (body buffer, PR 4d-3)",
-        "3817705": "http.response_body (body buffer, PR 4d-3)",
-        "3817706": "http.response_body (body buffer, PR 4d-3)",
-        "3817707": "http.request_body (body buffer, PR 4d-3)",
-        "3817708": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/chying-agent/suricata/chying-agent.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/chying-agent/suricata/chying-agent.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file",
+      "reason": "vendored to rules/upstream/suricata/frameworks/chying-agent/suricata/chying-agent.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 8 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3817701",
+        "TD_SURI_3817701_NATIVE",
         "TD_SURI_3817702",
+        "TD_SURI_3817702_NATIVE",
         "TD_SURI_3817703",
+        "TD_SURI_3817703_NATIVE",
         "TD_SURI_3817704",
+        "TD_SURI_3817704_NATIVE",
         "TD_SURI_3817705",
+        "TD_SURI_3817705_NATIVE",
         "TD_SURI_3817706",
+        "TD_SURI_3817706_NATIVE",
         "TD_SURI_3817707",
-        "TD_SURI_3817708"
+        "TD_SURI_3817707_NATIVE",
+        "TD_SURI_3817708",
+        "TD_SURI_3817708_NATIVE"
       ]
     },
     {
@@ -11511,20 +11504,8 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3819504": "http.request_body (body buffer, PR 4d-3)",
-        "3819505": "http.request_body (body buffer, PR 4d-3)",
-        "3819507": "content without a sticky buffer (payload, PR 4d-3)",
-        "3819509": "http.request_body (body buffer, PR 4d-3)",
-        "3819510": "http.response_body (body buffer, PR 4d-3)",
-        "3819511": "http.response_body (body buffer, PR 4d-3)",
-        "3819512": "http.response_body (body buffer, PR 4d-3)",
-        "3819517": "http.response_body (body buffer, PR 4d-3)",
-        "3819518": "http.response_body (body buffer, PR 4d-3)",
-        "3819519": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/clearwing/suricata/clearwing.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/clearwing/suricata/clearwing.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 10 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/clearwing/suricata/clearwing.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 20 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3819501",
         "TD_SURI_3819501_NATIVE",
@@ -11533,16 +11514,23 @@
         "TD_SURI_3819503",
         "TD_SURI_3819503_NATIVE",
         "TD_SURI_3819504",
+        "TD_SURI_3819504_NATIVE",
         "TD_SURI_3819505",
+        "TD_SURI_3819505_NATIVE",
         "TD_SURI_3819506",
         "TD_SURI_3819506_NATIVE",
         "TD_SURI_3819507",
+        "TD_SURI_3819507_NATIVE",
         "TD_SURI_3819508",
         "TD_SURI_3819508_NATIVE",
         "TD_SURI_3819509",
+        "TD_SURI_3819509_NATIVE",
         "TD_SURI_3819510",
+        "TD_SURI_3819510_NATIVE",
         "TD_SURI_3819511",
+        "TD_SURI_3819511_NATIVE",
         "TD_SURI_3819512",
+        "TD_SURI_3819512_NATIVE",
         "TD_SURI_3819513",
         "TD_SURI_3819513_NATIVE",
         "TD_SURI_3819514",
@@ -11552,8 +11540,11 @@
         "TD_SURI_3819516",
         "TD_SURI_3819516_NATIVE",
         "TD_SURI_3819517",
+        "TD_SURI_3819517_NATIVE",
         "TD_SURI_3819518",
+        "TD_SURI_3819518_NATIVE",
         "TD_SURI_3819519",
+        "TD_SURI_3819519_NATIVE",
         "TD_SURI_3819520",
         "TD_SURI_3819520_NATIVE"
       ]
@@ -12050,15 +12041,13 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3813342": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/ctf-agent/suricata/ctf-agent.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/ctf-agent/suricata/ctf-agent.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 2 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/ctf-agent/suricata/ctf-agent.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 3 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3813341",
         "TD_SURI_3813341_NATIVE",
         "TD_SURI_3813342",
+        "TD_SURI_3813342_NATIVE",
         "TD_SURI_3813343",
         "TD_SURI_3813343_NATIVE"
       ]
@@ -12262,13 +12251,8 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3815012": "http.request_body (body buffer, PR 4d-3)",
-        "3815013": "http.request_body (body buffer, PR 4d-3)",
-        "3815015": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/cyber-autoagent/suricata/cyber-autoagent.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/cyber-autoagent/suricata/cyber-autoagent.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 5 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/cyber-autoagent/suricata/cyber-autoagent.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 8 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3815001",
         "TD_SURI_3815001_NATIVE",
@@ -12279,10 +12263,13 @@
         "TD_SURI_3815011",
         "TD_SURI_3815011_NATIVE",
         "TD_SURI_3815012",
+        "TD_SURI_3815012_NATIVE",
         "TD_SURI_3815013",
+        "TD_SURI_3815013_NATIVE",
         "TD_SURI_3815014",
         "TD_SURI_3815014_NATIVE",
-        "TD_SURI_3815015"
+        "TD_SURI_3815015",
+        "TD_SURI_3815015_NATIVE"
       ]
     },
     {
@@ -12429,15 +12416,8 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3817606": "http.request_body (body buffer, PR 4d-3)",
-        "3817607": "http.request_body (body buffer, PR 4d-3)",
-        "3817610": "http.response_body (body buffer, PR 4d-3)",
-        "3817611": "http.response_body (body buffer, PR 4d-3)",
-        "3817613": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/cyber-harness/suricata/cyber-harness.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/cyber-harness/suricata/cyber-harness.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 11 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/cyber-harness/suricata/cyber-harness.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 16 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3817601",
         "TD_SURI_3817601_NATIVE",
@@ -12450,12 +12430,17 @@
         "TD_SURI_3817605",
         "TD_SURI_3817605_NATIVE",
         "TD_SURI_3817606",
+        "TD_SURI_3817606_NATIVE",
         "TD_SURI_3817607",
+        "TD_SURI_3817607_NATIVE",
         "TD_SURI_3817610",
+        "TD_SURI_3817610_NATIVE",
         "TD_SURI_3817611",
+        "TD_SURI_3817611_NATIVE",
         "TD_SURI_3817612",
         "TD_SURI_3817612_NATIVE",
         "TD_SURI_3817613",
+        "TD_SURI_3817613_NATIVE",
         "TD_SURI_3817614",
         "TD_SURI_3817614_NATIVE",
         "TD_SURI_3817615",
@@ -12629,12 +12614,8 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3813310": "http.request_body (body buffer, PR 4d-3)",
-        "3813311": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/cybermes/suricata/cybermes.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/cybermes/suricata/cybermes.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 10 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/cybermes/suricata/cybermes.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 12 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3813301",
         "TD_SURI_3813301_NATIVE",
@@ -12655,7 +12636,9 @@
         "TD_SURI_3813309",
         "TD_SURI_3813309_NATIVE",
         "TD_SURI_3813310",
+        "TD_SURI_3813310_NATIVE",
         "TD_SURI_3813311",
+        "TD_SURI_3813311_NATIVE",
         "TD_SURI_3813312",
         "TD_SURI_3813312_NATIVE"
       ]
@@ -12918,20 +12901,17 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3804003": "http.request_body (body buffer, PR 4d-3)",
-        "3804004": "http.response_body (body buffer, PR 4d-3)",
-        "3804014": "dsize"
-      },
       "path": "frameworks/cyberstrikeai/suricata/cyberstrikeai.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/cyberstrikeai/suricata/cyberstrikeai.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 6 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/cyberstrikeai/suricata/cyberstrikeai.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 9 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3804001",
         "TD_SURI_3804001_NATIVE",
         "TD_SURI_3804002",
         "TD_SURI_3804002_NATIVE",
         "TD_SURI_3804003",
+        "TD_SURI_3804003_NATIVE",
         "TD_SURI_3804004",
+        "TD_SURI_3804004_NATIVE",
         "TD_SURI_3804005",
         "TD_SURI_3804005_NATIVE",
         "TD_SURI_3804006",
@@ -12940,7 +12920,8 @@
         "TD_SURI_3804011_NATIVE",
         "TD_SURI_3804012",
         "TD_SURI_3804012_NATIVE",
-        "TD_SURI_3804014"
+        "TD_SURI_3804014",
+        "TD_SURI_3804014_NATIVE"
       ]
     },
     {
@@ -12995,19 +12976,23 @@
       "disposition": "partial",
       "kind": "zeek",
       "path": "frameworks/cyberstrikeai/zeek/cyberstrikeai/main.zeek",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_CSAI_CERT, TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_CSAI_CERT, TD_ZEEK_CSAI_OSPROBE_BODY, TD_ZEEK_META_NOTICE); the upstream engine is not run",
       "rule_ids": [
         "TD_ZEEK_CSAI_CERT",
+        "TD_ZEEK_CSAI_OSPROBE_BODY",
         "TD_ZEEK_META_NOTICE"
       ]
     },
     {
       "blob": "6d1b2630cb7f7edf45eb78a3440f92c948b45929",
       "class": "framework",
-      "disposition": "excluded",
+      "disposition": "partial",
       "kind": "zeek-intel",
       "path": "frameworks/cyberstrikeai/zeek/cyberstrikeai/tcp-implant.sig",
-      "reason": "Zeek intel/signature data; indicators come from iocs/indicators.csv"
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_CSAI_TCPIMPLANT); the upstream engine is not run",
+      "rule_ids": [
+        "TD_ZEEK_CSAI_TCPIMPLANT"
+      ]
     },
     {
       "blob": "b8c39b2db6d1fb609e223c29fec6c961192a1e04",
@@ -13158,17 +13143,8 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3812904": "content without a sticky buffer (payload, PR 4d-3)",
-        "3812905": "content without a sticky buffer (payload, PR 4d-3)",
-        "3812906": "content without a sticky buffer (payload, PR 4d-3)",
-        "3812908": "http.request_body (body buffer, PR 4d-3)",
-        "3812911": "http.response_body (body buffer, PR 4d-3)",
-        "3812912": "http.response_body (body buffer, PR 4d-3)",
-        "3812913": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/darkmoon/suricata/darkmoon.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/darkmoon/suricata/darkmoon.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 5 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/darkmoon/suricata/darkmoon.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 12 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3812901",
         "TD_SURI_3812901_NATIVE",
@@ -13177,16 +13153,23 @@
         "TD_SURI_3812903",
         "TD_SURI_3812903_NATIVE",
         "TD_SURI_3812904",
+        "TD_SURI_3812904_NATIVE",
         "TD_SURI_3812905",
+        "TD_SURI_3812905_NATIVE",
         "TD_SURI_3812906",
+        "TD_SURI_3812906_NATIVE",
         "TD_SURI_3812907",
         "TD_SURI_3812907_NATIVE",
         "TD_SURI_3812908",
+        "TD_SURI_3812908_NATIVE",
         "TD_SURI_3812910",
         "TD_SURI_3812910_NATIVE",
         "TD_SURI_3812911",
+        "TD_SURI_3812911_NATIVE",
         "TD_SURI_3812912",
-        "TD_SURI_3812913"
+        "TD_SURI_3812912_NATIVE",
+        "TD_SURI_3812913",
+        "TD_SURI_3812913_NATIVE"
       ]
     },
     {
@@ -13346,19 +13329,17 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3813422": "http.request_body (body buffer, PR 4d-3)",
-        "3813423": "http.request_body (body buffer, PR 4d-3)",
-        "3813424": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/deadend-cli/suricata/deadend-cli.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/deadend-cli/suricata/deadend-cli.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 3 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/deadend-cli/suricata/deadend-cli.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 6 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3813421",
         "TD_SURI_3813421_NATIVE",
         "TD_SURI_3813422",
+        "TD_SURI_3813422_NATIVE",
         "TD_SURI_3813423",
+        "TD_SURI_3813423_NATIVE",
         "TD_SURI_3813424",
+        "TD_SURI_3813424_NATIVE",
         "TD_SURI_3813427",
         "TD_SURI_3813427_NATIVE",
         "TD_SURI_3813428",
@@ -13529,14 +13510,8 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3811310": "http.response_body (body buffer, PR 4d-3)",
-        "3811312": "http.response_body (body buffer, PR 4d-3)",
-        "3811313": "http.response_body (body buffer, PR 4d-3)",
-        "3811324": "content without a sticky buffer (payload, PR 4d-3)"
-      },
       "path": "frameworks/decepticon/suricata/decepticon.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/decepticon/suricata/decepticon.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 11 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/decepticon/suricata/decepticon.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 15 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3811301",
         "TD_SURI_3811301_NATIVE",
@@ -13551,10 +13526,13 @@
         "TD_SURI_3811306",
         "TD_SURI_3811306_NATIVE",
         "TD_SURI_3811310",
+        "TD_SURI_3811310_NATIVE",
         "TD_SURI_3811311",
         "TD_SURI_3811311_NATIVE",
         "TD_SURI_3811312",
+        "TD_SURI_3811312_NATIVE",
         "TD_SURI_3811313",
+        "TD_SURI_3811313_NATIVE",
         "TD_SURI_3811320",
         "TD_SURI_3811320_NATIVE",
         "TD_SURI_3811321",
@@ -13563,7 +13541,8 @@
         "TD_SURI_3811322_NATIVE",
         "TD_SURI_3811323",
         "TD_SURI_3811323_NATIVE",
-        "TD_SURI_3811324"
+        "TD_SURI_3811324",
+        "TD_SURI_3811324_NATIVE"
       ]
     },
     {
@@ -13675,19 +13654,17 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3817341": "http.request_body (body buffer, PR 4d-3)",
-        "3817342": "http.response_body (body buffer, PR 4d-3)",
-        "3817343": "http.response_body (body buffer, PR 4d-3)",
-        "3817344": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/echidna/suricata/echidna.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/echidna/suricata/echidna.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file",
+      "reason": "vendored to rules/upstream/suricata/frameworks/echidna/suricata/echidna.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 4 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3817341",
+        "TD_SURI_3817341_NATIVE",
         "TD_SURI_3817342",
+        "TD_SURI_3817342_NATIVE",
         "TD_SURI_3817343",
-        "TD_SURI_3817344"
+        "TD_SURI_3817343_NATIVE",
+        "TD_SURI_3817344",
+        "TD_SURI_3817344_NATIVE"
       ]
     },
     {
@@ -13857,17 +13834,15 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3812802": "http.response_body (body buffer, PR 4d-3)",
-        "3812803": "http.request_body (body buffer, PR 4d-3)",
-        "3812804": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/ghostcrew-pentestagent/suricata/ghostcrew-pentestagent.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/ghostcrew-pentestagent/suricata/ghostcrew-pentestagent.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file",
+      "reason": "vendored to rules/upstream/suricata/frameworks/ghostcrew-pentestagent/suricata/ghostcrew-pentestagent.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 3 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3812802",
+        "TD_SURI_3812802_NATIVE",
         "TD_SURI_3812803",
-        "TD_SURI_3812804"
+        "TD_SURI_3812803_NATIVE",
+        "TD_SURI_3812804",
+        "TD_SURI_3812804_NATIVE"
       ]
     },
     {
@@ -14033,19 +14008,17 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3813282": "http.request_body (body buffer, PR 4d-3)",
-        "3813284": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/guardian/suricata/guardian.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/guardian/suricata/guardian.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 2 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/guardian/suricata/guardian.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 4 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3813281",
         "TD_SURI_3813281_NATIVE",
         "TD_SURI_3813282",
+        "TD_SURI_3813282_NATIVE",
         "TD_SURI_3813283",
         "TD_SURI_3813283_NATIVE",
-        "TD_SURI_3813284"
+        "TD_SURI_3813284",
+        "TD_SURI_3813284_NATIVE"
       ]
     },
     {
@@ -14184,25 +14157,23 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3818201": "http.request_body (body buffer, PR 4d-3)",
-        "3818210": "http.response_body (body buffer, PR 4d-3)",
-        "3818211": "http.response_body (body buffer, PR 4d-3)",
-        "3818212": "http.response_body (body buffer, PR 4d-3)",
-        "3818213": "http.response_body (body buffer, PR 4d-3)",
-        "3818214": "http.response_body (body buffer, PR 4d-3)",
-        "3818215": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/h-pentest/suricata/h-pentest.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/h-pentest/suricata/h-pentest.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file",
+      "reason": "vendored to rules/upstream/suricata/frameworks/h-pentest/suricata/h-pentest.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 7 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3818201",
+        "TD_SURI_3818201_NATIVE",
         "TD_SURI_3818210",
+        "TD_SURI_3818210_NATIVE",
         "TD_SURI_3818211",
+        "TD_SURI_3818211_NATIVE",
         "TD_SURI_3818212",
+        "TD_SURI_3818212_NATIVE",
         "TD_SURI_3818213",
+        "TD_SURI_3818213_NATIVE",
         "TD_SURI_3818214",
-        "TD_SURI_3818215"
+        "TD_SURI_3818214_NATIVE",
+        "TD_SURI_3818215",
+        "TD_SURI_3818215_NATIVE"
       ]
     },
     {
@@ -14366,13 +14337,8 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3813104": "http.request_body (body buffer, PR 4d-3)",
-        "3813105": "http.request_body (body buffer, PR 4d-3)",
-        "3813106": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/hackingbuddygpt/suricata/hackingbuddygpt.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/hackingbuddygpt/suricata/hackingbuddygpt.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 3 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/hackingbuddygpt/suricata/hackingbuddygpt.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 6 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3813101",
         "TD_SURI_3813101_NATIVE",
@@ -14381,8 +14347,11 @@
         "TD_SURI_3813103",
         "TD_SURI_3813103_NATIVE",
         "TD_SURI_3813104",
+        "TD_SURI_3813104_NATIVE",
         "TD_SURI_3813105",
-        "TD_SURI_3813106"
+        "TD_SURI_3813105_NATIVE",
+        "TD_SURI_3813106",
+        "TD_SURI_3813106_NATIVE"
       ]
     },
     {
@@ -14735,27 +14704,25 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3806001": "http.request_body (body buffer, PR 4d-3)",
-        "3806004": "http.request_body (body buffer, PR 4d-3)",
-        "3806011": "http.response_body (body buffer, PR 4d-3)",
-        "3806013": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/hermes/suricata/hermes.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/hermes/suricata/hermes.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 4 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/hermes/suricata/hermes.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 8 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3806001",
+        "TD_SURI_3806001_NATIVE",
         "TD_SURI_3806002",
         "TD_SURI_3806002_NATIVE",
         "TD_SURI_3806003",
         "TD_SURI_3806003_NATIVE",
         "TD_SURI_3806004",
+        "TD_SURI_3806004_NATIVE",
         "TD_SURI_3806010",
         "TD_SURI_3806010_NATIVE",
         "TD_SURI_3806011",
+        "TD_SURI_3806011_NATIVE",
         "TD_SURI_3806012",
         "TD_SURI_3806012_NATIVE",
-        "TD_SURI_3806013"
+        "TD_SURI_3806013",
+        "TD_SURI_3806013_NATIVE"
       ]
     },
     {
@@ -14810,8 +14777,9 @@
       "disposition": "partial",
       "kind": "zeek",
       "path": "frameworks/hermes/zeek/hermes/main.zeek",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_HERMES_BODY, TD_ZEEK_META_NOTICE); the upstream engine is not run",
       "rule_ids": [
+        "TD_ZEEK_HERMES_BODY",
         "TD_ZEEK_META_NOTICE"
       ]
     },
@@ -14948,16 +14916,8 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3817910": "http.response_body (body buffer, PR 4d-3)",
-        "3817911": "http.response_body (body buffer, PR 4d-3)",
-        "3817912": "http.response_body (body buffer, PR 4d-3)",
-        "3817913": "http.response_body (body buffer, PR 4d-3)",
-        "3817914": "http.response_body (body buffer, PR 4d-3)",
-        "3817915": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/hexstrike-redteam/suricata/hexstrike-redteam.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/hexstrike-redteam/suricata/hexstrike-redteam.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 4 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/hexstrike-redteam/suricata/hexstrike-redteam.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 10 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3817901",
         "TD_SURI_3817901_NATIVE",
@@ -14968,11 +14928,17 @@
         "TD_SURI_3817904",
         "TD_SURI_3817904_NATIVE",
         "TD_SURI_3817910",
+        "TD_SURI_3817910_NATIVE",
         "TD_SURI_3817911",
+        "TD_SURI_3817911_NATIVE",
         "TD_SURI_3817912",
+        "TD_SURI_3817912_NATIVE",
         "TD_SURI_3817913",
+        "TD_SURI_3817913_NATIVE",
         "TD_SURI_3817914",
-        "TD_SURI_3817915"
+        "TD_SURI_3817914_NATIVE",
+        "TD_SURI_3817915",
+        "TD_SURI_3817915_NATIVE"
       ]
     },
     {
@@ -15135,11 +15101,8 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3803012": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/hexstrike/suricata/hexstrike.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/hexstrike/suricata/hexstrike.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 6 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/hexstrike/suricata/hexstrike.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 7 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3803001",
         "TD_SURI_3803001_NATIVE",
@@ -15153,7 +15116,8 @@
         "TD_SURI_3803010_NATIVE",
         "TD_SURI_3803011",
         "TD_SURI_3803011_NATIVE",
-        "TD_SURI_3803012"
+        "TD_SURI_3803012",
+        "TD_SURI_3803012_NATIVE"
       ]
     },
     {
@@ -15207,8 +15171,9 @@
       "disposition": "partial",
       "kind": "zeek",
       "path": "frameworks/hexstrike/zeek/hexstrike/main.zeek",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_HEX_TOOLAPI, TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_HEX_BODY, TD_ZEEK_HEX_TOOLAPI, TD_ZEEK_META_NOTICE); the upstream engine is not run",
       "rule_ids": [
+        "TD_ZEEK_HEX_BODY",
         "TD_ZEEK_HEX_TOOLAPI",
         "TD_ZEEK_META_NOTICE"
       ]
@@ -15362,22 +15327,17 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3818301": "http.response_body (body buffer, PR 4d-3)",
-        "3818302": "http.response_body (body buffer, PR 4d-3)",
-        "3818303": "http.response_body (body buffer, PR 4d-3)",
-        "3818304": "http.request_body (body buffer, PR 4d-3)",
-        "3818310": "http.response_body (body buffer, PR 4d-3)",
-        "3818312": "http.request_body (body buffer, PR 4d-3)",
-        "3818314": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/incalmo/suricata/incalmo.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/incalmo/suricata/incalmo.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 6 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/incalmo/suricata/incalmo.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 13 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3818301",
+        "TD_SURI_3818301_NATIVE",
         "TD_SURI_3818302",
+        "TD_SURI_3818302_NATIVE",
         "TD_SURI_3818303",
+        "TD_SURI_3818303_NATIVE",
         "TD_SURI_3818304",
+        "TD_SURI_3818304_NATIVE",
         "TD_SURI_3818305",
         "TD_SURI_3818305_NATIVE",
         "TD_SURI_3818306",
@@ -15387,12 +15347,15 @@
         "TD_SURI_3818308",
         "TD_SURI_3818308_NATIVE",
         "TD_SURI_3818310",
+        "TD_SURI_3818310_NATIVE",
         "TD_SURI_3818311",
         "TD_SURI_3818311_NATIVE",
         "TD_SURI_3818312",
+        "TD_SURI_3818312_NATIVE",
         "TD_SURI_3818313",
         "TD_SURI_3818313_NATIVE",
-        "TD_SURI_3818314"
+        "TD_SURI_3818314",
+        "TD_SURI_3818314_NATIVE"
       ]
     },
     {
@@ -15571,17 +15534,15 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3813223": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/kaligpt/suricata/kaligpt.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/kaligpt/suricata/kaligpt.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 2 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/kaligpt/suricata/kaligpt.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 3 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3813221",
         "TD_SURI_3813221_NATIVE",
         "TD_SURI_3813222",
         "TD_SURI_3813222_NATIVE",
-        "TD_SURI_3813223"
+        "TD_SURI_3813223",
+        "TD_SURI_3813223_NATIVE"
       ]
     },
     {
@@ -15745,33 +15706,27 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3818101": "http.response_body (body buffer, PR 4d-3)",
-        "3818103": "http.response_body (body buffer, PR 4d-3)",
-        "3818104": "http.response_body (body buffer, PR 4d-3)",
-        "3818106": "http.request_body (body buffer, PR 4d-3)",
-        "3818107": "http.response_body (body buffer, PR 4d-3)",
-        "3818108": "http.request_body (body buffer, PR 4d-3)",
-        "3818109": "http.request_body (body buffer, PR 4d-3)",
-        "3818113": "flowbits:isset",
-        "3818114": "http.response_body (body buffer, PR 4d-3)",
-        "3818115": "http.response_body (body buffer, PR 4d-3)",
-        "3818116": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/lazyown/suricata/lazyown.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/lazyown/suricata/lazyown.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 12 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/lazyown/suricata/lazyown.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 23 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3818101",
+        "TD_SURI_3818101_NATIVE",
         "TD_SURI_3818102",
         "TD_SURI_3818102_NATIVE",
         "TD_SURI_3818103",
+        "TD_SURI_3818103_NATIVE",
         "TD_SURI_3818104",
+        "TD_SURI_3818104_NATIVE",
         "TD_SURI_3818105",
         "TD_SURI_3818105_NATIVE",
         "TD_SURI_3818106",
+        "TD_SURI_3818106_NATIVE",
         "TD_SURI_3818107",
+        "TD_SURI_3818107_NATIVE",
         "TD_SURI_3818108",
+        "TD_SURI_3818108_NATIVE",
         "TD_SURI_3818109",
+        "TD_SURI_3818109_NATIVE",
         "TD_SURI_3818110",
         "TD_SURI_3818110_NATIVE",
         "TD_SURI_3818111",
@@ -15779,9 +15734,13 @@
         "TD_SURI_3818112",
         "TD_SURI_3818112_NATIVE",
         "TD_SURI_3818113",
+        "TD_SURI_3818113_NATIVE",
         "TD_SURI_3818114",
+        "TD_SURI_3818114_NATIVE",
         "TD_SURI_3818115",
+        "TD_SURI_3818115_NATIVE",
         "TD_SURI_3818116",
+        "TD_SURI_3818116_NATIVE",
         "TD_SURI_3818117",
         "TD_SURI_3818117_NATIVE",
         "TD_SURI_3818120",
@@ -15855,17 +15814,15 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3811803": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/luan1aoagent/suricata/luan1aoagent.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/luan1aoagent/suricata/luan1aoagent.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 3 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/luan1aoagent/suricata/luan1aoagent.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 4 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3811801",
         "TD_SURI_3811801_NATIVE",
         "TD_SURI_3811802",
         "TD_SURI_3811802_NATIVE",
         "TD_SURI_3811803",
+        "TD_SURI_3811803_NATIVE",
         "TD_SURI_3811804",
         "TD_SURI_3811804_NATIVE"
       ]
@@ -15916,8 +15873,9 @@
       "disposition": "partial",
       "kind": "zeek",
       "path": "frameworks/luan1aoagent/zeek/luan1aoagent/main.zeek",
-      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_LUAN_COOKIE, TD_ZEEK_LUAN_UA, TD_ZEEK_META_NOTICE); the upstream engine is not run",
+      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (TD_ZEEK_LUAN_BODY, TD_ZEEK_LUAN_COOKIE, TD_ZEEK_LUAN_UA, TD_ZEEK_META_NOTICE); the upstream engine is not run",
       "rule_ids": [
+        "TD_ZEEK_LUAN_BODY",
         "TD_ZEEK_LUAN_COOKIE",
         "TD_ZEEK_LUAN_UA",
         "TD_ZEEK_META_NOTICE"
@@ -16056,27 +16014,25 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3818601": "http.response_body (body buffer, PR 4d-3)",
-        "3818602": "http.response_body (body buffer, PR 4d-3)",
-        "3818603": "http.request_body (body buffer, PR 4d-3)",
-        "3818604": "http.request_body (body buffer, PR 4d-3)",
-        "3818605": "http.request_body (body buffer, PR 4d-3)",
-        "3818607": "http.request_body (body buffer, PR 4d-3)",
-        "3818608": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/mcp-kali-server/suricata/mcp-kali-server.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/mcp-kali-server/suricata/mcp-kali-server.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 1 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/mcp-kali-server/suricata/mcp-kali-server.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 8 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3818601",
+        "TD_SURI_3818601_NATIVE",
         "TD_SURI_3818602",
+        "TD_SURI_3818602_NATIVE",
         "TD_SURI_3818603",
+        "TD_SURI_3818603_NATIVE",
         "TD_SURI_3818604",
+        "TD_SURI_3818604_NATIVE",
         "TD_SURI_3818605",
+        "TD_SURI_3818605_NATIVE",
         "TD_SURI_3818606",
         "TD_SURI_3818606_NATIVE",
         "TD_SURI_3818607",
-        "TD_SURI_3818608"
+        "TD_SURI_3818607_NATIVE",
+        "TD_SURI_3818608",
+        "TD_SURI_3818608_NATIVE"
       ]
     },
     {
@@ -16192,27 +16148,25 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3817362": "http.request_body (body buffer, PR 4d-3)",
-        "3817364": "http.request_body (body buffer, PR 4d-3)",
-        "3817367": "http.response_body (body buffer, PR 4d-3)",
-        "3817368": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/mergen/suricata/mergen.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/mergen/suricata/mergen.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 4 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/mergen/suricata/mergen.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 8 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3817361",
         "TD_SURI_3817361_NATIVE",
         "TD_SURI_3817362",
+        "TD_SURI_3817362_NATIVE",
         "TD_SURI_3817363",
         "TD_SURI_3817363_NATIVE",
         "TD_SURI_3817364",
+        "TD_SURI_3817364_NATIVE",
         "TD_SURI_3817365",
         "TD_SURI_3817365_NATIVE",
         "TD_SURI_3817366",
         "TD_SURI_3817366_NATIVE",
         "TD_SURI_3817367",
-        "TD_SURI_3817368"
+        "TD_SURI_3817367_NATIVE",
+        "TD_SURI_3817368",
+        "TD_SURI_3817368_NATIVE"
       ]
     },
     {
@@ -16393,21 +16347,19 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3818903": "http.request_body (body buffer, PR 4d-3)",
-        "3818904": "http.request_body (body buffer, PR 4d-3)",
-        "3818905": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/mitsu/suricata/mitsu.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/mitsu/suricata/mitsu.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 2 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/mitsu/suricata/mitsu.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 5 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3818901",
         "TD_SURI_3818901_NATIVE",
         "TD_SURI_3818902",
         "TD_SURI_3818902_NATIVE",
         "TD_SURI_3818903",
+        "TD_SURI_3818903_NATIVE",
         "TD_SURI_3818904",
-        "TD_SURI_3818905"
+        "TD_SURI_3818904_NATIVE",
+        "TD_SURI_3818905",
+        "TD_SURI_3818905_NATIVE"
       ]
     },
     {
@@ -16570,18 +16522,8 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3818510": "http.response_body (body buffer, PR 4d-3)",
-        "3818511": "http.response_body (body buffer, PR 4d-3)",
-        "3818512": "http.response_body (body buffer, PR 4d-3)",
-        "3818513": "http.response_body (body buffer, PR 4d-3)",
-        "3818514": "http.response_body (body buffer, PR 4d-3)",
-        "3818515": "http.response_body (body buffer, PR 4d-3)",
-        "3818516": "http.response_body (body buffer, PR 4d-3)",
-        "3818517": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/nebula/suricata/nebula.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/nebula/suricata/nebula.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 7 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/nebula/suricata/nebula.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 15 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3818501",
         "TD_SURI_3818501_NATIVE",
@@ -16598,13 +16540,21 @@
         "TD_SURI_3818507",
         "TD_SURI_3818507_NATIVE",
         "TD_SURI_3818510",
+        "TD_SURI_3818510_NATIVE",
         "TD_SURI_3818511",
+        "TD_SURI_3818511_NATIVE",
         "TD_SURI_3818512",
+        "TD_SURI_3818512_NATIVE",
         "TD_SURI_3818513",
+        "TD_SURI_3818513_NATIVE",
         "TD_SURI_3818514",
+        "TD_SURI_3818514_NATIVE",
         "TD_SURI_3818515",
+        "TD_SURI_3818515_NATIVE",
         "TD_SURI_3818516",
-        "TD_SURI_3818517"
+        "TD_SURI_3818516_NATIVE",
+        "TD_SURI_3818517",
+        "TD_SURI_3818517_NATIVE"
       ]
     },
     {
@@ -16817,19 +16767,8 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3817205": "http.request_body (body buffer, PR 4d-3)",
-        "3817206": "http.request_body (body buffer, PR 4d-3)",
-        "3817212": "http.request_body (body buffer, PR 4d-3)",
-        "3817215": "http.response_body (body buffer, PR 4d-3)",
-        "3817216": "http.response_body (body buffer, PR 4d-3)",
-        "3817217": "http.response_body (body buffer, PR 4d-3)",
-        "3817218": "http.response_body (body buffer, PR 4d-3)",
-        "3817221": "http.request_body (body buffer, PR 4d-3)",
-        "3817222": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/neurosploit/suricata/neurosploit.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/neurosploit/suricata/neurosploit.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 13 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/neurosploit/suricata/neurosploit.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 22 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3817201",
         "TD_SURI_3817201_NATIVE",
@@ -16840,7 +16779,9 @@
         "TD_SURI_3817204",
         "TD_SURI_3817204_NATIVE",
         "TD_SURI_3817205",
+        "TD_SURI_3817205_NATIVE",
         "TD_SURI_3817206",
+        "TD_SURI_3817206_NATIVE",
         "TD_SURI_3817207",
         "TD_SURI_3817207_NATIVE",
         "TD_SURI_3817208",
@@ -16852,20 +16793,27 @@
         "TD_SURI_3817211",
         "TD_SURI_3817211_NATIVE",
         "TD_SURI_3817212",
+        "TD_SURI_3817212_NATIVE",
         "TD_SURI_3817213",
         "TD_SURI_3817213_NATIVE",
         "TD_SURI_3817214",
         "TD_SURI_3817214_NATIVE",
         "TD_SURI_3817215",
+        "TD_SURI_3817215_NATIVE",
         "TD_SURI_3817216",
+        "TD_SURI_3817216_NATIVE",
         "TD_SURI_3817217",
+        "TD_SURI_3817217_NATIVE",
         "TD_SURI_3817218",
+        "TD_SURI_3817218_NATIVE",
         "TD_SURI_3817219",
         "TD_SURI_3817219_NATIVE",
         "TD_SURI_3817220",
         "TD_SURI_3817220_NATIVE",
         "TD_SURI_3817221",
-        "TD_SURI_3817222"
+        "TD_SURI_3817221_NATIVE",
+        "TD_SURI_3817222",
+        "TD_SURI_3817222_NATIVE"
       ]
     },
     {
@@ -17030,21 +16978,17 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3819603": "http.request_body (body buffer, PR 4d-3)",
-        "3819604": "http.request_body (body buffer, PR 4d-3)",
-        "3819610": "http.response_body (body buffer, PR 4d-3)",
-        "3819611": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/numasec/suricata/numasec.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/numasec/suricata/numasec.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 6 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/numasec/suricata/numasec.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 10 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3819601",
         "TD_SURI_3819601_NATIVE",
         "TD_SURI_3819602",
         "TD_SURI_3819602_NATIVE",
         "TD_SURI_3819603",
+        "TD_SURI_3819603_NATIVE",
         "TD_SURI_3819604",
+        "TD_SURI_3819604_NATIVE",
         "TD_SURI_3819605",
         "TD_SURI_3819605_NATIVE",
         "TD_SURI_3819606",
@@ -17052,7 +16996,9 @@
         "TD_SURI_3819607",
         "TD_SURI_3819607_NATIVE",
         "TD_SURI_3819610",
+        "TD_SURI_3819610_NATIVE",
         "TD_SURI_3819611",
+        "TD_SURI_3819611_NATIVE",
         "TD_SURI_3819612",
         "TD_SURI_3819612_NATIVE"
       ]
@@ -17205,17 +17151,8 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3817007": "http.request_body (body buffer, PR 4d-3)",
-        "3817011": "http.request_body (body buffer, PR 4d-3)",
-        "3817020": "http.response_body (body buffer, PR 4d-3)",
-        "3817021": "http.response_body (body buffer, PR 4d-3)",
-        "3817022": "http.response_body (body buffer, PR 4d-3)",
-        "3817023": "http.response_body (body buffer, PR 4d-3)",
-        "3817024": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/nyxstrike/suricata/nyxstrike.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/nyxstrike/suricata/nyxstrike.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 10 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/nyxstrike/suricata/nyxstrike.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 17 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3817001",
         "TD_SURI_3817001_NATIVE",
@@ -17230,6 +17167,7 @@
         "TD_SURI_3817006",
         "TD_SURI_3817006_NATIVE",
         "TD_SURI_3817007",
+        "TD_SURI_3817007_NATIVE",
         "TD_SURI_3817008",
         "TD_SURI_3817008_NATIVE",
         "TD_SURI_3817009",
@@ -17237,11 +17175,17 @@
         "TD_SURI_3817010",
         "TD_SURI_3817010_NATIVE",
         "TD_SURI_3817011",
+        "TD_SURI_3817011_NATIVE",
         "TD_SURI_3817020",
+        "TD_SURI_3817020_NATIVE",
         "TD_SURI_3817021",
+        "TD_SURI_3817021_NATIVE",
         "TD_SURI_3817022",
+        "TD_SURI_3817022_NATIVE",
         "TD_SURI_3817023",
+        "TD_SURI_3817023_NATIVE",
         "TD_SURI_3817024",
+        "TD_SURI_3817024_NATIVE",
         "TD_SURI_3817025",
         "TD_SURI_3817025_NATIVE"
       ]
@@ -17470,13 +17414,8 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3813366": "http.request_body (body buffer, PR 4d-3)",
-        "3813373": "http.response_body (body buffer, PR 4d-3)",
-        "3813374": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/openhack/suricata/openhack.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/openhack/suricata/openhack.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 11 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/openhack/suricata/openhack.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 14 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3813361",
         "TD_SURI_3813361_NATIVE",
@@ -17489,6 +17428,7 @@
         "TD_SURI_3813365",
         "TD_SURI_3813365_NATIVE",
         "TD_SURI_3813366",
+        "TD_SURI_3813366_NATIVE",
         "TD_SURI_3813367",
         "TD_SURI_3813367_NATIVE",
         "TD_SURI_3813368",
@@ -17502,7 +17442,9 @@
         "TD_SURI_3813372",
         "TD_SURI_3813372_NATIVE",
         "TD_SURI_3813373",
-        "TD_SURI_3813374"
+        "TD_SURI_3813373_NATIVE",
+        "TD_SURI_3813374",
+        "TD_SURI_3813374_NATIVE"
       ]
     },
     {
@@ -17669,14 +17611,8 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3802010": "http.response_body (body buffer, PR 4d-3)",
-        "3802011": "http.response_body (body buffer, PR 4d-3)",
-        "3802020": "http.request_body (body buffer, PR 4d-3)",
-        "3802021": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/pentagi/suricata/pentagi.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/pentagi/suricata/pentagi.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 5 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/pentagi/suricata/pentagi.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 9 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3802001",
         "TD_SURI_3802001_NATIVE",
@@ -17687,11 +17623,15 @@
         "TD_SURI_3802004",
         "TD_SURI_3802004_NATIVE",
         "TD_SURI_3802010",
+        "TD_SURI_3802010_NATIVE",
         "TD_SURI_3802011",
+        "TD_SURI_3802011_NATIVE",
         "TD_SURI_3802012",
         "TD_SURI_3802012_NATIVE",
         "TD_SURI_3802020",
-        "TD_SURI_3802021"
+        "TD_SURI_3802020_NATIVE",
+        "TD_SURI_3802021",
+        "TD_SURI_3802021_NATIVE"
       ]
     },
     {
@@ -17858,16 +17798,13 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3813182": "http.request_body (body buffer, PR 4d-3)",
-        "3813186": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/pentest-agent-suite/suricata/pentest-agent-suite.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/pentest-agent-suite/suricata/pentest-agent-suite.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 12 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/pentest-agent-suite/suricata/pentest-agent-suite.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 14 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3813181",
         "TD_SURI_3813181_NATIVE",
         "TD_SURI_3813182",
+        "TD_SURI_3813182_NATIVE",
         "TD_SURI_3813183",
         "TD_SURI_3813183_NATIVE",
         "TD_SURI_3813184",
@@ -17875,6 +17812,7 @@
         "TD_SURI_3813185",
         "TD_SURI_3813185_NATIVE",
         "TD_SURI_3813186",
+        "TD_SURI_3813186_NATIVE",
         "TD_SURI_3813187",
         "TD_SURI_3813187_NATIVE",
         "TD_SURI_3813188",
@@ -18054,17 +17992,8 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3818009": "http.request_body (body buffer, PR 4d-3)",
-        "3818010": "http.request_body (body buffer, PR 4d-3)",
-        "3818018": "http.response_body (body buffer, PR 4d-3)",
-        "3818019": "http.response_body (body buffer, PR 4d-3)",
-        "3818020": "http.response_body (body buffer, PR 4d-3)",
-        "3818022": "http.response_body (body buffer, PR 4d-3)",
-        "3818024": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/pentest-ai/suricata/pentest-ai.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/pentest-ai/suricata/pentest-ai.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 17 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/pentest-ai/suricata/pentest-ai.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 24 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3818001",
         "TD_SURI_3818001_NATIVE",
@@ -18083,7 +18012,9 @@
         "TD_SURI_3818008",
         "TD_SURI_3818008_NATIVE",
         "TD_SURI_3818009",
+        "TD_SURI_3818009_NATIVE",
         "TD_SURI_3818010",
+        "TD_SURI_3818010_NATIVE",
         "TD_SURI_3818011",
         "TD_SURI_3818011_NATIVE",
         "TD_SURI_3818012",
@@ -18099,14 +18030,19 @@
         "TD_SURI_3818017",
         "TD_SURI_3818017_NATIVE",
         "TD_SURI_3818018",
+        "TD_SURI_3818018_NATIVE",
         "TD_SURI_3818019",
+        "TD_SURI_3818019_NATIVE",
         "TD_SURI_3818020",
+        "TD_SURI_3818020_NATIVE",
         "TD_SURI_3818021",
         "TD_SURI_3818021_NATIVE",
         "TD_SURI_3818022",
+        "TD_SURI_3818022_NATIVE",
         "TD_SURI_3818023",
         "TD_SURI_3818023_NATIVE",
-        "TD_SURI_3818024"
+        "TD_SURI_3818024",
+        "TD_SURI_3818024_NATIVE"
       ]
     },
     {
@@ -18254,17 +18190,8 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3817510": "http.response_body (body buffer, PR 4d-3)",
-        "3817511": "http.response_body (body buffer, PR 4d-3)",
-        "3817513": "http.response_body (body buffer, PR 4d-3)",
-        "3817514": "http.response_body (body buffer, PR 4d-3)",
-        "3817515": "http.response_body (body buffer, PR 4d-3)",
-        "3817516": "http.response_body (body buffer, PR 4d-3)",
-        "3817517": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/pentest-copilot/suricata/pentest-copilot.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/pentest-copilot/suricata/pentest-copilot.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 4 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/pentest-copilot/suricata/pentest-copilot.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 11 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3817501",
         "TD_SURI_3817501_NATIVE",
@@ -18273,14 +18200,21 @@
         "TD_SURI_3817503",
         "TD_SURI_3817503_NATIVE",
         "TD_SURI_3817510",
+        "TD_SURI_3817510_NATIVE",
         "TD_SURI_3817511",
+        "TD_SURI_3817511_NATIVE",
         "TD_SURI_3817512",
         "TD_SURI_3817512_NATIVE",
         "TD_SURI_3817513",
+        "TD_SURI_3817513_NATIVE",
         "TD_SURI_3817514",
+        "TD_SURI_3817514_NATIVE",
         "TD_SURI_3817515",
+        "TD_SURI_3817515_NATIVE",
         "TD_SURI_3817516",
-        "TD_SURI_3817517"
+        "TD_SURI_3817516_NATIVE",
+        "TD_SURI_3817517",
+        "TD_SURI_3817517_NATIVE"
       ]
     },
     {
@@ -18428,17 +18362,8 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3818810": "http.response_body (body buffer, PR 4d-3)",
-        "3818811": "http.response_body (body buffer, PR 4d-3)",
-        "3818812": "http.response_body (body buffer, PR 4d-3)",
-        "3818813": "http.response_body (body buffer, PR 4d-3)",
-        "3818814": "http.response_body (body buffer, PR 4d-3)",
-        "3818815": "http.request_body (body buffer, PR 4d-3)",
-        "3818816": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/pentest-harness/suricata/pentest-harness.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/pentest-harness/suricata/pentest-harness.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 5 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/pentest-harness/suricata/pentest-harness.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 12 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3818801",
         "TD_SURI_3818801_NATIVE",
@@ -18451,12 +18376,19 @@
         "TD_SURI_3818805",
         "TD_SURI_3818805_NATIVE",
         "TD_SURI_3818810",
+        "TD_SURI_3818810_NATIVE",
         "TD_SURI_3818811",
+        "TD_SURI_3818811_NATIVE",
         "TD_SURI_3818812",
+        "TD_SURI_3818812_NATIVE",
         "TD_SURI_3818813",
+        "TD_SURI_3818813_NATIVE",
         "TD_SURI_3818814",
+        "TD_SURI_3818814_NATIVE",
         "TD_SURI_3818815",
-        "TD_SURI_3818816"
+        "TD_SURI_3818815_NATIVE",
+        "TD_SURI_3818816",
+        "TD_SURI_3818816_NATIVE"
       ]
     },
     {
@@ -18586,15 +18518,13 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3812702": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/pentestagent/suricata/pentestagent.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/pentestagent/suricata/pentestagent.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 2 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/pentestagent/suricata/pentestagent.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 3 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3812701",
         "TD_SURI_3812701_NATIVE",
         "TD_SURI_3812702",
+        "TD_SURI_3812702_NATIVE",
         "TD_SURI_3812703",
         "TD_SURI_3812703_NATIVE"
       ]
@@ -18771,29 +18701,27 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3819802": "http.request_body (body buffer, PR 4d-3)",
-        "3819805": "http.request_body (body buffer, PR 4d-3)",
-        "3819808": "http.response_body (body buffer, PR 4d-3)",
-        "3819809": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/pentestcode/suricata/pentestcode.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/pentestcode/suricata/pentestcode.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 5 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/pentestcode/suricata/pentestcode.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 9 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3819801",
         "TD_SURI_3819801_NATIVE",
         "TD_SURI_3819802",
+        "TD_SURI_3819802_NATIVE",
         "TD_SURI_3819803",
         "TD_SURI_3819803_NATIVE",
         "TD_SURI_3819804",
         "TD_SURI_3819804_NATIVE",
         "TD_SURI_3819805",
+        "TD_SURI_3819805_NATIVE",
         "TD_SURI_3819806",
         "TD_SURI_3819806_NATIVE",
         "TD_SURI_3819807",
         "TD_SURI_3819807_NATIVE",
         "TD_SURI_3819808",
-        "TD_SURI_3819809"
+        "TD_SURI_3819808_NATIVE",
+        "TD_SURI_3819809",
+        "TD_SURI_3819809_NATIVE"
       ]
     },
     {
@@ -18945,19 +18873,17 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3813163": "http.request_body (body buffer, PR 4d-3)",
-        "3813164": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/pentesterflow/suricata/pentesterflow.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/pentesterflow/suricata/pentesterflow.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 2 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/pentesterflow/suricata/pentesterflow.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 4 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3813161",
         "TD_SURI_3813161_NATIVE",
         "TD_SURI_3813162",
         "TD_SURI_3813162_NATIVE",
         "TD_SURI_3813163",
-        "TD_SURI_3813164"
+        "TD_SURI_3813163_NATIVE",
+        "TD_SURI_3813164",
+        "TD_SURI_3813164_NATIVE"
       ]
     },
     {
@@ -19095,29 +19021,27 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3814001": "http.request_body (body buffer, PR 4d-3)",
-        "3814002": "http.request_body (body buffer, PR 4d-3)",
-        "3814003": "http.request_body (body buffer, PR 4d-3)",
-        "3814004": "http.request_body (body buffer, PR 4d-3)",
-        "3814005": "http.request_body (body buffer, PR 4d-3)",
-        "3814006": "http.request_body (body buffer, PR 4d-3)",
-        "3814020": "http.response_body (body buffer, PR 4d-3)",
-        "3814021": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/pentestgpt/suricata/pentestgpt.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/pentestgpt/suricata/pentestgpt.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 1 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/pentestgpt/suricata/pentestgpt.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 9 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3814001",
+        "TD_SURI_3814001_NATIVE",
         "TD_SURI_3814002",
+        "TD_SURI_3814002_NATIVE",
         "TD_SURI_3814003",
+        "TD_SURI_3814003_NATIVE",
         "TD_SURI_3814004",
+        "TD_SURI_3814004_NATIVE",
         "TD_SURI_3814005",
+        "TD_SURI_3814005_NATIVE",
         "TD_SURI_3814006",
+        "TD_SURI_3814006_NATIVE",
         "TD_SURI_3814010",
         "TD_SURI_3814010_NATIVE",
         "TD_SURI_3814020",
-        "TD_SURI_3814021"
+        "TD_SURI_3814020_NATIVE",
+        "TD_SURI_3814021",
+        "TD_SURI_3814021_NATIVE"
       ]
     },
     {
@@ -19228,33 +19152,31 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3810002": "http.request_body (body buffer, PR 4d-3)",
-        "3810005": "http.request_body (body buffer, PR 4d-3)",
-        "3810006": "http.request_body (body buffer, PR 4d-3)",
-        "3810007": "http.request_body (body buffer, PR 4d-3)",
-        "3810009": "http.response_body (body buffer, PR 4d-3)",
-        "3810010": "http.response_body (body buffer, PR 4d-3)",
-        "3810011": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/pentestswarm/suricata/pentestswarm.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/pentestswarm/suricata/pentestswarm.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 4 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/pentestswarm/suricata/pentestswarm.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 11 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3810001",
         "TD_SURI_3810001_NATIVE",
         "TD_SURI_3810002",
+        "TD_SURI_3810002_NATIVE",
         "TD_SURI_3810003",
         "TD_SURI_3810003_NATIVE",
         "TD_SURI_3810004",
         "TD_SURI_3810004_NATIVE",
         "TD_SURI_3810005",
+        "TD_SURI_3810005_NATIVE",
         "TD_SURI_3810006",
+        "TD_SURI_3810006_NATIVE",
         "TD_SURI_3810007",
+        "TD_SURI_3810007_NATIVE",
         "TD_SURI_3810008",
         "TD_SURI_3810008_NATIVE",
         "TD_SURI_3810009",
+        "TD_SURI_3810009_NATIVE",
         "TD_SURI_3810010",
-        "TD_SURI_3810011"
+        "TD_SURI_3810010_NATIVE",
+        "TD_SURI_3810011",
+        "TD_SURI_3810011_NATIVE"
       ]
     },
     {
@@ -19491,16 +19413,8 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3819905": "http.request_body (body buffer, PR 4d-3)",
-        "3819907": "http.request_body (body buffer, PR 4d-3)",
-        "3819908": "http.request_body (body buffer, PR 4d-3)",
-        "3819909": "http.request_body (body buffer, PR 4d-3)",
-        "3819912": "http.request_body (body buffer, PR 4d-3)",
-        "3819917": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/raptor/suricata/raptor.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/raptor/suricata/raptor.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 15 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/raptor/suricata/raptor.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 21 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3819901",
         "TD_SURI_3819901_NATIVE",
@@ -19511,16 +19425,21 @@
         "TD_SURI_3819904",
         "TD_SURI_3819904_NATIVE",
         "TD_SURI_3819905",
+        "TD_SURI_3819905_NATIVE",
         "TD_SURI_3819906",
         "TD_SURI_3819906_NATIVE",
         "TD_SURI_3819907",
+        "TD_SURI_3819907_NATIVE",
         "TD_SURI_3819908",
+        "TD_SURI_3819908_NATIVE",
         "TD_SURI_3819909",
+        "TD_SURI_3819909_NATIVE",
         "TD_SURI_3819910",
         "TD_SURI_3819910_NATIVE",
         "TD_SURI_3819911",
         "TD_SURI_3819911_NATIVE",
         "TD_SURI_3819912",
+        "TD_SURI_3819912_NATIVE",
         "TD_SURI_3819913",
         "TD_SURI_3819913_NATIVE",
         "TD_SURI_3819914",
@@ -19530,6 +19449,7 @@
         "TD_SURI_3819916",
         "TD_SURI_3819916_NATIVE",
         "TD_SURI_3819917",
+        "TD_SURI_3819917_NATIVE",
         "TD_SURI_3819918",
         "TD_SURI_3819918_NATIVE",
         "TD_SURI_3819930",
@@ -19772,20 +19692,15 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3808002": "http.request_body (body buffer, PR 4d-3)",
-        "3808003": "http.request_body (body buffer, PR 4d-3)",
-        "3808008": "http.response_body (body buffer, PR 4d-3)",
-        "3808009": "http.response_body (body buffer, PR 4d-3)",
-        "3808010": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/redamon/suricata/redamon.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/redamon/suricata/redamon.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 5 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/redamon/suricata/redamon.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 10 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3808001",
         "TD_SURI_3808001_NATIVE",
         "TD_SURI_3808002",
+        "TD_SURI_3808002_NATIVE",
         "TD_SURI_3808003",
+        "TD_SURI_3808003_NATIVE",
         "TD_SURI_3808004",
         "TD_SURI_3808004_NATIVE",
         "TD_SURI_3808005",
@@ -19795,8 +19710,11 @@
         "TD_SURI_3808007",
         "TD_SURI_3808007_NATIVE",
         "TD_SURI_3808008",
+        "TD_SURI_3808008_NATIVE",
         "TD_SURI_3808009",
-        "TD_SURI_3808010"
+        "TD_SURI_3808009_NATIVE",
+        "TD_SURI_3808010",
+        "TD_SURI_3808010_NATIVE"
       ]
     },
     {
@@ -20017,29 +19935,27 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3819101": "http.response_body (body buffer, PR 4d-3)",
-        "3819102": "http.response_body (body buffer, PR 4d-3)",
-        "3819103": "http.request_body (body buffer, PR 4d-3)",
-        "3819104": "http.request_body (body buffer, PR 4d-3)",
-        "3819105": "http.request_body (body buffer, PR 4d-3)",
-        "3819107": "http.request_body (body buffer, PR 4d-3)",
-        "3819108": "http.request_body (body buffer, PR 4d-3)",
-        "3819109": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/sage-mythic/suricata/sage-mythic.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/sage-mythic/suricata/sage-mythic.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 1 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/sage-mythic/suricata/sage-mythic.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 9 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3819101",
+        "TD_SURI_3819101_NATIVE",
         "TD_SURI_3819102",
+        "TD_SURI_3819102_NATIVE",
         "TD_SURI_3819103",
+        "TD_SURI_3819103_NATIVE",
         "TD_SURI_3819104",
+        "TD_SURI_3819104_NATIVE",
         "TD_SURI_3819105",
+        "TD_SURI_3819105_NATIVE",
         "TD_SURI_3819106",
         "TD_SURI_3819106_NATIVE",
         "TD_SURI_3819107",
+        "TD_SURI_3819107_NATIVE",
         "TD_SURI_3819108",
-        "TD_SURI_3819109"
+        "TD_SURI_3819108_NATIVE",
+        "TD_SURI_3819109",
+        "TD_SURI_3819109_NATIVE"
       ]
     },
     {
@@ -20175,21 +20091,19 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3817101": "http.response_body (body buffer, PR 4d-3)",
-        "3817102": "http.response_body (body buffer, PR 4d-3)",
-        "3817103": "http.response_body (body buffer, PR 4d-3)",
-        "3817105": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/sapper-v2/suricata/sapper-v2.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/sapper-v2/suricata/sapper-v2.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 2 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/sapper-v2/suricata/sapper-v2.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 6 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3817101",
+        "TD_SURI_3817101_NATIVE",
         "TD_SURI_3817102",
+        "TD_SURI_3817102_NATIVE",
         "TD_SURI_3817103",
+        "TD_SURI_3817103_NATIVE",
         "TD_SURI_3817104",
         "TD_SURI_3817104_NATIVE",
         "TD_SURI_3817105",
+        "TD_SURI_3817105_NATIVE",
         "TD_SURI_3817106",
         "TD_SURI_3817106_NATIVE"
       ]
@@ -20325,17 +20239,15 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3813002": "http.request_body (body buffer, PR 4d-3)",
-        "3813010": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/shannon/suricata/shannon.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/shannon/suricata/shannon.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 1 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/shannon/suricata/shannon.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 3 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3813001",
         "TD_SURI_3813001_NATIVE",
         "TD_SURI_3813002",
-        "TD_SURI_3813010"
+        "TD_SURI_3813002_NATIVE",
+        "TD_SURI_3813010",
+        "TD_SURI_3813010_NATIVE"
       ]
     },
     {
@@ -20489,12 +20401,8 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3805010": "http.response_body (body buffer, PR 4d-3)",
-        "3805021": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/strix/suricata/strix.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/strix/suricata/strix.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 5 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/strix/suricata/strix.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 7 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3805001",
         "TD_SURI_3805001_NATIVE",
@@ -20503,11 +20411,13 @@
         "TD_SURI_3805003",
         "TD_SURI_3805003_NATIVE",
         "TD_SURI_3805010",
+        "TD_SURI_3805010_NATIVE",
         "TD_SURI_3805011",
         "TD_SURI_3805011_NATIVE",
         "TD_SURI_3805020",
         "TD_SURI_3805020_NATIVE",
-        "TD_SURI_3805021"
+        "TD_SURI_3805021",
+        "TD_SURI_3805021_NATIVE"
       ]
     },
     {
@@ -20686,17 +20596,8 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3817405": "http.request_body (body buffer, PR 4d-3)",
-        "3817409": "http.request_body (body buffer, PR 4d-3)",
-        "3817410": "http.request_body (body buffer, PR 4d-3)",
-        "3817414": "http.request_body (body buffer, PR 4d-3)",
-        "3817415": "http.request_body (body buffer, PR 4d-3)",
-        "3817416": "content without a sticky buffer (payload, PR 4d-3)",
-        "3817417": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/vigilo/suricata/vigilo.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/vigilo/suricata/vigilo.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 11 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/vigilo/suricata/vigilo.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 18 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3817401",
         "TD_SURI_3817401_NATIVE",
@@ -20707,6 +20608,7 @@
         "TD_SURI_3817404",
         "TD_SURI_3817404_NATIVE",
         "TD_SURI_3817405",
+        "TD_SURI_3817405_NATIVE",
         "TD_SURI_3817406",
         "TD_SURI_3817406_NATIVE",
         "TD_SURI_3817407",
@@ -20714,7 +20616,9 @@
         "TD_SURI_3817408",
         "TD_SURI_3817408_NATIVE",
         "TD_SURI_3817409",
+        "TD_SURI_3817409_NATIVE",
         "TD_SURI_3817410",
+        "TD_SURI_3817410_NATIVE",
         "TD_SURI_3817411",
         "TD_SURI_3817411_NATIVE",
         "TD_SURI_3817412",
@@ -20722,9 +20626,13 @@
         "TD_SURI_3817413",
         "TD_SURI_3817413_NATIVE",
         "TD_SURI_3817414",
+        "TD_SURI_3817414_NATIVE",
         "TD_SURI_3817415",
+        "TD_SURI_3817415_NATIVE",
         "TD_SURI_3817416",
+        "TD_SURI_3817416_NATIVE",
         "TD_SURI_3817417",
+        "TD_SURI_3817417_NATIVE",
         "TD_SURI_3817418",
         "TD_SURI_3817418_NATIVE"
       ]
@@ -20882,37 +20790,35 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3818401": "http.request_body (body buffer, PR 4d-3)",
-        "3818404": "http.response_body (body buffer, PR 4d-3)",
-        "3818405": "http.response_body (body buffer, PR 4d-3)",
-        "3818406": "http.response_body (body buffer, PR 4d-3)",
-        "3818407": "http.response_body (body buffer, PR 4d-3)",
-        "3818408": "http.request_body (body buffer, PR 4d-3)",
-        "3818410": "http.response_body (body buffer, PR 4d-3)",
-        "3818411": "http.response_body (body buffer, PR 4d-3)",
-        "3818412": "http.response_body (body buffer, PR 4d-3)",
-        "3818413": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/virga/suricata/virga.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/virga/suricata/virga.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 4 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/virga/suricata/virga.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 14 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3818401",
+        "TD_SURI_3818401_NATIVE",
         "TD_SURI_3818402",
         "TD_SURI_3818402_NATIVE",
         "TD_SURI_3818403",
         "TD_SURI_3818403_NATIVE",
         "TD_SURI_3818404",
+        "TD_SURI_3818404_NATIVE",
         "TD_SURI_3818405",
+        "TD_SURI_3818405_NATIVE",
         "TD_SURI_3818406",
+        "TD_SURI_3818406_NATIVE",
         "TD_SURI_3818407",
+        "TD_SURI_3818407_NATIVE",
         "TD_SURI_3818408",
+        "TD_SURI_3818408_NATIVE",
         "TD_SURI_3818409",
         "TD_SURI_3818409_NATIVE",
         "TD_SURI_3818410",
+        "TD_SURI_3818410_NATIVE",
         "TD_SURI_3818411",
+        "TD_SURI_3818411_NATIVE",
         "TD_SURI_3818412",
+        "TD_SURI_3818412_NATIVE",
         "TD_SURI_3818413",
+        "TD_SURI_3818413_NATIVE",
         "TD_SURI_3818414",
         "TD_SURI_3818414_NATIVE"
       ]
@@ -21054,21 +20960,19 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3812501": "http.request_body (body buffer, PR 4d-3)",
-        "3812502": "http.request_body (body buffer, PR 4d-3)",
-        "3812503": "http.request_body (body buffer, PR 4d-3)",
-        "3812504": "http.request_body (body buffer, PR 4d-3)",
-        "3812505": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/vulnbot/suricata/vulnbot.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/vulnbot/suricata/vulnbot.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file",
+      "reason": "vendored to rules/upstream/suricata/frameworks/vulnbot/suricata/vulnbot.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 5 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3812501",
+        "TD_SURI_3812501_NATIVE",
         "TD_SURI_3812502",
+        "TD_SURI_3812502_NATIVE",
         "TD_SURI_3812503",
+        "TD_SURI_3812503_NATIVE",
         "TD_SURI_3812504",
-        "TD_SURI_3812505"
+        "TD_SURI_3812504_NATIVE",
+        "TD_SURI_3812505",
+        "TD_SURI_3812505_NATIVE"
       ]
     },
     {
@@ -21244,29 +21148,27 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3809002": "http.request_body (body buffer, PR 4d-3)",
-        "3809004": "http.request_body (body buffer, PR 4d-3)",
-        "3809007": "http.response_body (body buffer, PR 4d-3)",
-        "3809008": "http.response_body (body buffer, PR 4d-3)",
-        "3809009": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/xalgorix/suricata/xalgorix.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/xalgorix/suricata/xalgorix.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 5 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/xalgorix/suricata/xalgorix.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 10 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3809001",
         "TD_SURI_3809001_NATIVE",
         "TD_SURI_3809002",
+        "TD_SURI_3809002_NATIVE",
         "TD_SURI_3809003",
         "TD_SURI_3809003_NATIVE",
         "TD_SURI_3809004",
+        "TD_SURI_3809004_NATIVE",
         "TD_SURI_3809005",
         "TD_SURI_3809005_NATIVE",
         "TD_SURI_3809006",
         "TD_SURI_3809006_NATIVE",
         "TD_SURI_3809007",
+        "TD_SURI_3809007_NATIVE",
         "TD_SURI_3809008",
+        "TD_SURI_3809008_NATIVE",
         "TD_SURI_3809009",
+        "TD_SURI_3809009_NATIVE",
         "TD_SURI_3809010",
         "TD_SURI_3809010_NATIVE"
       ]
@@ -21481,55 +21383,51 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3819201": "http.request_body (body buffer, PR 4d-3)",
-        "3819202": "http.request_body (body buffer, PR 4d-3)",
-        "3819203": "http.request_body (body buffer, PR 4d-3)",
-        "3819204": "http.request_body (body buffer, PR 4d-3)",
-        "3819205": "http.request_body (body buffer, PR 4d-3)",
-        "3819206": "http.request_body (body buffer, PR 4d-3)",
-        "3819207": "http.request_body (body buffer, PR 4d-3)",
-        "3819208": "http.request_body (body buffer, PR 4d-3)",
-        "3819209": "http.request_body (body buffer, PR 4d-3)",
-        "3819210": "http.request_body (body buffer, PR 4d-3)",
-        "3819211": "http.request_body (body buffer, PR 4d-3)",
-        "3819214": "http.request_body (body buffer, PR 4d-3)",
-        "3819216": "http.response_body (body buffer, PR 4d-3)",
-        "3819217": "http.response_body (body buffer, PR 4d-3)",
-        "3819218": "http.response_body (body buffer, PR 4d-3)",
-        "3819219": "http.response_body (body buffer, PR 4d-3)",
-        "3819220": "http.response_body (body buffer, PR 4d-3)",
-        "3819221": "http.response_body (body buffer, PR 4d-3)",
-        "3819225": "http.response_body (body buffer, PR 4d-3)",
-        "3819226": "http.response_body (body buffer, PR 4d-3)"
-      },
       "path": "frameworks/zerosecurity/suricata/zerosecurity.rules",
-      "reason": "vendored to rules/upstream/suricata/frameworks/zerosecurity/suricata/zerosecurity.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 7 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/frameworks/zerosecurity/suricata/zerosecurity.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 27 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3819201",
+        "TD_SURI_3819201_NATIVE",
         "TD_SURI_3819202",
+        "TD_SURI_3819202_NATIVE",
         "TD_SURI_3819203",
+        "TD_SURI_3819203_NATIVE",
         "TD_SURI_3819204",
+        "TD_SURI_3819204_NATIVE",
         "TD_SURI_3819205",
+        "TD_SURI_3819205_NATIVE",
         "TD_SURI_3819206",
+        "TD_SURI_3819206_NATIVE",
         "TD_SURI_3819207",
+        "TD_SURI_3819207_NATIVE",
         "TD_SURI_3819208",
+        "TD_SURI_3819208_NATIVE",
         "TD_SURI_3819209",
+        "TD_SURI_3819209_NATIVE",
         "TD_SURI_3819210",
+        "TD_SURI_3819210_NATIVE",
         "TD_SURI_3819211",
+        "TD_SURI_3819211_NATIVE",
         "TD_SURI_3819212",
         "TD_SURI_3819212_NATIVE",
         "TD_SURI_3819213",
         "TD_SURI_3819213_NATIVE",
         "TD_SURI_3819214",
+        "TD_SURI_3819214_NATIVE",
         "TD_SURI_3819215",
         "TD_SURI_3819215_NATIVE",
         "TD_SURI_3819216",
+        "TD_SURI_3819216_NATIVE",
         "TD_SURI_3819217",
+        "TD_SURI_3819217_NATIVE",
         "TD_SURI_3819218",
+        "TD_SURI_3819218_NATIVE",
         "TD_SURI_3819219",
+        "TD_SURI_3819219_NATIVE",
         "TD_SURI_3819220",
+        "TD_SURI_3819220_NATIVE",
         "TD_SURI_3819221",
+        "TD_SURI_3819221_NATIVE",
         "TD_SURI_3819222",
         "TD_SURI_3819222_NATIVE",
         "TD_SURI_3819223",
@@ -21537,7 +21435,9 @@
         "TD_SURI_3819224",
         "TD_SURI_3819224_NATIVE",
         "TD_SURI_3819225",
+        "TD_SURI_3819225_NATIVE",
         "TD_SURI_3819226",
+        "TD_SURI_3819226_NATIVE",
         "TD_SURI_3819227",
         "TD_SURI_3819227_NATIVE"
       ]
@@ -44143,25 +44043,23 @@
       "class": "framework",
       "disposition": "partial",
       "kind": "suricata",
-      "native_unsupported": {
-        "3813261": "http.request_body (body buffer, PR 4d-3)",
-        "3813262": "http.request_body (body buffer, PR 4d-3)",
-        "3813263": "http.request_body (body buffer, PR 4d-3)",
-        "3813264": "http.request_body (body buffer, PR 4d-3)",
-        "3813265": "http.request_body (body buffer, PR 4d-3)",
-        "3813266": "http.request_body (body buffer, PR 4d-3)",
-        "3813267": "http.request_body (body buffer, PR 4d-3)"
-      },
       "path": "retired/mcp-for-security/suricata/mcp-for-security.rules",
-      "reason": "vendored to rules/upstream/suricata/retired/mcp-for-security/suricata/mcp-for-security.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 1 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
+      "reason": "vendored to rules/upstream/suricata/retired/mcp-for-security/suricata/mcp-for-security.rules; each alerting sid names an imported Suricata EVE alert (TD_SURI_<sid>), which needs Suricata running this file; 8 sid(s) also run natively over EVE and pcap records (TD_SURI_<sid>_NATIVE)",
       "rule_ids": [
         "TD_SURI_3813261",
+        "TD_SURI_3813261_NATIVE",
         "TD_SURI_3813262",
+        "TD_SURI_3813262_NATIVE",
         "TD_SURI_3813263",
+        "TD_SURI_3813263_NATIVE",
         "TD_SURI_3813264",
+        "TD_SURI_3813264_NATIVE",
         "TD_SURI_3813265",
+        "TD_SURI_3813265_NATIVE",
         "TD_SURI_3813266",
+        "TD_SURI_3813266_NATIVE",
         "TD_SURI_3813267",
+        "TD_SURI_3813267_NATIVE",
         "TD_SURI_3813268",
         "TD_SURI_3813268_NATIVE"
       ]

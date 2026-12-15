@@ -116,3 +116,14 @@ func TestShippedPacksLoadAndAreUnique(t *testing.T) {
 		t.Fatalf("expected >= 40 shipped rules, got %d", total)
 	}
 }
+
+func TestBadReference(t *testing.T) {
+	for ref, want := range map[string]bool{
+		"https://x.test/a/b": false, "/etc/passwd": true, `\\host\share`: true, "~/x": true, "a/../b": true, `a\..\b`: true,
+		"..": true, "a/..": true, "a..b/c": false, "git-blob:abc": false, "a//b": false,
+	} {
+		if got := badReference(ref); got != want {
+			t.Errorf("badReference(%q) = %v, want %v", ref, got, want)
+		}
+	}
+}

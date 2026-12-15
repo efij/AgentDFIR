@@ -196,6 +196,21 @@ func TestEveryEmittedLogsourceRoutes(t *testing.T) {
 		recs = append(recs, eve.Records...)
 	}
 	recs = append(recs, extraFixtureRecords(t)...)
+	// Native pcap rules are shown on their first generated stream.
+	data, err := os.ReadFile(nativePcapFixtures)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first, _, _ := strings.Cut(string(data), "\n")
+	var s pcapStream
+	if err := json.Unmarshal([]byte(first), &s); err != nil {
+		t.Fatal(err)
+	}
+	pc, err := endpoint.Load(writeStreamPcap(t, t.TempDir(), 0, s), endpoint.FormatPcap)
+	if err != nil {
+		t.Fatal(err)
+	}
+	recs = append(recs, pc.Records...)
 	for _, rec := range recs {
 		for _, p := range packs {
 			for _, r := range p.Rules {

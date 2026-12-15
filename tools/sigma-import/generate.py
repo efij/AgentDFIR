@@ -26,6 +26,7 @@ import json
 import re
 import re._parser as sre_parse
 import subprocess
+import unicodedata
 import sys
 from importlib import metadata
 from pathlib import Path
@@ -33,7 +34,7 @@ from pathlib import Path
 import yaml
 from sigma.rule import SigmaRule
 
-GENERATOR_VERSION = "7"
+GENERATOR_VERSION = "8"
 REPO_URL = "https://github.com/ThreatDefence/agentic-attack-detections"
 PACK = "threatdefence-sigma"
 # Mirrors knownMods in internal/rulepack/fields.go (num is set here, never
@@ -534,6 +535,7 @@ def yara_rule_json(name, meta, rel, td_commit, blobs, valid_attack):
 SURI_PACK = "threatdefence-network"
 SURI_DIR = "rules/upstream/suricata/"
 NATIVE_FIXTURES = "testdata/upstream/threatdefence/network/native-eve.jsonl"
+NATIVE_PCAP_FIXTURES = "testdata/upstream/threatdefence/network/native-pcap.jsonl"
 SURI_GLOB = re.compile(r"^(frameworks/[^/]+/suricata/|behaviors/suricata/|retired/[^/]+/suricata/)[^/]+\.rules$")
 # classtype -> priority, from etc/classification.config of Suricata 8.0.8
 # (the tarball pinned in Task 0.1). EVE alert.severity is this priority.
@@ -656,7 +658,17 @@ NATIVE_BUFFERS = {
     "dns.query": ("dns.query", None), "tls.sni": ("tls.sni", None),
     "tls.cert_subject": (None, "tls.subject"), "tls.cert_issuer": (None, "tls.issuerdn"),
     "ssh.software": ("ssh.client.software_version", "ssh.server.software_version"),
+    # Only pcap records hold these (endpoint/pcap.go): bodies decoded and
+    # printable, the first 4 KiB of each direction, the first segment size.
+    "http.request_body": ("http.http_request_body", None), "http.response_body": (None, "http.http_response_body"),
+    "pkt": ("tcp.payload", "tcp.toclient.payload"),  # content with no sticky buffer
 }
+# A rule on any of these fields routes to pcap records only (logsource product pcap).
+PCAP_FIELDS = {"http.http_request_body", "http.http_response_body", "tcp.payload", "tcp.toclient.payload",
+               "tcp.first_segment_len", "tcp.toclient.first_segment_len"}
+BODY_BUFS = {"http.request_body", "http.response_body"}  # printable in pcap: control bytes become "."
+BODY_RESP_FIELDS = {"http.http_response_body", "http.status", "http.response_header", "http.response_header_names", "http.response_cookie",
+                    "http.response_content_type", "http.server", "http.location", "tcp.toclient.payload", "tcp.toclient.first_segment_len"}
 NATIVE_PROTOS = {"http", "dns", "tls", "ssh", "ip", "tcp"}
 NATIVE_IGNORED = {"msg", "reference", "classtype", "sid", "rev", "metadata", "fast_pattern"}
 NATIVE_NETS = {"$HOME_NET": "home", "$HTTP_SERVERS": "home", "$EXTERNAL_NET": "!home"}
@@ -854,18 +866,27 @@ def suri_content(v):
         i += 1
     if hexmode:
         raise ValueError("content: unterminated |hex|")
-    text = "".join(out)
-    if any(ord(ch) >= 0x80 for ch in text):
-        raise Unsupported("content: byte >= 0x80")
+    try:  # bytes >= 0x80 must be UTF-8 text: pcap bodies keep only that (endpoint printable)
+        text = "".join(out).encode("latin-1").decode("utf-8")
+    except UnicodeDecodeError:
+        raise Unsupported("content: byte >= 0x80 that is not UTF-8")
+    if any(ord(ch) >= 0x80 and not graphic(ch) for ch in text):
+        raise Unsupported("content: non-printable UTF-8")
     return text
+
+
+def graphic(ch):
+    """Go unicode.IsGraphic: letters, marks, numbers, punctuation, symbols, spaces (Zs)."""
+    cat = unicodedata.category(ch)
+    return cat[0] in "LMNPS" or cat == "Zs"
 
 
 def re_lit(s):
     """RE2 (and Python) escape of a literal."""
     out = []
     for ch in s:
-        if ch.isalnum() or ch in " _-/:,=@'\"%&<>!#~`;":
-            out.append(ch)
+        if (ch.isalnum() and ch.isascii()) or ch in " _-/:,=@'\"%&<>!#~`;" or ord(ch) >= 0x80:
+            out.append(ch)  # non-ASCII is UTF-8 text (suri_content), the same rune in RE2
         elif 0x20 < ord(ch) < 0x7f:
             out.append("\\" + ch)
         else:
@@ -1006,17 +1027,18 @@ def native_nets(spec, field, conds, negs):
         negs.append({"field": field, "mods": mods[k], "values": vs})
 
 
-def native_rule(head, o, sid, tier1):
-    """TD_SURI_<sid>_NATIVE for one signature, or Unsupported naming the
-    first keyword outside the subset. Returns (rule, superset)."""
+def native_conds(head, o, sid, setter=False):
+    """The conditions of one signature: (conds, negs, buffers, superset,
+    flowbits tested), or Unsupported naming the first keyword outside the
+    subset. setter: the signature only sets a flow bit (noalert)."""
     proto = head[1]
     if proto not in NATIVE_PROTOS:
         raise Unsupported(f"protocol {proto}")
     if len(head) != 7 or head[4] != "->":
         raise Unsupported(f"header direction {' '.join(head[4:5])}")
-    to_client, bufs, order, buf, transforms, superset = None, {}, [], None, {}, False
+    to_client, bufs, order, buf, transforms, superset, dsize, isset = None, {}, [], None, {}, False, None, []
     for k, v in o:
-        if k in NATIVE_IGNORED:
+        if k in NATIVE_IGNORED or (setter and k == "noalert"):
             continue
         if k == "flow":
             for f in (x.strip() for x in v.split(",")):
@@ -1026,22 +1048,28 @@ def native_rule(head, o, sid, tier1):
                     to_client = True
                 elif f != "established":
                     raise Unsupported(f"flow:{f}")
-        elif k in NATIVE_BUFFERS:
+        elif k in NATIVE_BUFFERS and k != "pkt":
             buf = k
             if k not in bufs:
                 bufs[k] = []
                 order.append(k)
-        elif k in ("http.request_body", "http.response_body"):
-            raise Unsupported(f"{k} (body buffer, PR 4d-3)")
         elif k == "content":
-            if buf is None:
-                raise Unsupported("content without a sticky buffer (payload, PR 4d-3)")
+            if buf is None:  # the raw stream: the payload prefix pcap keeps
+                buf, bufs["pkt"] = "pkt", []
+                order.append("pkt")
             neg = v.startswith("!")
-            bufs[buf].append({"t": "content", "neg": neg, "lit": suri_content(v[1:] if neg else v)})
+            lit = suri_content(v[1:] if neg else v)
+            if buf in BODY_BUFS and re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", lit):
+                raise Unsupported("content: control byte on a body buffer (pcap keeps bodies printable)")
+            if buf not in BODY_BUFS and re.search(r"[^\x00-\x7f]", lit):
+                raise Unsupported("content: byte >= 0x80")
+            bufs[buf].append({"t": "content", "neg": neg, "lit": lit})
         elif k in ("nocase", "startswith", "endswith", "depth", "offset", "distance", "within"):
             last = bufs[buf][-1] if buf and bufs[buf] else None
             if last is None or last["t"] != "content":
                 raise Unsupported(f"{k} without a content")
+            if k == "nocase" and any(ch.lower() != ch.upper() for ch in last["lit"] if ord(ch) >= 0x80):
+                raise Unsupported("nocase on non-ASCII letters (RE2 folds Unicode, Suricata only ASCII)")
             if k in ("nocase", "startswith", "endswith"):
                 last[k] = True
             elif not re.fullmatch(r"\d{1,4}", v):
@@ -1051,10 +1079,10 @@ def native_rule(head, o, sid, tier1):
         elif k == "pcre":
             neg, body, rel, uri, sup, fl = pcre_parts(v, sid)
             superset = superset or sup
-            b = "http.uri" if uri else buf
-            if b is None:
-                raise Unsupported("pcre without a sticky buffer (payload, PR 4d-3)")
-            if uri and b not in bufs:
+            b = "http.uri" if uri else buf or "pkt"
+            if b in BODY_BUFS and re.search(r"\\x(0[0-8bcef]|1[0-9a-f]|7f)", body):
+                raise Unsupported("pcre: control byte on a body buffer (pcap keeps bodies printable)")
+            if b not in bufs:
                 bufs[b] = []
                 order.append(b)
             bufs[b].append({"t": "pcre", "neg": neg, "re": body, "rel": rel and not uri, "flags": fl})
@@ -1070,11 +1098,19 @@ def native_rule(head, o, sid, tier1):
             continue  # limit rate-limits alerts; it does not change what matches
         elif k == "flowbits" and v.startswith("set,"):
             continue  # only a rule testing the bit reads it
+        elif k == "flowbits" and re.fullmatch(r"isset,[\w.]+", v) and not setter:
+            isset.append(v[6:])
+        elif k == "dsize" and re.fullmatch(r"\d{1,5}", v):
+            dsize = v  # Suricata: the packet payload size; pcap keeps the first segment's
         else:
             raise Unsupported(k + (":" + v.split(",")[0] if k in ("flowbits", "threshold", "xbits") else ""))
     if proto != "ip" and not order:
-        raise Unsupported("no sticky buffer (tcp header or payload, PR 4d-3)")
+        raise Unsupported("no sticky buffer (tcp header only)")
     conds, negs = [], []
+    if dsize is not None:
+        if to_client is None:
+            raise Unsupported("dsize without flow direction")
+        conds.append({"field": "tcp.toclient.first_segment_len" if to_client else "tcp.first_segment_len", "mods": ["num"], "values": [dsize]})
     src, sport, dst, dport = head[2], head[3], head[5], head[6]
     if to_client:  # the record's src_ip is the client, which this packet goes to
         src, sport, dst, dport = dst, dport, src, sport
@@ -1084,7 +1120,7 @@ def native_rule(head, o, sid, tier1):
         req, resp = NATIVE_BUFFERS[b]
         if req and resp:
             if to_client is None:
-                raise Unsupported(f"{b} without flow direction")
+                raise Unsupported(("content without a sticky buffer" if b == "pkt" else b) + " and without flow direction")
             field = resp if to_client else req
         else:
             if req is None and to_client is False:
@@ -1140,24 +1176,51 @@ def native_rule(head, o, sid, tier1):
                 conds.append({"field": field, "mods": ["re"], "values": [""]})  # a missing buffer never matches
             else:
                 conds.append(c)
+    return conds, negs, order, superset, isset
+
+
+def native_rule(head, o, sid, tier1, setters):
+    """TD_SURI_<sid>_NATIVE for one signature, or Unsupported naming the
+    first keyword outside the subset. Returns (rule, superset). setters
+    maps a flow bit to the (head, options, sid) of the signatures that set
+    it. A bit is tested on the same transaction record: pcap pairs each
+    request with its response, so the request a noalert setter reads and
+    the response this rule reads are one record."""
+    conds, negs, order, superset, isset = native_conds(head, o, sid)
+    for bit in isset:
+        src = setters.get(bit, [])
+        if len(src) != 1:
+            raise Unsupported(f"flowbits:isset with {len(src)} setters")
+        sc, sn, _, ssup, _ = native_conds(*src[0], setter=True)
+        if any(c["field"] in BODY_RESP_FIELDS for c in sc + sn):
+            raise Unsupported("flowbits:isset set by a response")
+        conds, negs, superset = conds + sc, negs + sn, superset or ssup
     uniq = []
     if not conds:
         raise Unsupported("nothing to match")
     for c in conds:
         if c not in uniq and not (c["values"] == [""] and any(o["field"] == c["field"] and o["values"] != [""] for o in conds)):
             uniq.append(c)
+    negs = [c for n, c in enumerate(negs) if c not in negs[:n]]
+    pcap = any(c["field"] in PCAP_FIELDS for c in uniq + negs)
+    if pcap:  # a record without a body or payload fails on its first condition, before any address parse
+        uniq.sort(key=lambda c: c["field"] not in PCAP_FIELDS)
     sels = {"match": [uniq]}
     for n, c in enumerate(negs, 1):
         sels[f"not_{n}"] = [[c]]
     cond = " and ".join(["match"] + [f"not not_{n}" for n in range(1, len(negs) + 1)])
+    kws = [("content without a sticky buffer" if b == "pkt" else b) for b in order]
     r = dict(tier1)
     r.update(
         id=tier1["id"] + "_NATIVE",
-        description=(f"AgentDFIR evaluates the vendored ThreatDefence Suricata signature sid {sid} itself over Suricata EVE and pcap records "
-                     f"(the {', '.join(order) or 'address'} keywords as record fields)."
+        description=(f"AgentDFIR evaluates the vendored ThreatDefence Suricata signature sid {sid} itself over "
+                     + ("pcap records" if pcap else "Suricata EVE and pcap records")
+                     + f" (the {', '.join(kws) or 'address'} keywords as record fields)."
+                     + (f" The flow bit {', '.join(isset)} is the setting signature's request on the same transaction." if isset else "")
                      + (" The signature's PCRE uses a backreference, which RE2 cannot run: this port repeats the captured pattern and is a superset." if superset else "")),
-        false_positive_notes="The same traffic Suricata would alert on, read from the fields AgentDFIR holds; $HOME_NET and $HTTP_SERVERS are --home-net (default RFC 1918). EVE http records carry headers only with dump-all-headers.",
-        match={"type": "fields", "logsource": {"product": "suricata", "category": "network"}, "selections": sels, "condition": cond})
+        false_positive_notes=("The same traffic Suricata would alert on, read from the fields AgentDFIR holds; $HOME_NET and $HTTP_SERVERS are --home-net (default RFC 1918). "
+                              + ("Bodies and payloads exist only in pcap (cleartext HTTP and TCP); EVE and Zeek logs carry none." if pcap else "EVE http records carry headers only with dump-all-headers.")),
+        match={"type": "fields", "logsource": {"product": "pcap" if pcap else "suricata", "category": "network"}, "selections": sels, "condition": cond})
     return r, superset
 
 
@@ -1422,6 +1485,123 @@ def fix_doc(proto, fv, tag):
     return doc
 
 
+TOKEN = r"[!#$%&'*+.^_`|~0-9A-Za-z-]+"
+
+
+def head_lines(fv, block, names, extra):
+    """Header lines from a header block value, extra names and the single
+    header fields (as fix_doc does for EVE)."""
+    lines = []
+    for n, ln in enumerate(x for x in fv.get(block, "").split("\r\n") if x):
+        k, sep, v = ln.partition(": ")
+        lines.append((k, v) if sep and re.fullmatch(TOKEN, k) else (f"X-Fixture-{n}", ln))
+    have = {k.lower() for k, _ in lines}
+    lines += [(nm, "x") for nm in fv.get(names, "").split("\r\n") if nm and nm.lower() not in have]
+    lines += [(name, fv[f]) for f, name in extra.items() if f in fv]
+    return lines
+
+
+def http_msg(first, lines, body):
+    if body:
+        lines = lines + [("Content-Length", str(len(body.encode("utf-8"))))]
+    if any(not re.fullmatch(TOKEN, k) or re.search(r"[\r\n]", v) for k, v in lines):
+        return None
+    return first + "\r\n" + "".join(f"{k}: {v}\r\n" for k, v in lines) + "\r\n" + body
+
+
+def pcap_fixture(proto, fv, tag):
+    """One TCP stream for TestNetworkPackPcapFixtures: the client's and the
+    server's bytes, and optionally the length of each side's first segment."""
+    fx = {"fixture": tag, "src": f"{fv['src_ip']}:{fv['src_port']}", "dst": f"{fv['dest_ip']}:{fv['dest_port']}"}
+    if proto == "http":
+        req = head_lines(fv, "http.header", "http.header_names", REQ_HEADERS)
+        have = {k.lower() for k, _ in req}
+        if "user-agent" not in have and "http.http_user_agent" in fv:
+            req.insert(0, ("User-Agent", fv["http.http_user_agent"]))
+        if "host" not in have:
+            req.insert(0, ("Host", fv.get("http.hostname", "fixture.test")))
+        target = fv.get("http.url", fv.get("http.uri", "/fixture"))
+        method = fv.get("http.http_method", "GET")
+        ok = re.fullmatch(r"/[!-~]*", target) and re.fullmatch(TOKEN, method)  # net/http reads an origin-form target
+        client = ok and http_msg(f"{method} {target} HTTP/1.1", req, fv.get("http.http_request_body", "") + fv.get("tcp.payload", ""))
+        status = fv.get("http.status", "200")
+        server = re.fullmatch(r"[1-5][0-9]{2}", status) and http_msg(
+            f"HTTP/1.1 {status} OK", head_lines(fv, "http.response_header", "http.response_header_names", RESP_HEADERS),
+            fv.get("http.http_response_body", "") + fv.get("tcp.toclient.payload", ""))
+        if not client or not server:
+            return None
+        fx.update(client=client, server=server)
+    else:
+        fx.update(client=fv.get("tcp.payload", "fixture\r\n"), server=fv.get("tcp.toclient.payload", ""))
+    for side, f in (("client", "tcp.first_segment_len"), ("server", "tcp.toclient.first_segment_len")):
+        if f in fv:
+            if not fv[f].isdigit() or not 0 < int(fv[f]) <= len(fx[side]):
+                return None
+            fx[side + "_first"] = int(fv[f])
+    return fx
+
+
+def printable(s):
+    """Python mirror of endpoint printable (each UTF-8 byte of a dropped
+    character becomes a dot)."""
+    return "".join(ch if ch in "\t\n\r" or " " <= ch <= "~" or (ord(ch) >= 0x80 and graphic(ch)) else "." * len(ch.encode("utf-8")) for ch in s)
+
+
+def http_parse(data, request):
+    """(first line parts, header lines, body) of one complete HTTP message, or None."""
+    head, sep, rest = data.partition("\r\n\r\n")
+    m = re.fullmatch(r"([A-Z]+) (/\S*) (HTTP/1\.[01])" if request else r"(HTTP/1\.[01]) ([0-9]{3}) .*", head.split("\r\n")[0])
+    if not sep or not m:
+        return None
+    lines = [tuple(ln.split(":", 1)) for ln in head.split("\r\n")[1:] if ":" in ln]
+    return m.groups(), lines, rest.encode("utf-8")[:int(header_get(lines, "Content-Length") or 0)].decode("utf-8", "replace")
+
+
+def pcap_raw(fx):
+    """Python mirror of the Raw fields endpoint/pcaphttp.go gives one
+    stream (one transaction) and the derived fields rules read."""
+    if fx is None:
+        return {}
+    raw = {}
+
+    def put(k, v):
+        if v not in (None, ""):
+            raw.setdefault(k, []).append(str(v))
+    for k, v in zip(("src_ip", "src_port"), fx["src"].rsplit(":", 1)):
+        put(k, v)
+    for k, v in zip(("dest_ip", "dest_port"), fx["dst"].rsplit(":", 1)):
+        put(k, v)
+    for side, pre in (("client", "tcp."), ("server", "tcp.toclient.")):
+        if fx[side]:
+            put(pre + "payload", fx[side][:4096])
+            put(pre + "first_segment_len", fx.get(side + "_first", len(fx[side])))
+    req, resp = http_parse(fx["client"], True), http_parse(fx["server"], False)
+    if req is None:
+        return raw
+    (method, target, _), lines, body = req
+    put("http.url", target)
+    put("http.uri", suricata_uri(target))
+    put("http.http_method", method)
+    put("http.hostname", re.sub(r":\d+$", "", header_get(lines, "Host")))
+    put("http.http_user_agent", header_get(lines, "User-Agent"))
+    if lines:
+        put("http.header", header_block(lines, "Cookie"))
+        put("http.header_names", "\r\n" + "\r\n".join(list({k.lower(): k for k, _ in reversed(lines)}.values())[::-1]) + "\r\n\r\n")
+    for f, name in REQ_HEADERS.items():
+        put(f, header_get(lines, name))
+    put("http.http_request_body", printable(body))
+    if resp:
+        (_, status), lines, body = resp
+        put("http.status", status)
+        if lines:
+            put("http.response_header", header_block(lines, "Set-Cookie"))
+            put("http.response_header_names", "\r\n" + "\r\n".join(list({k.lower(): k for k, _ in reversed(lines)}.values())[::-1]) + "\r\n\r\n")
+        for f, name in RESP_HEADERS.items():
+            put(f, header_get(lines, name))
+        put("http.http_response_body", printable(body))
+    return raw
+
+
 def pick_addr(field, conds, negs, cands):
     for a in cands:
         raw = {field: [a]}
@@ -1431,7 +1611,12 @@ def pick_addr(field, conds, negs, cands):
 
 
 def native_fixtures(r, proto):
-    """(positive, negative) EVE events for one native rule."""
+    """(positive, negative) EVE events, or pcap streams for a rule on pcap
+    records, for one native rule."""
+    if r["match"]["logsource"]["product"] == "pcap":
+        make, raw_of = (lambda fv, tag: pcap_fixture(proto, fv, tag)), pcap_raw
+    else:
+        make, raw_of = (lambda fv, tag: fix_doc(proto, fv, tag)), eve_raw
     s = r["match"]["selections"]
     conds, negs = s["match"][0], [s[k][0][0] for k in s if k != "match"]
     by_field = {}
@@ -1444,6 +1629,8 @@ def native_fixtures(r, proto):
                 for c in fc if "cidr" in c["mods"] for v in c["values"] if v != "%home_net%"]
         ports = [v for c in fc if "num" in c["mods"] for v in c["values"]]
         cands = (ports + ["80", "50000"]) if f.endswith("port") else (nets + FIX_ADDRS)
+        if raw_of is pcap_raw:  # a TCP stream needs two different ends
+            cands = (ports + ["50000", "80"]) if f == "src_port" else [a for a in cands if a != fv.get("src_ip")]
         fv[f] = pick_addr(f, fc, fn, cands)
     cands = {}
     for f, fc in by_field.items():
@@ -1456,24 +1643,25 @@ def native_fixtures(r, proto):
         cands[f] = seen[:8]
     for combo in itertools.islice(itertools.product(*cands.values()), 4096):
         fv.update(zip(cands, combo))
-        if rule_holds(r, eve_raw(fix_doc(proto, fv, "x"))):
+        if rule_holds(r, raw_of(make(fv, "x"))):
             break
     else:
         raise Unsupported("fixture: no positive event")
-    pos = fix_doc(proto, fv, r["id"] + ":match")
+    pos = make(fv, r["id"] + ":match")
     # Negative: one character of one matched value changed.
     for f in [c["field"] for c in conds if c["values"] != [""]] + ["src_ip", "dest_ip"]:
         v = fv[f]
         if f.endswith("_ip"):
-            tries = [a for a in FIX_ADDRS if a != v]
+            tries = [a for a in FIX_ADDRS if a != v and (raw_of is eve_raw or a not in (fv["src_ip"], fv["dest_ip"]))]
         elif f.endswith("_port"):
             tries = [p for p in ("80", "50000", "1") if p != v]
         else:
             tries = [v[:i] + rep + v[i + 1:] for i in range(len(v)) for rep in "#Q0" if v[i] != rep and " " <= v[i] <= "~"]
         for nv in tries:
             alt = dict(fv, **{f: nv})
-            if not rule_holds(r, eve_raw(fix_doc(proto, alt, "x"))):
-                return pos, fix_doc(proto, alt, r["id"] + ":nomatch")
+            alt_fx = make(alt, r["id"] + ":nomatch")
+            if alt_fx is not None and not rule_holds(r, raw_of(alt_fx)):
+                return pos, alt_fx
     raise Unsupported("fixture: no negative event")
 
 
@@ -1840,6 +2028,265 @@ def convert_extra(td, tracked, blobs, td_commit, valid_attack):
     return rules, fixtures, ja4_doc, {f: sorted(set(ids)) for f, ids in uses.items()}, context
 
 
+# ---------------------------------------------------------------- body ports (PR 4d-3)
+# Hand ports of the upstream Zeek body and segment checks, and the body and
+# header matchers of the upstream nuclei templates as their passive
+# counterparts: fields rules over pcap HTTP transactions, where a request
+# and its response are one record (the pairing Zeek keeps per connection).
+# Each Zeek port names the lines it follows and an anchor that must still be
+# in that file. Fixtures are pcap streams in PORT_FIXTURES, checked here by
+# the Python mirror and in Go by TestNetworkPackPcapFixtures.
+PORT_FIXTURES = "testdata/upstream/threatdefence/network/ports-pcap.jsonl"
+PCAP_LS = {"product": "pcap", "category": "network"}
+ZBEH = "behaviors/zeek/agentic-behaviors/ai-stack-probes.zeek"
+WSP = r"[ \t\r\n]*"
+CREDS = r"(?i)\r\n(?:authorization|api-key|x-api-key)\r\n"  # credential_headers, ai-stack-probes.zeek:49
+TOOL_HEAD, TOOL_TAIL = r"\x22([^\x22]*[^A-Za-z\x22])?(?i:", r")([^a-z\x22][^\x22]*)?\x22"
+SCANNERS = "nmap|masscan|rustscan|nuclei|nikto|gobuster|ffuf|feroxbuster|dirsearch|wpscan"
+EXPLOITS = "sqlmap|metasploit|msfvenom|msfconsole|hydra|hashcat|netexec|crackmapexec|enum4linux|impacket|kerbrute|certipy|mimikatz|bloodhound"
+
+
+def safe_literal(v, where):
+    """An upstream literal or pattern a rule ships: at most 2048 characters,
+    no control characters, and non-ASCII only as printable text (no bidi
+    overrides or zero-width characters)."""
+    if len(v) > 2048 or re.search(r"[\x00-\x1f\x7f]", v) or any(ord(ch) >= 0x80 and not graphic(ch) for ch in v):
+        sys.exit(f"{where}: value {v[:40]!r} is long or not printable")
+    return v
+
+
+def stream(req_body="", resp_body="", uri="/", method="GET", status="200", req_h=(), resp_h=(), src="203.0.113.10:50000", dst="10.0.0.5:80"):
+    """One HTTP transaction as a pcap stream (pcapStream in Go)."""
+    req = http_msg(f"{method} {uri} HTTP/1.1", [("Host", "h.test")] + list(req_h), req_body)
+    resp = http_msg(f"HTTP/1.1 {status} X", list(resp_h), resp_body)
+    return {"src": src, "dst": dst, "client": req, "server": resp}
+
+
+def tcp_stream(client, first, src="10.0.0.5:50000", dst="203.0.113.10:4444"):
+    return {"src": src, "dst": dst, "client": client, "server": "", "client_first": first}
+
+
+def zeek_body_ports():
+    """The ledger's Zeek body, pairing and segment units (PR 4d-3)."""
+    outside = {"inside": [[c("src_ip", ["cidr", "expand"], "%home_net%")]]}
+    ok = c("http.status", ["num"], "200")
+    file_uri = r"^/\.(claude/(\.credentials|settings(\.local)?|mcp)|config/claude/\.credentials|cursor/mcp(_config)?|vscode/mcp|mcp(/config)?)\.json(\?.*)?\z"
+    init = [c("http.http_request_body", ["re"], r"\x22jsonrpc\x22"), c("http.http_request_body", ["re"], r"\x22method\x22" + WSP + ":" + WSP + r"\x22initialize\x22"),
+            c("http.http_request_body", ["re"], r"\x22protocolVersion\x22")]
+    mcp_init = '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}'
+    tools = '{"tools":[{"name":"nmap_scan","inputSchema":{}},{"name":"sqlmap","inputSchema":{}}]}'
+    call = '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"sqlmap_scan","arguments":{}}}'
+    return [
+        dict(id="TD_ZEEK_B_AIFILE_SERVED", title="AI assistant credential or MCP configuration file served to an outside address",
+             ref=ZBEH + ":41-44,86-96,146-154", anchor="claudeAiOauth|mcpServers|servers", sev="HIGH", attack="T1552.001",
+             sels={"served": [[c("http.uri", ["re"], file_uri), ok,
+                               c("http.http_response_body", ["re"], r"\x22(claudeAiOauth|mcpServers|servers)\x22" + WSP + ":" + WSP + r"\{")]], **outside},
+             cond="served and not inside",
+             pos=[stream(uri="/.vscode/mcp.json", resp_body='{"servers": {"x": {}}}')],
+             neg=[stream(uri="/.vscode/mcp.json", resp_body='{"servers": {"x": {}}}', status="404")]),
+        dict(id="TD_ZEEK_B_MCP_OPEN", title="MCP server answered an initialize from outside that sent no credentials",
+             ref=ZBEH + ":49-51,106-126,155-161", anchor="MCP_Server_Open_To_Outside", sev="MEDIUM", attack="T1595.002",
+             sels={"open": [init + [ok, c("http.http_response_body", ["re"], r"\x22serverInfo\x22")]],
+                   "creds": [[c("http.header_names", ["re"], CREDS)]], **outside},
+             cond="open and not creds and not inside",
+             pos=[stream(method="POST", uri="/mcp", req_body=mcp_init, resp_body='{"result":{"serverInfo":{"name":"x"}}}')],
+             neg=[stream(method="POST", uri="/mcp", req_body=mcp_init, resp_body='{"result":{"serverInfo":{"name":"x"}}}', req_h=[("Authorization", "Bearer t")])]),
+        dict(id="TD_ZEEK_B_MODEL_OPEN", title="Model server gave its model list to an outside client that sent no API key",
+             ref=ZBEH + ":46-49,97-101,162-170", anchor="Model_Server_Open_To_Outside", sev="MEDIUM", attack="T1595.002",
+             sels={"get": [[c("http.http_method", ["cased"], "GET"), ok]],
+                   "tags": [[c("http.uri", ["re"], r"^/api/tags/?(\?.*)?\z"), c("http.http_response_body", ["re"], r"\x22models\x22"),
+                             c("http.http_response_body", ["re"], r"\x22digest\x22")]],
+                   "models": [[c("http.uri", ["re"], r"^/v1/models/?(\?.*)?\z"), c("http.http_response_body", ["re"], r"\x22object\x22" + WSP + ":" + WSP + r"\x22list\x22"),
+                               c("http.http_response_body", ["re"], r"\x22data\x22")]],
+                   "creds": [[c("http.header_names", ["re"], CREDS)]], **outside},
+             cond="get and (tags or (models and not creds)) and not inside",
+             pos=[stream(uri="/api/tags", resp_body='{"models":[{"name":"m","digest":"d"}]}'),
+                  stream(uri="/v1/models", resp_body='{"object":"list","data":[]}')],
+             neg=[stream(uri="/v1/models", resp_body='{"object":"list","data":[]}', req_h=[("X-API-Key", "k")])]),
+        dict(id="TD_ZEEK_B_MCP_LISTED", title="MCP server listed a scanner and an exploitation or credential tool",
+             ref=ZBEH + ":54-57,62-63,133-144", anchor="MCP_Attack_Tools_Listed", sev="HIGH", attack="T1071.001",
+             sels={"listed": [[c("http.http_response_body", ["re"], r"\x22inputSchema\x22"),
+                               c("http.http_response_body", ["re"], r"\x22name\x22" + WSP + ":" + WSP + TOOL_HEAD + SCANNERS + TOOL_TAIL),
+                               c("http.http_response_body", ["re"], r"\x22name\x22" + WSP + ":" + WSP + TOOL_HEAD + EXPLOITS + TOOL_TAIL)]]},
+             cond="listed", pos=[stream(method="POST", uri="/mcp", resp_body=tools)],
+             neg=[stream(method="POST", uri="/mcp", resp_body=tools.replace("sqlmap", "sqlmapper"))]),
+        dict(id="TD_ZEEK_B_MCP_CALLED", title="MCP client called an attack tool with tools/call",
+             ref=ZBEH + ":52,58-61,121-129", anchor="MCP_Attack_Tool_Called", sev="HIGH", attack="T1059",
+             sels={"called": [[c("http.http_request_body", ["re"], r"\x22jsonrpc\x22"),
+                               c("http.http_request_body", ["re"], r"\x22method\x22" + WSP + ":" + WSP + r"\x22tools/call\x22"),
+                               c("http.http_request_body", ["re"], r"\x22params\x22" + WSP + ":" + WSP + r"\{(" + WSP + r"\x22_meta\x22" + WSP + ":" + WSP
+                                        + r"\{[^{}]*\}" + WSP + ",)?" + WSP + r"\x22name\x22" + WSP + ":" + WSP + TOOL_HEAD + "nuclei|nikto|gobuster|ffuf|feroxbuster|dirsearch|wpscan|" + EXPLOITS + TOOL_TAIL)]]},
+             cond="called", pos=[stream(method="POST", uri="/mcp", req_body=call)],
+             neg=[stream(method="POST", uri="/mcp", req_body=call.replace("sqlmap_scan", "hydrate_cache"))]),
+        dict(id="TD_ZEEK_ARTEX_CONSOLE", title="ARTEX console page (title, renamed-build title ending or console text) served",
+             ref="frameworks/artex/zeek/artex/main.zeek:64-81,143-150", anchor="const console_titles: pattern", sev="HIGH", attack="T1071.001",
+             sels={"page": [[c("http.http_response_body", ["re"], r"<title>(ARTEX|ScopeWeaver|LUCK)[ :\-<]|(?i:Autonomous Penetration Testing Console)</title>"
+                                      "|自主渗透测试控制台</title>|자율 침투 테스트 콘솔</title>|LLM 驱动的自主渗透测试系统控制台|自律型ペネトレーションテストコンソール"
+                                      r"|content=\x22Authorized operations console\x22")]]},
+             cond="page", pos=[stream(resp_body="<html><title>Kestrel — 自主渗透测试控制台</title>")],
+             neg=[stream(resp_body="<html><title>Kestrel — 自主渗透测试控制台 </title>")]),
+        dict(id="TD_ZEEK_AUTOCVE_BODY", title="AutoCVE API welcome or console page served",
+             ref="frameworks/autocve/zeek/autocve/main.zeek:24-30,43-52", anchor="/Welcome to AutoCVE API/", sev="MEDIUM", attack="T1071.001",
+             sels={"api": [[c("http.http_response_body", ["contains", "cased"], "Welcome to AutoCVE API"), c("http.http_response_body", ["contains", "cased"], "demo_account")]],
+                   "page": [[c("http.http_response_body", ["contains", "cased"], "<title>AutoCVE</title>")]]},
+             cond="api or page", pos=[stream(resp_body='{"message":"Welcome to AutoCVE API","demo_account":"x"}')],
+             neg=[stream(resp_body='{"message":"Welcome to AutoCVE API"}')]),
+        dict(id="TD_ZEEK_CAIRN_BODY", title="Cairn console page or Cairn server data served",
+             ref="frameworks/cairn/zeek/cairn/main.zeek:24-41,58-79", anchor="/reasonBeaconPulse/", sev="HIGH", attack="T1071.001",
+             sels={"beacon": [[c("http.http_response_body", ["contains", "cased"], "reasonBeaconPulse"), c("http.http_response_body", ["contains", "cased"], "cytoscape")]],
+                   "title": [[c("http.http_response_body", ["contains", "cased"], "<title>衍迹")]],
+                   "scripts": [[c("http.server", ["contains", "cased"], "uvicorn"), c("http.http_response_body", ["contains", "cased"], "/static/vendor/cytoscape-elk.js"),
+                                c("http.http_response_body", ["contains", "cased"], "/static/vendor/alpine.min.js")]],
+                   "api": [[c("http.http_response_body", ["contains", "cased"], "Fact-graph based collaborative exploration protocol")],
+                           [c("http.http_response_body", ["contains", "cased"], '"unclaimed_intent_count"'), c("http.http_response_body", ["contains", "cased"], '"working_intent_count"')]]},
+             cond="beacon or title or scripts or api",
+             pos=[stream(resp_body='<script src="/static/vendor/cytoscape-elk.js"></script><script src="/static/vendor/alpine.min.js"></script>', resp_h=[("Server", "uvicorn")])],
+             neg=[stream(resp_body='<script src="/static/vendor/cytoscape-elk.js"></script><script src="/static/vendor/alpine.min.js"></script>', resp_h=[("Server", "nginx")])]),
+        dict(id="TD_ZEEK_HERMES_BODY", title="Hermes Agent dashboard or sign-in page served",
+             ref="frameworks/hermes/zeek/hermes/main.zeek:24-27,54-57", anchor="Hermes Agent - Dashboard", sev="MEDIUM", attack="T1071.001",
+             sels={"page": [[c("http.http_response_body", ["contains", "cased"], "<title>Hermes Agent - Dashboard</title>")],
+                            [c("http.http_response_body", ["contains", "cased"], "— Hermes Agent</title>")]]},
+             cond="page", pos=[stream(resp_body="<title>Sign in — Hermes Agent</title>")], neg=[stream(resp_body="<title>Sign in - Hermes Agent</title>")]),
+        dict(id="TD_ZEEK_CSAI_OSPROBE_BODY", title="CyberStrikeAI webshell OS probe sent or answered",
+             ref="frameworks/cyberstrikeai/zeek/cyberstrikeai/main.zeek:49-51,110-120", anchor="const os_probe_answer: pattern = /:OSPROBE_Windows_NT:END/",
+             sev="HIGH", attack="T1505.003",
+             sels={"probe": [[c("http.http_request_body", ["contains", "cased"], "OSPROBE_")],
+                             [c("http.http_response_body", ["contains", "cased"], ":OSPROBE_Windows_NT:END")]]},
+             cond="probe", pos=[stream(method="POST", uri="/shell.php", req_body="cmd=echo OSPROBE_$(uname)")],
+             neg=[stream(method="POST", uri="/shell.php", req_body="cmd=echo OSPROBE$(uname)")]),
+        dict(id="TD_ZEEK_CSAI_TCPIMPLANT", title="CyberStrikeAI TCP implant greeting (a first segment of exactly CSB1)",
+             ref="frameworks/cyberstrikeai/zeek/cyberstrikeai/tcp-implant.sig:1-8", anchor="payload-size == 4", sev="HIGH", attack="T1095",
+             sels={"magic": [[c("tcp.first_segment_len", ["num"], "4"), c("tcp.payload", ["startswith", "cased"], "CSB1")]]},
+             cond="magic", pos=[tcp_stream("CSB1" + "\x00\x00\x00\x10{}", 4)], neg=[tcp_stream("CSB1" + "\x00\x00\x00\x10{}", 5)]),
+        dict(id="TD_ZEEK_HEX_BODY", title="HexStrike AI tools API server health answer served",
+             ref="frameworks/hexstrike/zeek/hexstrike/main.zeek:46-47,89-93", anchor="/HexStrike AI Tools API Server is operational/", sev="HIGH", attack="T1071.001",
+             sels={"health": [[c("http.http_response_body", ["contains", "cased"], "HexStrike AI Tools API Server is operational")]]},
+             cond="health", pos=[stream(uri="/health", resp_body='{"message":"HexStrike AI Tools API Server is operational"}')],
+             neg=[stream(uri="/health", resp_body='{"message":"HexStrike AI Tools API Server is not operational"}')]),
+        dict(id="TD_ZEEK_LUAN_BODY", title="LuaN1aoAgent workbench page served",
+             ref="frameworks/luan1aoagent/zeek/luan1aoagent/main.zeek:34-35,71-75", anchor="const console_title: pattern", sev="HIGH", attack="T1071.001",
+             sels={"page": [[c("http.http_response_body", ["contains", "cased"], "<title>鸾鸟渗透智能体")]]},
+             cond="page", pos=[stream(resp_body="<title>鸾鸟渗透智能体 · Agent Workbench</title>")], neg=[stream(resp_body="<title>鸾鸟渗透 · Agent Workbench</title>")]),
+    ]
+
+
+def sel_holds(sel, raw):
+    return any(all(cond_holds(c, raw) for c in group) for group in sel)
+
+
+def cond_eval(cond, sels, raw):
+    """Python mirror of a condition built from selection names, and, or, not and parentheses."""
+    expr = re.sub(r"[A-Za-z_][A-Za-z0-9_]*", lambda m: m.group(0) if m.group(0) in ("and", "or", "not") else str(sel_holds(sels[m.group(0)], raw)), cond)
+    if not re.fullmatch(r"(True|False|and|or|not|[ ()])*", expr):
+        sys.exit(f"condition {cond!r}")
+    return eval(expr, {"__builtins__": {}})  # only True, False, and, or, not and parentheses remain
+
+
+def nuclei_sels(path, td):
+    """The response matchers of one upstream nuclei template as selections
+    over a pcap HTTP transaction (word, regex, and the dsl forms used)."""
+    doc = yaml.safe_load((td / path).read_text(encoding="utf-8"))
+    (req,) = doc["http"]
+    if req.get("matchers-condition") not in (None, "or"):
+        sys.exit(f"{path}: matchers-condition {req.get('matchers-condition')}")
+    part_field = {"body": "http.http_response_body", "header": "http.response_header"}
+    sels = {}
+    for n, m in enumerate(req["matchers"]):
+        group = []
+        if m["type"] in ("word", "regex"):
+            if m.get("condition", "or") != "and" and len(m.get("words", m.get("regex", []))) != 1:
+                sys.exit(f"{path}: matcher {m.get('name')} with condition or")
+            for v in m.get("words", []):
+                group.append(c(part_field[m["part"]], ["contains"] + ([] if m.get("case-insensitive") else ["cased"]), sigma_lit(v)))
+            for v in m.get("regex", []):
+                group.append(c(part_field[m["part"]], ["re"], v))
+        elif m["type"] == "dsl" and len(m["dsl"]) == 1:
+            for term in m["dsl"][0].split(" && "):
+                if t := re.fullmatch(r"status_code == (\d{3})", term):
+                    group.append(c("http.status", ["num"], t.group(1)))
+                elif t := re.fullmatch(r'contains\(body, "([^"\\]+)"\)', term):
+                    group.append(c("http.http_response_body", ["contains", "cased"], sigma_lit(t.group(1))))
+                elif t := re.fullmatch(r'regex\("((?:[^"\\]|\\.)+)", (body|header)\)', term):
+                    group.append(c(part_field[t.group(2)], ["re"], t.group(1).replace('\\"', '"')))
+                else:
+                    sys.exit(f"{path}: dsl term {term!r}")
+        else:
+            sys.exit(f"{path}: matcher type {m['type']}")
+        for cd in group:
+            if "re" in cd["mods"]:
+                re.compile(cd["values"][0])
+            safe_literal(cd["values"][0], path)
+        sels[re.sub(r"[^a-z0-9]+", "_", m.get("name", f"m{n}").lower())] = [group]
+    return sels
+
+
+def exp_ports(td, tracked):
+    """The passive counterparts of the upstream exposure scans: one rule per
+    nuclei template, its response matchers over pcap."""
+    out = []
+    for path in sorted(p for p in tracked if p.startswith("exposure/nuclei/") and p.endswith(".yaml")):
+        sels = nuclei_sels(path, td)
+        stem = re.sub(r"[^A-Z0-9]+", "_", path.rsplit("/", 1)[1][:-5].upper())
+        name = yaml.safe_load((td / path).read_text(encoding="utf-8"))["info"]["name"]
+        pos, first = [], None
+        for sname, (group,) in sels.items():  # one positive per matcher; the negative changes one character of the first one
+            fv = {"http.status": "200"}
+            for cd in group:
+                f = cd["field"]
+                v = gen_string(sre_parse.parse(cond_pattern(cd), re.A), 0)
+                if f == "http.status":
+                    fv[f] = cd["values"][0]
+                elif f == "http.response_header":
+                    v = v.lstrip("\r\n")
+                    fv[f] = fv.get(f, "") + (v.replace(":", ": ", 1) if ":" in v else "X-Fixture: " + v) + "x\r\n"
+                else:
+                    fv[f] = fv.get(f, "") + v + " "
+                if f != "http.status":
+                    first = first or v
+            fx = pcap_fixture("http", dict(fv, src_ip="203.0.113.10", src_port="50000", dest_ip="10.0.0.5", dest_port="80"), "")
+            pos.append({k: v for k, v in fx.items() if k != "fixture"})
+        cond = " or ".join(sels)
+        neg = next(([dict(pos[0], server=pos[0]["server"].replace(first, alt))] for i in range(len(first)) for rep in "#Q"
+                    for alt in [first[:i] + rep + first[i + 1:]] if not cond_eval(cond, sels, pcap_raw(dict(pos[0], server=pos[0]["server"].replace(first, alt))))), None)
+        if neg is None:
+            sys.exit(f"{path}: no negative fixture")
+        out.append(dict(id=f"TD_EXP_{stem}", title=f"Passive match of the upstream exposure check: {name}", ref=path, sev="MEDIUM", attack="T1071.001",
+                        sels=sels, cond=cond, pos=pos, neg=neg))
+    return out
+
+
+def convert_bodies(td, tracked, blobs, td_commit, valid_attack):
+    """Zeek body ports and nuclei passive counterparts: rules, fixtures, {file: rule ids}."""
+    rules, fixtures, uses = [], [], {}
+    ports = [(p, True) for p in zeek_body_ports()] + [(p, False) for p in exp_ports(td, tracked)]
+    for p, zeek in ports:
+        path = p["ref"].split(":")[0]
+        if path not in blobs or (zeek and p["anchor"] not in (td / path).read_text(encoding="utf-8")):
+            sys.exit(f"{p['id']}: {p['ref']} no longer holds {p.get('anchor')!r}; re-port it")
+        uses.setdefault(path, []).append(p["id"])
+        desc = (f"Port of the ThreatDefence Zeek script {p['ref']} as a fields rule over pcap records (hand-ported data, not run)." if zeek else
+                f"Passive counterpart of the ThreatDefence exposure scan {path}: its response matchers over pcap HTTP transactions (read as data; nuclei is not run).")
+        r = {"id": p["id"], "title": p["title"], "description": desc + " A request and its response are one pcap record.",
+             "severity": p["sev"], "confidence": "medium",
+             "false_positive_notes": "Seen only in cleartext HTTP in pcap: EVE and Zeek logs carry no bodies. Zeek's local networks are --home-net (default RFC 1918).",
+             "mitre_attack": p["attack"] if p["attack"] in valid_attack else "",
+             "references": [f"{REPO_URL}/blob/{td_commit}/{path}", f"git-blob:{blobs[path]}", f"upstream:{p['ref']}"],
+             "match": {"type": "fields", "logsource": PCAP_LS, "selections": p["sels"], "condition": p["cond"]}}
+        for sel in p["sels"].values():
+            for cd in (cd for group in sel for cd in group):
+                for v in cd["values"]:
+                    safe_literal(v, p["id"])
+        rules.append(r)
+        for kind, streams in (("match", p["pos"]), ("nomatch", p["neg"])):
+            for n, s in enumerate(streams):
+                s = dict(s, fixture=f"{p['id']}:{kind}")
+                if cond_eval(p["cond"], p["sels"], pcap_raw(s)) != (kind == "match"):
+                    sys.exit(f"{p['id']}: {kind} fixture {n} does not hold in the Python mirror")
+                fixtures.append(s)
+    rules.sort(key=lambda r: r["id"])
+    return rules, fixtures, {f: sorted(ids) for f, ids in uses.items()}
+
+
 def convert_yara(td, commit, commit_date, blobs, valid_attack, taken, copyright_line):
     """(pack, {vendored path: bytes}, {upstream path: [rule ids]})."""
     rules, vendored, ids_by_file = [], {}, {}
@@ -1874,7 +2321,14 @@ def convert_suricata(td, tracked, blobs, td_commit, valid_attack, version, attri
     """Vendored files, the network pack, native fixtures, inventory items and counts."""
     files = sorted(p for p in tracked if SURI_GLOB.match(p))
     vendored, rules, natives, fixtures, items, sids, noalert = {}, [], [], [], {}, set(), 0
-    unsupported, superset, pcre_seen = {}, [], set()
+    unsupported, superset, pcre_seen, setters = {}, [], set(), {}
+    for rel in files:  # the signatures that set each flow bit
+        for line in (td / rel).read_text(encoding="utf-8").splitlines():
+            if line.strip() and not line.strip().startswith("#"):
+                head, o = suri_options(line.strip())
+                for k, v in o:
+                    if k == "flowbits" and v.startswith("set,"):
+                        setters.setdefault(v[4:], []).append((head, o, dict(o)["sid"]))
     for rel in files:
         data = (td / rel).read_bytes()
         vendored[SURI_DIR + rel] = data
@@ -1905,7 +2359,7 @@ def convert_suricata(td, tracked, blobs, td_commit, valid_attack, version, attri
             file_rules.append(r["id"])
             rules.append(r)
             try:
-                nr, sup = native_rule(head, o, sid, r)
+                nr, sup = native_rule(head, o, sid, r, setters)
                 pos, neg = native_fixtures(nr, head[1])
             except Unsupported as e:
                 file_unsup[sid] = unsupported[sid] = str(e)
@@ -1940,7 +2394,8 @@ def convert_suricata(td, tracked, blobs, td_commit, valid_attack, version, attri
     counts = {"files": len(files), "sids": len(sids), "rules": len(rules) - len(natives), "noalert": noalert,
               "native": {"rules": len(natives), "unsupported": len(unsupported), "superset_sids": sorted(superset, key=int),
                          "unsupported_by_reason": dict(sorted(by_kw.items()))}}
-    fixture_lines = b"".join(dump_line(e) for e in fixtures)
+    fixture_lines = {f: b"".join(dump_line(e) for e in fixtures if ("client" in e) == (f == NATIVE_PCAP_FIXTURES))
+                     for f in (NATIVE_FIXTURES, NATIVE_PCAP_FIXTURES)}
     return pack, vendored, items, counts, fixture_lines
 
 
@@ -2074,6 +2529,17 @@ def main():
                       "rule_ids": rids}
         if rel in extra_context:
             items[rel]["context_only"] = dict(sorted(extra_context[rel].items()))
+    body_rules, body_fix, body_uses = convert_bodies(td, tracked, blobs, commit, valid_attack)
+    body_dup = sorted({r["id"] for r in body_rules} & (taken | set(ids) | {r["id"] for r in suri_pack["rules"]}))
+    if body_dup:
+        sys.exit(f"rule ID collision: {body_dup}")
+    suri_pack["rules"] += body_rules
+    for rel, rids in sorted(body_uses.items()):
+        cls, kind, _, _ = classify(rel)
+        rids = sorted(set(rids) | set(items.get(rel, {}).get("rule_ids", [])))  # a .zeek file the 4d-2b ports read too
+        items[rel] = {"path": rel, "blob": blobs[rel], "class": cls, "kind": kind, "disposition": "partial",
+                      "reason": "hand-ported or read as data into fields rules in rules/threatdefence-network.json (" + ", ".join(rids) + "); the upstream engine is not run",
+                      "rule_ids": rids}
 
     for rel in tracked:
         if rel in items:
@@ -2114,6 +2580,7 @@ def main():
         "iocs": ioc_counts,
         "suricata": suri_counts,
         "network_extra": {"rules": len(extra_rules), "ja4_labels": len(ja4_doc["labels"])},
+        "network_body_ports": len(body_rules),
     }
     inventory = {"upstream": {"repository": REPO_URL, "commit": commit, "commit_date": commit_date},
                  "dispositions": "supported | partial | partial:untested | unsupported | excluded",
@@ -2125,15 +2592,16 @@ def main():
         "rules/upstream/threatdefence-iocs.json": dump(ioc_pack),
         "rules/upstream/inventory.json": dump(inventory),
         "rules/" + SURI_PACK + ".json": dump(suri_pack),
-        NATIVE_FIXTURES: suri_fixtures,
+        **suri_fixtures,
         EXTRA_FIXTURES: b"".join(dump_line(e) for e in extra_fix),
         JA4_LABELS: dump(ja4_doc),
+        PORT_FIXTURES: b"".join(dump_line(e) for e in body_fix),
     }
     # The pcaps and captures.jsonl are vendored unchanged as test data under
     # internal/endpoint/testdata/ (pcap reader, JA4 vectors).
     vendored = {p for p in tracked if p.endswith(".pcap")} | {"lab/tls-fingerprints/captures.jsonl"}
     consumed = sorted({it["path"] for it in sig} | {"LICENSE", "iocs/indicators.csv", "exposure/consoles.csv"}
-                      | {f"tests/sigma/fixtures/{s}.jsonl" for s in fixtures} | set(yara_ids) | set(suri_items) | vendored | set(extra_uses))
+                      | {f"tests/sigma/fixtures/{s}.jsonl" for s in fixtures} | set(yara_ids) | set(suri_items) | vendored | set(extra_uses) | set(body_uses))
     lock = {
         "repository": REPO_URL, "commit": commit, "commit_date": commit_date, "license": "MIT",
         "generator": "tools/sigma-import/generate.py", "generator_version": GENERATOR_VERSION,
