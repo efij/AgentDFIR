@@ -3159,7 +3159,7 @@ def siem_ports(td):
     # markers (the signatures that set td.web.attacked) and the download signature
     # are converted by native_rule without their xbits, and joined in order on
     # the server address (marker dest_ip, download src_ip).
-    marks, mark_conds, skipped = {}, [], []
+    marks, mark_conds, skipped, mark_parts = {}, [], [], []
     for sid, head, o in suri_lines(td, rates):
         if not any(k == "xbits" and v.startswith("set,td.web.attacked") for k, v in o):
             continue
@@ -3171,6 +3171,13 @@ def siem_ports(td):
         s = nr["match"]["selections"]
         marks.update({f"m{sid}_{k}": v for k, v in s.items()})
         mark_conds.append("(" + re.sub(r"\b(match|not_\d+)\b", lambda m: f"m{sid}_{m.group(1)}", nr["match"]["condition"]) + ")")
+        mark_parts.append(s)
+    # Every marker reads "match and not not_1" with the same exclusion (the
+    # sender is not --home-net): one OR of the matches and one exclusion keep
+    # the selection count low, so a match allocates no map on the heap.
+    if all(set(s) == {"match", "not_1"} and s["not_1"] == mark_parts[0]["not_1"] for s in mark_parts):
+        marks = {"match": [alt for s in mark_parts for alt in s["match"]], "not_1": mark_parts[0]["not_1"]}
+        mark_conds = ["(match and not not_1)"]
     dl = next(((h, o) for sid, h, o in suri_lines(td, rates) if sid == "3801135"), None)
     if dl is None:
         sys.exit(f"{rates}: sid 3801135 is gone; re-port it")
@@ -3263,8 +3270,13 @@ def siem_ports(td):
     pub = {"src": [[c("c-ip", ["re"], ".")]], "private": [[c("c-ip", ["cidr"], *PRIVATE4, "100.64.0.0/10", "127.0.0.1")]]}
     u04 = []
     for n, (name, sel) in enumerate(fam):
-        sels = dict(pub, **{f"f{k}": fam[k][1] for k in range(n)})
-        earlier = "".join(f" and not f{k}" for k in range(n))
+        # The earlier families as one OR selection: few selection names keep
+        # the match free of heap allocations (TestMatchRecordDoesNotAllocate).
+        sels = dict(pub)
+        earlier = ""
+        if n:
+            sels["earlier"] = [alt for k in range(n) for alt in fam[k][1]]
+            earlier = " and not earlier"
         if sel:
             sels["family"] = sel
         u04.append(own(f"TD_SIEM_U04_{name}", f"Web request from the {name.lower()} user agent family", "INFO", "T1595.002", web_ls, sels,
@@ -3507,9 +3519,11 @@ def siem_ports(td):
                ("RECOVERY", [[c("c-uri", ["contains"], "GeneratePasswordResetToken", "ValidateUserName", "forgot_password")]])]
     u41 = []
     for n, (name, sel) in enumerate(kinds41):
-        sels = dict({f"k{k}": kinds41[k][1] for k in range(n)}, kind=sel)
+        sels = {"kind": sel}
+        if n:
+            sels["earlier"] = [alt for k in range(n) for alt in kinds41[k][1]]
         u41.append(own(f"TD_SIEM_U41_{name}", f"Proxy request with an application reconnaissance marker ({name.lower().replace('_', ' ')})", "INFO", "T1595.002",
-                       {"category": "proxy"}, sels, "kind" + "".join(f" and not k{k}" for k in range(n)), None, desc=quiet))
+                       {"category": "proxy"}, sels, "kind and not earlier" if n else "kind", None, desc=quiet))
     u41.append(dict(id="TD_SIEM_U41", title="Two or more kinds of application reconnaissance marker from one source against one host", sev="MEDIUM", attack="T1595.002",
                     desc="Upstream also reports a single not-found canary or unsigned token, which TD_WEB_* and IOC rules already match.",
                     corr={"type": "value_count", "rules": [r["id"] for r in u41], "group_by": ["c-ip", "cs-host"], "field": "_rule", "timespan": "30d", "gte": 2}))

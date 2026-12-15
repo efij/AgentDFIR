@@ -4796,7 +4796,7 @@
   "license": "MIT",
   "outputs": {
     "rules/threatdefence-network.json": "bac417451bba7d60c8517b20152a20b0a41923a5807c1fc1cd771eca7e2a77f2",
-    "rules/threatdefence-siem.json": "e8b75216ab90727f9fee01041605debeebde58ba5e307edd0f317c98c14a3b35",
+    "rules/threatdefence-siem.json": "b9359bf61aa5ec79d28e5efbffe91032408dcfdfa365cb5c4d609e7c4c41f180",
     "rules/threatdefence-sigma.json": "f87d82b5a4b247673d38edc95050d7b2be545d6b6cc526014925b9920e1b29ef",
     "rules/threatdefence-yara.json": "17422527cd6a57b448bf81506a603472c219ccf694c666ec1b0dbafc94181708",
     "rules/upstream/inventory.json": "2c69c3490d95185bf244d51944e9eea3ed884972d8812a048c2fa721160641d7",
