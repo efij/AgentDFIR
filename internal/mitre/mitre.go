@@ -66,6 +66,9 @@ type AttackTechnique struct {
 	ID        string `json:"id"`
 	Name      string `json:"name"`
 	RevokedBy string `json:"revoked_by,omitempty"`
+	// Tactics are the ATT&CK tactic short names (kill chain phases, e.g.
+	// credential-access) of an active technique.
+	Tactics []string `json:"tactics,omitempty"`
 }
 
 // ATTACKCatalog is the embedded ATT&CK Enterprise release.
@@ -141,6 +144,7 @@ type db struct {
 	atlasByID  map[string]Technique
 	tacticName map[string]string
 	active     map[string]string
+	tactics    map[string][]string
 	revoked    map[string]AttackTechnique
 	deprecated map[string]string
 	owaspByID  map[string]OWASPItem
@@ -205,9 +209,9 @@ func load() (*db, error) {
 	for _, t := range d.atlas.Tactics {
 		d.tacticName[t.ID] = t.Name
 	}
-	d.active = map[string]string{}
+	d.active, d.tactics = map[string]string{}, map[string][]string{}
 	for _, t := range d.attack.Techniques {
-		d.active[t.ID] = t.Name
+		d.active[t.ID], d.tactics[t.ID] = t.Name, t.Tactics
 	}
 	d.revoked = map[string]AttackTechnique{}
 	for _, t := range d.attack.Revoked {
@@ -271,6 +275,9 @@ func ATTACKStatus(id string) string {
 	}
 	return StatusUnknown
 }
+
+// ATTACKTactics returns the tactic short names of an active technique.
+func ATTACKTactics(id string) []string { return get().tactics[id] }
 
 // ValidATTACK reports whether id is an active (not revoked, not
 // deprecated) ATT&CK Enterprise v20.0 technique or sub-technique.
