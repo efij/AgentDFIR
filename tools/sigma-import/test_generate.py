@@ -268,8 +268,11 @@ class SuricataNative(unittest.TestCase):
         self.assertEqual({s: unsup[s] for s in LEDGER_4D2 | LEDGER_4D3 if s in unsup}, {})
         rules = {r["id"]: r for r in json.loads((REPO / "rules/threatdefence-network.json").read_text())["rules"]}
         self.assertEqual(sorted(s for s in LEDGER_4D2 | LEDGER_4D3 if f"TD_SURI_{s}_NATIVE" not in rules), [])
-        # Every sid without a native rule names the keyword that stopped it.
-        self.assertEqual(sorted(unsup.values()), ["flags", "flags", "flow:not_established", "flowbits:unset", "xbits:isset"])
+        # Every sid without a native rule names the keyword that stopped it;
+        # 3801080, 3801081 and 3801135 are built as correlations in the SIEM pack.
+        self.assertEqual(sorted(unsup.values()), ["flags", "flowbits:unset"])
+        siem = {r["id"] for r in json.loads((REPO / "rules/threatdefence-siem.json").read_text())["rules"]}
+        self.assertTrue({"TD_SURI_3801080_NATIVE", "TD_SURI_3801081_NATIVE", "TD_SURI_3801135_NATIVE"} <= siem)
 
     def test_suricata_distance_within_to_regex(self):
         g = gen()
